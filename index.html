@@ -523,7 +523,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
   <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
   <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button>
-  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button><div class="wa-row"><span>위젯 바탕</span><input type="range" id="widgetAlpha" min="0" max="100" step="10" value="100" aria-label="위젯 바탕 진하기"><b id="widgetAlphaTx">100%</b></div><div class="md-hint wa-hint">이 폰 위젯에만 적용돼요. 0%면 바탕이 투명해져요.</div>
+  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button>
   <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
  </div>
  <div id="syncNotice" style="font-size:11px;color:#8d849d;margin-top:9px;line-height:1.45">로그인 후 가족 공간을 만들거나 초대 코드로 참여할 수 있어요.</div>
@@ -2106,10 +2106,6 @@ async function widgetLink(){
  location.href=`intent://link?${q}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;S.browser_fallback_url=${encodeURIComponent(location.origin+'/?widget=nolink')};end`;
  setTimeout(()=>notice('홈 화면을 길게 눌러 위젯 → 우리가족AI비서에서 위젯을 추가해 보세요.'),900)}
 $('syncWidgetBtn').onclick=widgetLink;
-(()=>{const r=$('widgetAlpha'),t=$('widgetAlphaTx');if(!r)return;const v=Number(localStorage.getItem('famWidgetAlpha')||100);r.value=v;t.textContent=v+'%';
- r.oninput=()=>{t.textContent=r.value+'%'};
- r.onchange=()=>{localStorage.setItem('famWidgetAlpha',r.value);
-  location.href=`intent://settings?type=alpha&a=${r.value}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;S.browser_fallback_url=${encodeURIComponent(location.origin+'/?widget=nolink')};end`}})();
 /* 위젯에서 열기: ?date=날짜 → 그 날짜 캘린더 / ?voice=1 → 바로 음성 듣기 */
 (()=>{const u=new URL(location.href),a=u.searchParams.get('add'),d=u.searchParams.get('date')||a,v=u.searchParams.get('voice'),w=u.searchParams.get('widget');if(!d&&!v&&!w)return;
  try{['date','add','voice','widget'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
@@ -5119,10 +5115,6 @@ window.famScanParse=function(texts){
 .perm-note b { font-weight: 700; color: rgb(93, 74, 120); }
 .perm-card .fvc-act { margin-top: 8px; }
 .perm-help[hidden] { display: none; }
-.wa-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; font-size: 13px; color: rgb(93, 74, 120); }
-.wa-row input[type="range"] { flex: 1 1 auto; accent-color: rgb(169, 139, 240); }
-.wa-row b { min-width: 38px; text-align: right; font-weight: 700; }
-.wa-hint { margin-top: 2px; font-size: 11.5px; }
 .perm-help { margin-top: 9px; padding: 10px 12px; border-radius: 13px; background: linear-gradient(135deg, #fbe9f2, #f5dbe8); display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgb(150, 70, 110); line-height: 1.45; }
 .perm-help small { color: rgb(160, 110, 140); font-size: 11px; }
 .perm-help span { flex: 1 1 auto; min-width: 0; }
