@@ -205,7 +205,7 @@ h2, h3, h4, .panel > b:first-child, .meal-card > b:first-child, .meal-summary > 
 #calendarAllDay.active, #calendarAllDay[aria-pressed="true"] { background: rgb(246, 230, 165); color: rgb(102, 83, 43); }
 #calendarEntryForm label[for="calendarEntryType"], #calendarEntryForm .entry-heading { font-size: 16px; }
 #calendarSearchRow { margin: 5px 0px !important; }
-#monthCalendar .cal-lunar { display: block; position: relative; top: -24px; height: 0; overflow: visible; padding-left: calc(50% + 14px); line-height: 24px; text-align: left; white-space: nowrap; font-style: normal; font-size: 8.5px; color: rgb(154, 141, 176); letter-spacing: -0.3px; pointer-events: none; z-index: 2; }
+#monthCalendar .cal-lunar { display: block; position: relative; top: -24px; height: 0; overflow: visible; padding-left: calc(50% + 1px); line-height: 24px; text-align: left; white-space: nowrap; font-style: normal; font-size: 8.5px; color: rgb(154, 141, 176); letter-spacing: -0.3px; pointer-events: none; z-index: 2; }
 #monthCalendar .cal-cell { min-width: 0px; padding-left: 2px; padding-right: 2px; position: relative; row-gap: 0px; }
 #calendarEntryColor { background: var(--calendar-selected-color,#fff); }
 #calendarAddButterColor { border-radius: 50%; width: 42px; padding: 0px; color: rgb(81, 71, 101) !important; min-width: 42px !important; }
@@ -1635,7 +1635,7 @@ function renderMonthPage(){
    let labels=barHtml+shownOthers.map(renderEntry).join('')+shownLegacy.map(x=>`<small class="cal-entry-label calendar-legacy-entry">${x.emoji?escapeHtml(x.emoji)+' ':''}${escapeHtml(x.text)}</small>`).join('');
    const stkE=dayEntries.find(x=>x.sticker),stk=(stkE&&hidden===0&&rows+shownOthers.length+shownLegacy.length<=1)?`<img class="cal-stk" src="${stkE.sticker}" alt="">`:'';
    let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
-   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar">${lunarOf(ds)}</i>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
+   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar" style="padding-left:calc(50% + ${d<10?-2:1}px)">${lunarOf(ds)}</i>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
   }
  $('monthCalendar').innerHTML=out;
  requestAnimationFrame(famFitBars);
@@ -2065,15 +2065,20 @@ function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
  const prof=(()=>{try{return JSON.parse(localStorage.getItem('family_profileSettings')||'{}')||{}}catch(e){return {}}})();
  const special=(()=>{try{return JSON.parse(localStorage.getItem('family_special')||'[]')||[]}catch(e){return []}})();
- const cal={},clothes={},cw={},lun={},WD=['일','월','화','수','목','금','토'];
+ const cal={},clothes={},cw={},lun={},pd={},mb=[],mbSeen=new Set(),stkDay={},WD=['일','월','화','수','목','금','토'];
  for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1)){const ds=wDK(d);
   try{
    const es=(typeof calendarEntriesForDate==='function'?calendarEntriesForDate(ds):[]).filter(x=>x&&x.visibility!=='private')
     .sort((a,b)=>String(a.allDay?'00':(a.time||'99')).localeCompare(String(b.allDay?'00':(b.time||'99'))));
-   const list=es.map(x=>[String((x.type==='anniversary'?String(x.text||'').replace(/^🎂\s*/,''):x.text)||'').trim().slice(0,16),/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8'])
-    .concat(special.filter(x=>x&&x.date===ds).map(x=>[String(x.text||'').trim().slice(0,16),'#E8B4C8'])).filter(x=>x[0]);
+   const txt=x=>String((x.type==='anniversary'?String(x.text||'').replace(/^🎂\s*/,''):x.text)||'').trim().slice(0,16),col=x=>/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8';
+   const list=[];es.forEach(x=>{const s0=x.date||x.startDate||'',e0=x.endDate||s0;
+    if(s0&&e0>s0){const k=s0+'|'+e0+'|'+txt(x);if(!mbSeen.has(k)){mbSeen.add(k);mb.push([s0,e0,txt(x),col(x)])}return}
+    list.push([txt(x),col(x),x.allDay?1:0]);if(x.sticker&&!stkDay[ds])stkDay[ds]=x.sticker});
+   special.filter(x=>x&&x.date===ds).forEach(x=>list.push([String(x.text||'').trim().slice(0,16),'#E8B4C8',1]));
+   for(let i=list.length-1;i>=0;i--)if(!list[i][0])list.splice(i,1);
    if(list.length)cal[ds]=list.slice(0,6);
    if(window.famLunarOn&&famLunarOn()&&famLunarDay(ds)){const l=famLunarOf(ds);if(l)lun[ds]=l}
+   try{if(!((typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{}).m_menstrual){if(typeof menstrualRecordForDate==='function'&&menstrualRecordForDate(ds))pd[ds]=1;else{const FF=typeof famFert==='function'?famFert():null;if(FF&&FF.ovu&&FF.ovu.has(ds))pd[ds]=3;else if(FF&&FF.fert.has(ds))pd[ds]=2}}}catch(e){}
   }catch(e){}
  }
  try{if(prof.showClothes!==false&&typeof clothKids==='function'&&typeof clothesForWeek==='function'&&typeof weekKey==='function'){
@@ -2083,17 +2088,23 @@ function widgetBuild(){
   for(const off of [0,7]){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),wk=weekKey(d);
    cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id);return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12))]})}}}catch(e){}
  const fam=String(prof.familyName||'').trim()||'우리';
- return JSON.stringify({v:1,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun});
+ window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,pd,mb});
 }
+/* 위젯용 스티커: 64px로 줄여 같은 그림은 한 번만 보냄 (stk 표 + sd 날짜→번호) */
+const wStkCache=new Map();
+function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,64/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
+async function widgetStickers(json){const o=JSON.parse(json),days=window.__wStkDay||{},ids=new Map(),stk=[],sd={};
+ for(const [ds,u] of Object.entries(days)){if(!ids.has(u)){if(stk.length>=24)continue;const small=await wShrink(u);if(!small)continue;ids.set(u,stk.length);stk.push(small.replace(/^data:image\/png;base64,/,''))}sd[ds]=ids.get(u)}
+ if(stk.length){o.stk=stk;o.sd=sd}return JSON.stringify(o)}
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
- try{await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data:widgetBuild(),at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|5');return true}catch(e){console.error(e);return false}}
+ try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|7');return true}catch(e){console.error(e);return false}}
 /* 가족 중 누가 위젯을 연결했으면(위젯 문서가 있으면) 이 기기도 하루 한 번·데이터 바뀔 때 요약을 새로 적음 */
 async function widgetCheck(){
  if(!user||!familyId)return;
  try{if(!localStorage.getItem('famWidgetKey')||localStorage.getItem('famWidgetFam')!==familyId){const s=await getDoc(doc(db,'families',familyId,'shared','widget'));
    if(s.exists()&&s.data().key){localStorage.setItem('famWidgetKey',s.data().key);localStorage.setItem('famWidgetFam',familyId)}else return}
-  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|5')await widgetPush()}catch(e){console.error(e)}}
+  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|7')await widgetPush()}catch(e){console.error(e)}}
 let wT=null;window.addEventListener('family-data-changed',e=>{if(e.detail&&WKEYS.has(e.detail.key)&&localStorage.getItem('famWidgetKey')){clearTimeout(wT);wT=setTimeout(widgetPush,5000)}});
 async function widgetLink(){
  if(!user||!familyId){alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
