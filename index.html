@@ -1495,7 +1495,9 @@ function mealOcrSheet(){const d=selectedMealDate||dayKey(),data=mealsForDate(d),
    if(per==='day')put(d,raw);else rows.forEach(r=>put(r.d,r.v));if(!n){toast('저장할 메뉴가 없어요.');return}save('mealsByDate',all);w.remove();renderMealEditor();renderHomeMeals();toast(per==='day'?`${p} ${t} 식단을 저장했어요`:`${p} ${t} 식단 ${n}일치를 저장했어요`);return}
   if(b===w)w.remove()}}
 document.addEventListener('click',e=>{if(e.target.closest('#mealOcrBtn'))mealOcrSheet()});
-$('saveMeals').onclick=()=>{let all=read('mealsByDate',{}),data=mealsForDate(selectedMealDate);document.querySelectorAll('.meal-entry').forEach(i=>{let p=i.dataset.person,t=i.dataset.time;data[p]=data[p]||{};data[p][t]=i.value.trim()});all[selectedMealDate]=data;save('mealsByDate',all);if(selectedMealDate===dayKey())save('meals',data);renderHomeMeals();show('meals');renderMealEditor()};
+$('saveMeals').onclick=()=>{let all=read('mealsByDate',{}),data=mealsForDate(selectedMealDate);const ins=[...document.querySelectorAll('.meal-entry')];ins.forEach(i=>{let p=i.dataset.person,t=i.dataset.time;data[p]=data[p]||{};data[p][t]=i.value.trim()});all[selectedMealDate]=data;save('mealsByDate',all);if(selectedMealDate===dayKey())save('meals',data);renderHomeMeals();
+ /* 저장했다는 걸 알 수 있게 알림 + 다음 입력을 위해 입력칸 비우기 (저장된 내용은 '식단표 기록'에서 보고 고칠 수 있어요) */
+ ins.forEach(i=>{i.value=''});const [yy,mm,dd]=String(selectedMealDate).split('-');const msg=`${+mm}월 ${+dd}일 식단을 저장했어요`;if(typeof window.toast==='function')window.toast(msg);else alert(msg);const b=$('saveMeals');if(b){const o=b.textContent;b.textContent='저장했어요 ✓';setTimeout(()=>{b.textContent=o},1500)}};
 // 식단 저장 버튼을 화면에서 없앤 대신 입력 즉시 자동 저장해요.
 document.addEventListener('input',e=>{const i=e.target;if(!i.classList||!i.classList.contains('meal-entry'))return;const all=read('mealsByDate',{}),data=mealsForDate(selectedMealDate);data[i.dataset.person]=data[i.dataset.person]||{};data[i.dataset.person][i.dataset.time]=i.value.trim();all[selectedMealDate]=data;save('mealsByDate',all);if(selectedMealDate===dayKey())save('meals',data)});
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('meal-entry')){renderHomeMeals()}});
@@ -4330,7 +4332,7 @@ window.famScanParse=function(texts){
      results.onclick=e=>{
        const mh=e.target.closest('[data-mh]');if(mh){mealNoteSheet(mh.dataset.mh,(mh.dataset.mh.split('|')[2]||'')+' '+(mh.dataset.mh.split('|')[1]||''),()=>screen._render());return}
        const edit=e.target.closest('[data-meal-edit]'),del=e.target.closest('[data-meal-delete]'),sv=e.target.closest('[data-meal-esave]'),cn=e.target.closest('[data-meal-ecancel]');
-       if(edit){screen._edit=edit.dataset.mealEdit;screen._render();return}
+       if(edit){const d=edit.dataset.mealEdit;screen.hidden=true;const md=$('mealDate');if(md){md.value=d;md.dispatchEvent(new Event('input',{bubbles:true}));md.dispatchEvent(new Event('change',{bubbles:true}))}selectedMealDate=d;renderMealEditor();const ed=$('mealEditor');if(ed)ed.scrollIntoView({block:'start',behavior:'smooth'});const [yy,mm,dd]=d.split('-');if(typeof window.toast==='function')window.toast(`${+mm}월 ${+dd}일 식단을 불러왔어요. 고친 뒤 저장을 눌러 주세요.`);return}
        if(cn){screen._edit=null;screen._render();return}
        if(sv){const d=sv.dataset.mealEsave,all=read('mealsByDate',{});all[d]=all[d]&&typeof all[d]==='object'?all[d]:{};results.querySelectorAll('[data-ef]').forEach(i=>{const [p,t]=i.dataset.ef.split('|');(all[d][p]=all[d][p]||{})[t]=i.value.trim()});save('mealsByDate',all);if(d===dayKey())save('meals',all[d]);screen._edit=null;screen._render();if(typeof renderHomeMeals==='function')renderHomeMeals();return}
        if(del){const date=del.dataset.mealDelete;if(!confirm(date+' 식단 기록을 삭제할까요?'))return;const data=read('mealsByDate',{});delete data[date];save('mealsByDate',data);if(date===dayKey())save('meals',{});openMealHistory();if(typeof renderHomeMeals==='function')renderHomeMeals();}
@@ -4477,6 +4479,7 @@ window.famScanParse=function(texts){
 #growthManagementPane .growth-age-pill, #growthManagementPane .diary-age, #growthManagementPane #developmentAgePill { display: inline-flex; align-items: center; border-radius: 999px; margin: 8px 0px; }
 #growthManagementPane .diary-text { font-size: 14px; }
 #growthManagementPane #growthManagementPane .family-history-screen { position: fixed; inset: 0px; z-index: 100100; background: rgb(247, 241, 251); padding: 16px; overflow: auto; }
+.family-history-screen { position: fixed; inset: 0px; z-index: 100100; background: rgb(247, 241, 251); padding: 16px; overflow: auto; overscroll-behavior: contain; }
 .family-history-screen[hidden] { display: none; }
 .family-history-inner { max-width: 700px; min-height: 100%; margin: 0px auto; background: rgb(255, 250, 253); border: 1px solid rgb(238, 231, 244); border-radius: 22px; padding: 16px; box-shadow: rgba(81, 71, 101, 0.094) 0px 8px 28px; }
 .family-history-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 16px; font-size: 17px; }
