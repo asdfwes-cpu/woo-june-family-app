@@ -33,6 +33,14 @@ public class SettingsActivity extends Activity {
                     }
                 }
                 openNotificationSettings();
+            } else if ("alpha".equals(type)) {
+                // 앱 설정 › 위젯 투명도 (이 폰의 위젯에만 적용)
+                int pct = 100;
+                try { pct = Integer.parseInt(String.valueOf(u.getQueryParameter("a"))); } catch (Exception ignored) {}
+                pct = Math.max(0, Math.min(100, pct));
+                WidgetData.prefs(this).edit().putInt("alphaPct", pct).apply();
+                WidgetData.updateAll(this);
+                Toast.makeText(this, "위젯 바탕을 " + pct + "%로 바꿨어요", Toast.LENGTH_SHORT).show();
             } else if ("site".equals(type)) {
                 // 일반 Chrome 탭으로 이 앱 주소를 엶 → 주소창 왼쪽 아이콘 › 권한에서 마이크·카메라 허용
                 String url = u.getQueryParameter("u");

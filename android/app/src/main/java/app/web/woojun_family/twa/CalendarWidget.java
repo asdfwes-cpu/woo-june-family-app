@@ -67,6 +67,7 @@ public class CalendarWidget extends AppWidgetProvider {
         boolean linked = WidgetData.linked(c);
         for (int id : ids) {
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_calendar);
+            rv.setInt(R.id.wbg, "setImageAlpha", WidgetData.alpha(c));
             rv.setTextViewText(R.id.title, title);
             rv.setTextViewText(R.id.month, (mon.get(Calendar.MONTH) + 1) + "월");
             rv.setOnClickPendingIntent(R.id.prev, WidgetData.self(c, CalendarWidget.class, PREV, 11));

@@ -99,6 +99,12 @@ public final class WidgetData {
         VoiceWidget.updateAll(c, m);
     }
 
+    /** 위젯 바탕 불투명도 0~255 (앱 설정에서 0~100%로 고름, 기본 100%) */
+    static int alpha(Context c) {
+        int pct = Math.max(0, Math.min(100, prefs(c).getInt("alphaPct", 100)));
+        return Math.round(pct * 255f / 100f);
+    }
+
     static int flags(boolean mutable) {
         int f = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 31) f |= mutable ? PendingIntent.FLAG_MUTABLE : PendingIntent.FLAG_IMMUTABLE;

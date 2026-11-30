@@ -55,6 +55,7 @@ public class ClothesWidget extends AppWidgetProvider {
         }
         for (int id : ids) {
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_clothes);
+            rv.setInt(R.id.wbg, "setImageAlpha", WidgetData.alpha(c));
             rv.removeAllViews(R.id.crows);
             String hint = !linked ? "앱 설정에서 ‘홈 화면 위젯 연결’을 눌러 주세요"
                     : (kids == null || kids.length() == 0) ? "앱에서 이번 주 등원복을 적어 주세요" : null;

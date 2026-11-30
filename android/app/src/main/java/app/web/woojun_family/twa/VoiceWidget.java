@@ -18,6 +18,7 @@ public class VoiceWidget extends AppWidgetProvider {
         if (ids == null) return;
         for (int id : ids) {
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_voice);
+            rv.setInt(R.id.wbg, "setImageAlpha", WidgetData.alpha(c));
             rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, "voice=1", 31));
             m.updateAppWidget(id, rv);
         }
