@@ -114,6 +114,14 @@
         </provider>
 
         <!-- 홈 화면 위젯 3개 -->
+        <!-- 위젯을 꾹 눌러 '설정' → 바탕 진하기 -->
+        <activity android:name=".WidgetConfigActivity" android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar"
+            android:excludeFromRecents="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".CalendarWidget" android:exported="false" android:label="@string/wCalendar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
