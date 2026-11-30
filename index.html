@@ -205,6 +205,7 @@ h2, h3, h4, .panel > b:first-child, .meal-card > b:first-child, .meal-summary > 
 #calendarAllDay.active, #calendarAllDay[aria-pressed="true"] { background: rgb(246, 230, 165); color: rgb(102, 83, 43); }
 #calendarEntryForm label[for="calendarEntryType"], #calendarEntryForm .entry-heading { font-size: 16px; }
 #calendarSearchRow { margin: 5px 0px !important; }
+#monthCalendar .cal-lunar { position: absolute; top: 3px; right: 2px; font-style: normal; font-size: 8px; line-height: 1; color: rgb(179, 168, 196); letter-spacing: -0.3px; pointer-events: none; z-index: 1; }
 #monthCalendar .cal-cell { min-width: 0px; padding-left: 2px; padding-right: 2px; position: relative; row-gap: 0px; }
 #calendarEntryColor { background: var(--calendar-selected-color,#fff); }
 #calendarAddButterColor { border-radius: 50%; width: 42px; padding: 0px; color: rgb(81, 71, 101) !important; min-width: 42px !important; }
@@ -504,7 +505,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <label class="muted">날씨 지역 (최대 2곳, 예: 수원, 서울 강남구)</label><input id="profileWeatherRegion" class="field" maxlength="30" placeholder="지역 1" autocomplete="off"><div id="pfReg2Row" class="pf-reg2" hidden><input id="profileWeatherRegion2" class="field" maxlength="30" placeholder="지역 2" autocomplete="off"><button type="button" class="btn" id="pfReg2Del">삭제</button></div><div class="pf-reg-add"><button type="button" class="btn" id="pfReg2Add">지역 추가</button></div><div class="md-hint">첫 화면에는 지금 있는 곳의 날씨가 나오고, 옆으로 넘기면 설정한 지역을 볼 수 있어요.</div>
 <h3 class="fs-onoff">🌷 ON / OFF</h3>
 <div class="fs-group-title fs-hw-title"><span>홈 위젯</span><button type="button" class="btn" id="hwOpen">미리보기 · 순서</button></div><div class="fs-toggles"><label class="fs-toggle"><input type="checkbox" data-feature="weather"><span>날씨</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTasks"><span>할 일 한눈에</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeAnniv"><span>기념일·일정</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeMeals"><span>오늘 식단</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeBaby"><span>🍼육아 기록</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeLedger"><span>💰가계부</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeGrowth"><span>🌱성장발달</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTv"><span>📺TV 시청</span></label><label class="fs-toggle"><input type="checkbox" data-feature="medalarm"><span>💊복약 알람</span></label><label class="fs-toggle"><input type="checkbox" id="profileShowVoice"><span>음성명령</span></label></div>
-<div class="fs-group-title">가족관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_calendar"><span>캘린더</span></label><div class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" data-feature="m_menstrual"><span>생리주기</span></label></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_tasks"><span>할 일</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meals"><span>식단표</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_shopping"><span>장보기</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_ledger"><span>가계부</span></label></div></div>
+<div class="fs-group-title">가족관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_calendar"><span>캘린더</span></label><div class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" data-feature="m_menstrual"><span>생리주기</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_lunar"><span>음력 표시</span></label></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_tasks"><span>할 일</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meals"><span>식단표</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_shopping"><span>장보기</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_ledger"><span>가계부</span></label></div></div>
 <div class="fs-group-title">자녀관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_growth"><span>성장발달</span></label><div class="fs-kidsub" data-kidfeat="growth"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowIngredients"><span>식재료</span></label><div class="fs-kidsub" data-kidfeat="ingredients"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meds"><span>투약</span></label><div class="fs-kidsub" data-kidfeat="meds"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_timeline"><span>육아 기록</span></label><div class="fs-kidsub" data-kidfeat="timeline"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowClothes"><span>등원복</span></label><div id="profileClothesKids" class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" id="profileClothesFirst"><span data-kid-label="first">첫째</span></label><label class="fs-toggle"><input type="checkbox" id="profileClothesSecond"><span data-kid-label="second">둘째</span></label><label class="fs-toggle" id="profileClothesThirdWrap" hidden><input type="checkbox" id="profileClothesThird"><span data-kid-label="third">셋째</span></label><label class="fs-toggle" id="profileClothesFourthWrap" hidden><input type="checkbox" id="profileClothesFourth"><span data-kid-label="fourth">넷째</span></label></div></div></div>
  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button id="profileSave" class="btn yellowbtn" type="button">저장</button></div>
  <hr style="border:0;border-top:1px solid #eee7f4;margin:18px 0">
@@ -1560,6 +1561,11 @@ function adjustCalendarTime(delta){
  input.value=parts.length>1?formatted+'~'+parts.slice(1).join('~').trim():formatted;input.focus();
 }
 let selectedCalendarDate=dayKey(),shownPageMonth=new Date();
+/* 음력: 브라우저에 들어 있는 한국 음력(단기) 달력으로 계산. 설정 › 캘린더 › 음력 표시로 끄고 켬 */
+const lunarOn=()=>!((typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{}).m_lunar;
+const lunarOf=(()=>{let f=null,c={};return ds=>{if(c[ds]!==undefined)return c[ds];try{f=f||new Intl.DateTimeFormat('ko-KR-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
+ const p=f.formatToParts(new Date(ds+'T12:00:00+09:00'));const m=(p.find(x=>x.type==='month')||{}).value,d=(p.find(x=>x.type==='day')||{}).value;c[ds]=m&&d?`${m}.${d}`:''}catch(e){c[ds]=''}return c[ds]}})();
+window.famLunarOf=lunarOf;window.famLunarOn=lunarOn;
 function renderMonthPage(){
  let y=shownPageMonth.getFullYear(),m=shownPageMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),offset=first.getDay(),search=($('calendarSearchInput')?.value||'').trim().toLowerCase();
  $('monthLabel').textContent=`${y}년 ${m+1}월`;
@@ -1627,7 +1633,7 @@ function renderMonthPage(){
    let labels=barHtml+shownOthers.map(renderEntry).join('')+shownLegacy.map(x=>`<small class="cal-entry-label calendar-legacy-entry">${x.emoji?escapeHtml(x.emoji)+' ':''}${escapeHtml(x.text)}</small>`).join('');
    const stkE=dayEntries.find(x=>x.sticker),stk=(stkE&&hidden===0&&rows+shownOthers.length+shownLegacy.length<=1)?`<img class="cal-stk" src="${stkE.sticker}" alt="">`:'';
    let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
-   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
+   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarOf(ds)?`<i class="cal-lunar">${lunarOf(ds)}</i>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
   }
  $('monthCalendar').innerHTML=out;
  requestAnimationFrame(famFitBars);
@@ -2057,7 +2063,7 @@ function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
  const prof=(()=>{try{return JSON.parse(localStorage.getItem('family_profileSettings')||'{}')||{}}catch(e){return {}}})();
  const special=(()=>{try{return JSON.parse(localStorage.getItem('family_special')||'[]')||[]}catch(e){return []}})();
- const cal={},clothes={},WD=['일','월','화','수','목','금','토'];
+ const cal={},clothes={},cw={},lun={},WD=['일','월','화','수','목','금','토'];
  for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1)){const ds=wDK(d);
   try{
    const es=(typeof calendarEntriesForDate==='function'?calendarEntriesForDate(ds):[]).filter(x=>x&&x.visibility!=='private')
@@ -2065,23 +2071,27 @@ function widgetBuild(){
    const list=es.map(x=>[String((x.type==='anniversary'?String(x.text||'').replace(/^🎂\s*/,''):x.text)||'').trim().slice(0,16),/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8'])
     .concat(special.filter(x=>x&&x.date===ds).map(x=>[String(x.text||'').trim().slice(0,16),'#E8B4C8'])).filter(x=>x[0]);
    if(list.length)cal[ds]=list.slice(0,6);
+   if(window.famLunarOn&&famLunarOn()){const l=famLunarOf(ds);if(l)lun[ds]=l}
   }catch(e){}
  }
  try{if(prof.showClothes!==false&&typeof clothKids==='function'&&typeof clothesForWeek==='function'&&typeof weekKey==='function'){
   for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),ds=wDK(d),wk=weekKey(d),wd=WD[d.getDay()];
-   const row=clothKids().map(k=>[String(k.name||''),String(clothesForWeek(wk,k.id)[wd]||'').trim()]).filter(r=>r[1]);if(row.length)clothes[ds]=row}}}catch(e){}
+   const row=clothKids().map(k=>[String(k.name||''),String(clothesForWeek(wk,k.id)[wd]||'').trim()]).filter(r=>r[1]);if(row.length)clothes[ds]=row}
+  /* 앱 홈의 '이번 주 등원복'과 같은 모양: 주(일요일 시작)마다 아이별 월~금 */
+  for(const off of [0,7]){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),wk=weekKey(d);
+   cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id);return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12))]})}}}catch(e){}
  const fam=String(prof.familyName||'').trim()||'우리';
- return JSON.stringify({v:1,at:Date.now(),title:`${fam}캘린더`,cal,clothes});
+ return JSON.stringify({v:1,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun});
 }
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
- try{await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data:widgetBuild(),at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId);return true}catch(e){console.error(e);return false}}
+ try{await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data:widgetBuild(),at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|3');return true}catch(e){console.error(e);return false}}
 /* 가족 중 누가 위젯을 연결했으면(위젯 문서가 있으면) 이 기기도 하루 한 번·데이터 바뀔 때 요약을 새로 적음 */
 async function widgetCheck(){
  if(!user||!familyId)return;
  try{if(!localStorage.getItem('famWidgetKey')||localStorage.getItem('famWidgetFam')!==familyId){const s=await getDoc(doc(db,'families',familyId,'shared','widget'));
    if(s.exists()&&s.data().key){localStorage.setItem('famWidgetKey',s.data().key);localStorage.setItem('famWidgetFam',familyId)}else return}
-  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId)await widgetPush()}catch(e){console.error(e)}}
+  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|3')await widgetPush()}catch(e){console.error(e)}}
 let wT=null;window.addEventListener('family-data-changed',e=>{if(e.detail&&WKEYS.has(e.detail.key)&&localStorage.getItem('famWidgetKey')){clearTimeout(wT);wT=setTimeout(widgetPush,5000)}});
 async function widgetLink(){
  if(!user||!familyId){alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
@@ -2095,11 +2105,12 @@ async function widgetLink(){
  setTimeout(()=>notice('홈 화면을 길게 눌러 위젯 → 우리가족AI비서에서 위젯을 추가해 보세요.'),900)}
 $('syncWidgetBtn').onclick=widgetLink;
 /* 위젯에서 열기: ?date=날짜 → 그 날짜 캘린더 / ?voice=1 → 바로 음성 듣기 */
-(()=>{const u=new URL(location.href),d=u.searchParams.get('date'),v=u.searchParams.get('voice'),w=u.searchParams.get('widget');if(!d&&!v&&!w)return;
- try{['date','voice','widget'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+(()=>{const u=new URL(location.href),a=u.searchParams.get('add'),d=u.searchParams.get('date')||a,v=u.searchParams.get('voice'),w=u.searchParams.get('widget');if(!d&&!v&&!w)return;
+ try{['date','add','voice','widget'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
  setTimeout(()=>{
   if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){try{selectedCalendarDate=d}catch(e){}try{shownPageMonth=new Date(d+'T12:00:00')}catch(e){}
-   try{renderMonthPage()}catch(e){}try{showDateDetailsPage(d,true)}catch(e){}const c=$('monthCalendar');if(c)c.scrollIntoView({block:'start'})}
+   try{renderMonthPage()}catch(e){}try{showDateDetailsPage(d,true)}catch(e){}const c=$('monthCalendar');if(c)c.scrollIntoView({block:'start'});
+   if(a){setTimeout(()=>{try{selectedCalendarDate=d;const b=$('calendarAddFromDetail');if(b)b.click()}catch(e){}},300)}}
   if(v==='1'){const b=$('familyVoiceInputBtn');if(b){b.scrollIntoView({block:'center'});try{b.click()}catch(e){}}}
   if(w==='nolink')alert('홈 화면 위젯은 새 버전 앱(APK)에서만 연결할 수 있어요. 새 APK를 설치한 뒤 앱 안에서 다시 눌러 주세요.');
  },1200)})();
