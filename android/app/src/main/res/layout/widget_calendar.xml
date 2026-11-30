@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 바탕(wbg)은 따로 두어 투명도를 조절함 (앱 설정 › 위젯 투명도) -->
+<!-- 캘린더 위젯: 위쪽(우리 테마) / 요일 / 주(週) 줄 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/wbg" android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="fitXY" android:src="@drawable/widget_bg" />
-    <LinearLayout
-        android:id="@+id/root"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" 
-        android:padding="10dp">
-
+    <LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:paddingTop="10dp" android:paddingBottom="6dp">
+        <!-- 위쪽: 우리 테마 그대로 (아이콘·제목·연보라 둥근 버튼) -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="36dp"
-            android:orientation="horizontal" android:gravity="center_vertical">
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="2dp" android:paddingEnd="2dp">
             <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_cal" />
             <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="6dp" android:maxLines="1"
@@ -29,20 +27,18 @@
                 android:layout_marginStart="6dp" android:padding="6dp" android:background="@drawable/pill_lav"
                 android:src="@drawable/ic_plus" android:contentDescription="일정 추가" />
         </LinearLayout>
-
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:paddingTop="4dp" android:paddingBottom="2dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="일" android:textColor="@color/sun" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="월" android:textColor="@color/ink" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="화" android:textColor="@color/ink" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="수" android:textColor="@color/ink" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="목" android:textColor="@color/ink" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="금" android:textColor="@color/ink" android:textSize="11sp" />
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="토" android:textColor="@color/sat" android:textSize="11sp" />
+            android:orientation="horizontal" android:paddingTop="6dp" android:paddingBottom="5dp"
+            android:background="@drawable/week_line">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="일" android:textColor="@color/sun" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="월" android:textColor="@color/ink" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="화" android:textColor="@color/ink" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="수" android:textColor="@color/ink" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="목" android:textColor="@color/ink" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="금" android:textColor="@color/ink" android:textSize="12dp" android:textStyle="bold" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="토" android:textColor="#4A7FC9" android:textSize="12dp" android:textStyle="bold" />
         </LinearLayout>
-
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-            <!-- 주(週) 줄은 코드에서 채움: 줄마다 높이를 똑같이 나눠 위젯 높이를 꽉 채움 -->
             <LinearLayout android:id="@+id/weeks" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:orientation="vertical" />
             <TextView android:id="@+id/hint" android:layout_width="match_parent" android:layout_height="match_parent"

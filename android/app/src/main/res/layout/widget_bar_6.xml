@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 여러 날 일정 막대 (6일 너비) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bar" android:layout_width="0dp" android:layout_height="15dp" android:layout_weight="6"
+    android:layout_marginStart="1dp" android:layout_marginEnd="1dp"
+    android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="none"
+    android:paddingStart="3dp" android:paddingEnd="3dp" android:textColor="@color/ink" android:textSize="10.5dp" />

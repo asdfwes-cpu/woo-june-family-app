@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/row"
+<!-- 한 주: 아래에 날짜 7칸, 위에 여러 날 일정 막대(lanes)를 겹쳐 그림 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-    android:orientation="horizontal" android:paddingBottom="2dp" />
+    android:background="@drawable/week_line">
+    <LinearLayout android:id="@+id/row" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="horizontal" />
+    <LinearLayout android:id="@+id/lanes" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingTop="24dp" />
+</FrameLayout>
