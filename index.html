@@ -750,7 +750,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   {k:'baby',n:'육아 기록',ic:'🍼',el:['homeBabyPanel'],ck:'[data-feature="homeBaby"]',p:2},
   {k:'ledger',n:'오늘 가계부',ic:'💰',el:['homeLedgerPanel'],ck:'[data-feature="homeLedger"]',p:2},
   {k:'growth',n:'성장발달',ic:'🌱',el:['homeGrowthPanel'],ck:'[data-feature="homeGrowth"]',p:2},
-  {k:'tv',n:'TV 시청',ic:'📺',el:['homeTvPanel'],ck:'[data-feature="homeTv"]',p:2},
+  {k:'tv',n:'TV 시청',ic:'📺',el:['homeTvPanel'],ck:'[data-feature="homeBaby"]',p:2},
   {k:'clothes',n:'이번 주 등원복',ic:'👕',el:['homeClothesPanel'],ck:'#profileShowClothes',p:2},
   {k:'tasks',n:'할 일 한눈에',ic:'💗',el:['homeTasksPanel'],ck:'[data-feature="homeTasks"]',p:2},
   {k:'anniv',n:'기념일·일정',ic:'🗓️',el:['homeAnnivPanel'],ck:'[data-feature="homeAnniv"]',p:2},
@@ -872,7 +872,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   const t=document.querySelector('[data-feature="homeBaby"]');if(!t)return;const host=t.closest('.fs-toggles');if(!host)return;
   let b=$('hbSetBlock');if(!b){b=document.createElement('div');b.id='hbSetBlock';b.className='hb-setblock';host.insertAdjacentElement('afterend',b);
    b.addEventListener('change',e=>{const i=e.target.closest('[data-bk]');if(!i)return;const n=bwCfg();(n[i.dataset.bk]=n[i.dataset.bk]||{})[i.dataset.bi]=i.checked;put('babyWidget',n);renderBaby()})}
-  const ks=babyKids(),c=bwCfg(),IT=[['feed','🍼 수유','milk'],['food','🥣 이유식','food'],['sleep','☀️ 수면','sleep'],['today','📋 오늘 기록','']];
+  const ks=babyKids(),c=bwCfg(),IT=[['feed','🍼 수유','milk'],['food','🥣 이유식','food'],['sleep','☀️ 수면','sleep'],['today','📋 오늘 기록',''],['tv','📺 TV 시청','tv']];
   const tOff=J('tlTypeOff',{}),offOf=k=>Array.isArray(tOff)?tOff:((tOff&&tOff[k])||[]);
   const html=`<div class="hb-set-t">🍼 육아 기록 위젯에 보일 내용</div>${ks.map(kd=>{const o=offOf(kd.k);return `<div class="hb-set-kid"><b class="hb-name">${E(kd.n)}</b><div class="fs-kidsub">${IT.map(([key,n,t])=>{const dis=t&&o.includes(t);return `<label class="fs-toggle${dis?' hb-dis':''}"${dis?' title="육아 기록 설정에서 꺼져 있어요"':''}><input type="checkbox" data-bk="${kd.k}" data-bi="${key}"${dis?' disabled':''}${!dis&&(c[kd.k]||{})[key]!==false?' checked':''}><span>${n}</span></label>`}).join('')}</div></div>`}).join('')}<div class="hb-set-note">육아 기록 › 설정에서 꺼 둔 기록 종류는 흐리게 보이고 위젯에도 안 나와요.</div>`;
   if(b.__h!==html){b.innerHTML=html;b.__h=html}
@@ -5721,13 +5721,21 @@ const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv'
 .fq-hold { margin-top: 10px; }
 .fq-holdbox { margin-top: 6px; }
 /* 설정 안의 육아 기록 위젯 항목 (하위 설정: 작게 · 들여쓰기) */
-.hb-setblock { margin: 6px 0 0 18px; padding: 8px 10px 9px; border-radius: 14px; background: #faf7fd; border-left: 3px solid #e7dcf6; }
+.hb-setblock { margin: 6px 0 0 18px; padding: 8px 10px 9px; border-radius: 14px; background: #faf7fd; border-left: 3px solid #e7dcf6; border-right: 3px solid #e7dcf6; }
 .hb-setblock .hb-set-t { font-size: 12px; font-weight: 700; color: #7a6c8c; }
 .hb-setblock .hb-set-kid { margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
 .hb-setblock .hb-name { display: inline-block; font-size: 11px; color: #8c76b5; background: linear-gradient(135deg, #f4edfc, #e0d2f5); border-radius: 99px; padding: 1px 8px; margin: 0; }
 .hb-setblock .fs-kidsub { margin: 0; }
 .hb-setblock .hb-dis { opacity: .45; }
 .hb-setblock .hb-set-note { margin-top: 6px; font-family: Dotum, 돋움, "Apple SD Gothic Neo", sans-serif; font-size: 11px; line-height: 1.5; color: #a59fb0; }
+label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; }
+/* 위젯 설정: 제목 · 아이 이름 · 칩 글씨 모두 같은 작은 크기 */
+.hb-setblock .hb-set-t, .hb-setblock .hb-name, .hb-setblock .fs-kidsub .fs-toggle, .hb-setblock .fs-kidsub .fs-toggle span { font-size: 11px !important; line-height: 1.3; }
+.hb-setblock .fs-kidsub { gap: 4px; }
+.hb-setblock .fs-kidsub .fs-toggle { padding: 2px 7px; gap: 3px !important; border-radius: 10px; }
+.hb-setblock .fs-kidsub .fs-toggle input { width: 13px; height: 13px; }
+.hb-setblock .fs-kidsub .fs-toggle .hico { width: 13px; height: 13px; }
+.hb-setblock .hb-set-note { font-size: 10px; }
 /* 성장 그래프 글꼴·여백 */
 #growthChartPane #growthMonthSum, #growthChartPane #growthMonthSum *, #growthChartPane #growthAgeInfo { font-family: "Gowun Dodum", "Nanum Gothic", sans-serif; font-size: 12.5px; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
 #growthChartPane #growthMonthSum { margin: 2px 0 0; }
@@ -6036,8 +6044,8 @@ const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv'
  }
  let wKey='';
  function widget(){
-  const d=panel();if(!d)return;const h=prof().hidden||{},off=h.homeTv||h.t_timeline;d.style.display=off?'none':'';if(off)return;
-  const ks=tvKids(),rr=runs(),key=ks.map(x=>x.k+':'+!!rr[x.k]+':'+limitOf(x.k)).join('|');const b=d.querySelector('.tw-body');
+  const d=panel();if(!d)return;const h=prof().hidden||{},bw=J('babyWidget',{})||{},ks=tvKids().filter(x=>(bw[x.k]||{}).tv!==false),off=h.homeBaby||h.t_timeline||!ks.length;d.style.display=off?'none':'';if(off)return;
+  const rr=runs(),key=ks.map(x=>x.k+':'+!!rr[x.k]+':'+limitOf(x.k)).join('|');const b=d.querySelector('.tw-body');
   if(key!==wKey||!b.children.length){wKey=key;b.innerHTML=ks.length?ks.map(x=>`<div class="tw-kid" data-tk="${x.k}"><div class="tw-top"><b class="hb-name">${E(x.n)}</b><span class="tw-sum">최대 <b class="tw-max">${E(durTx(limitOf(x.k)))}</b> · 오늘 <b data-ww></b></span></div>${rr[x.k]?`<div class="tw-run"><span class="big" data-wcd></span><small data-wsub></small><button type="button" class="btn tw-stop" data-wstop>그만</button></div>`:`<div class="tw-row"><button type="button" class="cp-chip" data-wm="30">30분</button><button type="button" class="cp-chip" data-wm="60">1시간</button><button type="button" class="btn tw-go" data-wgo>▶ 시작</button></div>`}</div>`).join(''):'<div class="muted">육아 기록에서 TV 시청을 켜면 여기에 보여요.</div>'}
   b.querySelectorAll('[data-tk]').forEach(el=>{const k=el.dataset.tk,lim=limitOf(k),w=watched(k),r=rr[k];el.querySelector('[data-ww]').textContent=durTx(w);el.classList.toggle('tw-full',w>=lim);
    if(r){const now=Date.now(),toLim=(lim-w)*60,toT=r.target?(r.target-now)/1000:Infinity;el.querySelector('[data-wcd]').textContent=clockTx(Math.min(toLim,toT));el.querySelector('[data-wsub]').textContent=r.target&&toT<=toLim?'타이머':'남은 시간'}});
