@@ -523,7 +523,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
   <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
   <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button>
-  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button>
+  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button><div class="wa-row"><span>위젯 바탕</span><input type="range" id="widgetAlpha" min="0" max="100" step="10" value="100" aria-label="위젯 바탕 진하기"><b id="widgetAlphaTx">100%</b></div><div class="md-hint wa-hint">이 폰 위젯에만 적용돼요. 0%면 바탕이 투명해져요.</div>
   <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
  </div>
  <div id="syncNotice" style="font-size:11px;color:#8d849d;margin-top:9px;line-height:1.45">로그인 후 가족 공간을 만들거나 초대 코드로 참여할 수 있어요.</div>
@@ -1564,8 +1564,10 @@ let selectedCalendarDate=dayKey(),shownPageMonth=new Date();
 /* 음력: 브라우저에 들어 있는 한국 음력(단기) 달력으로 계산. 설정 › 캘린더 › 음력 표시로 끄고 켬 */
 const lunarOn=()=>!((typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{}).m_lunar;
 const lunarOf=(()=>{let f=null,c={};return ds=>{if(c[ds]!==undefined)return c[ds];try{f=f||new Intl.DateTimeFormat('ko-KR-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
- const p=f.formatToParts(new Date(ds+'T12:00:00+09:00'));const m=(p.find(x=>x.type==='month')||{}).value,d=(p.find(x=>x.type==='day')||{}).value;c[ds]=m&&d?`${m}.${d}`:''}catch(e){c[ds]=''}return c[ds]}})();
-window.famLunarOf=lunarOf;window.famLunarOn=lunarOn;
+ const p=f.formatToParts(new Date(ds+'T12:00:00+09:00'));const m=(p.find(x=>x.type==='month')||{}).value,d=(p.find(x=>x.type==='day')||{}).value;c[ds]=m&&d?`${String(m).replace(/^(윤?)0+/,'$1')}.${parseInt(d,10)}`:''}catch(e){c[ds]=''}return c[ds]}})();
+/* 음력은 2주에 한 번, 월요일 칸에만 (2026-11-30 월요일이 표시되는 주) */
+const lunarDay=ds=>{const [y,m,d]=ds.split('-').map(Number),t=Date.UTC(y,m-1,d)/86400000;return new Date(t*86400000).getUTCDay()===1&&Math.floor((t+3)/7)%2===0};
+window.famLunarOf=lunarOf;window.famLunarOn=lunarOn;window.famLunarDay=lunarDay;
 function renderMonthPage(){
  let y=shownPageMonth.getFullYear(),m=shownPageMonth.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),offset=first.getDay(),search=($('calendarSearchInput')?.value||'').trim().toLowerCase();
  $('monthLabel').textContent=`${y}년 ${m+1}월`;
@@ -1633,7 +1635,7 @@ function renderMonthPage(){
    let labels=barHtml+shownOthers.map(renderEntry).join('')+shownLegacy.map(x=>`<small class="cal-entry-label calendar-legacy-entry">${x.emoji?escapeHtml(x.emoji)+' ':''}${escapeHtml(x.text)}</small>`).join('');
    const stkE=dayEntries.find(x=>x.sticker),stk=(stkE&&hidden===0&&rows+shownOthers.length+shownLegacy.length<=1)?`<img class="cal-stk" src="${stkE.sticker}" alt="">`:'';
    let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
-   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarOf(ds)?`<i class="cal-lunar">${lunarOf(ds)}</i>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
+   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar">${lunarOf(ds)}</i>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
   }
  $('monthCalendar').innerHTML=out;
  requestAnimationFrame(famFitBars);
@@ -2071,7 +2073,7 @@ function widgetBuild(){
    const list=es.map(x=>[String((x.type==='anniversary'?String(x.text||'').replace(/^🎂\s*/,''):x.text)||'').trim().slice(0,16),/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8'])
     .concat(special.filter(x=>x&&x.date===ds).map(x=>[String(x.text||'').trim().slice(0,16),'#E8B4C8'])).filter(x=>x[0]);
    if(list.length)cal[ds]=list.slice(0,6);
-   if(window.famLunarOn&&famLunarOn()){const l=famLunarOf(ds);if(l)lun[ds]=l}
+   if(window.famLunarOn&&famLunarOn()&&famLunarDay(ds)){const l=famLunarOf(ds);if(l)lun[ds]=l}
   }catch(e){}
  }
  try{if(prof.showClothes!==false&&typeof clothKids==='function'&&typeof clothesForWeek==='function'&&typeof weekKey==='function'){
@@ -2085,13 +2087,13 @@ function widgetBuild(){
 }
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
- try{await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data:widgetBuild(),at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|3');return true}catch(e){console.error(e);return false}}
+ try{await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data:widgetBuild(),at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|5');return true}catch(e){console.error(e);return false}}
 /* 가족 중 누가 위젯을 연결했으면(위젯 문서가 있으면) 이 기기도 하루 한 번·데이터 바뀔 때 요약을 새로 적음 */
 async function widgetCheck(){
  if(!user||!familyId)return;
  try{if(!localStorage.getItem('famWidgetKey')||localStorage.getItem('famWidgetFam')!==familyId){const s=await getDoc(doc(db,'families',familyId,'shared','widget'));
    if(s.exists()&&s.data().key){localStorage.setItem('famWidgetKey',s.data().key);localStorage.setItem('famWidgetFam',familyId)}else return}
-  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|3')await widgetPush()}catch(e){console.error(e)}}
+  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|5')await widgetPush()}catch(e){console.error(e)}}
 let wT=null;window.addEventListener('family-data-changed',e=>{if(e.detail&&WKEYS.has(e.detail.key)&&localStorage.getItem('famWidgetKey')){clearTimeout(wT);wT=setTimeout(widgetPush,5000)}});
 async function widgetLink(){
  if(!user||!familyId){alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
@@ -2104,6 +2106,10 @@ async function widgetLink(){
  location.href=`intent://link?${q}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;S.browser_fallback_url=${encodeURIComponent(location.origin+'/?widget=nolink')};end`;
  setTimeout(()=>notice('홈 화면을 길게 눌러 위젯 → 우리가족AI비서에서 위젯을 추가해 보세요.'),900)}
 $('syncWidgetBtn').onclick=widgetLink;
+(()=>{const r=$('widgetAlpha'),t=$('widgetAlphaTx');if(!r)return;const v=Number(localStorage.getItem('famWidgetAlpha')||100);r.value=v;t.textContent=v+'%';
+ r.oninput=()=>{t.textContent=r.value+'%'};
+ r.onchange=()=>{localStorage.setItem('famWidgetAlpha',r.value);
+  location.href=`intent://settings?type=alpha&a=${r.value}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;S.browser_fallback_url=${encodeURIComponent(location.origin+'/?widget=nolink')};end`}})();
 /* 위젯에서 열기: ?date=날짜 → 그 날짜 캘린더 / ?voice=1 → 바로 음성 듣기 */
 (()=>{const u=new URL(location.href),a=u.searchParams.get('add'),d=u.searchParams.get('date')||a,v=u.searchParams.get('voice'),w=u.searchParams.get('widget');if(!d&&!v&&!w)return;
  try{['date','add','voice','widget'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
@@ -5113,6 +5119,10 @@ window.famScanParse=function(texts){
 .perm-note b { font-weight: 700; color: rgb(93, 74, 120); }
 .perm-card .fvc-act { margin-top: 8px; }
 .perm-help[hidden] { display: none; }
+.wa-row { display: flex; align-items: center; gap: 10px; margin-top: 9px; font-size: 13px; color: rgb(93, 74, 120); }
+.wa-row input[type="range"] { flex: 1 1 auto; accent-color: rgb(169, 139, 240); }
+.wa-row b { min-width: 38px; text-align: right; font-weight: 700; }
+.wa-hint { margin-top: 2px; font-size: 11.5px; }
 .perm-help { margin-top: 9px; padding: 10px 12px; border-radius: 13px; background: linear-gradient(135deg, #fbe9f2, #f5dbe8); display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgb(150, 70, 110); line-height: 1.45; }
 .perm-help small { color: rgb(160, 110, 140); font-size: 11px; }
 .perm-help span { flex: 1 1 auto; min-width: 0; }
