@@ -2004,7 +2004,7 @@ async function peopleLoad(){
   const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const rows=Object.entries(d).filter(([k,v])=>v&&Date.now()-(v.at||0)<60*864e5).sort((a,b)=>(a[0]===DEV?-1:b[0]===DEV?1:(b[1].at||0)-(a[1].at||0)));
   const perUid={};rows.forEach(([k,v])=>{perUid[v.uid]=(perUid[v.uid]||0)+1});
-  box.innerHTML=`<div class="fp-h">함께 쓰는 가족 · ${new Set(rows.map(r=>r[1].uid)).size}명</div>`+(rows.length?rows.map(([k,v])=>`<div class="fp-row"><span class="fp-role${v.role?'':' none'}">${esc2(v.role||'역할 없음')}</span><div class="fp-who"><b>${esc2(v.name||(v.email||'').split('@')[0]||'가족')}${k===DEV?'<em class="fp-me">이 기기</em>':''}</b><small>${esc2(v.email||'')}${perUid[v.uid]>1||v.dev?` · ${esc2(v.dev||'')}`:''}</small></div><div class="fp-st">${v.push?`<span class="hico fp-bell" title="앱 꺼져도 알람 받는 중" aria-label="알람 받는 중"><svg viewBox="0 0 48 48">${PIC.push}</svg></span>`:''}<small>${ago(v.at||0)}</small></div></div>`).join(''):'<div class="md-hint">아직 기록이 없어요.</div>')
+  box.innerHTML=`<div class="fp-h">함께 쓰는 가족 · ${rows.length}명</div>`+(rows.length?`<div class="fp-grid">${rows.map(([k,v])=>`<div class="fp-cell${k===DEV?' me':''}"><div class="fp-top"><span class="fp-role${v.role?'':' none'}">${esc2(v.role||'역할 없음')}</span>${v.push?`<span class="hico fp-bell" title="앱 꺼져도 알람 받는 중" aria-label="알람 받는 중"><svg viewBox="0 0 48 48">${PIC.push}</svg></span>`:''}</div><small>${k===DEV?'이 기기 · ':''}${ago(v.at||0)}</small></div>`).join('')}</div>`:'<div class="md-hint">아직 기록이 없어요.</div>')
    +`<div class="md-hint fp-hint">역할은 위 ‘이 기기를 쓰는 사람’에서 바꿀 수 있어요.</div>`;
   box.hidden=false}catch(e){console.error(e);box.hidden=true}}
 window.famRoleChanged=()=>{peopleSave(true).then(peopleLoad)};
@@ -4968,19 +4968,16 @@ window.famScanParse=function(texts){
 #syncGoogleLogin, #syncCreateFamily, #syncJoinFamily, #syncShareInvite, #syncQrInvite, #syncLogout, #syncPermBtn { color: rgb(93, 74, 120); }
 /* 함께 쓰는 가족 */
 .fp-box { margin-top: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--bd-fix); background: var(--grad-sombora); }
-.fp-h { font-size: 13px; font-weight: 700; color: rgb(93, 74, 120); margin-bottom: 6px; }
-.fp-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed rgb(238, 228, 244); }
-.fp-row:first-of-type { border-top: 0; }
-.fp-role { flex: 0 0 auto; min-width: 56px; text-align: center; padding: 5px 10px; border-radius: 11px; font-size: 12px; color: rgb(93, 74, 120); background: linear-gradient(135deg, #ece2f9, #e0d2f5); }
+.fp-h { font-size: 13px; font-weight: 700; color: rgb(93, 74, 120); margin-bottom: 8px; }
+.fp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fp-cell { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px; border-radius: 13px; background: rgba(255, 255, 255, .7); }
+.fp-cell.me { background: linear-gradient(135deg, #fffafd, #fbeff6); }
+.fp-top { display: flex; align-items: center; gap: 6px; }
+.fp-role { padding: 4px 10px; border-radius: 10px; font-size: 12.5px; color: rgb(93, 74, 120); background: linear-gradient(135deg, #ece2f9, #e0d2f5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .fp-role.none { background: linear-gradient(135deg, #f9f5fe, #ece2f9); color: rgb(150, 140, 165); }
-.fp-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.fp-who b { font-size: 13px; color: rgb(93, 74, 120); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fp-who small { font-size: 11px; color: rgb(150, 140, 165); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fp-me { font-style: normal; font-size: 10.5px; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: linear-gradient(135deg, #fbe9f2, #efc9dd); color: rgb(150, 70, 110); vertical-align: 1px; }
-.fp-st { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
-.fp-st small { font-size: 11px; color: rgb(150, 140, 165); }
-.fp-st .hico.fp-bell { width: 15px; height: 15px; margin: 0; }
-.fp-hint { margin-top: 6px; }
+.fp-top .hico.fp-bell { width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+.fp-cell small { font-size: 11px; color: rgb(150, 140, 165); }
+.fp-hint { margin-top: 8px; }
 .fi-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #f9f5fe, #ece2f9); }
 .fi-code span { font-size: 13px; color: rgb(125, 111, 147); }
 .fi-code b { font-size: 22px; letter-spacing: 3px; font-weight: 800; color: rgb(122, 95, 176); }
