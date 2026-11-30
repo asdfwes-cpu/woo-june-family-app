@@ -1886,23 +1886,28 @@ const VAPID='BAwFV6qX_Lun5A1esbu1AQ98JtV2hkp6Ru8CmLfvHp9LPsKXi354WeyJid23V7J5_CC
 const FB_MSG='https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js';
 const PO=k=>localStorage.getItem('famPermOff_'+k)==='1',setPO=(k,v)=>{if(v)localStorage.setItem('famPermOff_'+k,'1');else localStorage.removeItem('famPermOff_'+k)};
 let pushLocal={};
+const LIM=(pr,ms,step)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error(step+' 단계에서 응답이 없어요')),ms))]);
+async function swReady(){
+ try{return await LIM(navigator.serviceWorker.ready,6000,'서비스워커')}
+ catch(e){await navigator.serviceWorker.register('/sw.js');return await LIM(navigator.serviceWorker.ready,10000,'서비스워커')}}
 async function pushReg(ask){
+ let step='시작';
  try{
   if(ask)setPO('push',false);
   if(!user||!familyId){if(ask)alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return false}
   if(PO('push')||!('Notification' in window)||!('serviceWorker' in navigator))return false;
-  if(Notification.permission==='default'&&ask)await Notification.requestPermission();
+  step='알림 권한';if(Notification.permission==='default'&&ask)await LIM(Notification.requestPermission(),60000,step);
   if(Notification.permission!=='granted')return false;
-  const m=await import(FB_MSG);if(!(await m.isSupported()))return false;
-  const reg=await navigator.serviceWorker.ready;
-  const token=await m.getToken(m.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});
-  if(!token)throw new Error('토큰을 받지 못했어요');
+  step='푸시 기능 불러오기';const m=await LIM(import(FB_MSG),15000,step);if(!(await m.isSupported())){if(ask)alert('이 브라우저는 푸시 알림을 지원하지 않아요. 기본 브라우저를 Chrome으로 바꿔 보세요.');return false}
+  step='서비스워커';const reg=await swReady();
+  step='푸시 주소 받기';const token=await LIM(m.getToken(m.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg}),20000,step);
+  if(!token)throw new Error('푸시 주소를 받지 못했어요');
   const sig=token+'|'+familyId;
   if(ask||localStorage.getItem('famPushTok')!==sig){
-   await setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{t:token,uid:user.uid,role:localStorage.getItem('famMyRole')||'',at:Date.now()}}},{merge:true});
+   step='서버 저장';await LIM(setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{t:token,uid:user.uid,role:localStorage.getItem('famMyRole')||'',at:Date.now()}}},{merge:true}),15000,step);
    localStorage.setItem('famPushTok',sig)}
   pushLocalFlush();return true;
- }catch(e){console.error(e);if(ask)alert('알림 연결 실패: '+(e.code||e.message));return false}
+ }catch(e){console.error(e);if(ask)alert(`알림 연결 실패 (${step})\n${e.code||e.message||e}`);return false}
  finally{permSummary()}}
 async function pushOff(){
  setPO('push',true);
