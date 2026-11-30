@@ -33,6 +33,17 @@ public class SettingsActivity extends Activity {
                     }
                 }
                 openNotificationSettings();
+            } else if ("site".equals(type)) {
+                // 일반 Chrome 탭으로 이 앱 주소를 엶 → 주소창 왼쪽 아이콘 › 권한에서 마이크·카메라 허용
+                String url = u.getQueryParameter("u");
+                if (url == null || !url.startsWith("https://")) url = "https://woojun-family.web.app/?perm=check";
+                String pkg = null;
+                try { pkg = TwaProviderPicker.pickProvider(getPackageManager()).provider; } catch (Exception ignored) {}
+                Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                v.setPackage(pkg == null ? "com.android.chrome" : pkg);
+                v.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(v); }
+                catch (Exception e) { v.setPackage(null); startActivity(v); }
             } else if ("browser".equals(type)) {
                 String pkg = null;
                 try { pkg = TwaProviderPicker.pickProvider(getPackageManager()).provider; } catch (Exception ignored) {}
