@@ -517,7 +517,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <div class="sync-row"><button id="syncCreateFamily" class="btn yellowbtn">초대 코드 생성</button><input id="syncInviteInput" class="field" placeholder="코드 8자리" maxlength="8"><button id="syncJoinFamily" class="btn">참여</button></div>
   <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
   <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
-  <button id="syncPushBtn" class="btn" style="width:100%;margin-top:9px;font-family:inherit">앱 꺼져도 알람 받기</button>
+  <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button>
   <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
  </div>
  <div id="syncNotice" style="font-size:11px;color:#8d849d;margin-top:9px;line-height:1.45">로그인 후 가족 공간을 만들거나 초대 코드로 참여할 수 있어요.</div>
@@ -1843,7 +1843,7 @@ $('profileSave').onclick=()=>{
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyAvaLs4HSPHsGC0l0kznUvtrDPv1R-OAKI",
@@ -1879,18 +1879,21 @@ $('syncShareInvite').onclick=async()=>{const code=localStorage.getItem('family_i
 $('syncQrInvite').onclick=()=>{const code=localStorage.getItem('family_inviteCode')||'';const apk='https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/woojun.apk';const img='https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data='+encodeURIComponent(apk);const w=document.createElement('div');w.className='fvc-wrap';w.innerHTML=`<div class="fvc-card qr-card" role="dialog" aria-label="앱 다운로드 QR" style="text-align:center"><div class="qr-tabs"><button type="button" class="qr-tab on" data-m="app">앱만 보내기</button><button type="button" class="qr-tab" data-m="fam"${code?'':' disabled'}>가족 초대</button></div><div class="fvc-title" style="margin-top:10px">카메라로 찍으면 앱을 받아요</div><img src="${img}" alt="앱 다운로드 QR 코드" style="width:210px;height:210px;max-width:66vw;max-height:66vw;margin:8px auto 6px;display:block;border-radius:12px;background:#fff"><div class="qr-app" style="font-size:12px;color:#8d849d;line-height:1.5">가족 코드 없이 앱만 설치돼요.<br>우리 가족 데이터와 연결되지 않아요.</div><div class="qr-fam" hidden><div style="font-size:12px;color:#8d849d;line-height:1.5">설치 후 앱 › 설정 › Google로 로그인 ›<br>아래 코드를 넣고 「참여」</div><div style="margin:8px 0 2px;font-size:24px;font-weight:800;letter-spacing:3px;color:#7a5fb0">${code}</div></div><div class="fvc-act"><button type="button" class="fb-secondary" data-share>링크 보내기</button><button type="button" class="fb-primary" data-x>닫기</button></div></div>`;const setM=m=>{w.querySelectorAll('.qr-tab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));w.querySelector('.qr-app').hidden=m!=='app';w.querySelector('.qr-fam').hidden=m!=='fam';w.dataset.m=m};setM('app');w.addEventListener('click',async e=>{const t=e.target.closest('.qr-tab');if(t&&!t.disabled){setM(t.dataset.m);return}if(e.target.closest('[data-share]')){const fam=w.dataset.m==='fam'&&code;const text=fam?'우리 가족 앱에 초대해요!\n\n앱 받기 (안드로이드)\n'+apk+'\n\n설치 후 앱 › 설정 › Google로 로그인 › 초대 코드 입력 › 「참여」\n초대 코드: '+code:'우리가족AI비서 앱 받기 (안드로이드)\n'+apk+'\n\n링크를 눌러 받은 파일을 설치해 주세요.\n「출처를 알 수 없는 앱」 화면이 나오면 허용을 켜 주세요.';try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert('복사됐어요.')}}catch(x){if(x.name!=='AbortError'){try{await navigator.clipboard.writeText(text);alert('복사됐어요.')}catch(y){alert(text)}}}return}if(e.target===w||e.target.closest('[data-x]'))w.remove()});document.body.appendChild(w)};
 $('syncLogout').onclick=async()=>{if(stop)stop();await signOut(auth);user=null;familyId='';localStorage.removeItem('family_cloudFamilyId');showAuth();status('로그아웃됨')};
 window.addEventListener('family-data-changed',queuePush);
-/* ===== 앱 꺼져도 알람 (FCM 웹푸시) =====
-   이 기기의 푸시 주소(토큰)를 families/{id}/shared/push 에 저장 → Cloudflare 서버가 1분마다 알람 시간을 보고 푸시를 보냄 */
+/* ===== 권한 설정: 위치(날씨) · 마이크(음성명령) · 카메라·앨범 · 앱 푸시 알림 =====
+   켜기 = 폰 권한 요청 + 앱에서 사용 / 끄기 = 앱에서 사용 안 함 (푸시는 서버 등록까지 해제)
+   폰 권한 자체를 거두는 건 웹에서 할 수 없어서, 막힌 경우엔 폰 설정 안내를 보여 줌 */
 const VAPID='BAwFV6qX_Lun5A1esbu1AQ98JtV2hkp6Ru8CmLfvHp9LPsKXi354WeyJid23V7J5_CCahb9H_yS6RKbfYOZKego';
+const FB_MSG='https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js';
+const PO=k=>localStorage.getItem('famPermOff_'+k)==='1',setPO=(k,v)=>{if(v)localStorage.setItem('famPermOff_'+k,'1');else localStorage.removeItem('famPermOff_'+k)};
 let pushLocal={};
-async function pushReg(ask){const b=$('syncPushBtn'),lab=s=>{if(b)b.textContent=s};
+async function pushReg(ask){
  try{
-  if(!user||!familyId){if(ask)alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
-  if(!('Notification' in window)||!('serviceWorker' in navigator)){lab('이 기기는 알림을 지원하지 않아요');return}
+  if(ask)setPO('push',false);
+  if(!user||!familyId){if(ask)alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return false}
+  if(PO('push')||!('Notification' in window)||!('serviceWorker' in navigator))return false;
   if(Notification.permission==='default'&&ask)await Notification.requestPermission();
-  if(Notification.permission!=='granted'){lab(Notification.permission==='denied'?'알림이 막혀 있어요 · 폰 설정에서 허용해 주세요':'앱 꺼져도 알람 받기');return}
-  const m=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js');
-  if(!(await m.isSupported())){lab('이 기기는 푸시를 지원하지 않아요');return}
+  if(Notification.permission!=='granted')return false;
+  const m=await import(FB_MSG);if(!(await m.isSupported()))return false;
   const reg=await navigator.serviceWorker.ready;
   const token=await m.getToken(m.getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});
   if(!token)throw new Error('토큰을 받지 못했어요');
@@ -1898,16 +1901,81 @@ async function pushReg(ask){const b=$('syncPushBtn'),lab=s=>{if(b)b.textContent=
   if(ask||localStorage.getItem('famPushTok')!==sig){
    await setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{t:token,uid:user.uid,role:localStorage.getItem('famMyRole')||'',at:Date.now()}}},{merge:true});
    localStorage.setItem('famPushTok',sig)}
-  lab('✓ 앱 꺼져도 알람 받는 중');
-  if(ask)notice('이제 앱을 꺼도 복약·새벽배송·TV 알람이 와요.');
-  pushLocalFlush();
- }catch(e){console.error(e);lab('알람 연결 실패 · 다시 누르기');if(ask)alert('알람 연결 실패: '+(e.code||e.message))}}
+  pushLocalFlush();return true;
+ }catch(e){console.error(e);if(ask)alert('알림 연결 실패: '+(e.code||e.message));return false}
+ finally{permSummary()}}
+async function pushOff(){
+ setPO('push',true);
+ try{if(user&&familyId)await setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:deleteField()},local:{[DEV]:deleteField()}},{merge:true})}catch(e){console.error(e)}
+ try{const m=await import(FB_MSG);await m.deleteToken(m.getMessaging(app))}catch(e){}
+ localStorage.removeItem('famPushTok')}
 /* 이 기기에만 있는 알람(TV 끌 시간)은 서버에 따로 알려 줌 */
 async function pushLocalFlush(){if(!user||!familyId||!localStorage.getItem('famPushTok')||!Object.keys(pushLocal).length)return;
  const loc=pushLocal;pushLocal={};
  try{await setDoc(doc(db,'families',familyId,'shared','push'),{local:{[DEV]:loc}},{merge:true})}catch(e){console.error(e);pushLocal={...loc,...pushLocal}}}
 window.famPushLocal=(k,list)=>{pushLocal[k]=(list||[]).filter(x=>x&&x.at>Date.now()).slice(0,30);pushLocalFlush()};
-$('syncPushBtn').onclick=()=>pushReg(true);
+
+const PIC={
+ lock:'<rect class="f3" x="10" y="21" width="28" height="21" rx="5"/><path class="s" d="M16 21v-5a8 8 0 0 1 16 0v5"/><circle class="f1" cx="24" cy="31.5" r="3.5"/>',
+ geo:'<path class="f2" d="M24 43C24 43 10 29.5 10 19.5a14 14 0 0 1 28 0C38 29.5 24 43 24 43Z"/><circle class="f1" cx="24" cy="19.5" r="5.5"/>',
+ mic:'<rect class="f3" x="17" y="5" width="14" height="24" rx="7"/><path class="s" d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/>',
+ cam:'<path class="f2" d="M17 14l3-6h8l3 6Z"/><rect class="f3" x="6" y="14" width="36" height="25" rx="6"/><circle class="f1" cx="24" cy="26.5" r="7"/>',
+ push:'<path class="f1" d="M12 33V22a12 12 0 0 1 24 0v11l3.5 4.5h-31Z"/><path class="s" d="M20 41.5a4 4 0 0 0 8 0"/><circle class="f2" cx="36.5" cy="11.5" r="4.5"/>'};
+const pic=k=>`<span class="hico perm-ic" aria-hidden="true"><svg viewBox="0 0 48 48">${PIC[k]}</svg></span>`;
+const PERMS=[
+ {k:'geo',q:'geolocation',n:'위치',d:'지금 있는 곳 날씨'},
+ {k:'mic',q:'microphone',n:'마이크',d:'음성 명령'},
+ {k:'cam',q:'camera',n:'카메라 · 앨범',d:'끄면 앨범에서 고르기'},
+ {k:'push',q:'notifications',n:'앱 푸시 알림',d:'앱 꺼져도 알람'}];
+const pq=async n=>{try{return (await navigator.permissions.query({name:n})).state}catch(e){return 'prompt'}};
+async function permState(p){
+ if(p.k==='push'){
+  if(!('Notification' in window))return 'na';
+  if(Notification.permission==='denied')return 'blocked';
+  if(PO('push'))return 'off';
+  if(!user||!familyId)return 'need';
+  const t=localStorage.getItem('famPushTok')||'';
+  return Notification.permission==='granted'&&t.endsWith('|'+familyId)?'on':'off'}
+ if(p.k==='geo'&&!navigator.geolocation)return 'na';
+ if(p.k!=='geo'&&!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))return 'na';
+ const st=await pq(p.q);
+ if(st==='denied')return 'blocked';
+ if(PO(p.k))return 'off';
+ return st==='granted'?'on':'off'}
+const ST_TX={on:'켜짐',off:'꺼짐',blocked:'폰에서 막힘',need:'가족 공간 연결 후',na:'지원 안 함'};
+async function permSummary(){const b=$('syncPermBtn');if(!b)return;try{const s=await Promise.all(PERMS.map(permState));const on=s.filter(x=>x==='on').length;b.textContent=`권한 설정 · ${PERMS.length}개 중 ${on}개 켜짐`}catch(e){b.textContent='권한 설정'}}
+async function permOn(p){
+ setPO(p.k,false);
+ if(p.k==='push')return pushReg(true);
+ try{
+  if(p.k==='geo')await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:12000}));
+  else{const s=await navigator.mediaDevices.getUserMedia(p.k==='mic'?{audio:true}:{video:true});s.getTracks().forEach(t=>t.stop())}
+  return true}catch(e){return false}}
+async function permOff(p){if(p.k==='push')await pushOff();else setPO(p.k,true)}
+function permSheet(){
+ document.querySelectorAll('.perm-wrap').forEach(x=>x.remove());
+ const w=document.createElement('div');w.className='fvc-wrap perm-wrap';
+ w.innerHTML=`<div class="fvc-card perm-card" role="dialog" aria-label="권한 설정"><div class="fvc-title">${pic('lock')}권한 설정</div>
+  <div class="perm-grid">${PERMS.map(p=>`<label class="perm-row" data-pk="${p.k}"><span class="perm-top">${pic(p.k)}<b>${p.n}</b><input type="checkbox" aria-label="${p.n}"></span><small>${p.d}</small><em class="perm-st"></em></label>`).join('')}</div>
+  <div class="md-hint perm-note">끄기는 이 앱에서만 쓰지 않는 거예요.<br>폰 권한 자체를 바꾸려면 휴대폰 <b>설정 › 애플리케이션 › 우리가족AI비서</b>(마이크·카메라는 <b>Chrome</b>) › <b>권한</b>에서 바꿀 수 있어요.</div>
+  <div class="fvc-act"><button type="button" class="fb-primary" data-x>닫기</button></div></div>`;
+ document.body.append(w);
+ const paint=async()=>{for(const p of PERMS){const r=w.querySelector(`[data-pk="${p.k}"]`);if(!r)continue;const s=await permState(p),c=r.querySelector('input'),e=r.querySelector('.perm-st');
+  c.checked=s==='on';c.disabled=s==='na';r.dataset.st=s;e.textContent=ST_TX[s]||'';}permSummary()};
+ w.addEventListener('change',async e=>{const c=e.target.closest('.perm-row input');if(!c)return;const r=c.closest('.perm-row'),p=PERMS.find(x=>x.k===r.dataset.pk);
+  c.disabled=true;r.querySelector('.perm-st').textContent='확인 중…';
+  if(c.checked){const ok=await permOn(p);if(!ok){await paint();const s=r.dataset.st;r.querySelector('.perm-st').textContent=s==='blocked'?'폰에서 막힘 · 아래 안내 참고':s==='need'?ST_TX.need:'허용되지 않았어요'}}
+  else await permOff(p);
+  c.disabled=false;if(!c.checked||r.dataset.st!=='blocked')await paint()});
+ w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()};
+ paint()}
+$('syncPermBtn').onclick=permSheet;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){permSummary();const r=document.querySelector('.perm-wrap');if(r){r.remove();permSheet()}}});
+/* 앱에서 끈 권한 지키기: 마이크 끔 → 음성 명령 막기 / 카메라 끔 → 촬영 대신 앨범 */
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#familyVoiceInputBtn,[data-fvs-mic]')&&PO('mic')){e.stopImmediatePropagation();e.preventDefault();const st=$('familyVoiceStatus');const m='마이크가 꺼져 있어요 · 설정 › 권한 설정에서 켜 주세요';if(st)st.textContent=m;else alert(m);return}
+ if(t.matches('input[type="file"][capture],input[type="file"][data-cap]')){if(PO('cam')){if(t.hasAttribute('capture')){t.dataset.cap=t.getAttribute('capture');t.removeAttribute('capture')}}else if(t.dataset.cap){t.setAttribute('capture',t.dataset.cap);delete t.dataset.cap}}},true);
+setTimeout(permSummary,1200);
 
 window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('family_'))queuePush()});
 getRedirectResult(auth).catch(e=>{console.error(e);notice('Google 로그인 오류: '+(e.code||e.message))});
@@ -2006,7 +2074,7 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
   let pm=null;try{const aq=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10`)).json();if(aq&&aq.current&&aq.current.pm10!=null)pm=aq.current.pm10}catch(e){}
   return {rain:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[0]:null,pm10:pm,cur:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],tom:{code:j.daily.weather_code[1],max:j.daily.temperature_2m_max[1],min:j.daily.temperature_2m_min[1]},d2:j.daily.weather_code.length>2?{code:j.daily.weather_code[2],max:j.daily.temperature_2m_max[2],min:j.daily.temperature_2m_min[2]}:null};
  }
- const getPos=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),()=>ok(null),{timeout:9000,maximumAge:1800000})});
+ const getPos=()=>new Promise(ok=>{if(!navigator.geolocation||localStorage.getItem('famPermOff_geo')==='1')return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),()=>ok(null),{timeout:9000,maximumAge:1800000})});
  async function placeName(lat,lon){try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`)).json();return j.locality||j.city||j.principalSubdivision||'현재 위치'}catch(e){return '현재 위치'}}
  let slides=[];
  function render(){
@@ -4833,7 +4901,27 @@ window.famScanParse=function(texts){
 .tile:active { background: var(--grad-butter); color: rgb(102, 83, 43); }
 .fh-no-ingredients [data-open="ingredients"] { display: none; }
 .fs-toggle { background: var(--grad-sombora); }
-#syncGoogleLogin, #syncCreateFamily, #syncJoinFamily, #syncShareInvite, #syncQrInvite, #syncLogout, #syncPushBtn { color: rgb(93, 74, 120); }
+#syncGoogleLogin, #syncCreateFamily, #syncJoinFamily, #syncShareInvite, #syncQrInvite, #syncLogout, #syncPermBtn { color: rgb(93, 74, 120); }
+/* 권한 설정 팝업: 2열 · 앱 그라데이션 체크박스 · 직접 그린 아이콘 */
+.perm-card { text-align: left; padding: 14px; }
+.perm-card .fvc-title { text-align: center; margin-bottom: 10px; }
+.perm-card .fvc-title .hico { width: 20px; height: 20px; margin-right: 5px; vertical-align: -4px; }
+.perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.perm-row { display: flex; flex-direction: column; gap: 3px; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--bd-fix); background: var(--grad-sombora); cursor: pointer; min-width: 0; }
+.perm-top { display: flex; align-items: center; gap: 6px; }
+.perm-top .hico.perm-ic { width: 20px; height: 20px; margin: 0; }
+.perm-top b { flex: 1 1 auto; min-width: 0; font-size: 13px; color: rgb(93, 74, 120); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perm-top input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20px; }
+.perm-row small { font-size: 11px; color: rgb(141, 132, 157); line-height: 1.35; }
+.perm-st { font-style: normal; font-size: 11px; font-weight: 700; color: rgb(150, 140, 165); display: flex; align-items: center; gap: 4px; }
+.perm-st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.perm-st:empty::before { display: none; }
+.perm-row[data-st="on"] .perm-st { color: rgb(58, 140, 98); }
+.perm-row[data-st="blocked"] .perm-st { color: rgb(201, 92, 132); }
+.perm-row[data-st="na"] { opacity: .55; }
+.perm-note { margin-top: 9px; line-height: 1.5; }
+.perm-note b { font-weight: 700; color: rgb(93, 74, 120); }
+.perm-card .fvc-act { margin-top: 8px; }
 .home-family-box .item:last-child { padding-bottom: 0px; }
 .home-family-box .item span { line-height: 1.4; }
 #clothes > p.muted { line-height: 1.7; word-break: keep-all; }
@@ -5586,7 +5674,7 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
  /* 최종 팔레트: 색 정의는 CSS([data-pal]), 여기서는 역할만 지정 */
  const MAP={'244,237,252|224,210,245':'lav','241,236,249|223,212,242':'lav','239,235,249|220,211,242':'lav','236,226,249|224,210,245':'lav','253,241,246|244,219,232':'pink','251,233,242|239,201,221':'pink','217,201,245|244,182,210':'pink','255,247,214|247,231,168':'butter','255,249,222|246,225,154':'butter','251,243,216|245,229,169':'butter','251,244,215|246,230,165':'butter','249,245,254|236,226,249':'pale'};
 
-const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncShareInvite,#syncQrInvite,#syncPushBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#addShop','lav']];
+const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#addShop','lav']];
  const FRONT=new Set(['취소','수정']),BACK=new Set(['저장','삭제','추가','완료','닫기']);
  const key=e=>{const c=getComputedStyle(e),m=[...(c.backgroundImage+' '+c.backgroundColor).matchAll(/rgba?\(([^)]+)\)/g)].map(x=>x[1].split(',').slice(0,3).map(v=>+v.trim()).join(','));return m.length>=2?m[0]+'|'+m[1]:''};
  function flat(e){
