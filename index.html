@@ -579,7 +579,8 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
    ['이유식','연준이 이유식 80g 먹었어','이유식 200g 준비했는데 50g 남았어'],
    ['대변·소변','황금변 봤어','지금 소변이랑 대변 같이 봤어'],
    ['여러 날 한 번에','어제랑 오늘 황금색 대변 봤어'],
-   ['수면','낮잠 1시간 잤어','2시간 잤어'],
+   ['수면','연준이 잠들었어','연준이 일어났어'],
+   ['수면 시간','낮잠 1시간 잤어','2시간 잤어'],
    ['체온','열 38.5도야','열 38도 5부 나서 해열제 먹였어'],
    ['공부','연우 공부 시작할게','공부 끝났어']]],
   ['식재료·성장',[
@@ -4491,6 +4492,29 @@ window.famScanParse=function(texts){
   sheet('가계부',[{k:'구분',v:KN[kind]},{k:'날짜',v:date},{k:'분류',v:[main,sub].filter(Boolean).join(' › ')||'미분류'},...(pay?[{k:'결제',v:pay==='card'?'카드':'현금'}]:[]),{k:'내용',v:item},{k:'금액',v:won(amt)}],()=>{const a=rd('ledger',[]);a.push({id:Date.now().toString(36),date,kind,main,sub,pay,item,amount:String(amt)});sv('ledger',a);toast('가계부에 저장했어요.');if(window.familyPageRender&&!document.getElementById('ledger').classList.contains('hidden'))familyPageRender.ledger()});
   return true;
  }
+ /* 수면: "연준이 잠들었어" → 잠든 시각 기록 / "연준이 일어났어" → 그 기록에 깬 시각·잔 시간 채우기 */
+ function sleepVoice(t){
+  const S1=/(잠\s*들|재웠|재우기\s*시작|자러\s*갔|코\s*자|낮잠\s*(?:시작|들))/,W1=/(깼|깨어났|일어났|기상)/;
+  const isS=S1.test(t),isW=!isS&&W1.test(t);if(!isS&&!isW)return false;
+  if(/\d+\s*(분|시간)\s*(동안|잤|을\s*잤)/.test(t))return false;
+  const rel=t.match(/(\d+)\s*(분|시간)\s*(?:전|쯤\s*전)/),t2=t.replace(/\d+\s*(분|시간)\s*(?:전|쯤\s*전)(에)?/g,'');
+  let date=dateOf(t),time=timeOf(t2);if(rel){const d=new Date(Date.now()-(+rel[1])*(rel[2]==='시간'?3600000:60000));time=`${pad(d.getHours())}:${pad(d.getMinutes())}`;date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+  const kid=kidForType(t,'sleep'),p=rd('tlSleep',{}),q=p[kid];
+  const ref=()=>{try{if(window.familyPageRender&&!document.getElementById('timeline').classList.contains('hidden'))familyPageRender.timeline()}catch(e){}};
+  if(isS){
+   sheet('육아 기록',[{k:'아이',v:kidName(kid)},{k:'종류',v:'수면 시작'},{k:'날짜',v:date},{k:'잠든 시각',v:FamilyTime.fmt(time)}],()=>{
+    const a=rd('timeline',[]),id=Date.now().toString(36);a.push({id,child:kid,date,time,end:'',type:'sleep',sub:'',amount:'',memo:''});sv('timeline',a);
+    const pp=rd('tlSleep',{});pp[kid]={date,time,id};sv('tlSleep',pp);ref();toast(`잠든 시각을 기록했어요. 깨면 "${kidName(kid)} 일어났어"라고 말해 주세요.`)});
+   return true}
+  if(!q){if(!/(잠|낮잠)/.test(t)&&!kids().some(x=>t.includes(x.n)))return false;toast(`${kidName(kid)} 잠든 기록이 없어요. 잠들 때 "${kidName(kid)} 잠들었어"라고 말해 주세요.`);return true}
+  const st0=new Date(`${q.date}T${q.time}:00`);let en=new Date(`${date}T${time}:00`);if(en<st0)en=new Date(en.getTime()+864e5);
+  const mins=Math.max(1,Math.round((en-st0)/60000)),dur=mins>=60?`${Math.floor(mins/60)}시간${mins%60?' '+mins%60+'분':''}`:`${mins}분`;
+  sheet('육아 기록',[{k:'아이',v:kidName(kid)},{k:'종류',v:'수면'},{k:'잠든 시각',v:FamilyTime.fmt(q.time)},{k:'일어난 시각',v:FamilyTime.fmt(time)},{k:'잔 시간',v:dur}],()=>{
+   const a=rd('timeline',[]),o=q.id&&a.find(x=>x.id===q.id);
+   if(o){o.end=time;o.amount=String(mins)}else a.push({id:Date.now().toString(36),child:kid,date:q.date,time:q.time,end:time,type:'sleep',sub:'',amount:String(mins),memo:''});
+   sv('timeline',a);const pp=rd('tlSleep',{});delete pp[kid];sv('tlSleep',pp);ref();toast(`${kidName(kid)} ${dur} 잤어요. 수면 기록을 마쳤어요.`)});
+  return true;
+ }
  function timeline(t){
   if(/(타이레놀|부루펜|맥시부펜|약\s*먹|투약|해열제|아세트|챔프|이부프로펜)/.test(t))return false;
   if(/(사야|사자|사\s*와|사다\s*놔|떨어졌|주문|장보기|장바구니|살게|샀어|사\s*왔)/.test(t))return false;
@@ -4675,7 +4699,7 @@ window.famScanParse=function(texts){
   w.onclick=e=>{if(e.target.closest('[data-undo]')){keys.forEach(k=>{try{snap[k]==null?localStorage.removeItem('family_'+k):sv(k,JSON.parse(snap[k]))}catch(x){}});try{const R=window.familyPageRender;R&&!document.getElementById('timeline').classList.contains('hidden')&&R.timeline();window.famRenderHomeMed&&famRenderHomeMed()}catch(x){}w.remove();toast('저장을 취소했어요.');return}if(e.target===w||e.target.closest('[data-x]'))w.remove()};
   return true;
  }
- window.FamilyVoiceExtra={amount,handle(text){text=String(text||'').trim();if(!text)return false;try{return first(text)||(window.famDawnVoice&&famDawnVoice(text))||study(text)||ingReact(text)||multi(text)||leftover(text)||bought(text)||open(text)||med(text)||growth(text)||foodIng(text)||ingredient(text)||timeline(text)||ledger(text)||taskDone(text)}catch(e){console.error(e);return false}},timeOf};
+ window.FamilyVoiceExtra={amount,handle(text){text=String(text||'').trim();if(!text)return false;try{return first(text)||(window.famDawnVoice&&famDawnVoice(text))||study(text)||ingReact(text)||multi(text)||leftover(text)||bought(text)||open(text)||med(text)||growth(text)||foodIng(text)||ingredient(text)||sleepVoice(text)||timeline(text)||ledger(text)||taskDone(text)}catch(e){console.error(e);return false}},timeOf};
 })();
 </script>
 <script id="family-dawn-delivery">

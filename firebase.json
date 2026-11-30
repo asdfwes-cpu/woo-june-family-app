@@ -1,1 +1,16 @@
-{"hosting":{"public":".","ignore":["firebase.json","README.md",".git/**",".github/**","**/*.apk"]}}
+{
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "README.md", ".git/**", ".github/**", "**/*.apk", "android/**"],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|json)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}
