@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시간 일정 세로 막대 (앱과 같은 둥근 2dp 막대, 색은 코드에서) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="3dp" />
+    <solid android:color="#FFFFFF" />
+</shape>
