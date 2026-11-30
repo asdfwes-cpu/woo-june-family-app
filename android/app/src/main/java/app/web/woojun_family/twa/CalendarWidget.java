@@ -89,7 +89,7 @@ public class CalendarWidget extends AppWidgetProvider {
 
     private static final int INK = Color.parseColor("#5D4A78"), SUN = Color.parseColor("#D65A5A"),
             SAT = Color.parseColor("#829FB8");
-    private static final int[] R_ROW = {R.id.r1, R.id.r2, R.id.r3}, R_BAR = {R.id.b1, R.id.b2, R.id.b3}, R_TXT = {R.id.t1, R.id.t2, R.id.t3};
+    private static final int[] R_ROW = {R.id.r1, R.id.r2, R.id.r3, R.id.r4}, R_BAR = {R.id.b1, R.id.b2, R.id.b3, R.id.b4}, R_TXT = {R.id.t1, R.id.t2, R.id.t3, R.id.t4};
 
     private static int color(String hex) {
         try { return Color.parseColor(hex); } catch (Exception e) { return SAT; }
@@ -129,17 +129,20 @@ public class CalendarWidget extends AppWidgetProvider {
                     if (isSel) cell.setInt(R.id.cell, "setBackgroundResource", R.drawable.cell_sel);
                     JSONArray list = cal.optJSONArray(ds);
                     int n = list == null ? 0 : list.length();
-                    int show = n > 3 ? 2 : n; // 4개 이상이면 2개 + "+나머지"
+                    int show = n > 4 ? 3 : n; // 한 칸에 4줄: 5개 이상이면 3개 + "+나머지"
                     for (int i = 0; i < show; i++) {
                         JSONArray e = list.optJSONArray(i);
                         cell.setViewVisibility(R_ROW[i], View.VISIBLE);
                         cell.setTextViewText(R_TXT[i], e == null ? "" : e.optString(0));
                         cell.setInt(R_BAR[i], "setBackgroundColor", color(e == null ? "" : e.optString(1)));
                     }
-                    if (n == 1) cell.setInt(R.id.t1, "setMaxLines", 2); // 일정이 하나면 두 줄까지
-                    if (n > 3) {
+                    // 글자가 잘리지 않게 줄바꿈: 일정 1개면 3줄, 2개면 2줄씩, 3개 이상이면 1줄씩
+                    // 한 칸에 4줄: 1개면 4줄, 2개면 2줄씩, 3개면 2·1·1줄, 4개 이상이면 1줄씩
+                    int[] lines = n == 1 ? new int[]{4} : n == 2 ? new int[]{2, 2} : n == 3 ? new int[]{2, 1, 1} : new int[]{1, 1, 1, 1};
+                    for (int i = 0; i < show; i++) cell.setInt(R_TXT[i], "setMaxLines", lines[i]);
+                    if (n > 4) {
                         cell.setViewVisibility(R.id.more, View.VISIBLE);
-                        cell.setTextViewText(R.id.more, "+" + (n - 2));
+                        cell.setTextViewText(R.id.more, "+" + (n - 3));
                     }
                     if (isSel) cell.setOnClickPendingIntent(R.id.cell, WidgetData.openApp(c, "date=" + ds, 100 + dnum));
                     else {
