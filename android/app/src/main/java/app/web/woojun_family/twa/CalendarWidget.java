@@ -6,7 +6,12 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Build;
+import android.util.Base64;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -14,9 +19,12 @@ import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
 
-/** 캘린더 위젯 (4×6): 날짜를 누르면 앱이 그 날짜로 열림 */
+/** 캘린더 위젯 (4×6): 날짜를 한 번 누르면 고르고, 한 번 더 누르면 앱이 그 날짜로 열림 */
 public class CalendarWidget extends AppWidgetProvider {
     static final String PREV = "app.web.woojun_family.twa.CAL_PREV";
     static final String NEXT = "app.web.woojun_family.twa.CAL_NEXT";
@@ -88,73 +96,223 @@ public class CalendarWidget extends AppWidgetProvider {
     }
 
     private static final int INK = Color.parseColor("#5D4A78"), SUN = Color.parseColor("#D65A5A"),
-            SAT = Color.parseColor("#829FB8");
+            SAT = Color.parseColor("#4A7FC9");
     private static final int[] R_ROW = {R.id.r1, R.id.r2, R.id.r3, R.id.r4}, R_BAR = {R.id.b1, R.id.b2, R.id.b3, R.id.b4}, R_TXT = {R.id.t1, R.id.t2, R.id.t3, R.id.t4};
+    private static final int[] BAR = {0, R.layout.widget_bar_1, R.layout.widget_bar_2, R.layout.widget_bar_3,
+            R.layout.widget_bar_4, R.layout.widget_bar_5, R.layout.widget_bar_6, R.layout.widget_bar_7};
 
     private static int color(String hex) {
-        try { return Color.parseColor(hex); } catch (Exception e) { return SAT; }
+        try { return Color.parseColor(hex); } catch (Exception e) { return Color.parseColor("#829FB8"); }
     }
 
-    /** 이번 달 주(週) 줄을 만들어 넣음. 줄마다 같은 높이로 위젯을 꽉 채움 */
+    private static boolean dark(int c) {
+        return (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000 < 150;
+    }
+
+    /** 한 줄에 글자 n개 + 띄어쓰기 한 칸까지, 최대 max줄 (줄 앞 띄어쓰기는 버림) */
+    static List<String> chunk(String t, int n, int max) {
+        List<String> out = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        int letters = 0, spaces = 0;
+        for (int i = 0; i < t.length(); ) {
+            int cp = t.codePointAt(i);
+            i += Character.charCount(cp);
+            if (cp == ' ') {
+                if (cur.length() == 0) continue;
+                if (spaces < 1) { cur.append(' '); spaces++; continue; }
+                out.add(cur.toString().trim()); cur.setLength(0); letters = 0; spaces = 0;
+                continue;
+            }
+            if (letters == n) { out.add(cur.toString().trim()); cur.setLength(0); letters = 0; spaces = 0; }
+            cur.appendCodePoint(cp);
+            letters++;
+        }
+        if (cur.toString().trim().length() > 0) out.add(cur.toString().trim());
+        return out.size() > max ? out.subList(0, max) : out;
+    }
+
+    private static String join(List<String> l) {
+        StringBuilder b = new StringBuilder();
+        for (String x : l) { if (b.length() > 0) b.append('\n'); b.append(x); }
+        return b.toString();
+    }
+
+    /** 색 막대 배경: 끝이 둥근 모양 + 일정 색 (Android 12 미만은 색만) */
+    private static void paint(RemoteViews v, int id, int shape, int col) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            v.setInt(id, "setBackgroundResource", shape);
+            v.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(col));
+        } else v.setInt(id, "setBackgroundColor", col);
+    }
+
+    private static int band(JSONObject pd, boolean[] other, String[] wd, int i) {
+        return pd == null || other[i] ? 0 : pd.optInt(wd[i], 0);
+    }
+
+    /** 생리(1)끼리, 가임기·배란일(2·3)끼리 한 덩어리 */
+    private static int grp(int p) { return p == 1 ? 1 : p >= 2 ? 2 : 0; }
+
+    static class Seg { String t; int col, s, e; boolean first, last; int lines; }
+
+    /** 달력 칸: 이번 달 앞뒤 날짜까지 일~토로 채우고, 주마다 여러 날 일정 막대를 위에 겹쳐 그림 */
     static void fillWeeks(Context c, RemoteViews rv, Calendar mon) {
         JSONObject all = WidgetData.data(c);
-        JSONObject lun = all.optJSONObject("lun"); // 음력을 끄면 앱이 보내지 않음
+        JSONObject lun = all.optJSONObject("lun");
         JSONObject cal = all.optJSONObject("cal");
         if (cal == null) cal = new JSONObject();
+        JSONObject pd = all.optJSONObject("pd");
+        JSONArray mb = all.optJSONArray("mb");
+        JSONObject sd = all.optJSONObject("sd");
+        JSONArray stk = all.optJSONArray("stk");
+        Bitmap[] stkBmp = new Bitmap[stk == null ? 0 : stk.length()];
+        float dens = c.getResources().getDisplayMetrics().density;
+        int px21 = Math.round(21 * dens);
         String today = WidgetData.ymd(Calendar.getInstance());
         String sel = WidgetData.prefs(c).getString("calSel", null);
         int lead = mon.get(Calendar.DAY_OF_WEEK) - 1, days = mon.getActualMaximum(Calendar.DAY_OF_MONTH);
         int weeks = (lead + days + 6) / 7;
+        Calendar start = (Calendar) mon.clone();
+        start.add(Calendar.DAY_OF_MONTH, -lead);
+        int curMonth = mon.get(Calendar.MONTH);
+
         for (int w = 0; w < weeks; w++) {
-            RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_week);
-            for (int dow = 0; dow < 7; dow++) {
+            String[] wd = new String[7];
+            int[] dnum = new int[7];
+            boolean[] other = new boolean[7];
+            for (int i = 0; i < 7; i++) {
+                Calendar t = (Calendar) start.clone();
+                t.add(Calendar.DAY_OF_MONTH, w * 7 + i);
+                wd[i] = WidgetData.ymd(t);
+                dnum[i] = t.get(Calendar.DAY_OF_MONTH);
+                other[i] = t.get(Calendar.MONTH) != curMonth;
+            }
+            // 이번 주에 걸친 여러 날 일정 → 줄(lane) 최대 2개, 넘치면 그 날 칸에 색 상자로
+            List<Seg> segs = new ArrayList<>();
+            if (mb != null) for (int k = 0; k < mb.length(); k++) {
+                JSONArray m = mb.optJSONArray(k);
+                if (m == null) continue;
+                String s0 = m.optString(0), e0 = m.optString(1);
+                if (e0.compareTo(wd[0]) < 0 || s0.compareTo(wd[6]) > 0) continue;
+                Seg g = new Seg();
+                g.t = m.optString(2); g.col = color(m.optString(3));
+                String s1 = s0.compareTo(wd[0]) < 0 ? wd[0] : s0, e1 = e0.compareTo(wd[6]) > 0 ? wd[6] : e0;
+                for (int i = 0; i < 7; i++) { if (wd[i].equals(s1)) g.s = i; if (wd[i].equals(e1)) g.e = i; }
+                g.first = s1.equals(s0); g.last = e1.equals(e0);
+                g.lines = g.s == g.e ? Math.max(1, chunk(g.t, 5, 2).size()) : 1; // 한 칸 조각만 2줄까지
+                segs.add(g);
+            }
+            Collections.sort(segs, (x, y) -> x.s != y.s ? x.s - y.s : (y.e - y.s) - (x.e - x.s));
+            List<List<Seg>> lanes = new ArrayList<>();
+            List<Seg> overflow = new ArrayList<>();
+            for (Seg g : segs) {
+                boolean placed = false;
+                for (List<Seg> ln : lanes) {
+                    boolean free = true;
+                    for (Seg o : ln) if (!(g.e < o.s || g.s > o.e)) { free = false; break; }
+                    if (free) { ln.add(g); placed = true; break; }
+                }
+                if (!placed) {
+                    if (lanes.size() < 2) { List<Seg> ln = new ArrayList<>(); ln.add(g); lanes.add(ln); }
+                    else overflow.add(g);
+                }
+            }
+            // 칸마다: 몇 번째 줄까지 막대가 있는지, 그 줄의 높이(1줄/2줄)
+            int[][] laneLines = new int[2][7];
+            for (int l = 0; l < lanes.size(); l++) for (Seg g : lanes.get(l)) for (int i = g.s; i <= g.e; i++) laneLines[l][i] = g.lines;
+            int[] laneH = new int[2];
+            for (int l = 0; l < lanes.size(); l++) for (int i = 0; i < 7; i++) laneH[l] = Math.max(laneH[l], laneLines[l][i]);
+
+            RemoteViews week = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_week);
+            for (int i = 0; i < 7; i++) {
+                String ds = wd[i];
                 RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_cell);
-                int dnum = w * 7 + dow - lead + 1;
-                if (dnum >= 1 && dnum <= days) {
-                    Calendar t = (Calendar) mon.clone();
-                    t.set(Calendar.DAY_OF_MONTH, dnum);
-                    String ds = WidgetData.ymd(t);
-                    cell.setTextViewText(R.id.day, String.valueOf(dnum));
-                    cell.setTextColor(R.id.day, dow == 0 ? SUN : dow == 6 ? SAT : INK);
-                    String l = lun == null ? "" : lun.optString(ds, "");
-                    if (!l.isEmpty()) {
-                        cell.setViewVisibility(R.id.lun, View.VISIBLE);
-                        cell.setTextViewText(R.id.lun, l);
-                    }
-                    boolean isToday = today.equals(ds), isSel = ds.equals(sel);
-                    if (isToday) { // 오늘: 숫자에 분홍·라벤더 동그라미
-                        cell.setInt(R.id.day, "setBackgroundResource", R.drawable.day_today);
-                        cell.setTextColor(R.id.day, Color.WHITE);
-                    }
-                    if (isSel) cell.setInt(R.id.cell, "setBackgroundResource", R.drawable.cell_sel);
-                    JSONArray list = cal.optJSONArray(ds);
-                    int n = list == null ? 0 : list.length();
-                    int show = n > 4 ? 3 : n; // 한 칸에 4줄: 5개 이상이면 3개 + "+나머지"
-                    for (int i = 0; i < show; i++) {
-                        JSONArray e = list.optJSONArray(i);
-                        cell.setViewVisibility(R_ROW[i], View.VISIBLE);
-                        cell.setTextViewText(R_TXT[i], e == null ? "" : e.optString(0));
-                        cell.setInt(R_BAR[i], "setBackgroundColor", color(e == null ? "" : e.optString(1)));
-                    }
-                    // 글자가 잘리지 않게 줄바꿈: 일정 1개면 3줄, 2개면 2줄씩, 3개 이상이면 1줄씩
-                    // 한 칸에 4줄: 1개면 4줄, 2개면 2줄씩, 3개면 2·1·1줄, 4개 이상이면 1줄씩
-                    int[] lines = n == 1 ? new int[]{4} : n == 2 ? new int[]{2, 2} : n == 3 ? new int[]{2, 1, 1} : new int[]{1, 1, 1, 1};
-                    for (int i = 0; i < show; i++) cell.setInt(R_TXT[i], "setMaxLines", lines[i]);
-                    if (n > 4) {
-                        cell.setViewVisibility(R.id.more, View.VISIBLE);
-                        cell.setTextViewText(R.id.more, "+" + (n - 3));
-                    }
-                    if (isSel) cell.setOnClickPendingIntent(R.id.cell, WidgetData.openApp(c, "date=" + ds, 100 + dnum));
-                    else {
-                        Intent pick = new Intent(c, CalendarWidget.class);
-                        pick.setAction(SELECT);
-                        pick.setData(Uri.parse("woojunwidget://sel/" + ds));
-                        cell.setOnClickPendingIntent(R.id.cell, PendingIntent.getBroadcast(c, 200 + dnum, pick, WidgetData.flags(false)));
+                cell.setTextViewText(R.id.day, String.valueOf(dnum[i]));
+                cell.setTextColor(R.id.day, i == 0 ? SUN : i == 6 ? SAT : INK);
+                if (other[i]) cell.setFloat(R.id.cellroot, "setAlpha", 0.38f);
+                String l = lun == null || other[i] ? "" : lun.optString(ds, "");
+                if (!l.isEmpty()) { cell.setViewVisibility(R.id.lun, View.VISIBLE); cell.setTextViewText(R.id.lun, l); }
+                boolean isToday = today.equals(ds), isSel = ds.equals(sel);
+                if (isToday) {
+                    cell.setInt(R.id.day, "setMinWidth", px21);
+                    cell.setInt(R.id.day, "setBackgroundResource", R.drawable.day_today);
+                    cell.setTextColor(R.id.day, Color.WHITE);
+                }
+                if (isSel) cell.setInt(R.id.cell, "setBackgroundResource", R.drawable.cell_sel);
+                int p = band(pd, other, wd, i);
+                if (p > 0) { // 생리 분홍, 가임기 민트, 배란일 진한 민트 — 앱처럼 이어지는 날은 끊기지 않게
+                    int g = grp(p), gp = i > 0 ? grp(band(pd, other, wd, i - 1)) : 0, gn = i < 6 ? grp(band(pd, other, wd, i + 1)) : 0;
+                    boolean joinL = gp == g, joinR = gn == g;
+                    int shape = joinL && joinR ? R.drawable.band_m : joinL ? R.drawable.band_r : joinR ? R.drawable.band_l : R.drawable.band_lr;
+                    cell.setViewVisibility(R.id.pband, View.VISIBLE);
+                    paint(cell, R.id.pband, shape, Color.parseColor(p == 1 ? "#F29BBD" : p == 3 ? "#4FB391" : "#9DD5C0"));
+                }
+                // 막대 자리: 이 칸을 지나는 막대가 있는 줄까지만 비워 둠 (이유 없이 내려가지 않게)
+                int depth = 0;
+                for (int ln = 0; ln < lanes.size(); ln++) if (laneLines[ln][i] > 0) depth = ln + 1;
+                if (depth >= 1) cell.setViewVisibility(laneH[0] == 2 ? R.id.m1t : R.id.m1, View.VISIBLE);
+                if (depth >= 2) cell.setViewVisibility(laneH[1] == 2 ? R.id.m2t : R.id.m2, View.VISIBLE);
+
+                // 이 날 일정: 넘친 여러 날 일정(색 상자) + 하루 일정
+                List<JSONArray> items = new ArrayList<>();
+                for (Seg g : overflow) if (i >= g.s && i <= g.e) items.add(new JSONArray().put(g.t).put(String.format("#%06X", g.col & 0xFFFFFF)).put(1));
+                JSONArray list = cal.optJSONArray(ds);
+                if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
+                int room = Math.max(1, 4 - depth), n = items.size(), show = n > room ? room - 1 : n;
+                if (show < 1) show = Math.min(1, n);
+                for (int k = 0; k < show; k++) {
+                    JSONArray e = items.get(k);
+                    int col = color(e.optString(1));
+                    boolean fill = e.optInt(2, 0) == 1;
+                    cell.setViewVisibility(R_ROW[k], View.VISIBLE);
+                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, 2)));
+                    if (fill) { // 하루 종일: 색 상자, 진한 색이면 흰 글씨
+                        cell.setViewVisibility(R_BAR[k], View.GONE);
+                        paint(cell, R_ROW[k], R.drawable.ev_pill, col);
+                        cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(2 * dens), Math.round(1 * dens), 0);
+                        cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
+                    } else paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
+                }
+                if (n > show) { cell.setViewVisibility(R.id.more, View.VISIBLE); cell.setTextViewText(R.id.more, "+" + (n - show)); }
+                // 스티커 (날짜의 첫 스티커)
+                if (sd != null && sd.has(ds) && !other[i]) {
+                    int si = sd.optInt(ds, -1);
+                    if (si >= 0 && si < stkBmp.length) {
+                        if (stkBmp[si] == null) try {
+                            byte[] b = Base64.decode(stk.optString(si), Base64.DEFAULT);
+                            stkBmp[si] = BitmapFactory.decodeByteArray(b, 0, b.length);
+                        } catch (Exception ignored) {}
+                        if (stkBmp[si] != null) { cell.setViewVisibility(R.id.stk, View.VISIBLE); cell.setImageViewBitmap(R.id.stk, stkBmp[si]); }
                     }
                 }
-                row.addView(R.id.row, cell);
+                int req = w * 7 + i;
+                if (isSel) cell.setOnClickPendingIntent(R.id.cell, WidgetData.openApp(c, "date=" + ds, 100 + req));
+                else {
+                    Intent pick = new Intent(c, CalendarWidget.class);
+                    pick.setAction(SELECT);
+                    pick.setData(Uri.parse("woojunwidget://sel/" + ds));
+                    cell.setOnClickPendingIntent(R.id.cell, PendingIntent.getBroadcast(c, 200 + req, pick, WidgetData.flags(false)));
+                }
+                week.addView(R.id.row, cell);
             }
-            rv.addView(R.id.weeks, row);
+            // 여러 날 막대 (같은 주 2칸 이상은 합쳐서 한 줄, 한 칸 조각은 5글자씩 최대 2줄)
+            for (List<Seg> ln : lanes) {
+                RemoteViews lane = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_lane);
+                int colPos = 0;
+                for (Seg g : ln) {
+                    for (; colPos < g.s; colPos++) lane.addView(R.id.lane, new RemoteViews(c.getPackageName(), R.layout.widget_gap));
+                    int span = g.e - g.s + 1;
+                    int layout = span == 1 && g.lines == 2 ? R.layout.widget_bar_1t : BAR[span];
+                    RemoteViews bar = new RemoteViews(c.getPackageName(), layout);
+                    bar.setTextViewText(R.id.bar, span == 1 ? join(chunk(g.t, 5, 2)) : g.t);
+                    bar.setTextColor(R.id.bar, dark(g.col) ? Color.WHITE : INK);
+                    paint(bar, R.id.bar, g.first && g.last ? R.drawable.bar_lr : g.first ? R.drawable.bar_l : g.last ? R.drawable.bar_r : R.drawable.bar_m, g.col);
+                    lane.addView(R.id.lane, bar);
+                    colPos = g.e + 1;
+                }
+                for (; colPos < 7; colPos++) lane.addView(R.id.lane, new RemoteViews(c.getPackageName(), R.layout.widget_gap));
+                week.addView(R.id.lanes, lane);
+            }
+            rv.addView(R.id.weeks, week);
         }
     }
 }
