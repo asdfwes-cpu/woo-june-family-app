@@ -1,23 +1,43 @@
-/* ===== 앱 꺼져도 알람 ===== */
-self.addEventListener('push', e => {
-  let d = {};
-  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (x) {}
-  const title = d.title || '우리가족AI비서';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    if (cs.some(c => c.visibilityState === 'visible')) return;
-    return self.registration.showNotification(title, {
-      body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
-      icon: '/icon-192.png', badge: '/icon-192.png',
-      vibrate: [300, 150, 300, 150, 300], requireInteraction: true,
-      data: { url: d.url || '/' }
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+/* 공유하기(사진·문자)로 들어온 내용을 잠깐 보관했다가 앱에서 캘린더 자동 추가로 열기 */
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  if(e.request.method==='POST'&&u.pathname==='/share-target'){
+    e.respondWith((async()=>{
+      try{
+        const f=await e.request.formData(),c=await caches.open('fam-share');
+        const meta={title:f.get('title')||'',text:f.get('text')||'',url:f.get('url')||''};
+        await c.put('/__share/meta',new Response(JSON.stringify(meta),{headers:{'Content-Type':'application/json'}}));
+        const file=f.get('image');
+        if(file&&file.size)await c.put('/__share/file',new Response(file,{headers:{'Content-Type':file.type||'image/png'}}));
+        else await c.delete('/__share/file');
+      }catch(err){}
+      return Response.redirect('/?share=1',303);
+    })());
+  }
+});
+
+/* ===== 앱 꺼져도 알람 (서버 푸시) ===== */
+self.addEventListener('push',e=>{
+  let d={};
+  try{const j=e.data?e.data.json():{};d=j.data||j.notification||j}catch(x){}
+  const title=d.title||'우리가족AI비서';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    if(cs.some(c=>c.visibilityState==='visible'))return; // 앱 화면이 켜져 있으면 앱이 직접 울림
+    return self.registration.showNotification(title,{
+      body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,
+      icon:'/icon-192.png',badge:'/icon-192.png',
+      vibrate:[300,150,300,150,300],requireInteraction:true,
+      data:{url:d.url||'/'}
     });
   }));
 });
-self.addEventListener('notificationclick', e => {
+self.addEventListener('notificationclick',e=>{
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) if ('focus' in c) return c.focus();
+  const url=(e.notification.data&&e.notification.data.url)||'/';
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    for(const c of cs)if('focus' in c)return c.focus();
     return self.clients.openWindow(url);
   }));
 });
