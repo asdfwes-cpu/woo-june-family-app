@@ -1140,7 +1140,7 @@ window.FamilyPhotos={attach(input,{preview,max=5,square=false}={}){
 
 const $=id=>document.getElementById(id);
 const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('family_'+k))??d}catch{return d}};
-const save=(k,v)=>localStorage.setItem('family_'+k,JSON.stringify(v));
+const save=(k,v)=>{if(k==='profileSettings'&&v&&typeof window.famProfileForSync==='function')v=window.famProfileForSync(v);localStorage.setItem('family_'+k,JSON.stringify(v))};
 const days=['월','화','수','목','금','토','일'];
 function fitTaglineWidth(){const t=$('familyMainTitle');if(!t)return;const r=document.createRange();r.selectNodeContents(t);const w=Math.ceil(r.getBoundingClientRect().width);if(w>40)document.documentElement.style.setProperty('--title-w',w+'px')}
 window.addEventListener('load',fitTaglineWidth);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTaglineWidth);
@@ -1185,6 +1185,19 @@ function loadFamilyProfile(){
  save('profileSettings',p);return p;
 }
 const familyProfile=loadFamilyProfile();
+/* 홈 위젯 켜기/끄기(미리보기·순서 포함)와 음성 버튼은 '이 기기'에서만 적용 — 가족과 동기화하지 않음.
+   메모리의 familyProfile엔 이 기기 값을 쓰고, 저장할 땐 가족 공유 값은 그대로 둠 */
+const HW_LOCAL=['weather','homeTasks','homeAnniv','homeMeals','homeBaby','homeLedger','homeGrowth','homeTv','medalarm'];
+(function(){let L=null;try{L=JSON.parse(localStorage.getItem('famHomeLocal')||'null')}catch(e){}
+ if(!L||typeof L!=='object'){L={hidden:{},voiceOn:familyProfile.voiceOn!==false};HW_LOCAL.forEach(k=>{if(familyProfile.hidden&&familyProfile.hidden[k])L.hidden[k]=true});try{localStorage.setItem('famHomeLocal',JSON.stringify(L))}catch(e){}}
+ familyProfile.hidden=Object.assign({},familyProfile.hidden||{});HW_LOCAL.forEach(k=>{if(L.hidden&&L.hidden[k])familyProfile.hidden[k]=true;else delete familyProfile.hidden[k]});familyProfile.voiceOn=L.voiceOn!==false})();
+window.famProfileForSync=v=>{let cur={};try{cur=JSON.parse(localStorage.getItem('family_profileSettings')||'{}')||{}}catch(e){}
+ const L={hidden:{},voiceOn:v.voiceOn!==false};HW_LOCAL.forEach(k=>{if(v.hidden&&v.hidden[k])L.hidden[k]=true});
+ let prev={};try{prev=JSON.parse(localStorage.getItem('famHomeLocal')||'{}')||{}}catch(e){}
+ try{localStorage.setItem('famHomeLocal',JSON.stringify(L))}catch(e){}
+ if(!!(prev.hidden||{}).medalarm!==!!L.hidden.medalarm&&typeof window.famMedOffSync==='function')window.famMedOffSync(!!L.hidden.medalarm);
+ const out=Object.assign({},v,{hidden:Object.assign({},v.hidden||{})});HW_LOCAL.forEach(k=>{if(cur.hidden&&cur.hidden[k])out.hidden[k]=true;else delete out.hidden[k]});
+ out.voiceOn=('voiceOn' in cur)?cur.voiceOn:true;return out};
 // 설정 모달의 핵심 버튼은 초기 화면 렌더링보다 먼저 연결해 다른 화면 초기화 오류의 영향을 받지 않게 함
 $('openFamilyProfile').addEventListener('click',openFamilyProfileEditor);
 
@@ -1874,7 +1887,7 @@ const firebaseConfig = {
 };
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const $=id=>document.getElementById(id);
-const INTERNAL=new Set(['family_cloudFamilyId','family_inviteCode','family_lastCloudUpdate']);
+const INTERNAL=new Set(['family_cloudFamilyId','family_inviteCode','family_lastCloudUpdate','family_homeOrder','family_homePages','family_babyWidget']);
 let user=null, familyId=localStorage.getItem('family_cloudFamilyId')||'', stop=null, applying=false, timer=null, firstSnapshot=true, pushing=false, cloudData={}, cloudActs=[];
 const DEV=localStorage.getItem('famDevId')||(()=>{const d=Math.random().toString(36).slice(2,10);localStorage.setItem('famDevId',d);return d})(),CHG=new Set();
 const status=(s,color='#8d849d')=>{const e=$('syncStatus');if(e){e.textContent=s;e.style.color=color}};
@@ -1922,7 +1935,7 @@ async function pushReg(ask){
   if(!token)throw new Error('푸시 주소를 받지 못했어요');
   const sig=token+'|'+familyId;
   if(ask||localStorage.getItem('famPushTok')!==sig){
-   step='서버 저장';await LIM(setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{t:token,uid:user.uid,role:localStorage.getItem('famMyRole')||'',at:Date.now()}},nextAt:0},{merge:true}),15000,step);
+   step='서버 저장';await LIM(setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{t:token,uid:user.uid,role:localStorage.getItem('famMyRole')||'',medOff:!!((window.famHomeLocal&&famHomeLocal().hidden)||{}).medalarm,at:Date.now()}},nextAt:0},{merge:true}),15000,step);
    localStorage.setItem('famPushTok',sig)}
   pushLocalFlush();return true;
  }catch(e){console.error(e);if(ask)alert(`알림 연결 실패 (${step})\n${e.code||e.message||e}`);return false}
@@ -1984,18 +1997,26 @@ function permSheet(){
  const w=document.createElement('div');w.className='fvc-wrap perm-wrap';
  w.innerHTML=`<div class="fvc-card perm-card" role="dialog" aria-label="권한 설정"><div class="fvc-title">${pic('lock')}권한 설정</div>
   <div class="perm-grid">${PERMS.map(p=>`<label class="perm-row" data-pk="${p.k}"><span class="perm-top">${pic(p.k)}<b>${p.n}</b><input type="checkbox" aria-label="${p.n}"></span><small>${p.d}</small><em class="perm-st"></em></label>`).join('')}</div>
+  <div class="perm-help" hidden></div>
   <div class="md-hint perm-note">끄기는 이 앱에서만 쓰지 않는 거예요.<br>폰 권한 자체를 바꾸려면 휴대폰 <b>설정 › 애플리케이션 › 우리가족AI비서</b>(마이크·카메라는 <b>Chrome</b>) › <b>권한</b>에서 바꿀 수 있어요.</div>
   <div class="fvc-act"><button type="button" class="fb-primary" data-x>닫기</button></div></div>`;
  document.body.append(w);
  const paint=async()=>{for(const p of PERMS){const r=w.querySelector(`[data-pk="${p.k}"]`);if(!r)continue;const s=await permState(p),c=r.querySelector('input'),e=r.querySelector('.perm-st');
   c.checked=s==='on';c.disabled=s==='na';r.dataset.st=s;e.textContent=ST_TX[s]||'';}permSummary()};
- w.addEventListener('change',async e=>{const c=e.target.closest('.perm-row input');if(!c)return;const r=c.closest('.perm-row'),p=PERMS.find(x=>x.k===r.dataset.pk);
-  c.disabled=true;r.querySelector('.perm-st').textContent='확인 중…';
-  if(c.checked){const ok=await permOn(p);if(!ok){await paint();const s=r.dataset.st;r.querySelector('.perm-st').textContent=s==='blocked'?'폰에서 막힘 · 아래 안내 참고':s==='need'?ST_TX.need:'허용되지 않았어요'}}
-  else await permOff(p);
-  c.disabled=false;if(!c.checked||r.dataset.st!=='blocked')await paint()});
+ /* 켜기에 실패하면 이유와 '바로 허용하러 가기' 버튼을 보여 줌 (새 APK가 폰 설정 화면을 열어 줌) */
+ const HELP={push:['이 폰에서 알림이 막혀 있어요.','알림 허용하러 가기','notif'],mic:['Chrome에서 마이크가 막혀 있어요.','Chrome 권한 열기','browser'],
+  cam:['Chrome에서 카메라가 막혀 있어요.','Chrome 권한 열기','browser'],geo:['이 폰에서 위치가 막혀 있어요.','위치 허용하러 가기','app']};
+ const help=k=>{const h=w.querySelector('.perm-help'),x=HELP[k];if(!h||!x)return;h.hidden=false;
+  h.innerHTML=`<span>${x[0]}<br><small>허용한 뒤 이 화면으로 돌아와 다시 체크해 주세요.</small></span><button type="button" class="btn" data-open-set="${x[2]}">${x[1]}</button>`};
+ w.addEventListener('change',async e=>{const c=e.target.closest('.perm-row input');if(!c)return;const r=c.closest('.perm-row'),p=PERMS.find(x=>x.k===r.dataset.pk),st=r.querySelector('.perm-st');
+  const want=c.checked;window.__permBusy=true;c.disabled=true;st.textContent='확인 중…';const hb=w.querySelector('.perm-help');if(hb)hb.hidden=true;
+  let ok=true;try{if(want)ok=await permOn(p);else await permOff(p)}catch(x){ok=false}
+  window.__permBusy=false;await paint();c.disabled=r.dataset.st==='na';
+  if(want&&!ok){const s2=r.dataset.st;st.textContent=s2==='need'?ST_TX.need:s2==='blocked'?'폰에서 막힘':'허용되지 않았어요';if(s2!=='need')help(p.k)}});
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-open-set]');if(!b)return;
+  location.href=`intent://settings?type=${b.dataset.openSet}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;S.browser_fallback_url=${encodeURIComponent(location.origin+'/?perm=manual')};end`});
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()};
- paint()}
+ w._paint=paint;paint()}
 $('syncPermBtn').onclick=permSheet;
 /* ===== 함께 쓰는 가족: 누가 어떤 역할(엄마·아빠·할머니…)로 쓰는지 =====
    기기마다 families/{id}/shared/people 의 devices.{기기} 에 이름·역할·마지막 사용 시각을 적어 둠 */
@@ -2024,6 +2045,8 @@ async function peopleLoad(){
    +`<div class="md-hint fp-hint">역할은 위 ‘이 기기를 쓰는 사람’에서 바꿀 수 있어요.</div>`;
   box.hidden=false}catch(e){console.error(e);box.hidden=true}}
 window.famRoleChanged=()=>{peopleSave(true).then(peopleLoad)};
+window.famHomeLocal=()=>{try{return JSON.parse(localStorage.getItem('famHomeLocal')||'{}')||{}}catch(e){return {}}};
+window.famMedOffSync=off=>{if(!user||!familyId||!(localStorage.getItem('famPushTok')||'').endsWith('|'+familyId))return;setDoc(doc(db,'families',familyId,'shared','push'),{tokens:{[DEV]:{medOff:!!off}},nextAt:0},{merge:true}).catch(e=>console.error(e))};
 /* ===== 홈 화면 위젯 =====
    앱이 캘린더·등원복 요약을 families/{id}/shared/widget 에 적어 두면, APK 위젯이 알람 서버(/widget)를 통해 읽어 감 */
 const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
@@ -2083,7 +2106,8 @@ $('syncWidgetBtn').onclick=widgetLink;
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#openFamilyProfile'))setTimeout(()=>{peopleSave(false).then(peopleLoad)},300)},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)peopleSave(false)});
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){permSummary();const r=document.querySelector('.perm-wrap');if(r){r.remove();permSheet()}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){permSummary();const r=document.querySelector('.perm-wrap');if(r&&!window.__permBusy&&r._paint)r._paint()}});
+(()=>{try{const u=new URL(location.href);if(u.searchParams.get('perm')==='manual'){u.searchParams.delete('perm');history.replaceState(null,'',u.pathname+u.search+u.hash);setTimeout(()=>alert('폰 설정에서 직접 허용해 주세요.\n\n· 알림: 설정 › 애플리케이션 › 우리가족AI비서 › 알림 › 허용\n· 마이크·카메라: 설정 › 애플리케이션 › Chrome › 권한 › 허용\n· 위치: 설정 › 애플리케이션 › 우리가족AI비서 › 권한 › 위치 › 허용'),800)}}catch(e){}})();
 /* 앱에서 끈 권한 지키기: 마이크 끔 → 음성 명령 막기 / 카메라 끔 → 촬영 대신 앨범 */
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(t.closest('#familyVoiceInputBtn,[data-fvs-mic]')&&PO('mic')){e.stopImmediatePropagation();e.preventDefault();const st=$('familyVoiceStatus');const m='마이크가 꺼져 있어요 · 설정 › 권한 설정에서 켜 주세요';if(st)st.textContent=m;else alert(m);return}
@@ -5075,6 +5099,10 @@ window.famScanParse=function(texts){
 .perm-note { margin-top: 9px; line-height: 1.5; }
 .perm-note b { font-weight: 700; color: rgb(93, 74, 120); }
 .perm-card .fvc-act { margin-top: 8px; }
+.perm-help { margin-top: 9px; padding: 10px 12px; border-radius: 13px; background: linear-gradient(135deg, #fbe9f2, #f5dbe8); display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: rgb(150, 70, 110); line-height: 1.45; }
+.perm-help small { color: rgb(160, 110, 140); font-size: 11px; }
+.perm-help span { flex: 1 1 auto; min-width: 0; }
+.perm-help .btn { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; padding: 8px 12px; }
 .home-family-box .item:last-child { padding-bottom: 0px; }
 .home-family-box .item span { line-height: 1.4; }
 #clothes > p.muted { line-height: 1.7; word-break: keep-all; }
