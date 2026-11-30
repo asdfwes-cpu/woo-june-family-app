@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#F6F1FC</color>
+    <color name="iconBg">#F6F1FC</color>
+    <color name="ink">#5D4A78</color>
+    <color name="sub">#9A8DB0</color>
+    <color name="sun">#D65A5A</color>
+    <color name="sat">#829FB8</color>
+</resources>

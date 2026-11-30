@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">우리가족AI비서</string>
+    <string name="launchUrl">https://woojun-family.web.app/</string>
+    <string name="providerAuthority">app.web.woojun_family.twa.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://woojun-family.web.app\"}}]</string>
+    <string name="shareTarget" translatable="false">{\"action\": \"https://woojun-family.web.app/share-target\", \"method\": \"POST\", \"enctype\": \"multipart/form-data\", \"params\": {\"title\": \"title\", \"text\": \"text\", \"url\": \"url\", \"files\": [{\"name\": \"image\", \"accept\": [\"image/*\"]}]}}</string>
+    <string name="wCalendar">우리가족 캘린더</string>
+    <string name="wCalendarDesc">이번 달 일정 · 날짜를 누르면 그 날짜로 열려요</string>
+    <string name="wClothes">오늘 등원복</string>
+    <string name="wClothesDesc">아이별 오늘(저녁엔 내일) 등원복</string>
+    <string name="wVoice">음성 명령</string>
+    <string name="wVoiceDesc">누르면 앱이 열리며 바로 들어요</string>
+    <string name="notLinked">앱 설정 › 가족 초대 및 동기화에서 ‘홈 화면 위젯 연결’을 눌러 주세요</string>
+</resources>
