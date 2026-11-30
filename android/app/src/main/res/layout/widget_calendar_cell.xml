@@ -1,25 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cell"
-    android:layout_width="match_parent" android:layout_height="56dp"
-    android:orientation="vertical" android:padding="2dp"
+    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:layout_marginStart="1dp" android:layout_marginEnd="1dp"
+    android:orientation="vertical" android:paddingTop="3dp" android:paddingStart="2dp" android:paddingEnd="2dp"
     android:background="@drawable/cell_none">
-    <TextView android:id="@+id/day" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_horizontal" android:textColor="@color/ink" android:textSize="12sp" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="2dp">
+        <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="start|top" android:gravity="center" android:minWidth="21dp" android:minHeight="21dp"
+            android:textColor="@color/ink" android:textSize="12dp" android:includeFontPadding="false" />
+        <!-- 음력 (앱 설정 › 캘린더 › 음력 표시) -->
+        <TextView android:id="@+id/lun" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="end|top" android:includeFontPadding="false" android:maxLines="1"
+            android:layout_marginTop="2dp" android:textColor="#B3A8C4" android:textSize="8dp" android:visibility="gone" />
+    </FrameLayout>
     <LinearLayout android:id="@+id/r1" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="1dp" android:orientation="horizontal" android:visibility="gone">
+        android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
         <TextView android:id="@+id/b1" android:layout_width="3dp" android:layout_height="match_parent" />
         <TextView android:id="@+id/t1" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:layout_marginStart="2dp" android:maxLines="1"
-            android:textColor="@color/ink" android:textSize="9sp" android:lineSpacingExtra="-1dp" />
+            android:layout_weight="1" android:layout_marginStart="2dp" android:maxLines="1" android:ellipsize="end"
+            android:includeFontPadding="false" android:textColor="@color/ink" android:textSize="10dp" />
     </LinearLayout>
     <LinearLayout android:id="@+id/r2" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="1dp" android:orientation="horizontal" android:visibility="gone">
+        android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
         <TextView android:id="@+id/b2" android:layout_width="3dp" android:layout_height="match_parent" />
         <TextView android:id="@+id/t2" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:layout_marginStart="2dp" android:maxLines="1"
-            android:textColor="@color/ink" android:textSize="9sp" />
+            android:layout_weight="1" android:layout_marginStart="2dp" android:maxLines="1" android:ellipsize="end"
+            android:includeFontPadding="false" android:textColor="@color/ink" android:textSize="10dp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/r3" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
+        <TextView android:id="@+id/b3" android:layout_width="3dp" android:layout_height="match_parent" />
+        <TextView android:id="@+id/t3" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="2dp" android:maxLines="1" android:ellipsize="end"
+            android:includeFontPadding="false" android:textColor="@color/ink" android:textSize="10dp" />
     </LinearLayout>
     <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="center_horizontal" android:textColor="@color/sub" android:textSize="8.5sp" android:visibility="gone" />
+        android:layout_marginTop="2dp" android:gravity="center_horizontal" android:includeFontPadding="false"
+        android:textColor="@color/sub" android:textSize="9dp" android:visibility="gone" />
 </LinearLayout>
