@@ -101,7 +101,7 @@ public final class WidgetData {
 
     /** 위젯 바탕 불투명도 0~255 (앱 설정에서 0~100%로 고름, 기본 100%) */
     static int alpha(Context c) {
-        int pct = Math.max(0, Math.min(100, prefs(c).getInt("alphaPct", 100)));
+        int pct = Math.max(30, Math.min(100, prefs(c).getInt("alphaPct", 100)));
         return Math.round(pct * 255f / 100f);
     }
 

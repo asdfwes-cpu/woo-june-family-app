@@ -37,7 +37,7 @@ public class SettingsActivity extends Activity {
                 // 앱 설정 › 위젯 투명도 (이 폰의 위젯에만 적용)
                 int pct = 100;
                 try { pct = Integer.parseInt(String.valueOf(u.getQueryParameter("a"))); } catch (Exception ignored) {}
-                pct = Math.max(0, Math.min(100, pct));
+                pct = Math.max(30, Math.min(100, pct));
                 WidgetData.prefs(this).edit().putInt("alphaPct", pct).apply();
                 WidgetData.updateAll(this);
                 Toast.makeText(this, "위젯 바탕을 " + pct + "%로 바꿨어요", Toast.LENGTH_SHORT).show();
