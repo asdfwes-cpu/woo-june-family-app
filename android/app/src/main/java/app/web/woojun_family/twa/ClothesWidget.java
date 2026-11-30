@@ -4,6 +4,13 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
@@ -11,9 +18,10 @@ import org.json.JSONObject;
 
 import java.util.Calendar;
 
-/** 등원복 위젯 (4×1): 오늘(저녁 6시부터는 내일) 아이별 등원복 */
+/** 등원복 위젯: 앱 홈의 '이번 주 등원복'과 같은 모양 (아이별 월~금, 오늘 칸 강조) */
 public class ClothesWidget extends AppWidgetProvider {
-    private static final String[] WD = {"일", "월", "화", "수", "목", "금", "토"};
+    private static final String[] DAYS = {"월", "화", "수", "목", "금"};
+    private static final int TODAY = Color.parseColor("#7560A5"), MUTED = Color.parseColor("#B3A8C4");
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -22,41 +30,72 @@ public class ClothesWidget extends AppWidgetProvider {
         WidgetData.refresh(c, r::finish);
     }
 
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        updateAll(c, m);
+    }
+
     static void updateAll(Context c, AppWidgetManager m) {
         int[] ids = m.getAppWidgetIds(new ComponentName(c, ClothesWidget.class));
         if (ids == null || ids.length == 0) return;
+        // 앱과 같은 기준: 저녁 8시부터는 내일을 '오늘'로, 주는 일요일 시작
         Calendar day = Calendar.getInstance();
-        boolean tomorrow = day.get(Calendar.HOUR_OF_DAY) >= 18;
-        if (tomorrow) day.add(Calendar.DAY_OF_MONTH, 1);
-        String ds = WidgetData.ymd(day);
-        String label = (tomorrow ? "내일 등원복 · " : "오늘 등원복 · ") + (day.get(Calendar.MONTH) + 1) + "." + day.get(Calendar.DAY_OF_MONTH)
-                + "(" + WD[day.get(Calendar.DAY_OF_WEEK) - 1] + ")";
-        String text;
-        if (!WidgetData.linked(c)) {
-            text = "앱 설정에서 ‘홈 화면 위젯 연결’을 눌러 주세요";
-        } else {
-            JSONObject clothes = WidgetData.data(c).optJSONObject("clothes");
-            JSONArray rows = clothes == null ? null : clothes.optJSONArray(ds);
-            if (rows == null || rows.length() == 0) {
-                text = "등원복 기록이 없어요";
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < rows.length(); i++) {
-                    JSONArray r = rows.optJSONArray(i);
-                    if (r == null) continue;
-                    if (sb.length() > 0) sb.append(" · ");
-                    String kid = r.optString(0);
-                    if (rows.length() > 1 && !kid.isEmpty()) sb.append(kid).append(' ');
-                    sb.append(r.optString(1));
-                }
-                text = sb.toString();
-            }
+        if (day.get(Calendar.HOUR_OF_DAY) >= 20) day.add(Calendar.DAY_OF_MONTH, 1);
+        int dow = day.get(Calendar.DAY_OF_WEEK); // 1=일 … 7=토
+        Calendar sun = (Calendar) day.clone();
+        sun.add(Calendar.DAY_OF_MONTH, -(dow - 1));
+        String wk = WidgetData.ymd(sun);
+        int todayIdx = dow - 2; // 월=0 … 금=4, 주말이면 범위 밖
+
+        boolean linked = WidgetData.linked(c);
+        JSONArray kids = null;
+        if (linked) {
+            JSONObject cw = WidgetData.data(c).optJSONObject("cw");
+            kids = cw == null ? null : cw.optJSONArray(wk);
         }
         for (int id : ids) {
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_clothes);
-            rv.setTextViewText(R.id.ctitle, label);
-            rv.setTextViewText(R.id.ctext, text);
-            rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, "date=" + ds, 21));
+            rv.removeAllViews(R.id.crows);
+            String hint = !linked ? "앱 설정에서 ‘홈 화면 위젯 연결’을 눌러 주세요"
+                    : (kids == null || kids.length() == 0) ? "앱에서 이번 주 등원복을 적어 주세요" : null;
+            rv.setViewVisibility(R.id.chint, hint == null ? View.GONE : View.VISIBLE);
+            rv.setViewVisibility(R.id.crows, hint == null ? View.VISIBLE : View.GONE);
+            if (hint != null) rv.setTextViewText(R.id.chint, hint);
+            else {
+                int n = Math.min(kids.length(), 3);
+                for (int k = 0; k < n; k++) {
+                    JSONArray kid = kids.optJSONArray(k);
+                    if (kid == null) continue;
+                    RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_row);
+                    if (kids.length() > 1) {
+                        row.setViewVisibility(R.id.cname, View.VISIBLE);
+                        row.setTextViewText(R.id.cname, kid.optString(0));
+                    }
+                    JSONArray vals = kid.optJSONArray(1);
+                    for (int i = 0; i < 5; i++) {
+                        String v = vals == null ? "" : vals.optString(i, "").trim();
+                        boolean today = i == todayIdx;
+                        SpannableStringBuilder sb = new SpannableStringBuilder();
+                        sb.append(DAYS[i]);
+                        sb.setSpan(new StyleSpan(Typeface.BOLD), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        sb.append(' ');
+                        int st = sb.length();
+                        sb.append(v.isEmpty() ? "미입력" : v);
+                        if (v.isEmpty() && !today)
+                            sb.setSpan(new ForegroundColorSpan(MUTED), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        if (today) {
+                            sb.setSpan(new ForegroundColorSpan(TODAY), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            sb.setSpan(new StyleSpan(Typeface.BOLD), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        }
+                        RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_day);
+                        cell.setTextViewText(R.id.dt, sb);
+                        cell.setViewVisibility(R.id.dbar, today ? View.VISIBLE : View.INVISIBLE);
+                        row.addView(R.id.crow, cell);
+                    }
+                    rv.addView(R.id.crows, row);
+                }
+            }
+            rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, null, 21));
             m.updateAppWidget(id, rv);
         }
     }
