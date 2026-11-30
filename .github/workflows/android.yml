@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# 파일을 여러 번 나눠 올려도 마지막 빌드만 돌게 함 (앞의 빌드는 취소)
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -63,6 +68,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git add woojun.apk
           git commit -m "새 APK 빌드 #${{ github.run_number }}" || exit 0
+          git pull --rebase origin main
           git push
 
       - uses: actions/upload-artifact@v4
