@@ -7,4 +7,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_calendar"
     android:description="@string/wCalendarDesc"
+    android:configure="app.web.woojun_family.twa.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:widgetCategory="home_screen" />
