@@ -77,6 +77,20 @@
             </intent-filter>
         </activity>
 
+        <!-- 앱 권한 설정의 '허용하러 가기' → 알림 권한 요청 / 폰 설정 화면 열기 -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="woojunwidget" android:host="settings" />
+            </intent-filter>
+        </activity>
+
         <!-- 알림을 'Chrome'이 아니라 우리가족AI비서 이름으로 + 위치(날씨) 권한 -->
         <service
             android:name=".DelegationService"
