@@ -2092,19 +2092,19 @@ function widgetBuild(){
 }
 /* 위젯용 스티커: 64px로 줄여 같은 그림은 한 번만 보냄 (stk 표 + sd 날짜→번호) */
 const wStkCache=new Map();
-function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,64/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
+function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,128/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
 async function widgetStickers(json){const o=JSON.parse(json),days=window.__wStkDay||{},ids=new Map(),stk=[],sd={};
  for(const [ds,u] of Object.entries(days)){if(!ids.has(u)){if(stk.length>=24)continue;const small=await wShrink(u);if(!small)continue;ids.set(u,stk.length);stk.push(small.replace(/^data:image\/png;base64,/,''))}sd[ds]=ids.get(u)}
  if(stk.length){o.stk=stk;o.sd=sd}return JSON.stringify(o)}
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
- try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|7');return true}catch(e){console.error(e);return false}}
+ try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|8');return true}catch(e){console.error(e);return false}}
 /* 가족 중 누가 위젯을 연결했으면(위젯 문서가 있으면) 이 기기도 하루 한 번·데이터 바뀔 때 요약을 새로 적음 */
 async function widgetCheck(){
  if(!user||!familyId)return;
  try{if(!localStorage.getItem('famWidgetKey')||localStorage.getItem('famWidgetFam')!==familyId){const s=await getDoc(doc(db,'families',familyId,'shared','widget'));
    if(s.exists()&&s.data().key){localStorage.setItem('famWidgetKey',s.data().key);localStorage.setItem('famWidgetFam',familyId)}else return}
-  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|7')await widgetPush()}catch(e){console.error(e)}}
+  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|8')await widgetPush()}catch(e){console.error(e)}}
 let wT=null;window.addEventListener('family-data-changed',e=>{if(e.detail&&WKEYS.has(e.detail.key)&&localStorage.getItem('famWidgetKey')){clearTimeout(wT);wT=setTimeout(widgetPush,5000)}});
 async function widgetLink(){
  if(!user||!familyId){alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
