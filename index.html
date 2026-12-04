@@ -181,10 +181,6 @@ h2, h3, h4, .panel > b:first-child, .meal-card > b:first-child, .meal-summary > 
 #dateDetailContent .calendar-record-bar { display: block; flex: 0 0 3px; width: 3px; height: auto; min-height: 1.35em; align-self: stretch; border-radius: 3px; background: var(--event-color); }
 #dateDetailContent .calendar-record-title { display: block; min-width: 0px; overflow-wrap: anywhere; text-align: left; }
 #dateDetailContent .calendar-record-meta { display: block; margin: 2px 0px 0px 9px; font-size: inherit; padding: 0px; color: rgb(141, 132, 157); line-height: 1.25; text-align: left; }
-#dateDetailContent .calendar-record-memo { display:flex; align-items:flex-start; gap:5px; margin:5px 0 0 50px; min-width:0; font-size:13px; }
-#dateDetailContent .calendar-record-memo-art { width:16px; height:16px; flex:0 0 16px; display:block; margin-top:1px; }
-#dateDetailContent .calendar-record-memo-text { display:block; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-#dateDetailContent .calendar-record-memo-more { flex:0 0 auto; margin-left:4px; }
 #familyClothesShortcut.is-active { background: linear-gradient(135deg, rgb(255, 247, 214), rgb(247, 231, 168)); color: rgb(102, 83, 43); box-shadow: rgba(201, 169, 74, 0.133) 0px 4px 14px; }
 #familyClothesShortcut.is-active small { color: rgb(128, 106, 54); }
 #homeAppGrid .tile.selected { background: linear-gradient(135deg, rgb(255, 247, 214), rgb(247, 231, 168)); color: rgb(102, 83, 43); box-shadow: rgba(201, 169, 74, 0.133) 0px 4px 14px; }
@@ -331,7 +327,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 
 <style id="calendar-holiday-center-and-memo-align">
 #monthCalendar .calendar-holiday-label{display:block;width:100%;box-sizing:border-box;margin:1px 0 0;padding:0 1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;line-height:1.15;color:#b27e98;}
-#dateDetailContent .calendar-record-memo{margin-left:50px!important;}
+
 </style>
 </head>
 <body>
@@ -493,7 +489,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <label class="muted">소분류</label><div id="lgSubs" class="cp-chips"></div>
 <div id="lgPayWrap"><label class="muted">결제 수단</label><div id="lgPays" class="cp-chips"></div></div>
 <div class="cp-two"><div><label class="muted">항목</label><input id="lgItem" class="field" maxlength="30" placeholder="예: 마트 장보기"></div><div><label class="muted">금액</label><input id="lgAmt" class="field" inputmode="numeric" placeholder="예: 35000"></div></div>
-<div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgCatBtn">설정</button><button class="btn" type="button" id="lgSave">저장</button></div>
+<div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgCatBtn" data-pal="pale">설정</button><button class="btn" type="button" id="lgSave" data-pal="lav">저장</button></div>
 </div>
 <div id="lgHist" hidden>
 <div class="md-hint lg-fhint">여러 개 고를 수 있고, 다시 누르면 해제돼요.</div><div id="lgFKinds" class="cp-chips"></div><div id="lgFMains"></div><div id="lgFPays" class="cp-chips"></div>
@@ -1718,13 +1714,13 @@ function showDateDetailsPage(date,withActions=true){
   const color=/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8';
   const title=escapeHtml(x.type==='anniversary'?x.text.replace(/^🎂\s*/,''):x.text);
   const visual=`<i class="calendar-record-bar" style="--event-color:${color}" aria-hidden="true"></i>`;
-  const memoHtml=x.memo?`<div class="calendar-record-memo"><svg class="calendar-record-memo-art" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20Z" fill="#f6e3a4" stroke="#9b825b" stroke-width="1.1"/><path d="M15 3.8V8h4" fill="none" stroke="#9b825b" stroke-width="1.1"/><path d="M9 11h7M9 14h7M9 17h5" stroke="#9b825b" stroke-width="1" stroke-linecap="round"/></svg><span class="calendar-record-memo-text">${escapeHtml(x.memo)}</span><button type="button" class="calendar-record-memo-more" data-calendar-memo-more data-memo-full="${encodeURIComponent(x.memo)}" hidden>더보기</button></div>`:'';
+  const memoHtml=x.memo?`<small class="calendar-record-meta">${escapeHtml(x.memo)}</small>`:'';
   const ed=withActions&&x._source==='calendarEntries',ck=ed&&cdMode==='del'?`<input type="checkbox" class="cd-ck" data-cd-ck="${x._index}" aria-label="${title} 선택">`:'';
   const when=x.allDay?'하루종일':x.time?escapeHtml(x.time):'';
-  return `<div class="item calendar-record-row"${ed?` data-ci="${x._index}"`:''}>${ck}<span class="calendar-record-main"><span class="calendar-record-title-line"><b>${labels[x.type]||'일정'}</b><span class="calendar-record-title-group"><span class="calendar-record-title-top">${visual}<span class="calendar-record-title">${title}</span></span>${when?`<small class="calendar-record-meta">${when}</small>`:''}${x.location?`<small class="calendar-record-meta">${escapeHtml(x.location)}</small>`:''}</span></span>${memoHtml}</span><span class="calendar-record-side">${ed&&cdMode==='edit'?`<button type="button" class="btn cd-ed" data-cd-ed="${x._index}">수정</button>`:''}${x.sticker?`<img class="cal-stk-d" src="${x.sticker}" alt="스티커">`:''}</span></div>`;
+  return `<div class="item calendar-record-row"${ed?` data-ci="${x._index}"`:''}>${ck}<span class="calendar-record-main"><span class="calendar-record-title-line"><b>${labels[x.type]||'일정'}</b><span class="calendar-record-title-group"><span class="calendar-record-title-top">${visual}<span class="calendar-record-title">${title}</span></span>${when?`<small class="calendar-record-meta">${when}</small>`:''}${x.location?`<small class="calendar-record-meta">${escapeHtml(x.location)}</small>`:''}${memoHtml}</span></span></span><span class="calendar-record-side">${ed&&cdMode==='edit'?`<button type="button" class="btn cd-ed" data-cd-ed="${x._index}">수정</button>`:''}${x.sticker?`<img class="cal-stk-d" src="${x.sticker}" alt="스티커">`:''}</span></div>`;
  }).join(''):'<div class="muted" style="margin-top:8px">등록된 기록이 없어요.</div>';
  $('dateDetailContent').innerHTML=htmlOut;
- requestAnimationFrame(()=>document.querySelectorAll('#dateDetailContent .calendar-record-memo').forEach(box=>{const t=box.querySelector('.calendar-record-memo-text'),b=box.querySelector('.calendar-record-memo-more');if(t&&b&&t.scrollWidth>t.clientWidth+1)b.hidden=false;}));
+
  const cnt=all.filter(x=>x._source==='calendarEntries').length,box=$('dateDetailContent'),acts=$('cdActs');
  box.classList.toggle('cd-del',cdMode==='del');box.classList.toggle('cd-edit',cdMode==='edit');
  if(acts)acts.innerHTML=!withActions||!cnt?'':cdMode==='del'?'<button type="button" class="btn" data-cd="cancel">취소</button><button type="button" class="btn cd-danger" data-cd="delsel">선택 삭제</button>':cdMode==='edit'?'<button type="button" class="btn" data-cd="cancel">취소</button>':'<button type="button" class="btn" data-cd="edit">수정</button><button type="button" class="btn" data-cd="del">삭제</button>';
@@ -3883,19 +3879,40 @@ window.famScanParse=function(texts){
  function monthRows(){return ledgerRows().filter(x=>(x.date||'').startsWith(st.lgMonth))}
  function lgHist(){
   const rows=monthRows();
-  mchips($('lgFKinds'),Object.entries(KINDS).map(([k,n])=>({k,n,i:LGK[k]})),st.lgFK,a=>{st.lgFK=a;st.lgFM=[];lgHist()});
+  const mode=st.lgHistMode||'',selected=new Set(st.lgHistSelected||[]),[y,m]=st.lgMonth.split('-');
+  mchips($('lgFKinds'),Object.entries(KINDS).map(([k,n])=>({k,n,i:LGK[k]})),st.lgFK,a=>{st.lgFK=a;st.lgFM=[];st.lgHistSelected=[];lgHist()});
   let r=rows.filter(x=>!st.lgFK.length||st.lgFK.includes(x.kind));
   const kk=[...new Set(r.map(x=>x.kind))].filter(k=>KINDS[k]),keyOf=x=>x.kind+'|'+x.main,allKeys=[...new Set(r.filter(x=>x.main).map(keyOf))];st.lgFM=st.lgFM.filter(k=>allKeys.includes(k));
   $('lgFMains').innerHTML=kk.map(k=>`<div class="lg-fm-row"><span class="lg-fm-l">${esc(KINDS[k])}</span><div class="cp-chips" data-fk="${k}"></div></div>`).join('');
-  kk.forEach(k=>{const ms=[...new Set(r.filter(x=>x.kind===k&&x.main).map(x=>x.main))];mchips($('lgFMains').querySelector(`[data-fk="${k}"]`),ms.map(m=>({k:k+'|'+m,n:m})),st.lgFM.filter(x=>x.startsWith(k+'|')),a=>{st.lgFM=st.lgFM.filter(x=>!x.startsWith(k+'|')).concat(a);lgHist()})});
-  mchips($('lgFPays'),[{k:'cash',n:'현금'},{k:'card',n:'카드'}],st.lgFP,a=>{st.lgFP=a;lgHist()});
+  kk.forEach(k=>{const ms=[...new Set(r.filter(x=>x.kind===k&&x.main).map(x=>x.main))];mchips($('lgFMains').querySelector(`[data-fk="${k}"]`),ms.map(m=>({k:k+'|'+m,n:m})),st.lgFM.filter(x=>x.startsWith(k+'|')),a=>{st.lgFM=st.lgFM.filter(x=>!x.startsWith(k+'|')).concat(a);st.lgHistSelected=[];lgHist()})});
+  mchips($('lgFPays'),[{k:'cash',n:'현금'},{k:'card',n:'카드'}],st.lgFP,a=>{st.lgFP=a;st.lgHistSelected=[];lgHist()});
   r=r.filter(x=>(!st.lgFM.length||st.lgFM.includes(x.kind+'|'+x.main))&&(!st.lgFP.length||x.kind!=='out'||st.lgFP.includes(x.pay))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  const ids=r.map(x=>String(x.id));st.lgHistSelected=(st.lgHistSelected||[]).filter(id=>ids.includes(String(id)));
+  const allChecked=ids.length>0&&ids.every(id=>selected.has(id));
+  const top=mode==='edit'?`<button type="button" class="btn" data-pal="lav" data-lg-hact="save">저장</button><button type="button" class="btn" data-pal="lav" data-lg-hact="del">삭제</button>`:mode==='del'?`<button type="button" class="btn" data-pal="pale" data-lg-hact="cancel">취소</button><button type="button" class="btn" data-pal="lav" data-lg-hact="bulkdel">선택 삭제</button>`:`<button type="button" class="btn" data-pal="pale" data-lg-hact="edit">수정</button><button type="button" class="btn" data-pal="lav" data-lg-hact="del">삭제</button>`;
   let last='';
-  $('lgList').innerHTML=r.length?r.map(x=>{const h=x.date!==last?`<div class="cp-day">${x.date.slice(5).replace('-','.')}</div>`:'';last=x.date;
-   const cat=[x.main,x.sub].filter(Boolean).join(' › ');
-   return h+`<div class="cp-row"><span class="cp-main">${esc(x.item)}<small>${esc(KINDS[x.kind])}${cat?' · '+esc(cat):''}${x.pay?' · '+PAY[x.pay]:''}</small></span><b class="lg-${x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><button type="button" class="btn fam-act" data-lg-del="${x.id}">삭제</button></div>`}).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>';
+  $('lgList').innerHTML=`<div class="md-tl-h" style="margin:12px 0 8px"><span aria-hidden="true"></span><span class="md-tl-acts">${top}</span></div>`+(mode==='del'?`<label class="md-tl-all"><input type="checkbox" data-lg-hact="all" ${allChecked?'checked':''}> 월 전체 선택</label>`:'')+(r.length?r.map(x=>{
+   const h=x.date!==last?`<div class="cp-day">${x.date.slice(5).replace('-','.')}</div>`:'';last=x.date;
+   const cat=[x.main,x.sub].filter(Boolean).join(' › '),pay=x.pay?` · ${PAY[x.pay]}`:'';
+   if(mode==='edit')return h+`<div class="cp-row" data-lg-row="${esc(String(x.id))}"><input class="field" type="date" data-lg-field="date" value="${esc(x.date||'')}" style="max-width:142px"><input class="field cp-main" data-lg-field="item" value="${esc(x.item||'')}" aria-label="내역" style="min-width:0"><input class="field" type="number" min="0" step="1" data-lg-field="amount" value="${esc(String(x.amount||''))}" aria-label="금액" style="max-width:105px"></div>`;
+   return h+`<div class="cp-row">${mode==='del'?`<input type="checkbox" class="cd-ck" data-lg-select="${esc(String(x.id))}" ${selected.has(String(x.id))?'checked':''} aria-label="${esc(x.item)} 선택">`:''}<span class="cp-main">${esc(x.item)}<small>${esc(KINDS[x.kind])}${cat?' · '+esc(cat):''}${pay}</small></span><b class="lg-${x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b></div>`
+  }).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>');
  }
- $('lgList').onclick=e=>{const b=e.target.closest('[data-lg-del]');if(b){save('ledger',read('ledger',[]).filter(x=>x.id!==b.dataset.lgDel));lgHist()}};
+ $('lgList').onclick=e=>{
+  const b=e.target.closest('[data-lg-hact]');if(!b)return;const act=b.dataset.lgHact;
+  if(act==='edit'){st.lgHistMode='edit';st.lgHistSelected=[];lgHist();return}
+  if(act==='del'){st.lgHistMode='del';st.lgHistSelected=[];lgHist();return}
+  if(act==='cancel'){st.lgHistMode='';st.lgHistSelected=[];lgHist();return}
+  if(act==='save'){
+   const edits=[...$('lgList').querySelectorAll('[data-lg-row]')],a=read('ledger',[]);let bad=false;
+   edits.forEach(row=>{const id=row.dataset.lgRow,rec=a.find(x=>String(x.id)===id);if(!rec)return;const date=row.querySelector('[data-lg-field="date"]').value,item=row.querySelector('[data-lg-field="item"]').value.trim(),amount=row.querySelector('[data-lg-field="amount"]').value;
+    if(!date||!item||!(Number(amount)>0)){bad=true;return}rec.date=date;rec.item=item;rec.amount=String(Math.round(Number(amount))) });
+   if(bad){toast('날짜, 내역, 금액을 확인해 주세요.');return}save('ledger',a);st.lgHistMode='';st.lgHistSelected=[];toast('수정 내용을 저장했어요.');renderLedger();return
+  }
+  if(act==='bulkdel'){const ids=new Set((st.lgHistSelected||[]).map(String));if(!ids.size){toast('삭제할 내역을 선택해 주세요.');return}if(!confirm(`선택한 ${ids.size}개 내역을 삭제할까요?`))return;save('ledger',read('ledger',[]).filter(x=>!ids.has(String(x.id))));st.lgHistMode='';st.lgHistSelected=[];toast('선택한 내역을 삭제했어요.');lgHist();return}
+  if(act==='all'){const visible=[...$('lgList').querySelectorAll('[data-lg-select]')].map(c=>String(c.dataset.lgSelect));st.lgHistSelected=b.checked?visible:[];lgHist();return}
+ };
+ $('lgList').onchange=e=>{const c=e.target.closest('[data-lg-select]');if(!c)return;const id=String(c.dataset.lgSelect),set=new Set((st.lgHistSelected||[]).map(String));c.checked?set.add(id):set.delete(id);st.lgHistSelected=[...set];lgHist()};
  /* ===== 가계부: 통계 / 예산 / 카드 문자 인식 ===== */
  const PAL=['#c9b6f2','#f4a7c6','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2','#d6c7ee','#bfe0b0'];
  const sumBy=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x)||'미분류';m[k]=(m[k]||0)+num(x.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
@@ -5505,11 +5522,11 @@ button, .btn, .cp-chip { border: 0; }
 .fam-sheet button i { width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgb(217, 205, 232); flex: 0 0 auto; }
 .fam-sheet button.on i { border: 5px solid rgb(169, 139, 240); }
 .fam-act { align-items: center; justify-content: center; line-height: 1; border-radius: 12px; display: inline-flex !important; }
-[data-pal="lav"] { background-image: linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245)) !important; background-color: transparent !important; }
+[data-pal="lav"] { background-image: linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245)); background-color: transparent; }
 [data-pal="blush"] { background-image: linear-gradient(135deg, rgb(255, 248, 251), rgb(251, 230, 239)); background-color: transparent; }
 [data-pal="butter"] { background-image: linear-gradient(135deg, rgb(255, 247, 214), rgb(247, 231, 168)); background-color: transparent; }
 [data-pal="pale"] { background-image: linear-gradient(135deg, rgb(249, 245, 254), rgb(236, 226, 249)); background-color: transparent; }
-[data-pal="pink"] { background-image: linear-gradient(135deg, rgb(251, 233, 242), rgb(239, 201, 221)) !important; background-color: transparent !important; }
+[data-pal="pink"] { background-image: linear-gradient(135deg, rgb(251, 233, 242), rgb(239, 201, 221)); background-color: transparent; }
 .fam-inline { width: 100%; box-sizing: border-box; height: 34px; font-size: 14px; margin: 0px; }
 .meal-subnav-head { gap: 8px; }
 :is(button, .btn, .cp-chip, .tab, .cal-cell b, [data-pal]) { transition: none; }
@@ -6015,7 +6032,7 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
  /* 최종 팔레트: 색 정의는 CSS([data-pal]), 여기서는 역할만 지정 */
  const MAP={'244,237,252|224,210,245':'lav','241,236,249|223,212,242':'lav','239,235,249|220,211,242':'lav','236,226,249|224,210,245':'lav','253,241,246|244,219,232':'pink','251,233,242|239,201,221':'pink','217,201,245|244,182,210':'pink','255,247,214|247,231,168':'butter','255,249,222|246,225,154':'butter','251,243,216|245,229,169':'butter','251,244,215|246,230,165':'butter','249,245,254|236,226,249':'pale'};
 
-const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav']];
+const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#lgSave','lav'],['[data-lg-hact="edit"]','pale'],['[data-lg-hact="cancel"]','pale'],['[data-lg-hact="save"]','pale'],['[data-lg-hact="bulkdel"]','lav'],['[data-lg-hact="del"]','lav'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav']];
  const FRONT=new Set(['취소','수정']),BACK=new Set(['저장','삭제','추가','완료','닫기']);
  const key=e=>{const c=getComputedStyle(e),m=[...(c.backgroundImage+' '+c.backgroundColor).matchAll(/rgba?\(([^)]+)\)/g)].map(x=>x[1].split(',').slice(0,3).map(v=>+v.trim()).join(','));return m.length>=2?m[0]+'|'+m[1]:''};
  function flat(e){
@@ -6760,15 +6777,9 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 
 <style id="calendar-holiday-memo-layout">
 #monthCalendar .calendar-holiday-label{display:block;position:relative;z-index:2;margin:0;padding:0 1px;color:#b96f86;font-size:clamp(8px,2.05vw,9px);line-height:11px;white-space:nowrap;overflow:hidden;text-overflow:clip;}
-#dateDetailContent .calendar-record-memo{display:flex;align-items:center;gap:0;margin:5px 0 0 69px;min-width:0;font-size:13px;line-height:1.35;}
-#dateDetailContent .calendar-record-memo-text{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-#dateDetailContent .calendar-record-memo-more{flex:0 0 auto;margin-left:6px;padding:2px 7px;border:0;border-radius:8px;background:#e5dcf5;color:#655873;font-size:11px;}
-#dateDetailContent .calendar-record-memo-more[hidden]{display:none!important;}
+
 </style>
 
-<script id="calendar-memo-more-popup">
-(()=>{document.addEventListener('click',e=>{const b=e.target.closest('[data-calendar-memo-more]');if(!b)return;let full='';try{full=decodeURIComponent(b.dataset.memoFull||'')}catch(_){full=b.dataset.memoFull||''}const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(48,38,58,.38);display:flex;align-items:center;justify-content:center;padding:20px;';const card=document.createElement('div');card.style.cssText='width:min(100%,420px);max-height:75vh;overflow:auto;background:#fffafd;border:1px solid #eadfed;border-radius:20px;padding:18px;box-shadow:0 12px 36px rgba(45,30,55,.2);';const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';const title=document.createElement('b');title.textContent='메모 자세히 보기';const close=document.createElement('button');close.type='button';close.textContent='닫기';close.style.cssText='border:0;border-radius:10px;padding:7px 13px;background:#e5dcf5;color:#655873;';const body=document.createElement('div');body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#51495b;font-size:14px;';body.textContent=full;head.append(title,close);card.append(head,body);overlay.append(card);document.body.append(overlay);const done=()=>overlay.remove();close.addEventListener('click',done);overlay.addEventListener('click',ev=>{if(ev.target===overlay)done()});});})();
-</script>
 
 
 <style id="calendar-settings-custom-art">
@@ -6792,6 +6803,12 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 
 <style id="index5-recipe-button-a-style">/* 레시피 검색·레시피 보기의 기존 A 디자인 유지 */ #mealRecipeSearchPopup .rc-book-search [data-recipe-search], #mealRecipeSearchPopup .rc-book-item [data-recipe-open]{background:var(--lav)!important;background-image:none!important;background-color:var(--lav)!important;border:1px solid #d7c9e9!important;box-shadow:none!important;color:var(--ink)!important;}</style>
 
+
+<style id="index9-ledger-date-field-height">
+/* Ledger edit date field matches the existing item and amount fields (34px); input types/behavior unchanged. */
+#lgList [data-lg-row] > input[type="date"][data-lg-field="date"]{height:34px;min-height:34px;box-sizing:border-box;padding:0 8px;align-self:center;}
+#lgDate.field{font-size:15px;}
+</style>
 </body>
 </html>
 
@@ -6801,12 +6818,9 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #familyProfileModal .fs-group-title.fs-foldable:after{content:'⌄';font-size:18px;color:#8e78aa;transition:transform .18s ease;}
 #familyProfileModal .fs-group-title.fs-foldable[aria-expanded="false"]:after{transform:rotate(-90deg);}
 #familyProfileModal .fs-group-title.fs-foldable + .fs-toggles[hidden]{display:none!important;}
-/* Calendar memo text begins at the same x-position as the time value; retain the memo icon just before it. */
-#dateDetailContent .calendar-record-memo{position:relative!important;display:flex!important;align-items:center!important;gap:0!important;margin:5px 0 0 69px!important;min-width:0!important;font-size:13px!important;line-height:1.35!important;}
-#dateDetailContent .calendar-record-memo-art{position:absolute!important;left:-21px!important;top:50%!important;transform:translateY(-50%)!important;width:16px!important;height:16px!important;flex:0 0 16px!important;margin:0!important;}
-#dateDetailContent .calendar-record-memo-text{display:block!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;}
-#dateDetailContent .calendar-record-memo-more{flex:0 0 auto!important;margin-left:6px!important;}
 /* Holiday name sits centered directly below the day number. */
 #monthCalendar .cal-cell{position:relative;}
 #monthCalendar .calendar-holiday-label{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;margin:1px auto 0!important;padding:0!important;text-align:center!important;text-indent:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:11px!important;}
+
+
 </style>
