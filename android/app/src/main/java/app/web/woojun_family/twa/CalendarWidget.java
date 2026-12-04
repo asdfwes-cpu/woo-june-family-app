@@ -145,13 +145,6 @@ public class CalendarWidget extends AppWidgetProvider {
         } else v.setInt(id, "setBackgroundColor", col);
     }
 
-    private static int band(JSONObject pd, boolean[] other, String[] wd, int i) {
-        return pd == null || other[i] ? 0 : pd.optInt(wd[i], 0);
-    }
-
-    /** 생리(1)끼리, 가임기·배란일(2·3)끼리 한 덩어리 */
-    private static int grp(int p) { return p == 1 ? 1 : p >= 2 ? 2 : 0; }
-
     static class Seg { String t; int col, s, e; boolean first, last; int lines; }
 
     /** 달력 칸: 이번 달 앞뒤 날짜까지 일~토로 채우고, 주마다 여러 날 일정 막대를 위에 겹쳐 그림 */
@@ -238,13 +231,10 @@ public class CalendarWidget extends AppWidgetProvider {
                     cell.setTextColor(R.id.day, Color.WHITE);
                 }
                 if (isSel) cell.setInt(R.id.cell, "setBackgroundResource", R.drawable.cell_sel);
-                int p = band(pd, other, wd, i);
-                if (p > 0) { // 생리 분홍, 가임기 민트, 배란일 진한 민트 — 앱처럼 이어지는 날은 끊기지 않게
-                    int g = grp(p), gp = i > 0 ? grp(band(pd, other, wd, i - 1)) : 0, gn = i < 6 ? grp(band(pd, other, wd, i + 1)) : 0;
-                    boolean joinL = gp == g, joinR = gn == g;
-                    int shape = joinL && joinR ? R.drawable.band_m : joinL ? R.drawable.band_r : joinR ? R.drawable.band_l : R.drawable.band_lr;
+                int p = pd == null || other[i] ? 0 : pd.optInt(ds, 0);
+                if (p > 0) { // 생리 분홍, 가임기 민트, 배란일 진한 민트
                     cell.setViewVisibility(R.id.pband, View.VISIBLE);
-                    paint(cell, R.id.pband, shape, Color.parseColor(p == 1 ? "#F29BBD" : p == 3 ? "#4FB391" : "#9DD5C0"));
+                    paint(cell, R.id.pband, R.drawable.band_round, Color.parseColor(p == 1 ? "#F29BBD" : p == 3 ? "#4FB391" : "#9DD5C0"));
                 }
                 // 막대 자리: 이 칸을 지나는 막대가 있는 줄까지만 비워 둠 (이유 없이 내려가지 않게)
                 int depth = 0;
