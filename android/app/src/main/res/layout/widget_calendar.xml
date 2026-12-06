@@ -20,11 +20,15 @@
                 android:paddingStart="5dp" android:paddingEnd="5dp" android:textColor="@color/ink" android:textSize="14sp" />
             <ImageView android:id="@+id/next" android:layout_width="30dp" android:layout_height="30dp"
                 android:padding="5dp" android:background="@drawable/pill_lav" android:src="@drawable/ic_right" />
+            <TextView android:id="@+id/today" android:layout_width="wrap_content" android:layout_height="26dp"
+                android:layout_marginStart="5dp" android:paddingStart="9dp" android:paddingEnd="9dp"
+                android:gravity="center" android:background="@drawable/chip_blush" android:text="오늘"
+                android:textColor="@color/ink" android:textSize="12sp" />
             <ImageView android:id="@+id/refresh" android:layout_width="30dp" android:layout_height="30dp"
-                android:layout_marginStart="6dp" android:padding="6dp" android:background="@drawable/pill_lav"
+                android:layout_marginStart="5dp" android:padding="6dp" android:background="@drawable/pill_lav"
                 android:src="@drawable/ic_refresh" />
             <ImageView android:id="@+id/add" android:layout_width="30dp" android:layout_height="30dp"
-                android:layout_marginStart="6dp" android:padding="6dp" android:background="@drawable/pill_lav"
+                android:layout_marginStart="5dp" android:padding="6dp" android:background="@drawable/pill_lav"
                 android:src="@drawable/ic_plus" android:contentDescription="일정 추가" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
