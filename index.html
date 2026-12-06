@@ -1142,11 +1142,11 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   });
   paint();
  }
- function date({input,triggerId,label,format}){
+ function date({input,triggerId,label,format,short}){
   if(!input||input.dataset.fp)return null;input.dataset.fp='1';
   const digits=format==='digits',desc=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input),'value');
   const trigger=document.createElement('button');trigger.type='button';trigger.className='family-date-trigger';if(triggerId)trigger.id=triggerId;
-  const sync=()=>{trigger.textContent=dots(desc.get.call(input))||label||'날짜 선택'};
+  const sync=()=>{const d=dots(desc.get.call(input));trigger.textContent=(short&&d?d.slice(5):d)||label||'날짜 선택'};
   Object.defineProperty(input,'value',{configurable:true,get(){return desc.get.call(this)},set(v){desc.set.call(this,v);sync()}});
   input.hidden=true;input.style.display='none';input.insertAdjacentElement('afterend',trigger);sync();
   trigger.addEventListener('click',()=>pickDate({value:parse(input.value),title:label,onPick:v=>{input.value=digits?v.replaceAll('-',''):v;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}}));
@@ -1354,7 +1354,11 @@ function renderHomeTasks(){let a=read('tasks',[]).filter(taskIsVisibleOnHome);$(
 function renderTasks(){let a=read('tasks',[]);$('taskList').innerHTML=a.length?a.map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" data-task="${i}" ${x.done?'checked':''}><span style="flex:1;text-decoration:${x.done?'line-through':'none'}">${escapeHtml(x.text)} <small class="muted">${x.date||'날짜 미지정'}${x.repeat&&x.repeat!=='none'?' · '+({daily:'매일',weekly:'매주',monthly:'매월'})[x.repeat]+' 반복':''}${x.completedAt?' · 완료 '+x.completedAt:''}</small></span><button class="btn" data-taskedit="${i}">수정</button><button class="btn" data-taskdel="${i}">삭제</button></div>`).join(''):'<div class="muted">아직 등록된 할 일이 없어요.</div>';document.querySelectorAll('[data-task]').forEach(b=>b.onchange=()=>{let a=read('tasks',[]),x=a[+b.dataset.task];x.done=b.checked;if(b.checked)x.completedAt=dayKey();else delete x.completedAt;save('tasks',a);renderTasks();renderHomeTasks()});document.querySelectorAll('[data-taskdel]').forEach(b=>b.onclick=()=>{let a=read('tasks',[]);a.splice(+b.dataset.taskdel,1);save('tasks',a);renderTasks();renderHomeTasks()})}
 $('addTask').onclick=()=>{let t=$('taskInput').value.trim();if(!t)return;let a=read('tasks',[]);a.push({text:t,done:false,date:$('taskDate').value||dayKey(),repeat:$('taskRepeat').value||'none'});save('tasks',a);$('taskInput').value='';$('taskRepeat').value='none';renderTasks();renderHomeTasks()};
 
-function renderShop(){let a=read('shopping',[]);$('shopList').innerHTML=a.map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" data-shop="${i}" ${x.done?'checked':''}><span style="flex:1">${escapeHtml(x.text)}<small class="muted" style="display:block">${x.date||'등록일 미기록'}</small></span><button class="btn" data-shopedit="${i}">수정</button><button class="btn" data-shopdel="${i}">삭제</button></div>`).join('');document.querySelectorAll('[data-shop]').forEach(b=>b.onchange=()=>{let a=read('shopping',[]);a[+b.dataset.shop].done=b.checked;save('shopping',a);renderShop()});document.querySelectorAll('[data-shopdel]').forEach(b=>b.onclick=()=>{let a=read('shopping',[]);a.splice(+b.dataset.shopdel,1);save('shopping',a);renderShop()})}
+/* 장보기: 체크(산 날)부터 이틀 지나면 자동 삭제 */
+function shopPurge(a){const t=dayKey(),diff=d=>Math.round((new Date(t+'T00:00')-new Date(d+'T00:00'))/864e5);let ch=false;
+ a.forEach(x=>{if(x.done&&!x.doneAt){x.doneAt=t;ch=true}else if(!x.done&&x.doneAt){delete x.doneAt;ch=true}});
+ const b=a.filter(x=>!(x.done&&x.doneAt&&diff(x.doneAt)>=2));if(b.length!==a.length)ch=true;if(ch)save('shopping',b);return b}
+function renderShop(){let a=shopPurge(read('shopping',[]));$('shopList').innerHTML=a.map((x,i)=>`<div class="item ${x.done?'done':''}"><input type="checkbox" data-shop="${i}" ${x.done?'checked':''}><span style="flex:1">${escapeHtml(x.text)}<small class="muted" style="display:block">${x.date||'등록일 미기록'}</small></span><button class="btn" data-shopedit="${i}">수정</button><button class="btn" data-shopdel="${i}">삭제</button></div>`).join('');document.querySelectorAll('[data-shop]').forEach(b=>b.onchange=()=>{let a=read('shopping',[]);a[+b.dataset.shop].done=b.checked;save('shopping',a);renderShop()});document.querySelectorAll('[data-shopdel]').forEach(b=>b.onclick=()=>{let a=read('shopping',[]);a.splice(+b.dataset.shopdel,1);save('shopping',a);renderShop()})}
 $('addShop').onclick=()=>{let t=$('shopInput').value.trim();if(!t)return;let a=read('shopping',[]);a.push({text:t,done:false,date:dayKey()});save('shopping',a);$('shopInput').value='';renderShop()};
 
 
@@ -4051,7 +4055,7 @@ window.famScanParse=function(texts){
   const fSum=rF.reduce((a,x)=>a+num(x.amount),0),oOut=rO.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0);
   const fxHtml=showOut?`<div class="lg-subh"><span>고정지출</span><small>${won(fSum)}</small></div>${rF.map(x=>rowOf(x,true)).join('')}${pendHtml}${!rF.length&&!pend.length?(fxAll.length?'<div class="cp-empty">조건에 맞는 고정지출이 없어요.</div>':'<div class="cp-empty">입력 화면의 고정지출 설정에서 매달 나가는 돈(월세·보험·통신비 등)을 등록하면 여기에 나와요.</div>'):''}`:'';
   $('lgList').innerHTML=(mode==='del'?`<label class="md-tl-all"><input type="checkbox" data-lg-hact="all" ${allChecked?'checked':''}> 월 전체 선택</label>`:'')+fxHtml+`<div class="lg-subh"><span>그 외 내역</span>${oOut?`<small>지출 ${won(oOut)}</small>`:''}</div>`+(rO.length?rO.map(x=>rowOf(x)).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>');
-  if(mode==='edit')$('lgList').querySelectorAll('[data-lg-field="date"]').forEach(input=>{const trigger=FamilyPickers.date({input,label:'날짜 선택'});if(trigger)trigger.classList.add('lg-history-date-trigger')});
+  if(mode==='edit')$('lgList').querySelectorAll('[data-lg-field="date"]').forEach(input=>{const trigger=FamilyPickers.date({input,label:'날짜 선택',short:true});if(trigger)trigger.classList.add('lg-history-date-trigger')});
  }
  /* 상세내역 수정: 대분류·소분류·결제 고르는 창 (테마) */
  function lgPick(btn){
@@ -6139,7 +6143,7 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
 .cal-add2 { margin-top: 12px; }
 .cal-stk { position: absolute; right: 2px; bottom: 12px; width: 34%; max-height: 26px; object-fit: contain; pointer-events: none; z-index: 1; }
 .calendar-record-side { display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
-.cal-stk-d { max-width: 48px; max-height: 48px; object-fit: contain; }
+.cal-stk-d { max-width: 60px; max-height: 60px; object-fit: contain; }
 .fs-hw-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fs-hw-title span { font-weight: 700; }
 #hwOpen, #stConnect, .cd-acts .btn { height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; border-radius: 11px; }
@@ -7137,14 +7141,14 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #lgList .cp-row.lg-edit-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 3px; padding: 5px 0; }
 #lgList .lg-edit-row > * { flex: 0 0 auto; margin: 0; }
 #lgList .lg-edit-row .field, #lgList .lg-edit-row .lg-history-date-trigger { height: 30px; min-height: 30px; padding: 0 5px; font-size: 11.5px; border-radius: 9px; box-sizing: border-box; }
-#lgList .lg-edit-row .lg-history-date-trigger { width: 10.4ch; max-width: none; flex: 0 0 auto; text-align: center; letter-spacing: -0.3px; }
+#lgList .lg-edit-row .lg-history-date-trigger { width: 44px; max-width: none; flex: 0 0 auto; text-align: center; letter-spacing: -0.3px; }
 #lgList .lg-edit-row .lg-history-date-trigger::after { content: none; }
 #lgList .cp-row.lg-edit-row input.field { font-size: 11.5px; padding: 0 5px; }
-#lgList .cp-row.lg-edit-row [data-lg-field="item"] { flex: 0 1 50px; min-width: 36px; width: 50px; }
-#lgList .cp-row.lg-edit-row [data-lg-field="amount"] { flex: 0 0 auto; width: 62px; padding: 0 4px; letter-spacing: -0.2px; }
+#lgList .cp-row.lg-edit-row [data-lg-field="item"] { flex: 1 1 0; min-width: 40px; width: auto; }
+#lgList .cp-row.lg-edit-row [data-lg-field="amount"] { flex: 0 0 auto; width: 56px; padding: 0 4px; letter-spacing: -0.2px; }
 #lgList .lg-edit-row [data-lg-field="amount"] { width: 9.4ch; text-align: right; -moz-appearance: textfield; }
 #lgList .lg-edit-row [data-lg-field="amount"]::-webkit-inner-spin-button, #lgList .lg-edit-row [data-lg-field="amount"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-#lgList .lg-edit-row .lg-sel { flex: 1 1 0; width: auto; min-width: 44px; max-width: 6em; padding: 0 3px; letter-spacing: -0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: rgb(101, 86, 111); background: linear-gradient(135deg, rgb(255, 250, 253), rgb(248, 240, 248)); border: 1px solid rgb(234, 223, 237); }
+#lgList .lg-edit-row .lg-sel { flex: 0 0 auto; width: auto; min-width: 44px; max-width: 5em; padding: 0 3px; letter-spacing: -0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; color: rgb(101, 86, 111); background: linear-gradient(135deg, rgb(255, 250, 253), rgb(248, 240, 248)); border: 1px solid rgb(234, 223, 237); }
 #lgList .lg-edit-row .lg-sel[value=""] { color: #b5aac2; }
 #lgFKinds { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 8px; }
 #lgFKinds .lg-fk-row { display: flex; align-items: flex-start; gap: 8px; }
@@ -7254,7 +7258,7 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #monthCalendar .calendar-holiday-label { display: block; position: relative; z-index: 2; height: 13px; margin: 0; padding: 0; text-align: left; overflow: visible; white-space: nowrap; }
 /* 공휴일 이름: 날짜 숫자(26px 상자) 바로 아래, 숫자 기준 가운데. 아래 빈 줄(calendar-holiday-label)이 자리만 차지 */
 #monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
-#monthCalendar .cal-stk { top: 76px; bottom: auto; right: 2px; max-height: 24px; }
+#monthCalendar .cal-stk { top: 76px; bottom: auto; right: 0; width: 40px; height: 36px; max-width: none; max-height: none; object-fit: contain; object-position: right top; z-index: 2; }
 #monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
 </style>
 <style id="calendar-holiday-memo-layout">
