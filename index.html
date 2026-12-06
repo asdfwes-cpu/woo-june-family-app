@@ -171,14 +171,6 @@ h2, h3, h4, .panel > b:first-child, .meal-card > b:first-child, .meal-summary > 
 #monthCalendar .calendar-multiday-segment > span { position: absolute; left: 0px; top: 0px; z-index: 3; box-sizing: border-box; height: 14px; padding: 0px 5px; font-size: clamp(8px, 2.15vw, 10px); line-height: 14px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 #monthCalendar .calendar-multiday-segment > span.wrap { height: auto; max-height: 40px; padding: 1px 4px; line-height: 12px; white-space: normal; word-break: break-all; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 #monthCalendar .calendar-legacy-entry, #monthCalendar .calendar-more-entry { display: block; margin: 1px 0px 0px; padding: 1px 2px; font-size: clamp(8px, 2.15vw, 10px); line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
-#dateDetailContent .calendar-record-row { display: grid; grid-template-columns: minmax(0px, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-width: 0px; margin: 0px; padding: 2px 0px; }
-#dateDetailContent .calendar-record-main { display: block; min-width: 0px; overflow: visible; text-align: left; }
-#dateDetailContent .calendar-record-title-line { display: flex; align-items: flex-start; justify-content: flex-start; flex-wrap: nowrap; gap: 6px; min-width: 0px; white-space: normal; }
-#dateDetailContent .calendar-record-title-group { display: flex; flex-direction: column; align-items: flex-start; min-width: 0px; flex: 1 1 auto; }
-#dateDetailContent .calendar-record-title-top { display: flex; align-items: stretch; gap: 6px; min-width: 0px; width: 100%; }
-#dateDetailContent .calendar-record-bar { display: block; flex: 0 0 3px; width: 3px; height: auto; min-height: 1.35em; align-self: stretch; border-radius: 3px; background: var(--event-color); }
-#dateDetailContent .calendar-record-title { display: block; min-width: 0px; overflow-wrap: anywhere; text-align: left; }
-#dateDetailContent .calendar-record-meta { display: block; margin: 2px 0px 0px 9px; font-size: inherit; padding: 0px; color: rgb(141, 132, 157); line-height: 1.25; text-align: left; }
 #familyClothesShortcut.is-active { background: linear-gradient(135deg, rgb(255, 247, 214), rgb(247, 231, 168)); color: rgb(102, 83, 43); box-shadow: rgba(201, 169, 74, 0.133) 0px 4px 14px; }
 #familyClothesShortcut.is-active small { color: rgb(128, 106, 54); }
 #homeAppGrid .tile.selected { background: linear-gradient(135deg, rgb(255, 247, 214), rgb(247, 231, 168)); color: rgb(102, 83, 43); box-shadow: rgba(201, 169, 74, 0.133) 0px 4px 14px; }
@@ -324,7 +316,6 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
 
 <style id="calendar-holiday-center-and-memo-align">
-#monthCalendar .calendar-holiday-label{display:block;width:100%;box-sizing:border-box;margin:1px 0 0;padding:0 1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;line-height:1.15;color:#b27e98;}
 
 </style>
 <style id="clothes-optional-supplies-style">
@@ -340,17 +331,29 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 </style>
 <style id="timeline-sleep-kind-size">.tl-sleep-meta{font-size:12px;line-height:inherit;color:inherit;font-weight:400}</style>
 <style id="ledger-calculator-and-edit-layout">#lgTabs{flex:1;min-width:0}
-.lg-tabs-line{display:flex;align-items:flex-start;gap:7px;position:relative;margin-bottom:8px}
+ .lg-tabs-line{display:flex;flex-direction:column;gap:7px;position:relative;margin-bottom:8px}
+#lgTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:7px}
+#lgTabs>.cp-chip{min-width:0;width:100%;justify-content:center;white-space:nowrap}
+/* 계산기: 입력·내역·통계·예산 줄 아래 따로 한 줄, 오른쪽 끝에 탭 한 칸 너비로 */
+#lgCalcDock{align-self:flex-end;width:calc((100% - 21px) / 4)}
+#lgCalcToggle{width:100%}
 .lg-calc-wrap{position:relative;flex:0 0 auto;margin:0}
-.lg-calc-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;height:34px;min-height:34px;padding:0 10px;font-size:13px}
+.lg-calc-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:0 6px;font-size:13px;white-space:nowrap}
 .lg-calc-toggle.on{background:var(--lav);border-color:#d7c9e9}
 .lg-calc-panel{position:absolute;top:calc(100% + 5px);right:0;z-index:50;margin:0;padding:6px;border:1px solid #e8dff0;border-radius:10px;background:rgba(249,245,252,.98);width:184px;max-width:min(184px,80vw);box-sizing:border-box;box-shadow:0 5px 16px rgba(85,65,110,.12)}
 .lg-calc-display{min-height:23px;margin-bottom:5px;padding:3px 6px;text-align:right;overflow-wrap:anywhere;border-radius:7px;background:#fff;color:#5d4a78;font-size:12px;font-weight:600}
 .lg-calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .lg-calc-keys .cp-chip{min-width:0;height:22px;min-height:22px;padding:0 2px;font-size:10px;border-radius:7px}
 .lg-calc-clear{background:#f4e6f0}
-.lg-calc-op{background:#e9e0f8;color:#7b63b2;border-color:#d9cbed}
+/* ÷ × + − : 숫자·금액넣기와 다른 세 번째 색. 버터→살구 세로 한 줄 그라데이션 */
+#lgCalcKeys .lg-calc-op{background-image:linear-gradient(180deg,#fff4cf,#fbe1b9 50%,#f6cfc0);background-size:100% 400%;color:#a2683f;border-color:#f1dcb8;font-weight:700}
+#lgCalcKeys .lg-calc-op[data-calc="/"]{background-position:0 0%}
+#lgCalcKeys .lg-calc-op[data-calc="*"]{background-position:0 33.3%}
+#lgCalcKeys .lg-calc-op[data-calc="+"]{background-position:0 66.6%}
+#lgCalcKeys .lg-calc-op[data-calc="-"]{background-position:0 100%}
 .lg-calc-use{font-size:8px;letter-spacing:-.3px;padding:0 1px}
+/* 금액넣기: 숫자 칩과 구분되는 분홍→라벤더 그라데이션 (테마색) */
+#lgCalcUse.lg-calc-use { background-image: linear-gradient(135deg, rgb(253, 232, 242), rgb(224, 210, 245)); color: rgb(117, 96, 165); font-weight: 700; box-shadow: inset 0 0 0 1px rgba(169, 139, 240, .35); }
 .lg-voucher{color:#c46b9a}
 .lg-budget-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 14px;align-items:center}
 .lg-budget-summary>span{min-width:0}
@@ -437,7 +440,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <p class="muted">지난 기록도 이곳에서 계속 확인할 수 있어요.</p><div id="taskList" style="margin-top:10px"></div></section>
 <section id="shopping" class="panel hidden"><h2>🛒 장보기 목록</h2><div class="row"><input id="shopInput" class="field" placeholder="예: 우유, 기저귀, 애호박"><button class="btn" id="addShop">저장</button></div><div class="dawn-bar"><button type="button" class="cp-chip" id="dawnBtn">🚚 새벽배송</button><span class="md-hint">주문했으면 눌러 두세요. 도착 날 아침에 물어볼게요.</span></div><div id="dawnList"></div><div id="shopList" style="margin-top:10px"></div></section>
 <section id="meals" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px"><h2 id="mealsPageTitle" style="margin:0;min-width:0">🍚 우리가족식단표</h2><button class="btn" id="mealsRecBtn" type="button" style="flex:0 0 auto;white-space:nowrap">식단표 기록</button></div><p class="muted">엄마·아빠가 다른 메뉴를 먹은 날은 [따로 입력]을 눌러 주세요.</p><label class="muted">식단 날짜</label><input id="mealDate" type="text" class="field" readonly style="margin:6px 0 10px"><div class="mo-row"><button type="button" class="btn" id="mealOcrBtn">식단표 사진으로 입력</button><span class="md-hint">어린이집·회사 식단표를 찍어 올려 두면 저녁 메뉴 정할 때 참고하기 좋아요.</span></div><div id="mealEditor"></div><button class="btn yellowbtn" id="saveMeals" type="button">저장</button><div class="meal-card"><div class="row" style="justify-content:space-between;align-items:center"><b>🗓️ 이전 식단 기록</b><button class="btn" id="toggleMealHistory" type="button">기록 보기</button></div><div id="mealHistoryList" class="hidden" style="margin-top:8px"></div></div><div class="meal-card ingredient-manager" id="ingredientManager"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>식재료 입력</b><div class="muted" style="font-size:12px;margin-top:3px">처음 먹여본 날짜와 반응을 기록해요.</div></div></div>
-<div class="ingredient-form"><div class="ingredient-field"><label for="newIngredient">식재료명</label><input id="newIngredient" class="field" placeholder="예: 애호박"></div><div class="ingredient-field"><label for="newIngredientDate">첫 도입일</label><input id="newIngredientDate" type="text" class="field" readonly></div><div class="ingredient-field"><label for="newIngredientAge">도입 당시 일수</label><input id="newIngredientAge" type="number" min="1" class="field" placeholder="예: 170"></div><div class="ingredient-field"><label for="newIngredientCategory">분류</label><select id="newIngredientCategory" class="field"><option value="자동">자동 분류</option><option>곡류</option><option>채소</option><option>과일</option><option>단백질</option><option>유제품</option><option>견과·씨앗</option><option>기타</option></select></div><div class="ingredient-field"><label>선호도</label><div class="ingredient-stars" id="newIngredientStars" role="group" aria-label="선호도 선택">★★★★★</div></div><label class="ingredient-allergy"><input id="newIngredientAllergy" type="checkbox"> 알레르기 반응 유무</label><div class="ing-alg" id="newIngAlgBox" hidden></div><div class="ingredient-field ingredient-memo"><label for="newIngredientMemo">메모</label><textarea id="newIngredientMemo" class="field" rows="2" placeholder="먹은 양, 조리법, 피부·소화 반응 등"></textarea></div><button class="btn fb-primary ingredient-add" id="addIngredient" type="button">저장</button></div>
+<div class="ingredient-form"><div class="ingredient-field"><label for="newIngredient">식재료명</label><input id="newIngredient" class="field" placeholder="예: 애호박"></div><div class="ingredient-field"><label for="newIngredientDate">첫 도입일</label><input id="newIngredientDate" type="text" class="field" readonly></div><div class="ingredient-field"><label for="newIngredientAge">도입 당시 일수</label><input id="newIngredientAge" type="number" min="1" class="field" placeholder="예: 170"></div><div id="ingredientBirthAgeBadge" class="growth-age-pill">태어난 지 —일</div><div class="ingredient-field ingredient-category-field"><label for="newIngredientCategory">분류</label><select id="newIngredientCategory" class="field ingredient-category-native" aria-hidden="true" tabindex="-1"><option value="">분류 선택</option><option>곡류</option><option>채소</option><option>과일</option><option>단백질</option><option>유제품</option><option>견과·씨앗</option><option>기타</option></select><button type="button" id="ingredientCategoryTrigger" class="field ingredient-category-trigger" aria-haspopup="listbox" aria-expanded="false">분류 선택 <span aria-hidden="true">⌄</span></button><div id="ingredientCategoryMenu" class="ingredient-category-menu" role="listbox" aria-label="식재료 분류" hidden></div></div><div class="ingredient-field"><label>선호도</label><div class="ingredient-stars" id="newIngredientStars" role="group" aria-label="선호도 선택">★★★★★</div></div><label class="ingredient-allergy"><input id="newIngredientAllergy" type="checkbox"> 알레르기 반응 유무</label><div class="ing-alg" id="newIngAlgBox" hidden></div><div class="ingredient-field ingredient-memo"><label for="newIngredientMemo">메모</label><textarea id="newIngredientMemo" class="field" rows="2" placeholder="먹은 양, 조리법, 피부·소화 반응 등"></textarea></div><button class="btn fb-primary ingredient-add" id="addIngredient" type="button">저장</button></div>
 <div class="ingredient-list-head"><b>기록한 식재료</b><span id="ingredientCount" class="muted"></span></div><div id="ingredientFilters" class="ingredient-filters"><button type="button" class="active" data-ingredient-filter="전체">전체</button><button type="button" data-ingredient-filter="곡류">곡류</button><button type="button" data-ingredient-filter="채소">채소</button><button type="button" data-ingredient-filter="과일">과일</button><button type="button" data-ingredient-filter="단백질">단백질</button><button type="button" data-ingredient-filter="기타">기타</button></div><div id="ingredientList" class="ingredient-list"></div></div></section>
 <section id="growth" class="panel hidden">
 <div class="row cp-head"><h2>🌱 성장·발달</h2><div class="md-acts" id="growthNav"><button type="button" class="btn" data-growth-view="chart">성장 그래프</button><button type="button" class="btn" data-growth-view="records">타임라인</button></div></div>
@@ -541,7 +544,8 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgCatBtn" data-pal="pale">설정</button><button class="btn" type="button" id="lgSave" data-pal="lav">저장</button></div>
 </div>
 <div id="lgHist" hidden>
-<div class="md-hint lg-fhint">여러 개 고를 수 있고, 다시 누르면 해제돼요.</div><div id="lgFKinds" class="cp-chips"></div><div id="lgFMains"></div><label class="muted lg-pay-label">결제수단</label><div id="lgFPays" class="cp-chips"></div>
+<div class="st-h lg-hist-h" id="lgHistH">내역</div><div id="lgFDay"></div>
+<div class="md-hint lg-fhint">여러 개 고를 수 있고, 다시 누르면 해제돼요.</div><div id="lgFKinds" class="cp-chips"></div><div id="lgFMains"></div><div id="lgFPays" class="cp-chips" hidden></div>
 <div id="lgList"></div>
 </div>
 <div id="lgStats" hidden></div>
@@ -1311,16 +1315,21 @@ function renderWeek(){const kids=clothKids();if(!kids.some(k=>k.id===activeCloth
  const c=clothesForWeek(wk,activeClothChild);
  $('week').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(c[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
  const prepAll=read('clothesPrepByWeek',{}),prepKey=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=prepAll[prepKey]||{};
+ /* 준비물: 등원복과 똑같이 (요일 굵게, 비면 고딕 '미입력', 쓰면 고운돋움, 오늘은 노보분) */
  $('weekSupplies').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(prep[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
  const rows=kids.map(k=>({k,c:clothesForWeek(wk,k.id),prep:prepAll[wk+(k.id==='first'?'':'@'+k.id)]||{}}));
  const homeRows=rows.map(x=>{
    const chip=`<div class="home-clothes-child-chip"><b>${escapeHtml(x.k.name)}</b></div>`;
-   const row=(label,data,isPrep)=>`<div class="home-clothes-row"><b class="home-clothes-name">${label}</b>${days.slice(0,5).map((d,i)=>{
-     const isToday=i+1===currentDay,v=String(data[d]||'').trim(),shown=isPrep?(v.length===2?v.split('').join(' '):v).slice(0,4):(v.length===2?v.split('').join(' '):v);
-     const content=v?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>';
-     return `<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> ${content}</span>`;
+   const row=(label,data)=>`<div class="home-clothes-row"><b class="home-clothes-name">${label}</b>${days.slice(0,5).map((d,i)=>{
+     const isToday=i+1===currentDay,v=String(data[d]||'').trim(),shown=v.length===2?v.split('').join(' '):v;
+     return `<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> ${v?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</span>`;
    }).join('')}</div>`;
-   return `<div class="home-clothes-child">${chip}${row('등원복',x.c,false)}${row('준비물',x.prep,true)}</div>`;
+   /* 준비물 줄: 적은 날만 보이고(요일 포함), 안 적은 날은 빈칸이지만 자리는 그대로 남겨 등원복 줄과 칸이 맞게. 최대 4글자 */
+   const prepRow=data=>`<div class="home-clothes-row hc-prep-row"><b class="home-clothes-name">준비물</b>${days.slice(0,5).map((d,i)=>{
+     const isToday=i+1===currentDay,v=[...String(data[d]||'').trim()].slice(0,4).join('');
+     return v?`<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> <span class="hc-txt">${escapeHtml(v)}</span></span>`:`<span class="home-clothes-day hc-blank" aria-hidden="true"><b>${d}</b> <span class="hc-txt">　</span></span>`;
+   }).join('')}</div>`;
+   return `<div class="home-clothes-child">${chip}${row('등원복',x.c)}${Object.values(x.prep||{}).some(v=>String(v||'').trim())?prepRow(x.prep):''}</div>`;
  }).join('');
  $('homeClothes').innerHTML=homeRows;
  if($('clothesWeekLabel'))$('clothesWeekLabel').textContent=`기록 주간: ${wk} (일요일 시작)`;
@@ -1328,8 +1337,8 @@ function renderWeek(){const kids=clothKids();if(!kids.some(k=>k.id===activeCloth
 $('clothPrepDay').addEventListener('change',()=>{const wk=weekKey(clothTarget()),all=read('clothesPrepByWeek',{}),key=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=all[key]||{};$('clothSupplies').value=String(prep[$('clothPrepDay').value]||'')});
 $('clothChildTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cloth-child]');if(b){activeClothChild=b.dataset.clothChild;renderWeek();const wk=weekKey(clothTarget()),all=read('clothesPrepByWeek',{}),key=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=all[key]||{};$('clothSupplies').value=String(prep[$('clothPrepDay').value]||'')}});
 setInterval(()=>{if(window.__clothDay&&window.__clothDay!==clothTarget().toDateString())renderWeek()},60000);
-$('saveCloth').onclick=()=>{const wk=weekKey(clothTarget()),day=$('clothDay').value;let c=clothesForWeek(wk,activeClothChild);c[day]=$('clothText').value.trim();saveClothesForWeek(wk,c,activeClothChild);$('clothText').value='';renderWeek();renderMonth();renderMonthPage()};
-$('saveClothSupplies').onclick=()=>{const wk=weekKey(clothTarget()),day=$('clothPrepDay').value;let all=read('clothesPrepByWeek',{}),key=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=all[key]||{},txt=$('clothSupplies').value.trim();if(txt)prep[day]=txt;else delete prep[day];if(Object.keys(prep).length)all[key]=prep;else delete all[key];save('clothesPrepByWeek',all);$('clothSupplies').value='';renderWeek();renderMonth();renderMonthPage()};
+$('saveCloth').onclick=()=>{const wk=weekKey(clothTarget()),day=$('clothDay').value;if(!day){(window.toast||alert)('요일을 먼저 골라 주세요');return}let c=clothesForWeek(wk,activeClothChild);c[day]=$('clothText').value.trim();saveClothesForWeek(wk,c,activeClothChild);$('clothText').value='';renderWeek();renderMonth();renderMonthPage()};
+$('saveClothSupplies').onclick=()=>{const wk=weekKey(clothTarget()),day=$('clothPrepDay').value;if(!day){(window.toast||alert)('요일을 먼저 골라 주세요');return}let all=read('clothesPrepByWeek',{}),key=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=all[key]||{},txt=$('clothSupplies').value.trim();if(txt)prep[day]=txt;else delete prep[day];if(Object.keys(prep).length)all[key]=prep;else delete all[key];save('clothesPrepByWeek',all);$('clothSupplies').value='';renderWeek();renderMonth();renderMonthPage()};
 function renderSpecial(){let a=read('special',[]);$('specialList').innerHTML=a.map((x,i)=>`<div class="item"><span><b>${x.date}</b>　${escapeHtml(x.text)}</span><button class="btn" data-del-special="${i}">삭제</button></div>`).join('');document.querySelectorAll('[data-del-special]').forEach(b=>b.onclick=()=>{let a=read('special',[]);a.splice(+b.dataset.delSpecial,1);save('special',a);renderSpecial()})}
 
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1652,10 +1661,23 @@ let selectedCalendarDate=dayKey(),shownPageMonth=new Date();
 /* 음력: 브라우저에 들어 있는 한국 음력(단기) 달력으로 계산. 설정 › 캘린더 › 음력 표시로 끄고 켬 */
 const lunarOn=()=>!((typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{}).m_lunar;
 const holidaysOn=()=>!((typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{}).m_holidays;
-const holidayCache={};
-function famHoliday(ds){if(holidayCache[ds]!==undefined)return holidayCache[ds];const md=ds.slice(5);const fixed={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};let name=fixed[md]||'';
- try{const [y,m,d]=ds.split('-').map(Number),date=new Date(y,m-1,d);const fmt=new Intl.DateTimeFormat('ko-KR-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});const lunar=x=>{const q=fmt.formatToParts(x);return `${(q.find(z=>z.type==='month')||{}).value}.${(q.find(z=>z.type==='day')||{}).value}`};const ld=lunar(date),prev=new Date(date);prev.setDate(prev.getDate()-1);const next=new Date(date);next.setDate(next.getDate()+1);const pl=lunar(prev),nl=lunar(next);const next2=new Date(next);next2.setDate(next2.getDate()+1);const n2=lunar(next2);if(ld==='12.30'&&nl==='1.1'||ld==='12.29'&&nl==='12.30'&&n2==='1.1'||ld==='1.1'||ld==='1.2')name='설날';else if(['8.14','8.15','8.16'].includes(ld))name='추석';else if(ld==='4.8')name='부처님오신날';}catch(e){}
- return holidayCache[ds]=name;}
+/* 공휴일·명절·대체공휴일 (설·추석·부처님오신날은 음력 계산. 폰마다 음력 월이 '01'처럼 나와도 맞게 숫자로 비교) */
+const famHolidays=(()=>{const cache={};let fm=null;
+ const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const lmd=d=>{try{fm=fm||new Intl.DateTimeFormat('ko-KR-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});const p=fm.formatToParts(new Date(ymd(d)+'T12:00:00+09:00'));const m=String((p.find(x=>x.type==='month')||{}).value||'');return [/윤/.test(m)?-1:parseInt(m.replace(/\D/g,''),10),parseInt((p.find(x=>x.type==='day')||{}).value||'0',10)]}catch(e){return [0,0]}};
+ return y=>{if(cache[y])return cache[y];const H={},add=(ds,n)=>{if(!H[ds])H[ds]=n};
+  [['01-01','신정'],['03-01','삼일절'],['05-05','어린이날'],['06-06','현충일'],['08-15','광복절'],['10-03','개천절'],['10-09','한글날'],['12-25','성탄절']].forEach(([md,n])=>add(`${y}-${md}`,n));
+  const seol=[],chu=[];let buddha='';
+  for(let d=new Date(y,0,1);d.getFullYear()<=y;d.setDate(d.getDate()+1)){const [m,dd]=lmd(d);
+   if(m===1&&dd===1){const a=new Date(d);a.setDate(a.getDate()-1);const b=new Date(d);b.setDate(b.getDate()+1);seol.push(ymd(a),ymd(d),ymd(b))}
+   if(m===8&&dd>=14&&dd<=16)chu.push(ymd(d));if(m===4&&dd===8)buddha=ymd(d)}
+  seol.forEach((ds,i)=>{if(ds.startsWith(String(y)))add(ds,i%3===1?'설날':'설연휴')});chu.forEach((ds,i)=>add(ds,i===1?'추석':'추석연휴'));if(buddha)add(buddha,'부처님오신날');
+  const isH=ds=>!!H[ds],dow=ds=>new Date(ds+'T12:00:00').getDay(),next=(ds,f)=>{const d=new Date(ds+'T12:00:00');do{d.setDate(d.getDate()+1)}while(!f(ymd(d)));return ymd(d)},work=x=>!isH(x)&&dow(x)!==0&&dow(x)!==6;
+  [seol,chu].forEach(g=>{if(g.length&&g.some(ds=>dow(ds)===0||(H[ds]&&!/설|추석/.test(H[ds]))))add(next(g[g.length-1],x=>!isH(x)&&dow(x)!==0),'대체공휴일')});
+  [`${y}-03-01`,`${y}-05-05`,`${y}-08-15`,`${y}-10-03`,`${y}-10-09`,`${y}-12-25`,buddha].filter(Boolean).forEach(ds=>{if(dow(ds)===0||dow(ds)===6)add(next(ds,work),'대체공휴일')});
+  if(buddha===`${y}-05-05`)add(next(buddha,work),'대체공휴일');
+  return cache[y]=H}})();
+function famHoliday(ds){return famHolidays(+String(ds).slice(0,4))[ds]||''}
 
 const lunarOf=(()=>{let f=null,c={};return ds=>{if(c[ds]!==undefined)return c[ds];try{f=f||new Intl.DateTimeFormat('ko-KR-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
  const p=f.formatToParts(new Date(ds+'T12:00:00+09:00'));const m=(p.find(x=>x.type==='month')||{}).value,d=(p.find(x=>x.type==='day')||{}).value;c[ds]=m&&d?`${String(m).replace(/^(윤?)0+/,'$1')}.${parseInt(d,10)}`:''}catch(e){c[ds]=''}return c[ds]}})();
@@ -1677,7 +1699,7 @@ function renderMonthPage(){
    const key=dateKey(ws);if(laneCache[key])return laneCache[key];
    const days=[];for(let k=0;k<7;k++){const t=new Date(ws);t.setDate(t.getDate()+k);days.push(dateKey(t))}
    const map=new Map();
-   days.forEach(dk=>calendarEntriesForDate(dk).forEach(x=>{if(isMultiIn(x,dk)&&!map.has(x._index))map.set(x._index,x)}));
+   days.forEach(dk=>calendarEntriesForDate(dk).forEach(x=>{if(String(x.text||'').trim()&&isMultiIn(x,dk)&&!map.has(x._index))map.set(x._index,x)}));
    const list=[...map.values()].map(x=>{const s0=x.date||x.startDate,e0=x.endDate;return {i:x._index,s:s0>days[0]?s0:days[0],e:e0<days[6]?e0:days[6],len:Date.parse(e0)-Date.parse(s0)}});
    list.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:(b.len-a.len)||(a.i-b.i));
    const ends=[],res={};
@@ -1717,7 +1739,7 @@ function renderMonthPage(){
    const ws=new Date(ds+'T12:00:00');ws.setDate(ws.getDate()-dow);
    const lanes=weekLanes(ws),CAP=3;
    const multi=[],others=[];
-   dayEntries.forEach(x=>{(isMultiIn(x,ds)&&lanes[x._index])?multi.push(x):others.push(x)});
+   dayEntries.forEach(x=>{if(!String(x.text||'').trim())return; /* 스티커만 있는 기록은 글씨·색 없이 스티커만 */(isMultiIn(x,ds)&&lanes[x._index])?multi.push(x):others.push(x)});
    const byLane={};multi.forEach(x=>{byLane[lanes[x._index].lane]=x});
    const rows=multi.length?Math.min(Math.max(...multi.map(x=>lanes[x._index].lane))+1,CAP):0;
    let hidden=multi.filter(x=>lanes[x._index].lane>=CAP).length,barHtml='';
@@ -1727,9 +1749,9 @@ function renderMonthPage(){
    const shownLegacy=legacy.slice(0,Math.max(0,rem));
    hidden+=(others.length-shownOthers.length)+(legacy.length-shownLegacy.length);
    let labels=barHtml+shownOthers.map(renderEntry).join('')+shownLegacy.map(x=>`<small class="cal-entry-label calendar-legacy-entry">${x.emoji?escapeHtml(x.emoji)+' ':''}${escapeHtml(x.text)}</small>`).join('');
-   const stkE=dayEntries.find(x=>x.sticker),stk=(stkE&&hidden===0&&rows+shownOthers.length+shownLegacy.length<=1)?`<img class="cal-stk" src="${stkE.sticker}" alt="">`:'';
+   const stkE=dayEntries.find(x=>x.sticker),stk=stkE?`<img class="cal-stk" src="${stkE.sticker}" alt="">`:'';
    let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
-   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar" style="padding-left:calc(50% + ${d<10?-2:1}px)">${lunarOf(ds)}</i>`:''}${holidaysOn()&&famHoliday(ds)?`<small class="calendar-holiday-label" title="${famHoliday(ds)}">${famHoliday(ds)}</small>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
+   out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0||(holidaysOn()&&famHoliday(ds))?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}${holidaysOn()&&famHoliday(ds)?`<span class="cal-hol-name">${famHoliday(ds)}</span>`:''}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar" style="padding-left:calc(50% + ${d<10?-2:1}px)">${lunarOf(ds)}</i>`:''}${holidaysOn()&&famHoliday(ds)?`<small class="calendar-holiday-label" aria-hidden="true"></small>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
   }
  $('monthCalendar').innerHTML=out;
  requestAnimationFrame(famFitBars);
@@ -1766,6 +1788,10 @@ function renderCalendarRecentColors(){
  host.innerHTML=colors.map((c,i)=>`<button type="button" data-calendar-color="${c}" aria-label="${rec.length&&i===0?'최근 사용 색상':'추천 색상'}" title="${rec.length&&i===0?'최근 사용 색상':'추천 색상'}" style="width:30px;height:30px;border-radius:50%;background:${c};border:2px solid ${c===cur?'#594765':'transparent'}"></button>`).join('');
 }
 
+const CR_IC={
+ time:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="#d3c4f3" stroke="#8a76ad" stroke-width="1.6"/><path d="M12 7.6V12l3 2" fill="none" stroke="#8a76ad" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ place:'<svg viewBox="0 0 24 24"><path d="M12 21.2s-6.2-6.1-6.2-11a6.2 6.2 0 0 1 12.4 0c0 4.9-6.2 11-6.2 11Z" fill="#f3a9c7" stroke="#8a76ad" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="2.3" fill="#fff" stroke="#8a76ad" stroke-width="1.4"/></svg>',
+ memo:'<svg viewBox="0 0 24 24"><path d="M6.5 3.8h8l3.5 3.5v12.9H6.5Z" fill="#f7dc8a" stroke="#8a76ad" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 3.8v3.5H18M9 11.5h6M9 15h4.5" fill="none" stroke="#8a76ad" stroke-width="1.5" stroke-linecap="round"/></svg>'};
 function showDateDetailsPage(date,withActions=true){
  if(date!==cdDate)cdMode='';$('detailDate').textContent=date;
  let legacy=read('special',[]),dayEntries=calendarEntriesForDate(date),oldEntries=legacy.map((x,i)=>({...x,_source:'special',_index:i})).filter(x=>x.date===date);
@@ -1776,11 +1802,12 @@ function showDateDetailsPage(date,withActions=true){
  htmlOut+=all.length?all.map(x=>{
   const color=/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8';
   const title=escapeHtml(x.type==='anniversary'?x.text.replace(/^🎂\s*/,''):x.text);
-  const visual=`<i class="calendar-record-bar" style="--event-color:${color}" aria-hidden="true"></i>`;
-  const memoHtml=x.memo?`<small class="calendar-record-meta">${escapeHtml(x.memo)}</small>`:'';
-  const ed=withActions&&x._source==='calendarEntries',ck=ed&&cdMode==='del'?`<input type="checkbox" class="cd-ck" data-cd-ck="${x._index}" aria-label="${title} 선택">`:'';
+  /* 상세보기 한 줄 구성: 내용 / 🕒 시간 / 📍 위치 / 📝 메모 — 그림은 세로 막대 자리, 글씨는 내용 글씨와 같은 자리에서 시작 */
+  const ed=withActions&&x._source==='calendarEntries',ck=ed&&cdMode==='del'?`<input type="checkbox" class="cd-ck" data-cd-ck="${x._index}" aria-label="${title||'스티커'} 선택">`:'';
   const when=x.allDay?'하루종일':x.time?escapeHtml(x.time):'';
-  return `<div class="item calendar-record-row"${ed?` data-ci="${x._index}"`:''}>${ck}<span class="calendar-record-main"><span class="calendar-record-title-line"><b>${labels[x.type]||'일정'}</b><span class="calendar-record-title-group"><span class="calendar-record-title-top">${visual}<span class="calendar-record-title">${title}</span></span>${when?`<small class="calendar-record-meta">${when}</small>`:''}${x.location?`<small class="calendar-record-meta">${escapeHtml(x.location)}</small>`:''}${memoHtml}</span></span></span><span class="calendar-record-side">${ed&&cdMode==='edit'?`<button type="button" class="btn cd-ed" data-cd-ed="${x._index}">수정</button>`:''}${x.sticker?`<img class="cal-stk-d" src="${x.sticker}" alt="스티커">`:''}</span></div>`;
+  const line=(ic,t)=>t?`<span class="cr-line"><i class="cr-ic" aria-hidden="true">${ic}</i><span>${t}</span></span>`:'';
+  const body=title?`<span class="cr-title"><i class="cr-bar" style="--event-color:${color}" aria-hidden="true"></i><span>${title}</span></span>${line(CR_IC.time,when)}${line(CR_IC.place,x.location?escapeHtml(x.location):'')}${line(CR_IC.memo,x.memo?escapeHtml(x.memo):'')}`:`<span class="cr-title cr-stkonly"><span>스티커</span></span>`;
+  return `<div class="item calendar-record-row"${ed?` data-ci="${x._index}"`:''}>${ck}<span class="cr-main"><b class="cr-kind">${labels[x.type]||'일정'}</b><span class="cr-body">${body}</span></span><span class="calendar-record-side">${ed&&cdMode==='edit'?`<button type="button" class="btn cd-ed" data-cd-ed="${x._index}">수정</button>`:''}${x.sticker?`<img class="cal-stk-d" src="${x.sticker}" alt="스티커">`:''}</span></div>`;
  }).join(''):'<div class="muted" style="margin-top:8px">등록된 기록이 없어요.</div>';
  $('dateDetailContent').innerHTML=htmlOut;
 
@@ -1841,15 +1868,15 @@ function editCalendarEntry(source,index,date){
 
 $('cancelCalendarEntry').onclick=()=>{editingCalendarEntry=null;setCalSticker('');$('saveCalendarEntry').textContent='저장';$('calendarEntryForm').classList.add('hidden');$('calendarEntryText').value='';$('calendarEntryMemo').value='';$('calendarEntryLocation').value='';$('calendarEntryTime').value='';$('calendarEntryStartDate').value='';$('calendarEntryEndDate').value='';$('calendarAllDay').dataset.active='false';$('calendarAllDay').setAttribute('aria-pressed','false');$('calendarAllDay').classList.remove('active');$('calendarEntryColor').value='#829FB8';$('calendarEntryColorPicker').value='#829FB8';$('calendarRepeat').value='none';$('calendarRepeatEnd').value=''};
 $('saveCalendarEntry').onclick=()=>{
- let type=$('calendarEntryType').value,text=$('calendarEntryText').value.trim(),allDay=$('calendarAllDay').dataset.active==='true';if(!text){alert('내용을 입력해 주세요.');return;}
+ let type=$('calendarEntryType').value,text=$('calendarEntryText').value.trim(),allDay=$('calendarAllDay').dataset.active==='true';if(!text&&!calSticker){alert('내용을 입력하거나 스티커를 붙여 주세요.');return;}
  const parseTime=id=>{let raw=String($(id)?.value||'').replace(/\D/g,'').slice(0,4);if(!raw)return '';if(raw.length!==4){alert('시간은 숫자 4자리로 입력해 주세요.');throw new Error('invalid-time');}let h=+raw.slice(0,2),m=+raw.slice(2);if(h>23||m>59){alert('올바른 시간을 입력해 주세요.');throw new Error('invalid-time');}return raw.slice(0,2)+':'+raw.slice(2)};
  let startTime='',endTime='';try{if(!allDay){startTime=parseTime('calendarEntryStartTime');endTime=parseTime('calendarEntryEndTime')}}catch(e){return;}
  let time=allDay?'':startTime+(endTime?'~'+endTime:'');$('calendarEntryTime').value=time;
  let a=read('calendarEntries',[]),startDate=$('calendarEntryStartDate').value||selectedCalendarDate,endDate=$('calendarEntryEndDate').value||startDate,repeat=$('calendarRepeat').value,repeatEnd=$('calendarRepeatEnd').value;
  if(!startDate){alert('날짜를 선택해 주세요.');return;}if(!endDate)endDate=startDate;if(endDate<startDate){alert('종료일은 시작일과 같거나 이후로 설정해 주세요.');return;}if(repeat!=='none'&&repeatEnd&&repeatEnd<startDate){alert('반복 종료일은 시작일 이후로 설정해 주세요.');return;}
- let color=$('calendarEntryColor').value.trim();if(!/^#[0-9a-fA-F]{6}$/.test(color))color='#829FB8';
+ let color=$('calendarEntryColor').value.trim();if(!/^#[0-9a-fA-F]{6}$/.test(color))color='#829FB8';if(!text)color=''; /* 스티커만: 색·내용 없이 스티커만 저장 */
  const record={type,text,date:startDate,endDate,time,startTime,endTime,allDay,color,memo:$('calendarEntryMemo').value.trim(),location:$('calendarEntryLocation').value.trim(),visibility:$('calendarVisibility').value||'private',repeat,repeatEnd:repeat==='none'?'':repeatEnd,sticker:calSticker||''};
- if(editingCalendarEntry!==null&&a[editingCalendarEntry])a[editingCalendarEntry]=record;else a.push(record);editingCalendarEntry=null;selectedCalendarDate=startDate;shownPageMonth=new Date(startDate+'T12:00:00');$('saveCalendarEntry').textContent='저장';save('calendarEntries',a);rememberCalendarColor(color);setCalSticker('');
+ if(editingCalendarEntry!==null&&a[editingCalendarEntry])a[editingCalendarEntry]=record;else a.push(record);editingCalendarEntry=null;selectedCalendarDate=startDate;shownPageMonth=new Date(startDate+'T12:00:00');$('saveCalendarEntry').textContent='저장';save('calendarEntries',a);if(color)rememberCalendarColor(color);setCalSticker('');
  ['calendarEntryText','calendarEntryMemo','calendarEntryLocation','calendarEntryTime','calendarEntryStartTime','calendarEntryEndTime','calendarEntryStartDate','calendarEntryEndDate'].forEach(id=>{if($(id))$(id).value=''});
  $('calendarAllDay').dataset.active='false';$('calendarAllDay').setAttribute('aria-pressed','false');$('calendarAllDay').classList.remove('active');$('calendarEntryColor').value='#829FB8';$('calendarEntryColorPicker').value='#829FB8';$('calendarRepeat').value='none';$('calendarRepeatEnd').value='';$('calendarEntryForm').classList.add('hidden');if(typeof closeEntryModal==='function')closeEntryModal();renderMonthPage();showDateDetailsPage(selectedCalendarDate,true);
 };
@@ -2153,7 +2180,7 @@ window.famMedOffSync=off=>{if(!user||!familyId||!(localStorage.getItem('famPushT
 /* ===== 홈 화면 위젯 =====
    앱이 캘린더·등원복 요약을 families/{id}/shared/widget 에 적어 두면, APK 위젯이 알람 서버(/widget)를 통해 읽어 감 */
 const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
-const WKEYS=new Set(['family_calendarEntries','family_clothesByWeek','family_clothes','family_profileSettings','family_special']);
+const WKEYS=new Set(['family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
 const wPad=n=>String(n).padStart(2,'0'),wDK=d=>`${d.getFullYear()}-${wPad(d.getMonth()+1)}-${wPad(d.getDate())}`;
 function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
@@ -2180,25 +2207,25 @@ function widgetBuild(){
    const row=clothKids().map(k=>[String(k.name||''),String(clothesForWeek(wk,k.id)[wd]||'').trim()]).filter(r=>r[1]);if(row.length)clothes[ds]=row}
   /* 앱 홈의 '이번 주 등원복'과 같은 모양: 주(일요일 시작)마다 아이별 월~금 */
   for(const off of [0,7]){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),wk=weekKey(d);
-   cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id);return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12))]})}}}catch(e){}
+   cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id),pp=(read('clothesPrepByWeek',{})||{})[wk+(k.id==='first'?'':'@'+k.id)]||{};return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12)),['월','화','수','목','금'].map(x=>[...String(pp[x]||'').trim()].slice(0,4).join(''))]})}}}catch(e){}
  const fam=String(prof.familyName||'').trim()||'우리';
  window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,pd,mb});
 }
 /* 위젯용 스티커: 64px로 줄여 같은 그림은 한 번만 보냄 (stk 표 + sd 날짜→번호) */
 const wStkCache=new Map();
-function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,128/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
+function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,96/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
 async function widgetStickers(json){const o=JSON.parse(json),days=window.__wStkDay||{},ids=new Map(),stk=[],sd={};
- for(const [ds,u] of Object.entries(days)){if(!ids.has(u)){if(stk.length>=24)continue;const small=await wShrink(u);if(!small)continue;ids.set(u,stk.length);stk.push(small.replace(/^data:image\/png;base64,/,''))}sd[ds]=ids.get(u)}
+ for(const [ds,u] of Object.entries(days)){if(!ids.has(u)){if(stk.length>=14)continue;const small=await wShrink(u);if(!small)continue;ids.set(u,stk.length);stk.push(small.replace(/^data:image\/png;base64,/,''))}sd[ds]=ids.get(u)}
  if(stk.length){o.stk=stk;o.sd=sd}return JSON.stringify(o)}
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
- try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|8');return true}catch(e){console.error(e);return false}}
+ try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|10');return true}catch(e){console.error(e);return false}}
 /* 가족 중 누가 위젯을 연결했으면(위젯 문서가 있으면) 이 기기도 하루 한 번·데이터 바뀔 때 요약을 새로 적음 */
 async function widgetCheck(){
  if(!user||!familyId)return;
  try{if(!localStorage.getItem('famWidgetKey')||localStorage.getItem('famWidgetFam')!==familyId){const s=await getDoc(doc(db,'families',familyId,'shared','widget'));
    if(s.exists()&&s.data().key){localStorage.setItem('famWidgetKey',s.data().key);localStorage.setItem('famWidgetFam',familyId)}else return}
-  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|8')await widgetPush()}catch(e){console.error(e)}}
+  if(localStorage.getItem('famWidgetBuilt')!==wDK(new Date())+'|'+familyId+'|10')await widgetPush()}catch(e){console.error(e)}}
 let wT=null;window.addEventListener('family-data-changed',e=>{if(e.detail&&WKEYS.has(e.detail.key)&&localStorage.getItem('famWidgetKey')){clearTimeout(wT);wT=setTimeout(widgetPush,5000)}});
 async function widgetLink(){
  if(!user||!familyId){alert('먼저 Google 로그인하고 가족 공간에 참여해 주세요.');return}
@@ -2671,9 +2698,6 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
  ['calendarEntryStartTime','calendarEntryEndTime'].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,4)});el.addEventListener('blur',()=>{if(el.value.length===4){const h=+el.value.slice(0,2),m=+el.value.slice(2);if(h>23||m>59)el.setCustomValidity('올바른 시간을 입력해 주세요.');else el.setCustomValidity('')}else el.setCustomValidity('')})});
  // The butter-yellow plus button opens the native color picker.
  if($('calendarAddButterColor')&&$('calendarEntryColorPicker'))$('calendarAddButterColor').onclick=()=>$('calendarEntryColorPicker').click();
- // Detailed schedule viewer with copy/share actions when a calendar record is tapped.
- function showScheduleDetail(item){let old=$('calendarScheduleDetail');if(old)old.remove();const modal=document.createElement('div');modal.id='calendarScheduleDetail';modal.style.cssText='position:fixed;inset:0;z-index:100010;background:#30283d88;display:flex;align-items:center;justify-content:center;padding:18px';const time=item.allDay?'하루종일':((item.startTime||item.time||'')+(item.endTime?' ~ '+item.endTime:''))||'시간 미정';const detail=`${item.text||''}\n날짜: ${item.date||''}${item.endDate&&item.endDate!==item.date?' ~ '+item.endDate:''}\n시간: ${time}\n공개: ${item.visibility==='private'?'나만 보기':'일정 공유'}\n위치: ${item.location||'미입력'}\n메모: ${item.memo||'없음'}\n반복: ${{none:'반복 안 함',daily:'매일',weekly:'매주',monthly:'매달',yearly:'매년'}[item.repeat||'none']}`;modal.innerHTML=`<div style="width:min(100%,430px);max-height:82vh;overflow:auto;background:#fffdf9;border-radius:20px;padding:18px;box-shadow:0 12px 40px #30283d44"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">일정 자세히 보기</b><button class="tab" id="scheduleDetailClose">닫기 ✕</button></div><h3 style="margin:14px 0 8px">${String(item.text||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h3><div style="white-space:pre-line;line-height:1.8;color:#766d80">${detail.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="scheduleDetailCopy" style="flex:1">일정 복사</button><button class="btn yellowbtn" id="scheduleDetailShare" style="flex:1">공유하기</button></div></div>`;document.body.appendChild(modal);lockPage();$('scheduleDetailClose').onclick=()=>{modal.remove();unlockPage()};$('scheduleDetailCopy').onclick=async()=>{try{await navigator.clipboard.writeText(detail);alert('일정 내용을 복사했어요.')}catch(e){alert(detail)}};$('scheduleDetailShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:item.text||'일정',text:detail});else{await navigator.clipboard.writeText(detail);alert('공유할 내용을 복사했어요.')}}catch(e){if(e.name!=='AbortError')alert('공유할 내용을 복사하지 못했어요.')}};modal.addEventListener('click',e=>{if(e.target===modal){modal.remove();unlockPage()}})}
- if(dayModal){dayModal.addEventListener('click',e=>{const row=e.target.closest('.calendar-record-row');if(!row||e.target.closest('button'))return;const title=row.querySelector('.calendar-record-title-line')?.innerText?.trim()||'';const list=typeof read==='function'?read('calendarEntries',[]):[];const item=list.find(x=>x.text===title||title.includes(x.text));if(item)showScheduleDetail(item)})}
 })();
 </script>
 
@@ -2810,9 +2834,10 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
  }
  function bindRecordDetails(root){if(!root||root.dataset.revision10Details)return;root.dataset.revision10Details='1';root.addEventListener('click',e=>{
    const row=e.target.closest('.calendar-record-row');if(!row||e.target.closest('button'))return;
-   const title=row.querySelector('.calendar-record-title-line')?.innerText?.trim()||row.innerText.trim();
    const entries=typeof window.read==='function'?window.read('calendarEntries',[]):[];
-   const item=entries.find(x=>x.text&& (title===x.text||title.includes(x.text)));
+   const ci=row.dataset.ci,title=(row.querySelector('.cr-title')?.innerText||'').trim();
+   const item=(ci!=null&&entries[+ci])||entries.find(x=>x.text&&title===x.text);
+   if(row.closest('.cd-edit,.cd-del'))return;
    if(item)showRecordDetail(item);
  });}
  bindRecordDetails($('dateDetailContent'));bindRecordDetails($('calendarModalContent'));
@@ -2995,7 +3020,7 @@ function init(){
 const entry=$('growthManagementPane').querySelector('.growth-entry-card'),chart=$('growthManagementPane').querySelector('#growthChart')?.closest('.meal-card'),records=$('growthRecords');if(entry)entry.classList.add('growth-view','active');if(chart){chart.classList.add('growth-view','growth-chart-view');chart.dataset.growthView='chart';}if(records){records.classList.add('growth-view','growth-record-view');records.dataset.growthView='records';}
 document.querySelectorAll('#growthNav [data-growth-view]').forEach(b=>b.dataset.label=b.textContent);
 $('growthNav').addEventListener('click',e=>{const b=e.target.closest('[data-growth-view]');if(!b)return;setGrowthView(b.classList.contains('active')?'entry':b.dataset.growthView);syncGrowthNav()});
-FamilyPickers.date({input:$('taskDate'),triggerId:'taskDatePicker',label:'날짜 선택'});
+FamilyPickers.date({input:$('taskDate'),triggerId:'taskDatePicker',label:'날짜 선택'});try{FamilyPickers.date({input:$('calendarRepeatEnd'),triggerId:'calendarRepeatEndPicker',label:'반복 종료일 선택'})}catch(e){}
 if(typeof renderFamilyProfileLabels==='function')renderFamilyProfileLabels();
 // 예전 발달 일기는 성장·발달 기록으로 한 번만 옮겨요.
 try{if(!localStorage.getItem('family_dev_migrated')){const d=readDiary();if(d.length){let all={};try{all=JSON.parse(localStorage.getItem('growthMeasurements')||'{}')}catch{}d.forEach(x=>{const k=x.target||'family',arr=all[k]=all[k]||[];if(arr.some(z=>z.id===x.id))return;const bl=x.blocks||[];arr.push({id:x.id,date:x.date,height:'',weight:'',head:'',note:bl.filter(z=>z.type==='text').map(z=>z.value).join('\n\n'),photo:'',photos:bl.filter(z=>z.type==='photo').map(z=>z.value)})});localStorage.setItem('growthMeasurements',JSON.stringify(all))}localStorage.setItem('family_dev_migrated','1')}}catch(_){}
@@ -3913,13 +3938,16 @@ window.famScanParse=function(texts){
  const won=n=>Number(n).toLocaleString('ko-KR')+'원';
  const ledgerRows=()=>read('ledger',[]).map(x=>({...x,kind:x.kind||'out'}));
  function renderLedger(){
+  if(st.lgView==='hist')st.lgView='stat'; /* 내역+통계 합침 */
   const [y,m]=st.lgMonth.split('-');$('lgMonth').textContent=`${y}년 ${Number(m)}월`;$('lgPrev').parentElement.style.display=st.lgView==='in'?'none':'';
   const monthNav=$('lgMonth').closest('.cal-head.cp-month');
   const tabsLine=$('lgTabs').parentElement;
-  if(st.lgView==='hist')$('lgHist').insertBefore(monthNav,$('lgList'));else tabsLine.parentElement.insertBefore(monthNav,tabsLine);
-  chips($('lgTabs'),[{k:'in',n:'입력',i:LGI.in},{k:'hist',n:'내역',i:LGI.hist},{k:'stat',n:'통계',i:LGI.stat},{k:'bud',n:'예산',i:LGI.bud}],st.lgView,k=>{st.lgView=k;renderLedger()});
-  $('lgInput').hidden=st.lgView!=='in';$('lgHist').hidden=st.lgView!=='hist';$('lgStats').hidden=st.lgView!=='stat';$('lgBudget').hidden=st.lgView!=='bud';
-  if(st.lgView==='in')return lgInput();if(st.lgView==='hist')return lgHist();if(st.lgView==='bud')return lgBud();lgStat();
+  tabsLine.parentElement.insertBefore(monthNav,tabsLine);
+  if($('lgStats').nextElementSibling!==$('lgHist'))$('lgStats').after($('lgHist'));
+  chips($('lgTabs'),[{k:'in',n:'입력',i:LGI.in},{k:'stat',n:'내역·통계',i:LGI.stat},{k:'bud',n:'예산',i:LGI.bud}],st.lgView,k=>{st.lgView=k;renderLedger()});
+  if($('lgCalcDock'))$('lgCalcDock').hidden=st.lgView==='stat'; /* 통계에는 계산기 없음 */
+  $('lgInput').hidden=st.lgView!=='in';$('lgHist').hidden=true;$('lgStats').hidden=st.lgView!=='stat';$('lgBudget').hidden=st.lgView!=='bud';
+  if(st.lgView==='in')return lgInput();if(st.lgView==='bud')return lgBud();lgStat();
  }
  function lgInput(){
   const C=cats(),cur=C[st.lgKind];if(!cur.main.includes(st.lgMain))st.lgMain=cur.main[0]||'';
@@ -3980,25 +4008,39 @@ window.famScanParse=function(texts){
  function lgHist(){
   const rows=monthRows();
   const mode=st.lgHistMode||'',selected=new Set(st.lgHistSelected||[]),[y,m]=st.lgMonth.split('-');
+  if(st.lgFD&&!String(st.lgFD).startsWith(st.lgMonth))st.lgFD='';
+  $('lgHistH').textContent=`${Number(m)}월 내역`;
+  $('lgFDay').innerHTML=st.lgFD?`<button type="button" class="cp-chip on lg-fday" data-fday-clear>${Number(st.lgFD.slice(8,10))}일 내역만 보는 중 <span aria-hidden="true">✕</span></button>`:'';
+  const fdc=$('lgFDay').querySelector('[data-fday-clear]');if(fdc)fdc.onclick=()=>{st.lgFD='';lgStat()};
   mchips($('lgFKinds'),Object.entries(KINDS).map(([k,n])=>({k,n,i:LGK[k]})),st.lgFK,a=>{st.lgFK=a;st.lgFM=[];st.lgHistSelected=[];lgHist()});
   let r=rows.filter(x=>!st.lgFK.length||st.lgFK.includes(x.kind));
   const kk=[...new Set(r.map(x=>x.kind))].filter(k=>KINDS[k]),keyOf=x=>x.kind+'|'+x.main,allKeys=[...new Set(r.filter(x=>x.main).map(keyOf))];st.lgFM=st.lgFM.filter(k=>allKeys.includes(k));
   $('lgFMains').innerHTML=kk.map(k=>`<div class="lg-fm-row"><span class="lg-fm-l">${esc(KINDS[k])}</span><div class="cp-chips" data-fk="${k}"></div></div>`).join('');
   kk.forEach(k=>{const ms=[...new Set(r.filter(x=>x.kind===k&&x.main).map(x=>x.main))];mchips($('lgFMains').querySelector(`[data-fk="${k}"]`),ms.map(m=>({k:k+'|'+m,n:m})),st.lgFM.filter(x=>x.startsWith(k+'|')),a=>{st.lgFM=st.lgFM.filter(x=>!x.startsWith(k+'|')).concat(a);st.lgHistSelected=[];lgHist()})});
-  mchips($('lgFPays'),Object.entries(PAY).map(([k,n])=>({k,n})),st.lgFP,a=>{st.lgFP=a;st.lgHistSelected=[];lgHist()});
-  r=r.filter(x=>(!st.lgFM.length||st.lgFM.includes(x.kind+'|'+x.main))&&(!st.lgFP.length||x.kind!=='out'||st.lgFP.includes(x.pay))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  /* 소분류: 대분류를 고르면 그 아래 소분류 칩이 나와요 */
+  st.lgFS=(st.lgFS||[]).filter(k=>st.lgFM.includes(k.split('|').slice(0,2).join('|')));
+  st.lgFM.forEach(km=>{const [k,m]=km.split('|'),subs=[...new Set(r.filter(x=>x.kind===k&&x.main===m&&x.sub).map(x=>x.sub))];if(!subs.length)return;
+   $('lgFMains').insertAdjacentHTML('beforeend',`<div class="lg-fm-row lg-fs-row"><span class="lg-fm-l">${esc(m)}</span><div class="cp-chips" data-fs="${esc(km)}"></div></div>`);
+   mchips($('lgFMains').querySelector(`[data-fs="${CSS.escape(km)}"]`),subs.map(sb=>({k:km+'|'+sb,n:sb})),st.lgFS.filter(x=>x.startsWith(km+'|')),a=>{st.lgFS=st.lgFS.filter(x=>!x.startsWith(km+'|')).concat(a);st.lgHistSelected=[];lgHist()})});
+  /* 결제수단: 지출에만 해당하니 지출 분류 바로 아래 같은 모양의 줄로 */
+  
+  if(!st.lgFK.length||st.lgFK.includes('out')){const outRow=$('lgFMains').querySelector('[data-fk="out"]')?.closest('.lg-fm-row'),html=`<div class="lg-fm-row lg-fp-row"><span class="lg-fm-l">결제</span><div class="cp-chips" data-fp></div></div>`;if(outRow){let last=outRow;while(last.nextElementSibling&&last.nextElementSibling.classList.contains('lg-fs-row'))last=last.nextElementSibling;last.insertAdjacentHTML('afterend',html)}else $('lgFMains').insertAdjacentHTML('beforeend',html);
+   mchips($('lgFMains').querySelector('[data-fp]'),Object.entries(PAY).map(([k,n])=>({k,n})),st.lgFP,a=>{st.lgFP=a;st.lgHistSelected=[];lgHist()})}
+  r=r.filter(x=>(!st.lgFM.length||st.lgFM.includes(x.kind+'|'+x.main))&&(!st.lgFS.length||!st.lgFS.some(f=>f.startsWith(x.kind+'|'+x.main+'|'))||st.lgFS.includes(x.kind+'|'+x.main+'|'+x.sub))&&(!st.lgFP.length||x.kind!=='out'||st.lgFP.includes(x.pay))&&(!st.lgFD||x.date===st.lgFD)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
   const ids=r.map(x=>String(x.id));st.lgHistSelected=(st.lgHistSelected||[]).filter(id=>ids.includes(String(id)));
   const allChecked=ids.length>0&&ids.every(id=>selected.has(id));
   const top=mode==='edit'?`<button type="button" class="btn" data-pal="lav" data-lg-hact="save">저장</button><button type="button" class="btn" data-pal="lav" data-lg-hact="del">삭제</button>`:mode==='del'?`<button type="button" class="btn" data-pal="pale" data-lg-hact="cancel">취소</button><button type="button" class="btn" data-pal="lav" data-lg-hact="bulkdel">선택 삭제</button>`:`<button type="button" class="btn" data-pal="pale" data-lg-hact="edit">수정</button><button type="button" class="btn" data-pal="lav" data-lg-hact="del">삭제</button>`;
   let last='';
   $('lgList').innerHTML=`<div class="md-tl-h" style="margin:12px 0 8px"><span aria-hidden="true"></span><span class="md-tl-acts">${top}</span></div>`+(mode==='del'?`<label class="md-tl-all"><input type="checkbox" data-lg-hact="all" ${allChecked?'checked':''}> 월 전체 선택</label>`:'')+(r.length?r.map(x=>{
-   const h=x.date!==last?`<div class="cp-day">${x.date.slice(5).replace('-','.')}</div>`:'';last=x.date;
+   const h=x.date!==last?(()=>{const dr=r.filter(z=>z.date===x.date),t=k=>dr.filter(z=>z.kind===k).reduce((a,z)=>a+num(z.amount),0),o=t('out'),i=t('in'),sv=t('sav');return `<div class="cp-day lg-dayh"><span>${Number(x.date.slice(5,7))}월 ${Number(x.date.slice(8,10))}일 <small>${'일월화수목금토'[new Date(x.date+'T00:00').getDay()]}요일</small></span><span class="lg-dayt">${i?`<i class="lg-in">+${won(i)}</i>`:''}${sv?`<i class="lg-sav">${won(sv)}</i>`:''}${o?`<i class="lg-out">-${won(o)}</i>`:''}</span></div>`})():'';last=x.date;
    const cat=[x.main,x.sub].filter(Boolean).join(' › '),pay=x.pay?` · ${PAY[x.pay]}`:'';
-   if(mode==='edit')return h+`<div class="cp-row lg-edit-row" data-lg-row="${esc(String(x.id))}"><input class="field family-date-input" type="text" data-lg-field="date" value="${esc(x.date||'')}" aria-label="날짜"><input class="field cp-main" data-lg-field="item" value="${esc(x.item||'')}" aria-label="내역"><input class="field" type="number" min="0" step="1" data-lg-field="amount" value="${esc(String(x.amount||''))}" aria-label="금액"></div>`;
-   return h+`<div class="cp-row">${mode==='del'?`<input type="checkbox" class="cd-ck" data-lg-select="${esc(String(x.id))}" ${selected.has(String(x.id))?'checked':''} aria-label="${esc(x.item)} 선택">`:''}<span class="cp-main">${esc(x.item)}<small>${esc(KINDS[x.kind])}${cat?' · '+esc(cat):''}${pay?` · 결제수단 ${esc(PAY[x.pay])}`:''}</small></span><b class="${x.kind==='out'&&x.pay==='voucher'?'lg-voucher':'lg-'+x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b></div>`
+   if(mode==='edit'){const C=(cats()[x.kind]||{main:[],sub:{}}),opt=(arr,v)=>[...new Set([...(v?[v]:[]),...arr])].map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+    return h+`<div class="cp-row lg-edit-row" data-lg-row="${esc(String(x.id))}" data-kind="${esc(x.kind)}"><input class="field family-date-input" type="text" data-lg-field="date" value="${esc(x.date||'')}" aria-label="날짜"><input class="field cp-main" data-lg-field="item" value="${esc(x.item||'')}" aria-label="내역"><input class="field" type="number" min="0" step="1" data-lg-field="amount" value="${esc(String(x.amount||''))}" aria-label="금액"><div class="lg-edit-cats"><select class="field" data-lg-field="main" aria-label="대분류"><option value="">대분류</option>${opt(C.main||[],x.main)}</select><select class="field" data-lg-field="sub" aria-label="소분류"><option value="">소분류</option>${opt((C.sub||{})[x.main]||[],x.sub)}</select>${x.kind==='out'?`<select class="field" data-lg-field="pay" aria-label="결제수단">${Object.entries(PAY).map(([k,n])=>`<option value="${esc(k)}" ${k===x.pay?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`}
+   return h+`<div class="cp-row">${mode==='del'?`<input type="checkbox" class="cd-ck" data-lg-select="${esc(String(x.id))}" ${selected.has(String(x.id))?'checked':''} aria-label="${esc(x.item)} 선택">`:''}<span class="cp-main">${esc(x.item)}<small><em class="lg-kindtag lk-${esc(x.kind)}">${esc(KINDS[x.kind])}</em>${x.main?esc(x.main):''}${x.sub?' › '+esc(x.sub):''}${pay?' · '+esc(PAY[x.pay]):''}</small></span><b class="${x.kind==='out'&&x.pay==='voucher'?'lg-voucher':'lg-'+x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b></div>`
   }).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>');
   if(mode==='edit')$('lgList').querySelectorAll('[data-lg-field="date"]').forEach(input=>{const trigger=FamilyPickers.date({input,label:'날짜 선택'});if(trigger)trigger.classList.add('lg-history-date-trigger')});
  }
+ $('lgList').onchange=e=>{const m=e.target.closest('[data-lg-field="main"]');if(!m)return;const row=m.closest('[data-lg-row]'),C=(cats()[row.dataset.kind]||{sub:{}}),sel=row.querySelector('[data-lg-field="sub"]');sel.innerHTML='<option value="">소분류</option>'+((C.sub||{})[m.value]||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')};
  $('lgList').onclick=e=>{
   const b=e.target.closest('[data-lg-hact]');if(!b)return;const act=b.dataset.lgHact;
   if(act==='edit'){st.lgHistMode='edit';st.lgHistSelected=[];lgHist();return}
@@ -4007,7 +4049,7 @@ window.famScanParse=function(texts){
   if(act==='save'){
    const edits=[...$('lgList').querySelectorAll('[data-lg-row]')],a=read('ledger',[]);let bad=false;
    edits.forEach(row=>{const id=row.dataset.lgRow,rec=a.find(x=>String(x.id)===id);if(!rec)return;const date=row.querySelector('[data-lg-field="date"]').value,item=row.querySelector('[data-lg-field="item"]').value.trim(),amount=row.querySelector('[data-lg-field="amount"]').value;
-    if(!date||!item||!(Number(amount)>0)){bad=true;return}rec.date=date;rec.item=item;rec.amount=String(Math.round(Number(amount))) });
+    if(!date||!item||!(Number(amount)>0)){bad=true;return}rec.date=date;rec.item=item;rec.amount=String(Math.round(Number(amount)));const f=k=>row.querySelector(`[data-lg-field="${k}"]`);if(f('main'))rec.main=f('main').value;if(f('sub'))rec.sub=f('sub').value;if(f('pay'))rec.pay=f('pay').value });
    if(bad){toast('날짜, 내역, 금액을 확인해 주세요.');return}save('ledger',a);st.lgHistMode='';st.lgHistSelected=[];toast('수정 내용을 저장했어요.');renderLedger();return
   }
   if(act==='bulkdel'){const ids=new Set((st.lgHistSelected||[]).map(String));if(!ids.size){toast('삭제할 내역을 선택해 주세요.');return}if(!confirm(`선택한 ${ids.size}개 내역을 삭제할까요?`))return;save('ledger',read('ledger',[]).filter(x=>!ids.has(String(x.id))));st.lgHistMode='';st.lgHistSelected=[];toast('선택한 내역을 삭제했어요.');lgHist();return}
@@ -4016,16 +4058,19 @@ window.famScanParse=function(texts){
  $('lgList').onchange=e=>{const c=e.target.closest('[data-lg-select]');if(!c)return;const id=String(c.dataset.lgSelect),set=new Set((st.lgHistSelected||[]).map(String));c.checked?set.add(id):set.delete(id);st.lgHistSelected=[...set];lgHist()};
  /* ===== 가계부: 통계 / 예산 / 카드 문자 인식 ===== */
  const PAL=['#c9b6f2','#f4a7c6','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2','#d6c7ee','#bfe0b0'];
+ const tint=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*k));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+ const shade=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*(1-k)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+ const catCol=(n,i)=>n==='바우처 사용'?'#c46b9a':PAL[i%PAL.length];
  const sumBy=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x)||'미분류';m[k]=(m[k]||0)+num(x.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- function donut(list,total){
+ function donut(list,total,pal,lab){const PAL_=pal||PAL;
   const R=48,C=2*Math.PI*R;let off=0;
-  const seg=list.map(([n,v],i)=>{const l=total?v/total*C:0,color=n==='바우처 사용'?'#c46b9a':PAL[i%PAL.length],s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l;return s}).join('');
-  return `<svg viewBox="0 0 140 140" width="150" height="150" class="st-donut" role="img" aria-label="카테고리별 지출"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#f3edf8" stroke-width="22"/>${seg}<text x="70" y="66" text-anchor="middle" font-size="9" fill="#a79bb3">총 사용</text><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#5d4a78">${total.toLocaleString('ko-KR')}</text></svg>`;
+  const seg=list.map(([n,v],i)=>{const l=total?v/total*C:0,color=n==='바우처 사용'?'#c46b9a':PAL_[i%PAL_.length],s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l;return s}).join('');
+  return `<svg viewBox="0 0 140 140" width="150" height="150" class="st-donut" role="img" aria-label="카테고리별 지출"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#f3edf8" stroke-width="22"/>${seg}<text x="70" y="66" text-anchor="middle" font-size="9" fill="#a79bb3">${lab||'총 사용'}</text><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#5d4a78">${total.toLocaleString('ko-KR')}</text></svg>`;
  }
  function bars(rows){
   const W=310,H=160,L=6,B=26,T=30,n=rows.length||1,mx=Math.max(1,...rows.flatMap(r=>[r.in,r.out])),bw=Math.min(16,(W-L*2)/n/2.6),gw=(W-L*2)/n,fmt=v=>v>=10000?Math.round(v/1000)/10+'만':v.toLocaleString('ko-KR');
   const g=rows.map((r,i)=>{const cx=L+gw*i+gw/2,h1=(H-B-T)*r.in/mx,h2=(H-B-T)*r.out/mx,lift=r.in&&r.out&&Math.abs(h1-h2)<10?9:0;
-   return `<rect x="${cx-bw-1}" y="${H-B-h1}" width="${bw}" height="${h1}" rx="4" fill="url(#lgGi)"/><rect x="${cx+1}" y="${H-B-h2}" width="${bw}" height="${h2}" rx="4" fill="url(#lgGo)"/><text x="${cx}" y="${H-10}" text-anchor="middle" font-size="9" fill="#a79bb3">${esc(r.label)}</text>${r.in?`<text x="${cx-bw/2-1}" y="${H-B-h1-3-lift}" text-anchor="middle" font-size="8" fill="#8b6fc9">${fmt(r.in)}</text>`:''}${r.out?`<text x="${cx+bw/2+1}" y="${H-B-h2-3}" text-anchor="middle" font-size="8" fill="#d86b9c">${fmt(r.out)}</text>`:''}`}).join('');
+   return `<rect x="${cx-bw-1}" y="${H-B-h1}" width="${bw}" height="${h1}" rx="4" fill="url(#lgGi)"/><rect x="${cx+1}" y="${H-B-h2}" width="${bw}" height="${h2}" rx="4" fill="url(#lgGo)"/><text x="${cx}" y="${H-10}" text-anchor="middle" font-size="9" fill="#a79bb3">${esc(r.label)}</text>${r.in?`<text x="${cx-1}" y="${Math.max(9,H-B-h1-4)}" text-anchor="end" font-size="8" fill="#8b6fc9">${fmt(r.in)}</text>`:''}${r.out?`<text x="${cx+1}" y="${Math.max(9,H-B-h2-4)}" text-anchor="start" font-size="8" fill="#d86b9c">${fmt(r.out)}</text>`:''}`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="기간별 수입 지출"><defs><linearGradient id="lgGi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f9f6fe"/><stop offset="0.5" stop-color="#e4d9f8"/><stop offset="1" stop-color="#b196ee"/></linearGradient><linearGradient id="lgGo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fef3f7"/><stop offset="0.5" stop-color="#fbd8e6"/><stop offset="1" stop-color="#ee86b2"/></linearGradient></defs>${g}</svg><div class="st-legend"><span><i class="lg-li"></i>수입</span><span><i class="lg-lo"></i>지출</span></div>`;
  }
  function periodRows(sp){
@@ -4046,19 +4091,121 @@ window.famScanParse=function(texts){
   const rows=monthRows(),isVoucher=x=>x.kind==='out'&&x.pay==='voucher',voucher=rows.filter(isVoucher).reduce((s,x)=>s+num(x.amount),0),sum=k=>rows.filter(x=>x.kind===k&&!(k==='out'&&isVoucher(x))).reduce((s,x)=>s+num(x.amount),0);
   const inc=sum('in'),out=sum('out'),sav=sum('sav'),bal=inc-out-sav;
   const outs=rows.filter(x=>x.kind==='out'&&!isVoucher(x)),mainList=sumBy(outs,x=>x.main),chartList=[...mainList,...(voucher?[['바우처 사용',voucher]]:[])],chartTotal=out+voucher;
-  const sp=st.lgSP||'cat',days=new Date(Number(st.lgMonth.slice(0,4)),Number(st.lgMonth.slice(5)),0).getDate();
+  const sp=(st.lgSP&&st.lgSP!=='cat')?st.lgSP:'month',days=new Date(Number(st.lgMonth.slice(0,4)),Number(st.lgMonth.slice(5)),0).getDate();
   let body='';
-  if(sp==='cat'){
-   body=chartList.length?`<div class="st-donutwrap">${donut(chartList,chartTotal)}</div><div class="st-list">${chartList.map(([n,v],i)=>`<div class="st-lrow"><i style="background:${n==='바우처 사용'?'#c46b9a':PAL[i%PAL.length]}"></i><span>${esc(n)}</span><b>${won(v)}</b><em>${chartTotal?Math.round(v/chartTotal*100):0}%</em></div>`).join('')}</div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
-   const dm={};outs.forEach(x=>{const d=+x.date.slice(8,10);dm[d]=(dm[d]||0)+num(x.amount)});
-   const mx=Math.max(1,...Object.values(dm)),nz=[...Array(days)].filter((_,i)=>!dm[i+1]).length;
-   const dbars=`<div class="st-h">일별 지출 · 무지출 ${nz}일</div><div class="st-days">${[...Array(days)].map((_,i)=>`<i title="${i+1}일 ${won(dm[i+1]||0)}" style="height:${dm[i+1]?Math.max(4,Math.round(dm[i+1]/mx*56)):2}px;${dm[i+1]?'':'background:#efe7f6'}"></i>`).join('')}</div><div class="st-axis"><span>1일</span><span>${Math.ceil(days/2)}일</span><span>${days}일</span></div>`;
-   const pays=sumBy(rows.filter(x=>x.kind==='out'),x=>PAY[x.pay]||x.pay),pl=pays.length?`<div class="st-h">결제수단별</div><div class="st-list">${pays.map(([n,v])=>`<div class="st-lrow"><span>${esc(n)}</span><b>${won(v)}</b><em>${out+voucher?Math.round(v/(out+voucher)*100):0}%</em></div>`).join('')}</div>`:'';
-   body+=dbars+pl;
-  }else{const r=periodRows(sp);if(sp==='month'&&st.lgMHm!==st.lgMonth){st.lgMH=Number(st.lgMonth.slice(5))>6?1:0;st.lgMHm=st.lgMonth}const mh=sp==='month'?st.lgMH:0;body=`<div class="st-h">${sp==='week'?Number(st.lgMonth.slice(5))+'월 주별':sp==='month'?st.lgMonth.slice(0,4)+'년 월별':'연별'} 수입·지출</div>${sp==='month'?'<div id="lgMH" class="cp-chips"></div>':''}${bars(sp==='month'?r.slice(mh*6,mh*6+6):r)}<div class="st-list">${sp==='week'?weekTable():''}${r.filter(x=>x.in||x.out).map(x=>`<div class="st-lrow"><span>${esc(x.label)}</span><b>지출 ${won(x.out)}</b><em>수입 ${won(x.in)}</em></div>`).join('')||'<div class="cp-empty">기록이 없어요.</div>'}</div>`}
-  $('lgStats').innerHTML=`<div class="cp-summary st-sum"><span>수입 <b class="lg-in">${won(inc)}</b></span><span>지출 <b class="lg-out">${won(out)}</b></span><span>바우처 사용 <b class="lg-voucher">${won(voucher)}</b></span><span>저축 <b class="lg-sav">${won(sav)}</b></span><span>남은 돈 <b>${bal<0?'-':''}${won(Math.abs(bal))}</b></span></div><div class="st-note">${inc?`저축률 ${Math.round(sav/inc*100)}% · 지출률 ${Math.round(out/inc*100)}%`:'수입을 입력하면 저축률이 계산돼요.'} · 하루 평균 지출 ${won(Math.round(out/days))}</div><div id="lgSP" class="cp-chips"></div>${body}`;
-  chips($('lgSP'),[{k:'cat',n:'카테고리'},{k:'week',n:'주별'},{k:'month',n:'월별'},{k:'year',n:'연별'}],sp,k=>{st.lgSP=k;lgStat()});
-  if($('lgMH'))chips($('lgMH'),[{k:'0',n:'1~6월'},{k:'1',n:'7~12월'}],String(st.lgMH),k=>{st.lgMH=+k;lgStat()});
+  if(sp==='month'){body=lgMonthDetail(rows,inc,out,sav,voucher,days)
+  }else if(sp==='year'){body=lgYearDetail()
+  }else{const r=periodRows(sp);if(false&&st.lgMHm!==st.lgMonth){st.lgMH=Number(st.lgMonth.slice(5))>6?1:0;st.lgMHm=st.lgMonth}const mh=sp==='month'?st.lgMH:0;body=`<div class="st-h">${sp==='week'?Number(st.lgMonth.slice(5))+'월 주별':sp==='month'?st.lgMonth.slice(0,4)+'년 월별':'연별'} 수입·지출</div>${sp==='month'?'<div id="lgMH" class="cp-chips"></div>':''}${bars(sp==='month'?r.slice(mh*6,mh*6+6):r)}<div class="st-list">${sp==='week'?weekTable():''}${r.filter(x=>x.in||x.out).map(x=>`<div class="st-lrow"><span>${esc(x.label)}</span><b>지출 ${won(x.out)}</b><em>수입 ${won(x.in)}</em></div>`).join('')||'<div class="cp-empty">기록이 없어요.</div>'}</div>`}
+  const monthNav=$('lgMonth').closest('.cal-head.cp-month');$('lgTabs').parentElement.before(monthNav); /* innerHTML 덮어쓰기 전에 빼 둠 */
+  const topSum=sp==='year'?'':`<div class="cp-summary st-sum"><span>수입 <b class="lg-in">${won(inc)}</b></span><span>지출 <b class="lg-out">${won(out)}</b></span><span>바우처 사용 <b class="lg-voucher">${won(voucher)}</b></span><span>저축 <b class="lg-sav">${won(sav)}</b></span><span>남은 돈 <b>${bal<0?'-':''}${won(Math.abs(bal))}</b></span></div><div class="st-note">${inc?`저축률 ${Math.round(sav/inc*100)}% · 지출률 ${Math.round(out/inc*100)}%`:'수입을 입력하면 저축률이 계산돼요.'} · 하루 평균 지출 ${won(Math.round(out/days))}</div>`;
+  $('lgStats').innerHTML=`${topSum}<div id="lgSP" class="cp-chips"></div><div id="lgNavSlot"></div>${body}`;
+  $('lgNavSlot').replaceWith(monthNav);monthNav.style.display='';
+  if(sp==='year')$('lgMonth').textContent=st.lgMonth.slice(0,4)+'년';
+  $('lgHist').hidden=sp==='year';if(sp!=='year')lgHist();
+  chips($('lgSP'),[{k:'week',n:'주별'},{k:'month',n:'월별'},{k:'year',n:'연별'}],sp,k=>{st.lgSP=k;lgStat()});
+  if(sp==='month')lgMonthBind();
+ }
+ /* ===== 월별 통계: 한 달씩 (위 ‹ › 또는 옆으로 밀어서 넘김) ===== */
+ const fixedList=()=>read('ledgerFixed',[])||[];
+ const isFixedRec=x=>x.kind==='out'&&(x.fixed||fixedList().some(f=>f.name===x.item));
+ function lgMonthDetail(rows,inc,out,sav,voucher,days){
+  const [y,m]=st.lgMonth.split('-').map(Number),mx=Math.max(1,inc,out+voucher,sav);
+  /* 1) 총수입·총지출·총저축 막대 */
+  const B=[['수입',inc,'lgGi','#8b6fc9','in'],['지출',out+voucher,'lgGo','#d86b9c','out'],['저축',sav,'lgGs','#c99a1e','sav']],W=132,H=150,T=22,BT=18,bw=30,gap=(W-bw*3)/4;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m}월 수입 지출 저축"><defs><linearGradient id="lgGi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f9f6fe"/><stop offset="1" stop-color="#b196ee"/></linearGradient><linearGradient id="lgGo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fef3f7"/><stop offset="1" stop-color="#ee86b2"/></linearGradient><linearGradient id="lgGs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f2c94c"/></linearGradient></defs>${B.map(([n,v,g,c,k],i)=>{const h=Math.max(v?3:0,(H-T-BT)*v/mx),x=gap+(bw+gap)*i;return `<g data-fk-go="${k}" class="lg-tap"><rect x="${x-gap/2}" y="0" width="${bw+gap}" height="${H}" fill="transparent"/><rect x="${x}" y="${H-BT-h}" width="${bw}" height="${h}" rx="8" fill="url(#${g})"/><text x="${x+bw/2}" y="${H-BT-h-5}" text-anchor="middle" font-size="8.5" fill="${c}">${v>=10000?Math.round(v/1000)/10+'만':won(v)}</text><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="#8d849d">${n}</text></g>`}).join('')}</svg>`;
+  /* 2) 결제수단별 */
+  const outsAll=rows.filter(x=>x.kind==='out'),pays=sumBy(outsAll,x=>x.pay||'기타'),tot=outsAll.reduce((s2,x)=>s2+num(x.amount),0);
+  const payHtml=pays.length?`<div class="st-list">${pays.map(([n,v])=>`<div class="st-lrow lg-tap" data-fp-go="${esc(n)}"><span>${esc(PAY[n]||n)}</span><b>${won(v)}</b><em>${tot?Math.round(v/tot*100):0}%</em></div>`).join('')}</div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
+  /* 3) 작은 달력: 지출 있는 날 / 없는 날 */
+  const dm={};outsAll.forEach(x=>{const d=+String(x.date).slice(8,10);dm[d]=(dm[d]||0)+num(x.amount)});
+  const lead=new Date(y,m-1,1).getDay(),tdy=today(),spentN=Object.keys(dm).length;
+  let cal=['일','월','화','수','목','금','토'].map((w,i)=>`<b class="lmc-w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'.repeat(lead);
+  for(let d=1;d<=days;d++){const ds=`${st.lgMonth}-${String(d).padStart(2,'0')}`,fut=ds>tdy;cal+=`<span class="lmc-d lg-tap ${dm[d]?'spend':''}${st.lgFD===ds?' sel':''}" data-fd-go="${ds}" title="${d}일 ${won(dm[d]||0)}"><em>${d}</em></span>`}
+  const passed=st.lgMonth<tdy.slice(0,7)?days:st.lgMonth===tdy.slice(0,7)?+tdy.slice(8,10):0;
+  /* 4) 고정지출 / 그 외 */
+  const fx=fixedList(),fxRows=fx.map(f=>{const rec=outsAll.find(x=>x.fixed===f.id||x.item===f.name);return `<div class="lg-fx-row"><span class="lg-fx-d">매달 ${f.day}일</span><span class="lg-fx-n">${esc(f.name)}<small>${f.sub?esc(f.sub)+' · ':''}${esc(PAY[f.pay]||'')}</small></span><b>${won(rec?num(rec.amount):num(f.amount))}</b>${rec?'<em class="lg-fx-ok">기록됨</em>':`<button type="button" class="btn lg-fx-add" data-pal="lav" data-fx-add="${esc(f.id)}">기록하기</button>`}</div>`}).join('');
+  const others=outsAll.filter(x=>!isFixedRec(x)).sort((a,b)=>b.date.localeCompare(a.date)),oSum=others.reduce((s2,x)=>s2+num(x.amount),0),fSum=outsAll.filter(isFixedRec).reduce((s2,x)=>s2+num(x.amount),0);
+  /* 5) 카테고리별 지출 (동그라미) + 일별 지출 */
+  const outsC=outsAll.filter(x=>x.pay!=='voucher'),cList=[...sumBy(outsC,x=>x.main),...(voucher?[['바우처 사용',voucher]]:[])],cTot=out+voucher;
+  const catBox=cList.length?`<div class="lg-md-cat"><div class="lg-md-donut">${donut(cList,cTot)}</div><div class="st-list">${cList.map(([nm,v],i)=>`<div class="st-lrow lg-tap" ${nm==='바우처 사용'?'data-fp-go="voucher"':`data-fm-go="${esc(nm)}"`}><i style="background:${catCol(nm,i)}"></i><span>${esc(nm)}</span><b>${won(v)}</b><em>${cTot?Math.round(v/cTot*100):0}%</em></div>`).join('')}</div></div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
+  const dmC={};outsC.forEach(x=>{const d=+x.date.slice(8,10);dmC[d]=(dmC[d]||0)+num(x.amount)});const dmx=Math.max(1,...Object.values(dmC));
+  const dBars=`<div class="st-days lg-days">${[...Array(days)].map((_,i)=>`<i class="lg-tap${dmC[i+1]?' on':''}" data-fd-go="${st.lgMonth}-${String(i+1).padStart(2,'0')}" title="${i+1}일 ${won(dmC[i+1]||0)}" style="height:${dmC[i+1]?Math.max(4,Math.round(dmC[i+1]/dmx*56)):2}px;${dmC[i+1]?'':'background:#efe7f6'}"></i>`).join('')}</div><div class="st-axis"><span>1일</span><span>${Math.ceil(days/2)}일</span><span>${days}일</span></div>`;
+  return `<div class="lg-md" id="lgMD">
+   <div class="st-h">${m}월 한눈에 <small>쓴 날 ${spentN}일 · 안 쓴 날 ${Math.max(0,passed-spentN)}일</small></div>
+   <div class="lg-md-top"><div class="lg-mcal">${cal}</div><div class="lg-md-bars">${svg}</div></div>
+   <div class="st-h">카테고리별 지출</div>${catBox}
+   <div class="st-h">일별 지출</div>${dBars}
+   <div class="st-h">결제수단별</div>${payHtml}
+   <div class="st-h lg-fx-h"><span>고정지출 <small>${won(fSum)}</small></span><button type="button" class="btn" data-pal="lav" id="lgFxSet">고정지출 설정</button></div>${fx.length?fxRows:'<div class="cp-empty">매달 나가는 돈(월세·보험·통신비 등)을 설정해 두면 여기서 한 번에 확인하고 기록할 수 있어요.</div>'}
+   <div class="st-h">그 외 지출 <small>${won(oSum)}</small></div>${others.length?`<div class="st-list">${others.map(x=>`<div class="st-lrow lg-ot-row"><span><em class="lg-ot-d">${Number(x.date.slice(5,7))}.${Number(x.date.slice(8,10))}</em>${esc(x.item)}<small>${esc(x.main||'')}${x.sub?' › '+esc(x.sub):''}</small></span><b>${won(x.amount)}</b></div>`).join('')}</div>`:'<div class="cp-empty">그 외 지출이 없어요.</div>'}
+  </div>`;
+ }
+ /* ===== 연별 통합: 그해 전체 ===== */
+ function lgYearDetail(){
+  const Y=st.lgMonth.slice(0,4),yr=ledgerRows().filter(x=>String(x.date||'').startsWith(Y)),n=x=>num(x.amount);
+  const by=k=>yr.filter(x=>x.kind===k),tIn=by('in').reduce((a,x)=>a+n(x),0),tSav=by('sav').reduce((a,x)=>a+n(x),0),tOut=by('out').reduce((a,x)=>a+n(x),0);
+  const tVou=by('out').filter(x=>x.pay==='voucher').reduce((a,x)=>a+n(x),0),tOutC=tOut-tVou,tBal=tIn-tOutC-tSav,tdy=today(),yDays=Y<tdy.slice(0,4)?((+Y%4===0&&+Y%100!==0)||+Y%400===0?366:365):Y===tdy.slice(0,4)?Math.round((new Date(tdy)-new Date(Y+'-01-01'))/864e5)+1:0;
+  const short=v=>v>=100000000?Math.round(v/10000000)/10+'억':v>=10000?Math.round(v/1000)/10+'만':String(v);
+  /* 월별 수입·저축·지출 막대 (12달) */
+  const M=[...Array(12)].map((_,i)=>{const mk=`${Y}-${String(i+1).padStart(2,'0')}`,f=k=>by(k).filter(x=>x.date.startsWith(mk)).reduce((a,x)=>a+n(x),0);return {m:i+1,in:f('in'),sav:f('sav'),out:f('out')}});
+  const mx=Math.max(1,...M.flatMap(r=>[r.in,r.sav,r.out])),W=340,H=170,T=18,BT=18,gw=W/12,bw=Math.min(7,gw/3.6);
+  const yBars=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${Y}년 월별 수입 저축 지출"><defs><linearGradient id="lyIn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ece4fb"/><stop offset="1" stop-color="#a98bf0"/></linearGradient><linearGradient id="lySav" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff4cf"/><stop offset="1" stop-color="#f2c94c"/></linearGradient><linearGradient id="lyOut" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fde9f1"/><stop offset="1" stop-color="#ee86b2"/></linearGradient></defs>${[0.25,0.5,0.75,1].map(f=>`<line x1="0" x2="${W}" y1="${H-BT-(H-T-BT)*f}" y2="${H-BT-(H-T-BT)*f}" stroke="#f1ebf6" stroke-width="1"/>`).join('')}${M.map((r,i)=>{const cx=gw*i+gw/2,hh=v=>(H-T-BT)*v/mx;return [['in','lyIn',-1],['sav','lySav',0],['out','lyOut',1]].map(([k,g,o])=>{const h=hh(r[k]);return h?`<rect x="${cx+o*(bw+1)-bw/2}" y="${H-BT-h}" width="${bw}" height="${h}" rx="2.5" fill="url(#${g})"><title>${r.m}월 ${KINDS[k]} ${won(r[k])}</title></rect>`:''}).join('')+`<text x="${cx}" y="${H-5}" text-anchor="middle" font-size="9" fill="#a79bb3">${r.m}월</text>`}).join('')}</svg>`;
+  /* 동그라미 3개: 저축 항목 · 수입 항목 · 결제수단 */
+  const item=x=>x.sub||x.main||x.item||'미분류';
+  const ring=(title,list,total,pal,lab,cls)=>`<div class="ly-ring"><div class="ly-rt">${title}</div>${list.length?`${donut(list,total,pal,lab)}<div class="ly-leg">${list.slice(0,6).map(([nm,v],i)=>`<span><i style="background:${pal[i%pal.length]}"></i>${esc(nm)}<b class="${cls}">${total?Math.round(v/total*100):0}%</b></span>`).join('')}</div>`:'<div class="cp-empty">기록이 없어요.</div>'}</div>`;
+  const savL=sumBy(by('sav'),item),inL=sumBy(by('in'),item),payL=sumBy(by('out'),x=>PAY[x.pay]||x.pay||'기타'),payT=payL.reduce((a,[,v])=>a+v,0);
+  const PS=['#f2c94c','#f7dc8a','#fbeab8','#e0b23a','#fdf2cf','#f5d36e'],PI=['#a98bf0','#c9b6f2','#e2d6f8','#8a6fd6','#d6c7ee','#b9a3e8'],PP=['#ee86b2','#f4a7c6','#f9cfe0','#d96a98','#fbe0eb','#f2b8a2'];
+  /* 지출 대분류 가로 막대 */
+  const catL=sumBy(by('out'),x=>x.main||'미분류'),cmx=Math.max(1,...catL.map(([,v])=>v));
+  const catHtml=catL.length?`<div class="ly-cats">${catL.map(([nm,v],i)=>{const c=catCol(nm,i);return `<div class="ly-cat"><span>${esc(nm)}</span><div class="ly-track"><i style="width:${Math.max(2,v/cmx*100)}%;background:linear-gradient(90deg,${tint(c,.65)},${c} 60%,${shade(c,.12)})"></i></div><b>${won(v)}</b></div>`}).join('')}</div>`:'<div class="cp-empty">지출 기록이 없어요.</div>';
+  /* 월별 요약표 */
+  const tbl=`<div class="ly-tbl"><div class="ly-tr ly-th"><span>월</span><span class="lg-in">수입</span><span class="lg-sav">저축</span><span class="lg-out">지출</span></div>${M.filter(r=>r.in||r.sav||r.out).map(r=>`<div class="ly-tr"><span>${r.m}월</span><span>${short(r.in)}</span><span>${short(r.sav)}</span><span>${short(r.out)}</span></div>`).join('')}<div class="ly-tr ly-tf"><span>월평균</span><span>${short(Math.round(tIn/12))}</span><span>${short(Math.round(tSav/12))}</span><span>${short(Math.round(tOut/12))}</span></div></div>`;
+  return `<div class="ly">
+   <div class="ly-tot"><div class="ly-t in"><small>총 수입</small><b>${won(tIn)}</b></div><div class="ly-t sav"><small>총 저축</small><b>${won(tSav)}</b></div><div class="ly-t out"><small>총 지출</small><b>${won(tOutC)}</b></div></div>
+   <div class="ly-sub"><span>바우처 사용 <b class="lg-voucher">${won(tVou)}</b></span><span>남은 돈 <b>${tBal<0?'-':''}${won(Math.abs(tBal))}</b></span></div>
+   <div class="st-note ly-note">${tIn?`저축률 ${Math.round(tSav/tIn*100)}% · 지출률 ${Math.round(tOutC/tIn*100)}%`:'수입을 입력하면 저축률이 계산돼요.'}${yDays?` · 하루 평균 지출 ${won(Math.round(tOutC/yDays))}`:''}</div>
+   <div class="st-h">월별 수입 · 저축 · 지출</div>${yBars}<div class="st-legend"><span><i class="lg-li"></i>수입</span><span><i class="ly-ls"></i>저축</span><span><i class="lg-lo"></i>지출</span></div>
+   <div class="ly-rings">${ring('저축 항목',savL,tSav,PS,'총 저축','lg-sav')}${ring('수입 항목',inL,tIn,PI,'총 수입','lg-in')}${ring('결제수단별',payL,payT,PP,'총 지출','lg-out')}</div>
+   <div class="st-h">지출 대분류</div>${catHtml}
+   <div class="st-h">월별 요약</div>${tbl}
+  </div>`;
+ }
+ function lgMonthBind(){
+  const md=$('lgMD');if(!md)return;
+  /* 옆으로 밀어서 한 달씩 */
+  let sx=0,sy=0;md.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  md.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){(dx<0?$('lgNext'):$('lgPrev')).click()}},{passive:true});
+  md.addEventListener('click',e=>{
+   const add=e.target.closest('[data-fx-add]');if(add){const f=fixedList().find(x=>x.id===add.dataset.fxAdd);if(!f)return;const dim=new Date(+st.lgMonth.slice(0,4),+st.lgMonth.slice(5),0).getDate(),date=`${st.lgMonth}-${String(Math.min(f.day,dim)).padStart(2,'0')}`,a=read('ledger',[]);a.push({id:Date.now().toString(36),date,kind:'out',main:'고정지출',sub:f.sub||'',pay:f.pay||'card',item:f.name,amount:String(num(f.amount)),fixed:f.id});save('ledger',a);toast(`${f.name}을(를) 기록했어요.`);renderLedger();return}
+   if(e.target.closest('#lgFxSet'))return lgFixedSheet();
+   /* 누르면 아래 내역에서 그것만 보기 (한 번 더 누르면 해제) */
+   const t=e.target.closest('[data-fd-go],[data-fk-go],[data-fm-go],[data-fp-go]');if(!t)return;
+   const go=()=>{st.lgHistSelected=[];lgStat();const h=$('lgHistH');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};
+   if(t.dataset.fdGo){st.lgFD=st.lgFD===t.dataset.fdGo?'':t.dataset.fdGo;return go()}
+   if(t.dataset.fkGo){const k=t.dataset.fkGo;st.lgFK=(st.lgFK.length===1&&st.lgFK[0]===k)?[]:[k];st.lgFM=[];st.lgFS=[];st.lgFP=[];return go()}
+   if(t.dataset.fmGo){const km='out|'+t.dataset.fmGo,on=st.lgFM.length===1&&st.lgFM[0]===km;st.lgFK=on?[]:['out'];st.lgFM=on?[]:[km];st.lgFS=[];st.lgFP=[];return go()}
+   if(t.dataset.fpGo){const k=t.dataset.fpGo,on=st.lgFP.length===1&&st.lgFP[0]===k&&!st.lgFM.length;st.lgFK=on?[]:['out'];st.lgFM=[];st.lgFS=[];st.lgFP=on?[]:[k];return go()}
+  });
+ }
+ /* 고정지출 설정 */
+ function lgFixedSheet(){
+  /* 고정지출 = 대분류. 소분류와 결제(현금·카드)만 고름 */
+  const w=document.createElement('div');w.className='fvc-wrap';let pay='card';
+  const draw=()=>{const fx=fixedList();
+   w.innerHTML=`<div class="fvc-card lg-fx-card" role="dialog"><div class="fvc-title">고정지출 설정</div>
+    <div class="lg-fx-list">${fx.length?fx.map(f=>`<div class="lg-fx-row"><span class="lg-fx-d">매달 ${f.day}일</span><span class="lg-fx-n">${esc(f.name)}<small>${f.sub?esc(f.sub)+' · ':''}${esc(PAY[f.pay]||'')}</small></span><b>${won(f.amount)}</b><button type="button" class="btn" data-pal="pale" data-fx-del="${esc(f.id)}">삭제</button></div>`).join(''):'<div class="cp-empty">아직 없어요.</div>'}</div>
+    <div class="lg-fx-form"><input class="field" data-fx="name" placeholder="이름 (예: 월세)"><input class="field" data-fx="sub" placeholder="소분류 (예: 주거)"><input class="field" data-fx="amount" inputmode="numeric" placeholder="금액"><input class="field" data-fx="day" inputmode="numeric" placeholder="매달 며칠 (1~31)">
+     <div class="lg-fx-pay"><span>결제</span><div class="cp-chips">${['cash','card'].map(k=>`<button type="button" class="cp-chip${pay===k?' on':''}" data-fx-pay="${k}">${esc(PAY[k])}</button>`).join('')}</div></div></div>
+    <div class="fvc-act"><button type="button" class="btn" data-pal="lav" data-fx-save>추가</button><button type="button" class="btn" data-pal="pale" data-fx-close>닫기</button></div></div>`};
+  draw();document.body.append(w);
+  w.onclick=e=>{if(e.target===w||e.target.closest('[data-fx-close]')){w.remove();renderLedger();return}
+   const pb=e.target.closest('[data-fx-pay]');if(pb){pay=pb.dataset.fxPay;w.querySelectorAll('[data-fx-pay]').forEach(b=>b.classList.toggle('on',b===pb));return}
+   const del=e.target.closest('[data-fx-del]');if(del){save('ledgerFixed',fixedList().filter(f=>f.id!==del.dataset.fxDel));draw();return}
+   if(e.target.closest('[data-fx-save]')){const g=k=>w.querySelector(`[data-fx="${k}"]`).value.trim(),name=g('name'),amount=g('amount').replace(/\D/g,''),dd=parseInt(g('day'),10);
+    if(!name||!amount||!dd){toast('이름, 금액, 날짜를 입력해 주세요.');return}
+    const a=fixedList();a.push({id:'fx'+Date.now().toString(36),name,sub:g('sub'),amount,day:Math.min(31,Math.max(1,dd)),main:'고정지출',pay});a.sort((x,y)=>x.day-y.day);save('ledgerFixed',a);
+    try{const C=cats();if(!C.out.main.includes('고정지출')){C.out.main.push('고정지출');save('ledgerCats',C)}}catch(err){}
+    draw()}};
  }
  /* 예산 */
  function lgBud(){
@@ -4118,7 +4265,7 @@ window.famScanParse=function(texts){
   T.focus();
  }
  document.addEventListener('click',e=>{if(e.target.closest('#lgSms')){e.preventDefault();smsSheet()}});
- const shiftM=d=>{const [y,m]=st.lgMonth.split('-').map(Number),n=new Date(y,m-1+d,1);st.lgMonth=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;renderLedger()};
+ const shiftM=d=>{if(st.lgView==='stat'&&st.lgSP==='year')d*=12;const [y,m]=st.lgMonth.split('-').map(Number),n=new Date(y,m-1+d,1);st.lgMonth=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;renderLedger()};
  $('lgPrev').onclick=()=>shiftM(-1);$('lgNext').onclick=()=>shiftM(1);
  $('lgMonth').__noop=()=>{const [y,m]=st.lgMonth.split('-');FamilyPickers.month({title:'월 이동',value:st.lgMonth,goLabel:'이 달로 이동',onPick:(yy,mm)=>{st.lgMonth=`${yy}-${pad(mm+1)}`;renderLedger()}})};
  window.familyPageRender={timeline:renderTimeline,meds:renderMeds,ledger:renderLedger};window.famRenderHomeMed=renderHomeMed;
@@ -4719,17 +4866,52 @@ window.famScanParse=function(texts){
  $('ingredientList')?.addEventListener('change',e=>{if(e.target.matches('[data-ing-select]'))drawSelectedCount()});
  function drawSelectedCount(){const n=document.querySelectorAll('[data-ing-select]:checked').length;$('ingredientSelectedCount').textContent=`${n}개 선택됨`}
  $('ingredientBulkDelete')?.addEventListener('click',()=>{const ids=[...document.querySelectorAll('[data-ing-select]:checked')].map(x=>+x.dataset.ingSelect);if(!ids.length){alert('삭제할 식재료를 선택해 주세요.');return}if(!confirm(`선택한 ${ids.length}개 식재료를 삭제할까요?`))return;const a=getIngredients().filter((_,i)=>!ids.includes(i));saveIngredients(a);drawIngredients()});
- function editIngredient(i){const x=getIngredients()[i];if(!x)return;$('newIngredient').value=x.name||'';$('newIngredientDate').value=x.date||'';if($('ingredientDateTrigger'))$('ingredientDateTrigger').textContent=x.date?x.date.replaceAll('-','.'):'날짜 선택';$('newIngredientAge').value=x.age||'';$('newIngredientCategory').value=x.category||'기타';$('newIngredientAllergy').checked=!!x.allergy;if(window.famAlg){famAlg.draw($('newIngAlgBox'),x.allergyTypes||[],x.allergyEtc||'');$('newIngAlgBox').hidden=!x.allergy}$('newIngredientMemo').value=x.memo||'';window.__bulkIngredientEdit=i;const btn=$('addIngredient');if(btn)btn.textContent='저장';document.querySelectorAll('.family-history-screen').forEach(el=>el.hidden=true);if($('ingredientInputPane')){$('ingredientInputPane').hidden=false;$('ingredientManagePane').hidden=true;$('ingredientModeChoice').hidden=true}document.querySelector('#ingredientEntryView .ingredient-form')?.scrollIntoView({behavior:'smooth',block:'start'})}
+ function editIngredient(i){const x=getIngredients()[i];if(!x)return;$('newIngredient').value=x.name||'';$('newIngredientDate').value=x.date||'';if($('ingredientDateTrigger'))$('ingredientDateTrigger').textContent=x.date?x.date.replaceAll('-','.'):'날짜 선택';$('newIngredientAge').value=x.age||'';$('newIngredientCategory').value=x.category||'';window.refreshIngredientCategoryPicker&&window.refreshIngredientCategoryPicker();$('newIngredientAllergy').checked=!!x.allergy;if(window.famAlg){famAlg.draw($('newIngAlgBox'),x.allergyTypes||[],x.allergyEtc||'');$('newIngAlgBox').hidden=!x.allergy}$('newIngredientMemo').value=x.memo||'';window.__bulkIngredientEdit=i;const btn=$('addIngredient');if(btn)btn.textContent='저장';document.querySelectorAll('.family-history-screen').forEach(el=>el.hidden=true);if($('ingredientInputPane')){$('ingredientInputPane').hidden=false;$('ingredientManagePane').hidden=true;$('ingredientModeChoice').hidden=true}document.querySelector('#ingredientEntryView .ingredient-form')?.scrollIntoView({behavior:'smooth',block:'start'})}
  function deleteIngredient(i){const x=getIngredients()[i];if(!x||!confirm(`'${x.name||'식재료'}' 기록을 삭제할까요?`))return false;saveIngredients(getIngredients().filter((_,k)=>k!==i));drawIngredients();return true}
  $('ingredientBulkEdit')?.addEventListener('click',()=>{const ids=[...document.querySelectorAll('[data-ing-select]:checked')].map(x=>+x.dataset.ingSelect);if(ids.length!==1){alert('수정할 식재료를 한 개만 선택해 주세요.');return}editIngredient(ids[0])});
  $('ingredientList')?.addEventListener('click',e=>{const ed=e.target.closest('[data-ing-edit]'),del=e.target.closest('[data-ing-del]');if(ed)editIngredient(+ed.dataset.ingEdit);else if(del)deleteIngredient(+del.dataset.ingDel)});
  // 새 식재료 추가 핸들러를 수정/추가 공통 저장으로 교체
  let add=$('addIngredient');
- if(add){const cleanAdd=add.cloneNode(true);add.replaceWith(cleanAdd);add=cleanAdd;add.onclick=()=>{const name=$('newIngredient').value.trim();if(!name){alert('식재료명을 입력해 주세요.');return}const a=getIngredients(),date=$('newIngredientDate').value,raw=$('newIngredientCategory').value;const auto={'쌀':'곡류','현미':'곡류','오트밀':'곡류','귀리':'곡류','소고기':'단백질','닭고기':'단백질','돼지고기':'단백질','생선':'단백질','계란':'단백질','두부':'단백질','우유':'유제품','요거트':'유제품','사과':'과일','배':'과일','바나나':'과일','당근':'채소','애호박':'채소','브로콜리':'채소','감자':'채소','고구마':'채소','시금치':'채소','양파':'채소'};const category=raw==='자동'?(auto[name]||'기타'):raw;const item={name,date,age:$('newIngredientAge').value,category,rating:(document.querySelector('#newIngredientStars button.selected')?.dataset.rating||3)*1,allergy:$('newIngredientAllergy').checked,allergyTypes:$('newIngredientAllergy').checked&&window.famAlg?famAlg.get($('newIngAlgBox')).types:[],allergyEtc:$('newIngredientAllergy').checked&&window.famAlg?famAlg.get($('newIngAlgBox')).etc:'',memo:$('newIngredientMemo').value.trim()};if(Number.isInteger(window.__bulkIngredientEdit)){a[window.__bulkIngredientEdit]=item;window.__bulkIngredientEdit=null}else a.push(item);saveIngredients(a);['newIngredient','newIngredientAge','newIngredientMemo'].forEach(id=>$(id).value='');$('newIngredientAllergy').checked=false;if(window.famAlg){famAlg.draw($('newIngAlgBox'),[],'');$('newIngAlgBox').hidden=true}$('newIngredientDate').value='';if($('ingredientDateTrigger'))$('ingredientDateTrigger').textContent='날짜 선택';add.textContent='저장';bulkMode=false;drawIngredients();};}
+ if(add){const cleanAdd=add.cloneNode(true);add.replaceWith(cleanAdd);add=cleanAdd;add.onclick=()=>{const name=$('newIngredient').value.trim();if(!name){alert('식재료명을 입력해 주세요.');return}const a=getIngredients(),date=$('newIngredientDate').value,category=$('newIngredientCategory').value;if(!category){alert('식재료 분류를 선택해 주세요.');$('ingredientCategoryTrigger')?.focus();return}const item={name,date,age:$('newIngredientAge').value,category,rating:(document.querySelector('#newIngredientStars button.selected')?.dataset.rating||3)*1,allergy:$('newIngredientAllergy').checked,allergyTypes:$('newIngredientAllergy').checked&&window.famAlg?famAlg.get($('newIngAlgBox')).types:[],allergyEtc:$('newIngredientAllergy').checked&&window.famAlg?famAlg.get($('newIngAlgBox')).etc:'',memo:$('newIngredientMemo').value.trim()};if(Number.isInteger(window.__bulkIngredientEdit)){a[window.__bulkIngredientEdit]=item;window.__bulkIngredientEdit=null}else a.push(item);saveIngredients(a);['newIngredient','newIngredientAge','newIngredientMemo'].forEach(id=>$(id).value='');$('newIngredientAllergy').checked=false;if(window.famAlg){famAlg.draw($('newIngAlgBox'),[],'');$('newIngAlgBox').hidden=true}$('newIngredientDate').value='';categorySelect.value='';window.refreshIngredientCategoryPicker&&window.refreshIngredientCategoryPicker();if($('ingredientDateTrigger'))$('ingredientDateTrigger').textContent='날짜 선택';add.textContent='저장';bulkMode=false;drawIngredients();};}
  {const ad=$('addIngredient');if(ad&&!ad.parentElement.classList.contains('meal-save-row')){const r=document.createElement('div');r.className='meal-save-row';ad.before(r);r.append(ad)}}
  // 기존 별점 변수/클릭 상태에서 현재 선택값 읽기
  const stars=$('newIngredientStars');if(stars){stars.addEventListener('click',e=>{const r=e.target.closest('[data-rating]');if(r)window.__ingredientRating=+r.dataset.rating})}
  const ingredientDateTrigger=FamilyPickers.date({input:$('newIngredientDate'),triggerId:'ingredientDateTrigger',label:'날짜 선택'});if($('newIngredientDate')&&!$('newIngredientDate').value){$('newIngredientDate').value=dayKey();if(ingredientDateTrigger)ingredientDateTrigger.textContent=dayKey().replaceAll('-','.');}
+
+ // 선택한 자녀의 현재 태어난 지 일수 표시
+ function refreshIngredientBirthAge(){
+   const box=$('ingredientBirthAgeBadge');if(!box)return;
+   const p=typeof familyProfile!=='undefined'&&familyProfile?familyProfile:{};
+   const key=window.ingChild||'second';
+   const birth=({first:p.firstDob,second:p.secondDob,third:p.thirdDob,fourth:p.fourthDob})[key]||'';
+   const name=({first:p.firstName,second:p.secondName,third:p.thirdName,fourth:p.fourthName})[key]||({first:'첫째',second:'둘째',third:'셋째',fourth:'넷째'})[key];
+   if(!birth){box.textContent=name+' 생년월일 미등록';return}
+   const a=new Date(birth+'T12:00:00'),b=new Date(new Date().toISOString().slice(0,10)+'T12:00:00');
+   const days=Math.floor((b-a)/86400000)+1;
+   box.textContent=days>0?`${name} 태어난 지 ${days}일`:`${name} 생년월일을 확인해 주세요`;
+ }
+ window.refreshIngredientBirthAge=refreshIngredientBirthAge;refreshIngredientBirthAge();
+ // 테마에 맞춘 분류 선택 메뉴: 자동분류 없이 명시적으로 선택
+ const categorySelect=$('newIngredientCategory'),categoryTrigger=$('ingredientCategoryTrigger'),categoryMenu=$('ingredientCategoryMenu');
+ if(categorySelect&&categoryTrigger&&categoryMenu){
+   const categoryNames=[...categorySelect.options].filter(o=>o.value).map(o=>o.value);
+   const closeCategoryMenu=()=>{categoryMenu.hidden=true;categoryTrigger.setAttribute('aria-expanded','false')};
+   const paintCategoryMenu=()=>{
+     categoryMenu.innerHTML=categoryNames.map(v=>`<button type="button" role="option" aria-selected="${categorySelect.value===v}" class="${categorySelect.value===v?'selected':''}" data-ing-category="${v}">${v}</button>`).join('');
+     categoryTrigger.innerHTML=`${categorySelect.value||'분류 선택'} <span aria-hidden="true">⌄</span>`;
+   };
+   paintCategoryMenu();
+   categoryTrigger.addEventListener('click',()=>{
+     const open=categoryMenu.hidden;categoryMenu.hidden=!open;categoryTrigger.setAttribute('aria-expanded',String(open));
+   });
+   categoryMenu.addEventListener('click',e=>{
+     const b=e.target.closest('[data-ing-category]');if(!b)return;
+     categorySelect.value=b.dataset.ingCategory;paintCategoryMenu();closeCategoryMenu();
+   });
+   document.addEventListener('click',e=>{if(!e.target.closest('.ingredient-category-field'))closeCategoryMenu()});
+   window.refreshIngredientCategoryPicker=paintCategoryMenu;
+ }
+
  const mealDateInput=$('mealDate');const mealDateTrigger=FamilyPickers.date({input:mealDateInput,triggerId:'mealDateTrigger',label:'식단 날짜 선택'});
  if(mealDateTrigger)mealDateTrigger.hidden=true;
  if(mealDateInput){const syncSelectedMealDate=()=>{const picked=normalizeMealDate(mealDateInput.value);if(!picked)return;selectedMealDate=picked;mealEditLoadedDate='';renderMealEditor({});};mealDateInput.addEventListener('input',syncSelectedMealDate);mealDateInput.addEventListener('change',syncSelectedMealDate);if(!normalizeMealDate(mealDateInput.value)){mealDateInput.value=selectedMealDate||dayKey();}}
@@ -4771,6 +4953,9 @@ window.famScanParse=function(texts){
 .family-date-grid button:nth-child(7n) { color: rgb(141, 131, 184); }
 .family-date-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; }
 .family-date-actions button { border: 0; border-radius: 12px; padding: 8px 13px; background: rgb(240, 231, 245); color: rgb(118, 97, 129); font-size: 13px; font-weight: 800; }
+/* 날짜 고르기 팝업: 취소=옅은 라벤더, 선택 완료=라벤더 (설정·저장 버튼과 같은 OA 그라데이션) */
+.family-date-actions button[data-cancel] { background: linear-gradient(135deg, rgb(249, 245, 254), rgb(236, 226, 249)); color: rgb(93, 74, 120); font-weight: 600; }
+.family-date-actions button[data-ok] { background: linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245)); color: rgb(93, 74, 120); font-weight: 600; }
 .family-date-actions [data-ok].btn.yellowbtn{background:var(--grad-lav);border:1px solid var(--line);color:var(--ink);font-weight:700;}
 .growth-view { display: none; }
 .growth-view.active { display: block; }
@@ -5237,7 +5422,7 @@ window.famScanParse=function(texts){
  window.ingChild=window.ingChild||'second';
  function renderIngKids(){
   const v=$('ingredientEntryView');if(!v)return;let h=$('ingKids');if(!h){h=document.createElement('div');h.id='ingKids';h.className='cp-chips';h.style.margin='4px 0 10px';v.insertBefore(h,v.firstChild);
-   h.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;window.ingChild=b.dataset.k;renderIngKids();window.renderIngredients&&window.renderIngredients()}}
+   h.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;window.ingChild=b.dataset.k;renderIngKids();window.refreshIngredientBirthAge&&window.refreshIngredientBirthAge();window.renderIngredients&&window.renderIngredients()}}
   const list=kids();if(!list.some(x=>x[0]===window.ingChild))window.ingChild=list[0]?list[0][0]:'first';
   const cur=list.find(x=>x[0]===window.ingChild);document.querySelectorAll('[data-ingredient-nav] b').forEach(nb=>{if(cur)nb.textContent=cur[1]+' 식재료 입력'});
   h.innerHTML=list.map(([k,n])=>`<button type="button" class="cp-chip ${k===window.ingChild?'on':''}" data-k="${k}">${String(n).replace(/[<>&]/g,'')}</button>`).join('');
@@ -5331,8 +5516,9 @@ window.famScanParse=function(texts){
 })();
 </script>
 <script id="family-v25">
-(()=>{
- const d=document.getElementById('clothDay'),b=document.getElementById('clothDayBtn');if(!d||!b)return;
+[['clothDay','clothDayBtn'],['clothPrepDay','clothPrepDayBtn']].forEach(([dId,bId])=>{
+ /* 요일 고르기 (등원복·준비물 같은 모양). 아무것도 안 골랐으면 '요일' */
+ const d=document.getElementById(dId),b=document.getElementById(bId);if(!d||!b)return;d.selectedIndex=-1;
  const N={월:'월요일',화:'화요일',수:'수요일',목:'목요일',금:'금요일'};let pop=null;
  const sync=()=>{const t=d.value?N[d.value]:'요일';if(b.textContent!==t)b.textContent=t};
  const close=()=>{if(pop){pop.remove();pop=null}};
@@ -5342,21 +5528,9 @@ window.famScanParse=function(texts){
   pop.onclick=ev=>{ev.stopPropagation();const x=ev.target.closest('[data-d]');if(!x)return;d.value=x.dataset.d;d.dispatchEvent(new Event('change',{bubbles:true}));sync();close()};
   document.body.appendChild(pop);place()};
  document.addEventListener('click',close);window.addEventListener('resize',close);window.addEventListener('scroll',close,true);setInterval(sync,400);sync();
-})();
+});
 </script>
-<script id="family-clothes-prep-weekday-picker">
-(()=>{const d=document.getElementById('clothPrepDay'),b=document.getElementById('clothPrepDayBtn');if(!d||!b)return;
- const N={월:'월요일',화:'화요일',수:'수요일',목:'목요일',금:'금요일'};let pop=null;
- const sync=()=>{const t=d.value?N[d.value]:'요일';if(b.textContent!==t)b.textContent=t};
- const close=()=>{if(pop){pop.remove();pop=null}};
- const place=()=>{if(!pop)return;const r=b.getBoundingClientRect(),h=pop.offsetHeight,w=pop.offsetWidth,g=4,below=innerHeight-r.bottom,above=r.top;let top=below>=h+g?r.bottom+g:above>=h+g?r.top-h-g:Math.max(8,Math.min(innerHeight-h-8,r.bottom+g));let left=Math.max(8,Math.min(innerWidth-w-8,r.left));pop.style.top=top+'px';pop.style.left=left+'px'};
- b.onclick=e=>{e.stopPropagation();if(pop)return close();pop=document.createElement('div');pop.className='cloth-pop';
-  pop.innerHTML=Object.entries(N).map(([k,v])=>`<button type="button" data-d="${k}" class="${d.value===k?'on':''}">${v}</button>`).join('');
-  pop.onclick=ev=>{ev.stopPropagation();const x=ev.target.closest('[data-d]');if(!x)return;d.value=x.dataset.d;d.dispatchEvent(new Event('change',{bubbles:true}));sync();close()};
-  document.body.appendChild(pop);place()};
- document.addEventListener('click',close);window.addEventListener('resize',close);window.addEventListener('scroll',close,true);setInterval(sync,400);sync();
-})();
-</script>
+
 <style id="family-final">:root { --grad-sombora: linear-gradient(135deg,#fffafd,#f8f0f8); --grad-nobobun: linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%); --grad-lav: linear-gradient(135deg,#f4edfc,#e0d2f5); --grad-butter: linear-gradient(135deg,#fff7d6,#f7e7a8); }
 .home-group-label { margin: 14px 2px 0px; }
 .tile:active { background: var(--grad-butter); color: rgb(102, 83, 43); }
@@ -5485,9 +5659,9 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 .cp-r.err span, .cp-r.err.msg { color: rgb(194, 74, 108); }
 .cp-r.warn.msg { color: rgb(164, 122, 20); }
 .cp-r.msg { display: block; border-top: 1px dashed rgb(234, 223, 237); margin-top: 3px; }
-.lg-in { color: rgb(79, 138, 106); }
-.lg-out { color: rgb(194, 74, 108); }
-.lg-sav { color: rgb(122, 99, 184); }
+.lg-in { color: #8b6fc9; } /* 수입=보라 (막대와 같음) */
+.lg-out { color: #d86b9c; } /* 지출=분홍 */
+.lg-sav { color: #c4931a; } /* 저축=버터옐로 */
 .fvc-wrap { position: fixed; inset: 0px; z-index: 1100000; background: rgba(90, 70, 120, 0.28); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .fvc-card { width: 100%; max-width: 360px; background: linear-gradient(rgb(255, 250, 253), rgb(248, 240, 248)); border: 1px solid rgb(234, 223, 237); border-radius: 18px; padding: 16px; box-sizing: border-box; }
 .fvc-title { font-family: "Gowun Dodum", sans-serif; font-weight: 800; font-size: 15px; color: rgb(93, 74, 120); margin-bottom: 8px; }
@@ -5559,7 +5733,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 .wx-outfit { background-image: var(--grad-nobobun); background-clip: text; -webkit-text-fill-color: transparent; color: transparent; display: inline-block; }
 #homeAnniversaries > div { align-items: center; }
 #homeAnniversaries > div > small, #homeAnniversaries .dday-grad { display: inline-block; vertical-align: middle; font-size: 13px; line-height: 1.5; }
-:is(.calendar-record-actions button, [data-calendar-edit], [data-calendar-delete]) { min-width: 48px; min-height: 28px; font-size: 12px; border-radius: 11px; padding: 0px 11px !important; }
+:is(.calendar-record-actions button, [data-calendar-edit], [data-calendar-delete]) { min-width: 48px; min-height: 28px; font-size: 12px; border-radius: 11px; padding: 0px 11px; }
 #dietEntryView .meal-subnav-head { justify-content: flex-end; }
 #dietEntryView .meal-subnav-head > b { display: none; }
 #dietEntryView #saveMeals { margin-left: auto; }
@@ -5706,7 +5880,7 @@ input[type="checkbox"]:checked { background: url("data:image/svg+xml,%3Csvg xmln
 .st-track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(135deg, rgb(226, 214, 246), rgb(201, 182, 242)); }
 .st-h { font-size: 13px; margin: 14px 0px 4px; color: rgb(109, 90, 140); }
 .st-note { font-size: 11px; color: rgb(140, 130, 149); margin: 4px 0px 8px; }
-#weekSupplies{border:1px solid var(--line);border-radius:12px;padding:6px;box-sizing:border-box;background:transparent}
+#weekSupplies{border:0;border-radius:0;padding:0;box-sizing:border-box;background:transparent}
 
 .fam-act { height: 34px; min-height: 34px; min-width: 64px; font-size: 13px; font-weight: 700; padding: 0px 14px; }
 .fam-act.fa-fix { width: 64px; padding: 0px; white-space: nowrap; }
@@ -5876,6 +6050,17 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
 .lg-fm-row { display: flex; align-items: flex-start; gap: 8px; }
 .lg-fm-row + .lg-fm-row { margin-top: 2px; }
 .lg-fm-l { flex: 0 0 auto; padding-top: 16px; font-size: 12px; color: rgb(165, 159, 176); }
+.lg-fs-row .lg-fm-l { color: rgb(150, 132, 190); }
+.lg-fp-row { margin-top: 6px; }
+/* 내역 둘째 줄 끝의 결제수단: 작은 라벤더 칩 */
+/* 내역 둘째 줄 맨 앞: 수입·지출·저축 칩 (통계 막대와 같은 색) */
+#lgList .lg-kindtag { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 8px; font-style: normal; font-size: 10.5px; line-height: 16px; vertical-align: 1px; }
+#lgList .lk-in { color: #7a5fc0; background: linear-gradient(135deg, #f4effd, #e2d6f8); }
+#lgList .lk-out { color: #c2537f; background: linear-gradient(135deg, #fdf1f6, #f9d9e7); }
+#lgList .lk-sav { color: #b0841a; background: linear-gradient(135deg, #fff7d6, #f7e7a8); }
+#lgList .lg-edit-row { flex-wrap: wrap; }
+#lgList .lg-edit-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: 6px; }
+#lgList .lg-edit-cats .field { min-width: 0; font-size: 12.5px; padding: 7px 8px; }
 .lg-fm-row .cp-chips { flex: 1 1 auto; min-width: 0; }
 .lg-fhint { margin: 0 0 4px; }
 .gr-hint { margin: 2px 0 0; }
@@ -6161,7 +6346,7 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
  /* 최종 팔레트: 색 정의는 CSS([data-pal]), 여기서는 역할만 지정 */
  const MAP={'244,237,252|224,210,245':'lav','241,236,249|223,212,242':'lav','239,235,249|220,211,242':'lav','236,226,249|224,210,245':'lav','253,241,246|244,219,232':'pink','251,233,242|239,201,221':'pink','217,201,245|244,182,210':'pink','255,247,214|247,231,168':'butter','255,249,222|246,225,154':'butter','251,243,216|245,229,169':'butter','251,244,215|246,230,165':'butter','249,245,254|236,226,249':'pale'};
 
-const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#lgSave','lav'],['[data-lg-hact="edit"]','pale'],['[data-lg-hact="cancel"]','pale'],['[data-lg-hact="save"]','pale'],['[data-lg-hact="bulkdel"]','lav'],['[data-lg-hact="del"]','lav'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav']];
+const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#lgSave','lav'],['[data-lg-hact="edit"]','pale'],['[data-lg-hact="cancel"]','pale'],['[data-lg-hact="save"]','pale'],['[data-lg-hact="bulkdel"]','lav'],['[data-lg-hact="del"]','lav'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav'],['#lgFxSet,.lg-fx-add','lav']];
  const FRONT=new Set(['취소','수정']),BACK=new Set(['저장','삭제','추가','완료','닫기']);
  const key=e=>{const c=getComputedStyle(e),m=[...(c.backgroundImage+' '+c.backgroundColor).matchAll(/rgba?\(([^)]+)\)/g)].map(x=>x[1].split(',').slice(0,3).map(v=>+v.trim()).join(','));return m.length>=2?m[0]+'|'+m[1]:''};
  function flat(e){
@@ -6768,19 +6953,19 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 <style id="meal-reaction-navigation-tune">
 #mealRecipeSearchPopup.rc-wrap { align-items:flex-start !important; padding-top:max(18px,env(safe-area-inset-top)); padding-bottom:30vh !important; }
 #mealRecipeSearchPopup .rc-card { margin-top:3vh; transform:translateY(-3vh); }
-#mealRecipeSearchPopup [data-recipe-search] { background:var(--grad-nobobun,linear-gradient(110deg,#fff0c8,#f7dce9,#e6dcfa)); color:#665b70; border:0; box-shadow:none; }
+#mealRecipeSearchPopup [data-recipe-search] { background:linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245)); color:#5d4a78; border:0; box-shadow:none; }
 #mealReactScreen .mr-main-tabs { display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 14px; }
 #mealReactScreen .mr-main-tabs .cp-chip { min-width:82px; }
 #mealReactScreen .fam-mnav { display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0 14px; }
 #mealReactScreen .fam-mnav .fam-month { font-size:18px; font-weight:700; letter-spacing:0; line-height:1.3; background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; text-align:center; }
-#mealReactScreen .fam-mnav .fam-mb { width:38px; height:38px; min-height:38px; border:0; border-radius:15px; background:var(--grad-nobobun); color:#786b85; font-size:22px; }
+#mealReactScreen .fam-mnav .fam-mb { width:38px; height:38px; min-height:38px; border:0; border-radius:15px; background:linear-gradient(135deg, rgb(251, 233, 242), rgb(239, 201, 221)); color:#786b85; font-size:22px; }
 #mealReactScreen .mr-food-group { margin:0 0 12px; }
 #mealReactScreen .mr-food-group > .mr-row:first-child { background:rgba(248,239,250,.65); border-radius:13px; padding:10px 12px; }
 </style>
 
 
 <style id="recipe-book-search-ui">
-#mealRecipeSearchPopup [data-recipe-search]{background:var(--grad-nobobun);color:#fff;border:0;box-shadow:none;}
+#mealRecipeSearchPopup [data-recipe-search]{background:linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245));color:#5d4a78;border:0;box-shadow:none;}
 #mealRecipeSearchPopup .rc-search-results{display:grid;gap:8px;margin-top:12px;max-height:42vh;overflow:auto;}
 #mealRecipeSearchPopup .rc-result-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:15px;background:var(--grad-sombora);color:var(--ink);text-align:left;}
 #mealRecipeSearchPopup .rc-result-item span{display:grid;gap:3px;min-width:0;}
@@ -6796,7 +6981,7 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #mealRecipeSearchPopup .rc-book-head .fvc-title{margin:0;text-align:left;}
 #mealRecipeSearchPopup .rc-book-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;}
 #mealRecipeSearchPopup .rc-book-search .field{min-width:0;}
-#mealRecipeSearchPopup .rc-book-search [data-recipe-search]{background:var(--grad-nobobun,linear-gradient(110deg,#fff0c8,#f7dce9,#e6dcfa));color:#665b70;border:0;box-shadow:none;}
+#mealRecipeSearchPopup .rc-book-search [data-recipe-search]{background:linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245));color:#5d4a78;border:0;box-shadow:none;}
 #mealRecipeSearchPopup .rc-book-actions{display:flex;justify-content:flex-end;margin-top:10px;}
 #mealRecipeSearchPopup .rc-book-list{display:grid;gap:9px;margin-top:14px;overflow-y:auto;min-height:100px;}
 #mealRecipeSearchPopup .rc-book-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:15px;background:var(--grad-sombora,rgba(248,239,250,.6));}
@@ -6900,12 +7085,120 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 
 
 <style id="calendar-fertility-fixed-row">
-#monthCalendar .cal-cell.fert-day, #monthCalendar .cal-cell.ovu-day { min-height: 108px; }
-#monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: 88px; bottom: auto; }
+
+
 </style>
 
+
+
+
+<style id="ledger-year-dashboard">
+/* 연별 통합 */
+#lgStats .ly-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 10px; }
+#lgStats .ly-head b { font-size: 17px; color: rgb(93, 74, 120); }
+#lgStats .ly-head .btn { width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 13px; }
+#lgStats .lg-fx-h > span { font: inherit; font-synthesis: weight; color: inherit; }
+#lgStats .lg-tap, #lgStats [data-fk-go] { cursor: pointer; }
+#lgStats .lmc-d.sel em { outline: 2px solid #a98bf0; outline-offset: 1px; border-radius: 8px; }
+#lgStats .lg-days i.on { background: linear-gradient(0deg, #f2b84b 0%, #a98bf0 50%, #f08ab8 100%); }
+#lgStats .st-lrow.lg-tap:active { background: #f8f2fc; }
+#lgHist { margin-top: 6px; }
+#lgHist .lg-hist-h { font-weight: 700; font-synthesis: weight; font-size: 14px; color: rgb(93, 74, 120); margin: 18px 0 6px; }
+#lgFDay .lg-fday { margin: 0 0 6px; }
+#lgList .cp-day.lg-dayh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 4px; padding: 5px 10px; border-radius: 10px; background: linear-gradient(135deg, #f8f2fd, #fdf0f6); font-size: 12px; font-weight: 700; color: #8a76ad; }
+#lgList .cp-day.lg-dayh small { font-weight: 400; color: #a79bb3; margin-left: 3px; font-size: 11px; }
+#lgList .lg-dayt { display: flex; gap: 8px; }
+#lgList .lg-dayt i { font-style: normal; font-weight: 600; font-size: 11.5px; }
+#lgList .cp-row .cp-main { font-size: 14px; color: rgb(80, 64, 104); }
+#lgStats .lg-ot-d { font-style: normal; display: inline-block; min-width: 38px; margin-right: 6px; padding: 1px 6px; border-radius: 8px; background: linear-gradient(135deg, #f8f2fd, #fdf0f6); color: #8a76ad; font-size: 11px; text-align: center; vertical-align: 1px; }
+#lgStats .ly-sub { display: flex; gap: 14px; justify-content: center; margin: 8px 0 2px; font-size: 12.5px; color: rgb(93, 74, 120); }
+#lgStats .ly-note { text-align: center; margin: 2px 0 6px; }
+#lgStats .lg-md-cat { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; }
+#lgStats .lg-md-donut svg { width: 112px; height: 112px; display: block; }
+#lgStats .lg-md-cat .st-lrow { padding: 5px 0; font-size: 12px; }
+#lgStats .ly-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+#lgStats .ly-t { padding: 10px 8px; border-radius: 14px; text-align: center; min-width: 0; }
+#lgStats .ly-t small { display: block; font-size: 11.5px; color: rgb(141, 132, 157); }
+#lgStats .ly-t b { display: block; margin-top: 3px; font-size: clamp(12px, 3.6vw, 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lgStats .ly-t.in { background: linear-gradient(135deg, #f7f3fe, #e9e0fa); } #lgStats .ly-t.in b { color: #8b6fc9; }
+#lgStats .ly-t.sav { background: linear-gradient(135deg, #fffaf0, #f9eab8); } #lgStats .ly-t.sav b { color: #c4931a; }
+#lgStats .ly-t.out { background: linear-gradient(135deg, #fef4f8, #fadfea); } #lgStats .ly-t.out b { color: #d86b9c; }
+#lgStats .ly-ls { background: linear-gradient(180deg, #f2c94c, #fff4cf); }
+#lgStats .ly-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+#lgStats .ly-ring { min-width: 0; text-align: center; }
+#lgStats .ly-rt { font-size: 12.5px; font-weight: 700; color: rgb(93, 74, 120); margin-bottom: 4px; }
+#lgStats .ly-ring .st-donut { width: 100%; height: auto; max-width: 110px; }
+#lgStats .ly-leg { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; text-align: left; }
+#lgStats .ly-leg span { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: rgb(110, 98, 128); min-width: 0; white-space: nowrap; overflow: hidden; }
+#lgStats .ly-leg i { flex: 0 0 8px; height: 8px; border-radius: 2px; }
+#lgStats .ly-leg b { margin-left: auto; font-weight: 600; }
+#lgStats .ly-cats { display: flex; flex-direction: column; gap: 6px; }
+#lgStats .ly-cat { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; color: rgb(93, 74, 120); }
+#lgStats .ly-cat span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lgStats .ly-track { height: 12px; border-radius: 6px; background: #f6f0f9; overflow: hidden; }
+#lgStats .ly-track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #f9cfe0, #ee86b2); }
+#lgStats .ly-cat b { color: #d86b9c; font-weight: 600; font-size: 11.5px; white-space: nowrap; }
+#lgStats .ly-tbl { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid #efe6f4; }
+#lgStats .ly-tr { display: grid; grid-template-columns: 52px repeat(3, minmax(0, 1fr)); padding: 6px 10px; font-size: 12px; color: rgb(93, 74, 120); text-align: right; }
+#lgStats .ly-tr > span:first-child { text-align: left; }
+#lgStats .ly-tr:nth-child(even) { background: #fcf9fe; }
+#lgStats .ly-th { background: linear-gradient(135deg, #f9f5fe, #ece2f9); font-weight: 700; }
+#lgStats .ly-tf { background: #f6f0fb; font-weight: 700; }
+</style>
+<style id="ledger-month-detail">
+/* 월별 통계 (한 달씩): 왼쪽 지출 달력 · 오른쪽 작은 막대 */
+#lgStats .st-h small { font-weight: 400; font-size: 11.5px; color: rgb(150, 140, 165); margin-left: 6px; }
+#lgStats .lg-md-top { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; align-items: end; }
+#lgStats .lg-md-bars svg { display: block; width: 132px; height: auto; }
+#lgStats .lg-mcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+#lgStats .lmc-w { text-align: center; font-size: 10.5px; color: rgb(141, 132, 157); }
+#lgStats .lmc-w.su { color: #d65a5a; } #lgStats .lmc-w.sa { color: #829fb8; }
+#lgStats .lmc-d { display: flex; align-items: center; justify-content: center; min-height: 24px; border-radius: 8px; font-size: 11.5px; color: rgb(93, 74, 120); }
+#lgStats .lmc-d em { font-style: normal; }
+#lgStats .lmc-d.spend { background: linear-gradient(135deg, #fdeef5, #f8d9e7); color: #c2537f; }
+.lg-fx-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lg-fx-h .btn { height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; }
+.lg-fx-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dotted #e6dcef; }
+.lg-fx-d { font-size: 11.5px; color: rgb(150, 132, 190); white-space: nowrap; }
+.lg-fx-n { min-width: 0; color: rgb(93, 74, 120); overflow-wrap: anywhere; }
+.lg-fx-n small, .lg-ot-row small { display: block; font-size: 11px; color: rgb(165, 159, 176); }
+.lg-fx-row b { color: #d86b9c; font-weight: 600; white-space: nowrap; }
+.lg-fx-ok { font-style: normal; font-size: 11.5px; color: #c4931a; white-space: nowrap; }
+.lg-fx-row .btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: 12px; }
+/* 고정지출 설정 팝업: 연보라 그라데이션 상자 */
+.fvc-card.lg-fx-card { background: linear-gradient(160deg, #fdfaff 0%, #f3ecfc 55%, #ece2f9 100%); }
+.lg-fx-card .lg-fx-list { max-height: 36vh; overflow-y: auto; }
+.lg-fx-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+.lg-fx-form .field { background: rgba(255, 255, 255, .75); }
+.lg-fx-pay { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.lg-fx-pay > span { font-size: 12.5px; color: rgb(150, 132, 190); }
+.lg-fx-pay .cp-chips { margin: 0; }
+</style>
+<style id="calendar-detail-rebuilt">
+/* 캘린더 상세보기 (새로 정리): 내용 / 시간 / 위치 / 메모 한 줄씩 */
+#dateDetailContent .calendar-record-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; width: 100%; min-width: 0; padding: 9px 0; text-align: left; }
+#dateDetailContent.cd-del .calendar-record-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+#dateDetailContent .cr-main { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+#dateDetailContent .cr-kind { flex: 0 0 auto; line-height: 1.5; color: #5d4a78; font-weight: 700; }
+#dateDetailContent .cr-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+#dateDetailContent .cr-title, #dateDetailContent .cr-line { display: grid; grid-template-columns: 15px minmax(0, 1fr); column-gap: 6px; align-items: start; line-height: 1.5; }
+#dateDetailContent .cr-bar { width: 3px; min-height: 1.5em; justify-self: center; align-self: stretch; border-radius: 3px; background: var(--event-color); }
+#dateDetailContent .cr-title > span { color: #3d3354; overflow-wrap: anywhere; }
+#dateDetailContent .cr-stkonly > span { grid-column: 1 / -1; color: #9a8db0; font-size: 12.5px; }
+#dateDetailContent .cr-ic { display: flex; justify-content: center; padding-top: 2px; }
+#dateDetailContent .cr-ic svg { width: 15px; height: 15px; display: block; }
+#dateDetailContent .cr-line > span { color: #8d849d; overflow-wrap: anywhere; }
+</style>
+<style id="calendar-cell-seven-lines">
+/* 날짜 칸 줄 배치: 날짜(24px) 다음 1번째 줄=공휴일 이름, 5번째 줄=스티커, 7번째(마지막) 줄=생리·가임기 띠. 한 줄=13px */
+#monthCalendar .cal-cell { min-height: 112px; }
+#monthCalendar .calendar-holiday-label { display: block; position: relative; z-index: 2; height: 13px; margin: 0; padding: 0; text-align: left; overflow: visible; white-space: nowrap; }
+/* 공휴일 이름: 날짜 숫자(26px 상자) 바로 아래, 숫자 기준 가운데. 아래 빈 줄(calendar-holiday-label)이 자리만 차지 */
+#monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
+#monthCalendar .cal-stk { top: 76px; bottom: auto; right: 2px; max-height: 24px; }
+#monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
+</style>
 <style id="calendar-holiday-memo-layout">
-#monthCalendar .calendar-holiday-label{display:block;position:relative;z-index:2;margin:0;padding:0 1px;color:#b96f86;font-size:clamp(8px,2.05vw,9px);line-height:11px;white-space:nowrap;overflow:hidden;text-overflow:clip;}
 
 </style>
 
@@ -6965,7 +7258,59 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
  use.addEventListener('click',()=>{if(result===null)solve();if(result!==null&&Number.isFinite(result)){amount.value=String(Math.round(result));amount.dispatchEvent(new Event('input',{bubbles:true}));panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.classList.remove('on')}});
  show();
 })();
-</script></body>
+</script>
+<style id="ingredient-birth-age-category-theme-v1">
+/* 식재료 '태어난 지': 성장발달의 태어난 지와 똑같은 모양 (글자 폭만큼만 노랑→보라→분홍 그라데이션) */
+#ingredientBirthAgeBadge{
+  display:inline-flex; align-items:center; border-radius:999px; margin:8px 0;
+  background-image:var(--grad-nobobun); background-clip:text; -webkit-background-clip:text; color:transparent; font-weight:800;
+  grid-column:1/-1; justify-self:start; width:fit-content; max-width:100%;
+}
+#ingredientEntryView .ingredient-category-field{position:relative;min-width:0}
+#ingredientEntryView .ingredient-category-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0;bottom:0}
+#ingredientEntryView .ingredient-category-trigger{
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  text-align:left; gap:8px; cursor:pointer; color:var(--ink,#5d4a78);
+  background:linear-gradient(135deg,#fffafd,#f8f0f8); border:1px solid var(--line,#eee5f1);
+  border-radius:12px; padding:10px 12px; min-height:40px; font:inherit;
+}
+#ingredientEntryView .ingredient-category-trigger span{color:#a98bf0;font-size:13px}
+#ingredientEntryView .ingredient-category-menu{
+  position:absolute; z-index:10020; left:0; right:0; top:calc(100% + 5px);
+  padding:6px; border:1px solid #e9dff0; border-radius:14px;
+  background:#fffafd; box-shadow:0 8px 24px rgba(92,69,117,.14);
+  display:grid; grid-template-columns:1fr 1fr; gap:5px;
+}
+#ingredientEntryView .ingredient-category-menu[hidden]{display:none}
+#ingredientEntryView .ingredient-category-menu button{
+  border:1px solid #eee5f2; border-radius:10px; min-height:36px; padding:7px 8px;
+  background:#fbf7fd; color:#6f5c86; font:inherit; font-size:13px; cursor:pointer;
+}
+#ingredientEntryView .ingredient-category-menu button.selected{
+  background:linear-gradient(135deg,#f5eafa,#e8dcf8); border-color:#d9c7ed; color:#70528f;
+}
+</style>
+
+
+<style id="clothes-weekday-bold-and-empty-alignment">
+#clothes #week .day > b,
+#clothes #weekSupplies .day > b{
+  font-family:"Gowun Dodum",sans-serif;
+  font-weight:700;
+  font-synthesis:weight;
+}
+#homeClothes .home-clothes-day.hc-blank { visibility: hidden; background: none; }
+#homeClothes .home-clothes-child + .home-clothes-child { margin-top: 9px; } /* 준비물 줄과 다음 아이 칩 사이 여백 */
+</style>
+
+<script id="calendar-swipe-month">
+/* 캘린더를 옆으로 밀면 한 달씩 넘어감 (왼쪽으로 밀면 다음 달) */
+(()=>{const c=document.getElementById('monthCalendar');if(!c)return;let sx=0,sy=0,ok=false;
+ c.addEventListener('touchstart',e=>{if(e.touches.length!==1){ok=false;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=true},{passive:true});
+ c.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const b=document.getElementById(dx<0?'nextMonth':'prevMonth');if(b)b.click()}},{passive:true});
+})();
+</script>
+</body>
 </html>
 
 <style id="final-requested-layout-fixes">
@@ -6974,9 +7319,6 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #familyProfileModal .fs-group-title.fs-foldable:after{content:'⌄';font-size:18px;color:#8e78aa;transition:transform .18s ease;}
 #familyProfileModal .fs-group-title.fs-foldable[aria-expanded="false"]:after{transform:rotate(-90deg);}
 #familyProfileModal .fs-group-title.fs-foldable + .fs-toggles[hidden]{display:none!important;}
-/* Holiday name sits centered directly below the day number. */
-#monthCalendar .cal-cell{position:relative;}
-#monthCalendar .calendar-holiday-label{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;margin:1px auto 0!important;padding:0!important;text-align:center!important;text-indent:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;line-height:11px!important;}
 
 
 
@@ -6986,6 +7328,6 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 .tl-sleep-edit .field { min-width: 0; }
 .tl-sleep-kind .cp-chips { display: flex; flex-wrap: nowrap; gap: 3px; margin: 5px 0 0; }
 .tl-sleep-kind .cp-chip { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 5px; font-size: 12px; white-space: nowrap; }
-.home-clothes-day { border-radius: 6px; }.home-clothes-day.today-clothes { color: rgb(117, 96, 165); text-underline-offset: 3px; }.home-clothes-row { align-items: center; font-size: clamp(10px, 3.1vw, 12.5px); white-space: nowrap; }.home-clothes-row .home-clothes-name { margin: 0px 2px 0px 0px; }.home-clothes-row + .home-clothes-row { margin-top: 3px; }.home-clothes-name { color: rgb(117, 96, 165); }.cl-empty { font-size: 0.92em; }.home-clothes-day.today-clothes { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) left bottom / 100% 2px no-repeat; }.home-clothes-day.today-clothes :is(.hc-txt, .cl-empty) { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) text; color: transparent; font-weight: 700; }.home-clothes-row { display: flex; justify-content: center; gap: 0px; }.home-clothes-row .home-clothes-day { flex: 1 1 0px; min-width: 0px; text-align: center; margin: 2px 0px; padding: 2px 0px 4px; }.home-clothes-day > b { font-family: "Gowun Dodum", sans-serif; }.home-clothes-day.today-clothes > b { display:inline; background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }.home-clothes-row .home-clothes-name { flex: 0 0 auto; }#week .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#week .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#week .day, #week .day { text-align: center; }.cl-empty { font-family: Dotum, 돋움, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }#weekSupplies .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#weekSupplies .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#weekSupplies .day, #weekSupplies .day { text-align: center; }.home-clothes-child{min-width:0}.home-clothes-child-chip{display:block;margin:0 0 4px;line-height:1.25}.home-clothes-child-chip b{display:inline-block;padding:2px 9px;border-radius:12px;background:var(--soft-lav,#f1ebfa);color:var(--lav,#7560a5);font-family:"Gowun Dodum",sans-serif;font-weight:400}</style>
+.home-clothes-day { border-radius: 6px; }.home-clothes-day.today-clothes { color: rgb(117, 96, 165); text-underline-offset: 3px; }.home-clothes-row { align-items: center; font-size: clamp(10px, 3.1vw, 12.5px); white-space: nowrap; }.home-clothes-row .home-clothes-name { margin: 0px 2px 0px 0px; }.home-clothes-row + .home-clothes-row { margin-top: 3px; }.home-clothes-name { color: rgb(117, 96, 165); }.cl-empty { font-size: 0.92em; }.home-clothes-day.today-clothes { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) left bottom / 100% 2px no-repeat; }.home-clothes-day.today-clothes :is(.hc-txt, .cl-empty) { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) text; color: transparent; font-weight: 700; }.home-clothes-row { display: flex; justify-content: center; gap: 0px; }.home-clothes-row .home-clothes-day { flex: 1 1 0px; min-width: 0px; text-align: center; margin: 2px 0px; padding: 2px 0px 4px; }.home-clothes-day > b { font-family: "Gowun Dodum", sans-serif; }.home-clothes-day.today-clothes > b { display:inline; background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }.home-clothes-row .home-clothes-name { flex: 0 0 auto; }#week .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#week .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#week .day { text-align: center; }.cl-empty { font-family: Dotum, 돋움, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }#weekSupplies .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#weekSupplies .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#weekSupplies .day { text-align: center; }.home-clothes-child{min-width:0}.home-clothes-child-chip{display:block;margin:0 0 4px;line-height:1.25}.home-clothes-child-chip b{display:inline-block;padding:2px 10px;border-radius:99px;background:linear-gradient(135deg,#f4edfc,#e0d2f5);color:#8c76b5;font-family:"Gowun Dodum",sans-serif;font-weight:400}</style>
 
 <style id="ledger-voucher-and-payment-settings">.lg-voucher{color:#d98aa9}.lgcm-pay{margin-top:12px;padding-top:12px;border-top:1px solid #eee2f1}.lgcm-paylist{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.lgcm-pay .lgcm-add{display:flex;gap:7px}.lgcm-pay .lgcm-add .field{flex:1;min-width:0}</style>
