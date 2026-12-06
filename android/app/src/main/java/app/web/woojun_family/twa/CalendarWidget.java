@@ -30,6 +30,7 @@ public class CalendarWidget extends AppWidgetProvider {
     static final String NEXT = "app.web.woojun_family.twa.CAL_NEXT";
     static final String REFRESH = "app.web.woojun_family.twa.CAL_REFRESH";
     static final String SELECT = "app.web.woojun_family.twa.CAL_SELECT";
+    static final String TODAY = "app.web.woojun_family.twa.CAL_TODAY";
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -50,6 +51,9 @@ public class CalendarWidget extends AppWidgetProvider {
             // 한 번 누르면 위젯 안에서 날짜만 고름. 고른 칸은 다시 누르면 앱이 그 날짜로 열림
             String ds = intent.getData() == null ? null : intent.getData().getLastPathSegment();
             if (ds != null) WidgetData.prefs(c).edit().putString("calSel", ds).apply();
+            updateAll(c, AppWidgetManager.getInstance(c));
+        } else if (TODAY.equals(a)) {
+            WidgetData.prefs(c).edit().putInt("calOffset", 0).putString("calSel", WidgetData.ymd(Calendar.getInstance())).apply();
             updateAll(c, AppWidgetManager.getInstance(c));
         } else if (REFRESH.equals(a)) {
             WidgetData.prefs(c).edit().putInt("calOffset", 0).remove("calSel").apply();
@@ -81,6 +85,7 @@ public class CalendarWidget extends AppWidgetProvider {
             rv.setOnClickPendingIntent(R.id.prev, WidgetData.self(c, CalendarWidget.class, PREV, 11));
             rv.setOnClickPendingIntent(R.id.next, WidgetData.self(c, CalendarWidget.class, NEXT, 12));
             rv.setOnClickPendingIntent(R.id.refresh, WidgetData.self(c, CalendarWidget.class, REFRESH, 13));
+            rv.setOnClickPendingIntent(R.id.today, WidgetData.self(c, CalendarWidget.class, TODAY, 17)); // 오늘 칩: 이번 달로
             rv.setOnClickPendingIntent(R.id.title, WidgetData.openApp(c, null, 14));
             // + : 고른 날짜(없으면 오늘)에 일정 추가
             String sel = WidgetData.prefs(c).getString("calSel", null);
@@ -145,6 +150,13 @@ public class CalendarWidget extends AppWidgetProvider {
         } else v.setInt(id, "setBackgroundColor", col);
     }
 
+    private static int band(JSONObject pd, boolean[] other, String[] wd, int i) {
+        return pd == null || other[i] ? 0 : pd.optInt(wd[i], 0);
+    }
+
+    /** 생리(1)끼리, 가임기·배란일(2·3)끼리 한 덩어리 */
+    private static int grp(int p) { return p == 1 ? 1 : p >= 2 ? 2 : 0; }
+
     static class Seg { String t; int col, s, e; boolean first, last; int lines; }
 
     /** 달력 칸: 이번 달 앞뒤 날짜까지 일~토로 채우고, 주마다 여러 날 일정 막대를 위에 겹쳐 그림 */
@@ -158,6 +170,7 @@ public class CalendarWidget extends AppWidgetProvider {
         JSONObject sd = all.optJSONObject("sd");
         JSONArray stk = all.optJSONArray("stk");
         Bitmap[] stkBmp = new Bitmap[stk == null ? 0 : stk.length()];
+        int stkUsed = 0;
         float dens = c.getResources().getDisplayMetrics().density;
         int px21 = Math.round(21 * dens);
         String today = WidgetData.ymd(Calendar.getInstance());
@@ -231,10 +244,13 @@ public class CalendarWidget extends AppWidgetProvider {
                     cell.setTextColor(R.id.day, Color.WHITE);
                 }
                 if (isSel) cell.setInt(R.id.cell, "setBackgroundResource", R.drawable.cell_sel);
-                int p = pd == null || other[i] ? 0 : pd.optInt(ds, 0);
-                if (p > 0) { // 생리 분홍, 가임기 민트, 배란일 진한 민트
+                int p = band(pd, other, wd, i);
+                if (p > 0) { // 생리 분홍, 가임기 민트, 배란일 진한 민트 — 앱처럼 이어지는 날은 끊기지 않게
+                    int g = grp(p), gp = i > 0 ? grp(band(pd, other, wd, i - 1)) : 0, gn = i < 6 ? grp(band(pd, other, wd, i + 1)) : 0;
+                    boolean joinL = gp == g, joinR = gn == g;
+                    int shape = joinL && joinR ? R.drawable.band_m : joinL ? R.drawable.band_r : joinR ? R.drawable.band_l : R.drawable.band_lr;
                     cell.setViewVisibility(R.id.pband, View.VISIBLE);
-                    paint(cell, R.id.pband, R.drawable.band_round, Color.parseColor(p == 1 ? "#F29BBD" : p == 3 ? "#4FB391" : "#9DD5C0"));
+                    paint(cell, R.id.pband, shape, Color.parseColor(p == 1 ? "#73F29BBD" : p == 3 ? "#804FB391" : "#809DD5C0") /* 형광펜처럼 반투명 */);
                 }
                 // 막대 자리: 이 칸을 지나는 막대가 있는 줄까지만 비워 둠 (이유 없이 내려가지 않게)
                 int depth = 0;
@@ -266,10 +282,20 @@ public class CalendarWidget extends AppWidgetProvider {
                 // 스티커 (날짜의 첫 스티커)
                 if (sd != null && sd.has(ds) && !other[i]) {
                     int si = sd.optInt(ds, -1);
-                    if (si >= 0 && si < stkBmp.length) {
+                    if (si >= 0 && si < stkBmp.length && (stkBmp[si] != null || stkUsed < 14)) { // 서로 다른 스티커는 한 화면에 14개까지
+                        if (stkBmp[si] == null) stkUsed++;
                         if (stkBmp[si] == null) try {
                             byte[] b = Base64.decode(stk.optString(si), Base64.DEFAULT);
-                            stkBmp[si] = BitmapFactory.decodeByteArray(b, 0, b.length);
+                            Bitmap raw = BitmapFactory.decodeByteArray(b, 0, b.length);
+                            // 위젯은 한 번에 보낼 수 있는 그림 용량이 작아서(약 1MB) 스티커를 작게 줄여서 씀 — 크면 위젯 전체가 안 보임
+                            int mx = Math.round(34 * dens);
+                            if (raw != null && (raw.getWidth() > mx || raw.getHeight() > mx)) {
+                                float k = Math.min(mx / (float) raw.getWidth(), mx / (float) raw.getHeight());
+                                Bitmap sc = Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(raw.getWidth() * k)), Math.max(1, Math.round(raw.getHeight() * k)), true);
+                                if (sc != raw) raw.recycle();
+                                raw = sc;
+                            }
+                            stkBmp[si] = raw;
                         } catch (Exception ignored) {}
                         if (stkBmp[si] != null) { cell.setViewVisibility(R.id.stk, View.VISIBLE); cell.setImageViewBitmap(R.id.stk, stkBmp[si]); }
                     }

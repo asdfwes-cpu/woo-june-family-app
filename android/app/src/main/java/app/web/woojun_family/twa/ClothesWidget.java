@@ -94,6 +94,37 @@ public class ClothesWidget extends AppWidgetProvider {
                         row.addView(R.id.crow, cell);
                     }
                     rv.addView(R.id.crows, row);
+                    // 준비물 줄: 준비물을 적은 주에만. 적은 날만 "요일 준비물"(최대 4글자), 안 적은 날은 칸 자리만 남겨 위 줄과 맞춤
+                    JSONArray prep = kid.optJSONArray(2);
+                    boolean anyPrep = false;
+                    if (prep != null) for (int i = 0; i < 5; i++) if (prep.optString(i, "").trim().length() > 0) anyPrep = true;
+                    if (anyPrep) {
+                        RemoteViews prow = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_row);
+                        if (kids.length() > 1) {
+                            prow.setViewVisibility(R.id.cname, View.INVISIBLE); // 이름 폭만큼 자리 맞춤
+                            prow.setTextViewText(R.id.cname, kid.optString(0));
+                        }
+                        for (int i = 0; i < 5; i++) {
+                            String pv = prep.optString(i, "").trim();
+                            if (pv.codePointCount(0, pv.length()) > 4) pv = pv.substring(0, pv.offsetByCodePoints(0, 4));
+                            boolean today = i == todayIdx;
+                            RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_day);
+                            if (pv.isEmpty()) {
+                                cell.setTextViewText(R.id.dt, DAYS[i] + " 　");
+                                cell.setViewVisibility(R.id.dt, View.INVISIBLE);
+                            } else {
+                                SpannableStringBuilder sb = new SpannableStringBuilder();
+                                sb.append(DAYS[i]);
+                                sb.setSpan(new StyleSpan(Typeface.BOLD), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                sb.append(' ').append(pv);
+                                if (today) sb.setSpan(new ForegroundColorSpan(TODAY), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                                cell.setTextViewText(R.id.dt, sb);
+                            }
+                            cell.setViewVisibility(R.id.dbar, View.INVISIBLE);
+                            prow.addView(R.id.crow, cell);
+                        }
+                        rv.addView(R.id.crows, prow);
+                    }
                 }
             }
             rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, null, 21));
