@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 등원복 한 칸 + 바로 아래 준비물 (4x1 크기 그대로 들어가도록 작은 글씨, 길면 저절로 축소) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+    android:orientation="vertical" android:paddingTop="1dp" android:paddingBottom="1dp">
+    <TextView android:id="@+id/dt" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="start|center_vertical" android:paddingStart="2dp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"
+        android:textColor="@color/ink" android:textSize="12dp" />
+    <TextView android:id="@+id/dp" android:layout_width="match_parent" android:layout_height="12dp"
+        android:layout_marginTop="1dp" android:gravity="start|center_vertical" android:paddingStart="16dp" android:maxLines="1" android:includeFontPadding="false"
+        android:paddingEnd="1dp"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="10dp"
+        android:autoSizeStepGranularity="0.5dp"
+        android:textColor="#D86B9C" android:textSize="10dp" />
+    <TextView android:id="@+id/dbar" android:layout_width="match_parent" android:layout_height="2dp"
+        android:layout_marginTop="1dp" android:background="@drawable/bar_grad" android:visibility="invisible" />
+</LinearLayout>

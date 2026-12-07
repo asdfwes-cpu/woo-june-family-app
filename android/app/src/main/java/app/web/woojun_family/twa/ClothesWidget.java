@@ -64,6 +64,13 @@ public class ClothesWidget extends AppWidgetProvider {
             if (hint != null) rv.setTextViewText(R.id.chint, hint);
             else {
                 int n = Math.min(kids.length(), 3);
+                boolean weekPrep = false;
+                for (int k = 0; k < n; k++) {
+                    JSONArray kd = kids.optJSONArray(k), pp = kd == null ? null : kd.optJSONArray(2);
+                    if (pp != null) for (int i = 0; i < 5; i++) if (pp.optString(i, "").trim().length() > 0) weekPrep = true;
+                }
+                // 아이가 둘 이상이고 준비물까지 있으면 제목 줄을 숨겨 4x1 안에 다 들어가게
+                rv.setViewVisibility(R.id.chead, (weekPrep && n >= 2) ? View.GONE : View.VISIBLE);
                 for (int k = 0; k < n; k++) {
                     JSONArray kid = kids.optJSONArray(k);
                     if (kid == null) continue;
@@ -73,6 +80,9 @@ public class ClothesWidget extends AppWidgetProvider {
                         row.setTextViewText(R.id.cname, kid.optString(0));
                     }
                     JSONArray vals = kid.optJSONArray(1);
+                    JSONArray prep = kid.optJSONArray(2);
+                    boolean anyPrep = false;
+                    if (prep != null) for (int i = 0; i < 5; i++) if (prep.optString(i, "").trim().length() > 0) anyPrep = true;
                     for (int i = 0; i < 5; i++) {
                         String v = vals == null ? "" : vals.optString(i, "").trim();
                         boolean today = i == todayIdx;
@@ -88,42 +98,18 @@ public class ClothesWidget extends AppWidgetProvider {
                             sb.setSpan(new ForegroundColorSpan(TODAY), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                             sb.setSpan(new StyleSpan(Typeface.BOLD), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         }
-                        RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_day);
+                        // 준비물을 적은 주에는 같은 칸 아래에 준비물을 작게 (줄을 따로 늘리지 않아 4x1 그대로)
+                        RemoteViews cell = new RemoteViews(c.getPackageName(), anyPrep ? R.layout.widget_clothes_day2 : R.layout.widget_clothes_day);
                         cell.setTextViewText(R.id.dt, sb);
+                        if (anyPrep) {
+                            String pv = prep.optString(i, "").trim();
+                            cell.setTextViewText(R.id.dp, pv);
+                            if (today && !pv.isEmpty()) cell.setTextColor(R.id.dp, TODAY);
+                        }
                         cell.setViewVisibility(R.id.dbar, today ? View.VISIBLE : View.INVISIBLE);
                         row.addView(R.id.crow, cell);
                     }
                     rv.addView(R.id.crows, row);
-                    // 준비물 줄: 준비물을 적은 주에만. 적은 날만 "요일 준비물"(길면 글씨 축소), 안 적은 날은 칸 자리만 남겨 위 줄과 맞춤
-                    JSONArray prep = kid.optJSONArray(2);
-                    boolean anyPrep = false;
-                    if (prep != null) for (int i = 0; i < 5; i++) if (prep.optString(i, "").trim().length() > 0) anyPrep = true;
-                    if (anyPrep) {
-                        RemoteViews prow = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_row);
-                        if (kids.length() > 1) {
-                            prow.setViewVisibility(R.id.cname, View.INVISIBLE); // 이름 폭만큼 자리 맞춤
-                            prow.setTextViewText(R.id.cname, kid.optString(0));
-                        }
-                        for (int i = 0; i < 5; i++) {
-                            String pv = prep.optString(i, "").trim();
-                            boolean today = i == todayIdx;
-                            RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_clothes_prep_day); // 길면 글씨가 저절로 작아짐
-                            if (pv.isEmpty()) {
-                                cell.setTextViewText(R.id.dt, DAYS[i] + " 　");
-                                cell.setViewVisibility(R.id.dt, View.INVISIBLE);
-                            } else {
-                                SpannableStringBuilder sb = new SpannableStringBuilder();
-                                sb.append(DAYS[i]);
-                                sb.setSpan(new StyleSpan(Typeface.BOLD), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                                sb.append(' ').append(pv);
-                                if (today) sb.setSpan(new ForegroundColorSpan(TODAY), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                                cell.setTextViewText(R.id.dt, sb);
-                            }
-                            cell.setViewVisibility(R.id.dbar, View.INVISIBLE);
-                            prow.addView(R.id.crow, cell);
-                        }
-                        rv.addView(R.id.crows, prow);
-                    }
                 }
             }
             rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, null, 21));
