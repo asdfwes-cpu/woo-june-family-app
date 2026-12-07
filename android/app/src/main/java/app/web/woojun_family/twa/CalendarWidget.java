@@ -31,6 +31,7 @@ public class CalendarWidget extends AppWidgetProvider {
     static final String REFRESH = "app.web.woojun_family.twa.CAL_REFRESH";
     static final String SELECT = "app.web.woojun_family.twa.CAL_SELECT";
     static final String TODAY = "app.web.woojun_family.twa.CAL_TODAY";
+    static final String SYNC = "app.web.woojun_family.twa.CAL_SYNC"; // 보던 달·고른 날은 그대로 두고 내용만 새로
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -55,6 +56,9 @@ public class CalendarWidget extends AppWidgetProvider {
         } else if (TODAY.equals(a)) {
             WidgetData.prefs(c).edit().putInt("calOffset", 0).putString("calSel", WidgetData.ymd(Calendar.getInstance())).apply();
             updateAll(c, AppWidgetManager.getInstance(c));
+        } else if (SYNC.equals(a)) {
+            final PendingResult r = goAsync();
+            WidgetData.refresh(c, r::finish);
         } else if (REFRESH.equals(a)) {
             WidgetData.prefs(c).edit().putInt("calOffset", 0).remove("calSel").apply();
             final PendingResult r = goAsync();
@@ -121,25 +125,26 @@ public class CalendarWidget extends AppWidgetProvider {
         return (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000 < 150;
     }
 
-    /** 한 줄에 글자 n개 + 띄어쓰기 한 칸까지, 최대 max줄 (줄 앞 띄어쓰기는 버림) */
+    /** 한 줄에 글자 n개까지, 최대 max줄. 띄어쓰기가 있으면 단어 단위로 줄을 바꿈 (예: "호랭둥이 천안" → 호랭둥이 / 천안) */
     static List<String> chunk(String t, int n, int max) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
-        int letters = 0, spaces = 0;
-        for (int i = 0; i < t.length(); ) {
-            int cp = t.codePointAt(i);
-            i += Character.charCount(cp);
-            if (cp == ' ') {
-                if (cur.length() == 0) continue;
-                if (spaces < 1) { cur.append(' '); spaces++; continue; }
-                out.add(cur.toString().trim()); cur.setLength(0); letters = 0; spaces = 0;
-                continue;
+        int letters = 0;
+        for (String w : t.trim().split("\\s+")) {
+            if (w.isEmpty()) continue;
+            int wl = w.codePointCount(0, w.length());
+            if (letters > 0 && letters + wl <= n) { cur.append(' ').append(w); letters += wl; continue; }
+            if (letters > 0) { out.add(cur.toString()); cur.setLength(0); letters = 0; }
+            // 한 단어가 한 줄보다 길면 n글자씩 자름
+            for (int i = 0; i < w.length(); ) {
+                int cp = w.codePointAt(i);
+                i += Character.charCount(cp);
+                if (letters == n) { out.add(cur.toString()); cur.setLength(0); letters = 0; }
+                cur.appendCodePoint(cp);
+                letters++;
             }
-            if (letters == n) { out.add(cur.toString().trim()); cur.setLength(0); letters = 0; spaces = 0; }
-            cur.appendCodePoint(cp);
-            letters++;
         }
-        if (cur.toString().trim().length() > 0) out.add(cur.toString().trim());
+        if (cur.length() > 0) out.add(cur.toString());
         return out.size() > max ? out.subList(0, max) : out;
     }
 
@@ -170,6 +175,7 @@ public class CalendarWidget extends AppWidgetProvider {
     static void fillWeeks(Context c, RemoteViews rv, Calendar mon) {
         JSONObject all = WidgetData.data(c);
         JSONObject lun = all.optJSONObject("lun");
+        JSONObject hol = all.optJSONObject("hol");
         JSONObject cal = all.optJSONObject("cal");
         if (cal == null) cal = new JSONObject();
         JSONObject pd = all.optJSONObject("pd");
@@ -236,11 +242,21 @@ public class CalendarWidget extends AppWidgetProvider {
             for (int l = 0; l < lanes.size(); l++) for (int i = 0; i < 7; i++) laneH[l] = Math.max(laneH[l], laneLines[l][i]);
 
             RemoteViews week = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_week);
+            // 이 주에 공휴일이 있으면 모든 칸에 이름 줄(10dp)을 두고, 여러 날 막대도 그만큼 아래로 — 막대가 공휴일 이름을 가리지 않게
+            boolean weekHol = false;
+            if (hol != null) for (int i = 0; i < 7; i++) if (!other[i] && hol.optString(wd[i], "").length() > 0) weekHol = true;
+            if (weekHol) week.setViewPadding(R.id.lanes, 0, Math.round(34 * dens), 0, 0);
             for (int i = 0; i < 7; i++) {
                 String ds = wd[i];
                 RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_cell);
                 cell.setTextViewText(R.id.day, String.valueOf(dnum[i]));
-                int dayCol = i == 0 ? SUN : i == 6 ? SAT : INK;
+                String hn = hol == null ? "" : hol.optString(ds, "");
+                int dayCol = (i == 0 || !hn.isEmpty()) ? SUN : i == 6 ? SAT : INK; // 일요일·공휴일은 빨간 숫자
+                if (weekHol) {
+                    boolean hShow = !hn.isEmpty() && !other[i];
+                    cell.setViewVisibility(R.id.hol, hShow ? View.VISIBLE : View.INVISIBLE);
+                    if (hShow) cell.setTextViewText(R.id.hol, hn);
+                }
                 // 지난달·다음 달 날짜는 옅게 (setAlpha는 위젯에서 쓸 수 없어서 글자색을 옅게 함 — 쓰면 위젯 전체가 안 보임)
                 cell.setTextColor(R.id.day, other[i] ? ((dayCol & 0x00FFFFFF) | 0x61000000) : dayCol);
                 String l = lun == null || other[i] ? "" : lun.optString(ds, "");
@@ -332,7 +348,8 @@ public class CalendarWidget extends AppWidgetProvider {
                     RemoteViews bar = new RemoteViews(c.getPackageName(), layout);
                     bar.setTextViewText(R.id.bar, span == 1 ? join(chunk(g.t, 5, 2)) : g.t);
                     bar.setTextColor(R.id.bar, dark(g.col) ? Color.WHITE : INK);
-                    paint(bar, R.id.bar, g.first && g.last ? R.drawable.bar_lr : g.first ? R.drawable.bar_l : g.last ? R.drawable.bar_r : R.drawable.bar_m, g.col);
+                    // 앱과 같은 모양: 긴 막대는 양 끝이 완전히 둥근 알약, 한 칸 2줄 조각은 네 모서리가 둥근 상자
+                    paint(bar, R.id.bar, layout == R.layout.widget_bar_1t ? R.drawable.bar_box : R.drawable.bar_pill, g.col);
                     lane.addView(R.id.lane, bar);
                     colPos = g.e + 1;
                 }

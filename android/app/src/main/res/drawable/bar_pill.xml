@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 여러 날 일정 막대: 앱처럼 양쪽 끝이 완전히 둥근 알약 모양 (주가 바뀌어 끊겨도 조각마다 둥글게) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="40dp" />
+    <solid android:color="#FFFFFF" />
+</shape>

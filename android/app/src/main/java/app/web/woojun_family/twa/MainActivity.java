@@ -13,6 +13,7 @@ public class MainActivity extends LauncherActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WidgetData.refresh(getApplicationContext(), null);
+        WidgetData.scheduleBurst(getApplicationContext()); // 앱에서 바꾼 내용이 위젯에 금방 반영되게
     }
 
     @Override

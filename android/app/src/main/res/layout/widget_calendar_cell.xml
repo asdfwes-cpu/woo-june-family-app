@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 날짜 한 칸 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/cellroot"
+    android:id="@+id/cellroot" android:clipChildren="false" android:clipToPadding="false"
     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
     <LinearLayout android:id="@+id/cell" android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical" android:paddingTop="3dp" android:paddingStart="2dp" android:paddingEnd="2dp"
@@ -15,46 +15,50 @@
                 android:maxLines="1" android:includeFontPadding="false"
                 android:textColor="#9A8DB0" android:textSize="8dp" android:visibility="gone" />
         </LinearLayout>
+        <!-- 공휴일·명절·대체공휴일 이름 (날짜 아래 작게, 빨간 글씨) -->
+        <TextView android:id="@+id/hol" android:layout_width="match_parent" android:layout_height="10dp"
+            android:gravity="center" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"
+            android:textColor="#D65A5A" android:textSize="8.5dp" android:visibility="gone" />
         <!-- 여러 날 막대 자리 (막대는 주 줄 위에 따로 그림) -->
         <TextView android:id="@+id/m1" android:layout_width="match_parent" android:layout_height="19dp" android:visibility="gone" />
-        <TextView android:id="@+id/m1t" android:layout_width="match_parent" android:layout_height="39dp" android:visibility="gone" />
+        <TextView android:id="@+id/m1t" android:layout_width="match_parent" android:layout_height="36dp" android:visibility="gone" />
         <TextView android:id="@+id/m2" android:layout_width="match_parent" android:layout_height="19dp" android:visibility="gone" />
-        <TextView android:id="@+id/m2t" android:layout_width="match_parent" android:layout_height="39dp" android:visibility="gone" />
+        <TextView android:id="@+id/m2t" android:layout_width="match_parent" android:layout_height="36dp" android:visibility="gone" />
         <LinearLayout android:id="@+id/r1" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="5dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b1" android:layout_width="2dp" android:layout_height="match_parent"
-                android:layout_marginTop="2dp" android:layout_marginBottom="5dp" />
+                android:layout_marginTop="1dp" android:layout_marginBottom="1dp" />
             <TextView android:id="@+id/t1" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="2dp" android:gravity="top"
-                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="6dp"
-                android:lineSpacingExtra="3dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
+                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="1dp"
+                android:lineSpacingExtra="1dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r2" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="5dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b2" android:layout_width="2dp" android:layout_height="match_parent"
-                android:layout_marginTop="2dp" android:layout_marginBottom="5dp" />
+                android:layout_marginTop="1dp" android:layout_marginBottom="1dp" />
             <TextView android:id="@+id/t2" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="2dp" android:gravity="top"
-                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="6dp"
-                android:lineSpacingExtra="3dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
+                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="1dp"
+                android:lineSpacingExtra="1dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r3" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="5dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b3" android:layout_width="2dp" android:layout_height="match_parent"
-                android:layout_marginTop="2dp" android:layout_marginBottom="5dp" />
+                android:layout_marginTop="1dp" android:layout_marginBottom="1dp" />
             <TextView android:id="@+id/t3" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="2dp" android:gravity="top"
-                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="6dp"
-                android:lineSpacingExtra="3dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
+                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="1dp"
+                android:lineSpacingExtra="1dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r4" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="5dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b4" android:layout_width="2dp" android:layout_height="match_parent"
-                android:layout_marginTop="2dp" android:layout_marginBottom="5dp" />
+                android:layout_marginTop="1dp" android:layout_marginBottom="1dp" />
             <TextView android:id="@+id/t4" android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:layout_marginStart="2dp" android:gravity="top"
-                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="6dp"
-                android:lineSpacingExtra="3dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
+                android:includeFontPadding="false" android:paddingTop="0dp" android:paddingBottom="1dp"
+                android:lineSpacingExtra="1dp" android:maxLines="2" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <TextView android:id="@+id/more" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="1dp" android:gravity="center_horizontal" android:includeFontPadding="false"

@@ -1,5 +1,6 @@
 package app.web.woojun_family.twa;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
@@ -9,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import org.json.JSONObject;
 
@@ -126,5 +128,22 @@ public final class WidgetData {
         Intent i = new Intent(c, cls);
         i.setAction(action);
         return PendingIntent.getBroadcast(c, req, i, flags(false));
+    }
+
+    /** 앱을 열면 그 뒤 약 15분 동안 위젯을 자주 새로고침 → 앱에서 바꾼 일정이 1분 안팎으로 위젯에 반영됨
+     *  (앱이 바뀐 내용을 서버에 올리는 데 몇 초 걸리므로, 20초 뒤부터 시작) */
+    static void scheduleBurst(Context ctx) {
+        try {
+            Context c = ctx.getApplicationContext();
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            long[] at = {20, 45, 75, 120, 180, 240, 300, 420, 540, 720, 900};
+            for (int k = 0; k < at.length; k++) {
+                Intent i = new Intent(c, CalendarWidget.class);
+                i.setAction(CalendarWidget.SYNC);
+                PendingIntent pi = PendingIntent.getBroadcast(c, 400 + k, i, flags(false));
+                am.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + at[k] * 1000L, pi);
+            }
+        } catch (Exception ignored) {}
     }
 }

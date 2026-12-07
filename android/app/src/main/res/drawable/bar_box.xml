@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 주가 바뀌어 한 칸만 남은 여러 날 일정(2줄): 네 모서리 모두 둥근 상자 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="9dp" />
+    <solid android:color="#FFFFFF" />
+</shape>
