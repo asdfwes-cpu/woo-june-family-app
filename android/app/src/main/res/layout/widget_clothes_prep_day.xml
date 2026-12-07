@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 준비물 한 칸: 칸을 넘는 글자(보통 5글자부터)는 글씨가 저절로 작아짐 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+    android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/dt" android:layout_width="match_parent" android:layout_height="16dp"
+        android:gravity="center" android:maxLines="1" android:includeFontPadding="false"
+        android:paddingStart="1dp" android:paddingEnd="1dp"
+        android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="12dp"
+        android:autoSizeStepGranularity="0.5dp"
+        android:textColor="@color/ink" android:textSize="12dp" />
+    <TextView android:id="@+id/dbar" android:layout_width="match_parent" android:layout_height="2dp"
+        android:layout_marginTop="2dp" android:background="@drawable/bar_grad" android:visibility="invisible" />
+</LinearLayout>

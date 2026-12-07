@@ -94,7 +94,14 @@ public class CalendarWidget extends AppWidgetProvider {
             rv.setViewVisibility(R.id.hint, linked ? View.GONE : View.VISIBLE);
             rv.setViewVisibility(R.id.weeks, linked ? View.VISIBLE : View.GONE);
             rv.removeAllViews(R.id.weeks);
-            if (linked) fillWeeks(c, rv, mon);
+            if (linked) {
+                try { fillWeeks(c, rv, mon); }
+                catch (Throwable t) { // 그리다 문제가 생겨도 위젯이 통째로 사라지지 않게
+                    rv.removeAllViews(R.id.weeks);
+                    rv.setViewVisibility(R.id.hint, View.VISIBLE);
+                    rv.setTextViewText(R.id.hint, "캘린더를 그리지 못했어요. 새로고침을 눌러 주세요.");
+                }
+            }
 
             m.updateAppWidget(id, rv);
         }
@@ -233,8 +240,9 @@ public class CalendarWidget extends AppWidgetProvider {
                 String ds = wd[i];
                 RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_cell);
                 cell.setTextViewText(R.id.day, String.valueOf(dnum[i]));
-                cell.setTextColor(R.id.day, i == 0 ? SUN : i == 6 ? SAT : INK);
-                if (other[i]) cell.setFloat(R.id.cellroot, "setAlpha", 0.38f);
+                int dayCol = i == 0 ? SUN : i == 6 ? SAT : INK;
+                // 지난달·다음 달 날짜는 옅게 (setAlpha는 위젯에서 쓸 수 없어서 글자색을 옅게 함 — 쓰면 위젯 전체가 안 보임)
+                cell.setTextColor(R.id.day, other[i] ? ((dayCol & 0x00FFFFFF) | 0x61000000) : dayCol);
                 String l = lun == null || other[i] ? "" : lun.optString(ds, "");
                 if (!l.isEmpty()) { cell.setViewVisibility(R.id.lun, View.VISIBLE); cell.setTextViewText(R.id.lun, l); }
                 boolean isToday = today.equals(ds), isSel = ds.equals(sel);
@@ -276,7 +284,10 @@ public class CalendarWidget extends AppWidgetProvider {
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
                         cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(2 * dens), Math.round(1 * dens), 0);
                         cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
-                    } else paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
+                    } else {
+                        paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
+                        if (other[i]) cell.setTextColor(R_TXT[k], (INK & 0x00FFFFFF) | 0x61000000);
+                    }
                 }
                 if (n > show) { cell.setViewVisibility(R.id.more, View.VISIBLE); cell.setTextViewText(R.id.more, "+" + (n - show)); }
                 // 스티커 (날짜의 첫 스티커)
