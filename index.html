@@ -1324,16 +1324,16 @@ function renderWeek(){const kids=clothKids();if(!kids.some(k=>k.id===activeCloth
      const isToday=i+1===currentDay,v=String(data[d]||'').trim(),shown=v.length===2?v.split('').join(' '):v;
      return `<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> ${v?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</span>`;
    }).join('')}</div>`;
-   /* 준비물 줄: 적은 날만 보이고(요일 포함), 안 적은 날은 빈칸이지만 자리는 그대로 남겨 등원복 줄과 칸이 맞게. 5글자부터는 칸에 맞게 글씨 축소 */
+   /* 준비물 줄: 적은 날만 보이고(요일 포함), 안 적은 날은 빈칸이지만 자리는 그대로 남겨 등원복 줄과 칸이 맞게. 칸을 넘으면 쉼표 뒤에서 자동 줄바꿈 */
    const prepRow=data=>`<div class="home-clothes-row hc-prep-row"><b class="home-clothes-name">준비물</b>${days.slice(0,5).map((d,i)=>{
      const isToday=i+1===currentDay,v=String(data[d]||'').trim();
-     return v?`<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> <span class="hc-txt">${escapeHtml(v)}</span></span>`:`<span class="home-clothes-day hc-blank" aria-hidden="true"><b>${d}</b> <span class="hc-txt">　</span></span>`;
+     return v?`<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> <span class="hc-txt">${v.split(/\s*,\s*/).filter(Boolean).map(escapeHtml).join(',<wbr>')}</span></span>`:`<span class="home-clothes-day hc-blank" aria-hidden="true"><b>${d}</b> <span class="hc-txt">　</span></span>`;
    }).join('')}</div>`;
    return `<div class="home-clothes-child">${chip}${row('등원복',x.c)}${Object.values(x.prep||{}).some(v=>String(v||'').trim())?prepRow(x.prep):''}</div>`;
  }).join('');
  $('homeClothes').innerHTML=homeRows;
  /* 칸을 넘는 글자(보통 5글자부터)는 한 칸을 넘지 않게 글씨를 줄임 */
- const hcFit=()=>$('homeClothes').querySelectorAll('.home-clothes-day:not(.hc-blank)').forEach(cell=>{const t=cell.querySelector('.hc-txt');if(!t||!cell.clientWidth)return;t.style.fontSize='';
+ const hcFit=()=>$('homeClothes').querySelectorAll('.home-clothes-row:not(.hc-prep-row) .home-clothes-day:not(.hc-blank)').forEach(cell=>{const t=cell.querySelector('.hc-txt');if(!t||!cell.clientWidth)return;t.style.fontSize='';
   const rg=document.createRange(),w=()=>{rg.selectNodeContents(cell);return rg.getBoundingClientRect().width};let f=1;while(w()>cell.clientWidth-2&&f>0.5){f-=0.05;t.style.fontSize=f.toFixed(2)+'em'}});
  requestAnimationFrame(hcFit);if(!window.__hcFitR){window.__hcFitR=1;addEventListener('resize',()=>requestAnimationFrame(hcFit))}
  if($('clothesWeekLabel'))$('clothesWeekLabel').textContent=`기록 주간: ${wk} (일요일 시작)`;
@@ -7492,6 +7492,9 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
   font-synthesis:weight;
 }
 #homeClothes .home-clothes-day.hc-blank { visibility: hidden; background: none; }
+#homeClothes .hc-prep-row { align-items: flex-start; white-space: normal; }
+#homeClothes .hc-prep-row .home-clothes-name { padding-top: 4px; }
+#homeClothes .hc-prep-row .home-clothes-day { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.3; padding-left: 2px; padding-right: 2px; }
 #homeClothes .home-clothes-child + .home-clothes-child { margin-top: 9px; } /* 준비물 줄과 다음 아이 칩 사이 여백 */
 </style>
 
