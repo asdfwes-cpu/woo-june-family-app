@@ -294,7 +294,7 @@ public class CalendarWidget extends AppWidgetProvider {
                     int col = color(e.optString(1));
                     boolean fill = e.optInt(2, 0) == 1;
                     cell.setViewVisibility(R_ROW[k], View.VISIBLE);
-                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, 2)));
+                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, show >= 3 ? 1 : 2))); // 일정이 3개 이상이면 한 줄씩 → 한 칸에 3개까지 들어감
                     if (fill) { // 하루 종일: 색 상자, 진한 색이면 흰 글씨
                         cell.setViewVisibility(R_BAR[k], View.GONE);
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
