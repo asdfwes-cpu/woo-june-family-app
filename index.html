@@ -535,13 +535,13 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <div id="lgInput">
 
 
+<div class="lg-date-head"><label class="muted">날짜</label><button type="button" class="cp-chip lg-calc-toggle lg-fx-btn" id="lgFxSet"><svg class="lg-fx-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3.5" fill="#f7dc8a" stroke="#8a76ad" stroke-width="1.5"/><path d="M3.5 9.5h17" stroke="#8a76ad" stroke-width="1.5"/><path d="M8 3.5v3M16 3.5v3" stroke="#8a76ad" stroke-width="1.5" stroke-linecap="round"/><path d="M15.2 13.2a3.4 3.4 0 1 0 .3 3.2" fill="none" stroke="#8a76ad" stroke-width="1.4" stroke-linecap="round"/><path d="M15.6 11.6v1.9h-1.9" fill="none" stroke="#8a76ad" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14.8" r="1.1" fill="#f3a9c7"/></svg><span>고정지출 설정</span></button></div><input id="lgDate" type="text" class="field family-date-input" aria-label="가계부 날짜 값">
 <label class="muted">구분</label><div id="lgKinds" class="cp-chips"></div>
-<label class="muted">날짜</label><input id="lgDate" type="text" class="field family-date-input" aria-label="가계부 날짜 값">
 <label class="muted">대분류</label><div id="lgMains" class="cp-chips"></div>
 <label class="muted">소분류</label><div id="lgSubs" class="cp-chips"></div>
 <div id="lgPayWrap"><label class="muted">결제 수단</label><div id="lgPays" class="cp-chips"></div></div>
 <div class="cp-two"><div><label class="muted">항목</label><input id="lgItem" class="field" maxlength="30" placeholder="예: 마트 장보기"></div><div><label class="muted">금액</label><input id="lgAmt" class="field" inputmode="numeric" placeholder="예: 35000"></div></div>
-<div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgFxSet" data-pal="pale">고정지출 설정</button><button class="btn" type="button" id="lgCatBtn" data-pal="pale">설정</button><button class="btn" type="button" id="lgSave" data-pal="lav">저장</button></div>
+<div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgCatBtn" data-pal="pale">설정</button><button class="btn" type="button" id="lgSave" data-pal="lav">저장</button></div>
 </div>
 <div id="lgHist" hidden>
 <div class="lg-hist-top"><div class="st-h lg-hist-h" id="lgHistH">상세내역</div><span class="md-tl-acts" id="lgHistActs"></span></div><div id="lgFDay"></div>
@@ -1313,10 +1313,10 @@ function clothTarget(){const n=new Date();if(n.getHours()>=20)n.setDate(n.getDat
 function renderWeek(){const kids=clothKids();if(!kids.some(k=>k.id===activeClothChild))activeClothChild='first';const today=clothTarget(),rawDay=today.getDay(),currentDay=rawDay===0?5:Math.min(rawDay,5),wk=weekKey(today);window.__clothDay=today.toDateString();
  if($('clothChildTabs'))$('clothChildTabs').innerHTML=kids.map(k=>`<button type="button" data-cloth-child="${k.id}" class="${k.id===activeClothChild?'active':''}">${escapeHtml(k.name)}</button>`).join('');
  const c=clothesForWeek(wk,activeClothChild);
- $('week').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(c[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
+ $('week').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(c[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${shown.split(/\s*,\s*/).filter(Boolean).map(escapeHtml).join(',<br>')}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
  const prepAll=read('clothesPrepByWeek',{}),prepKey=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=prepAll[prepKey]||{};
  /* 준비물: 등원복과 똑같이 (요일 굵게, 비면 고딕 '미입력', 쓰면 고운돋움, 오늘은 노보분) */
- $('weekSupplies').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(prep[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
+ $('weekSupplies').innerHTML=days.slice(0,5).map((d,i)=>{let jsDay=i+1,val=String(prep[d]||'').trim(),shown=val.length===2?val.split('').join(' '):val;return `<div class="day ${jsDay===currentDay?'today':''}"><b>${d}</b>${val?`<span class="hc-txt">${shown.split(/\s*,\s*/).filter(Boolean).map(escapeHtml).join(',<br>')}</span>`:'<span class="cl-empty">미입력</span>'}</div>`}).join('');
  const rows=kids.map(k=>({k,c:clothesForWeek(wk,k.id),prep:prepAll[wk+(k.id==='first'?'':'@'+k.id)]||{}}));
  const homeRows=rows.map(x=>{
    const chip=`<div class="home-clothes-child-chip"><b>${escapeHtml(x.k.name)}</b></div>`;
@@ -1324,14 +1324,18 @@ function renderWeek(){const kids=clothKids();if(!kids.some(k=>k.id===activeCloth
      const isToday=i+1===currentDay,v=String(data[d]||'').trim(),shown=v.length===2?v.split('').join(' '):v;
      return `<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> ${v?`<span class="hc-txt">${escapeHtml(shown)}</span>`:'<span class="cl-empty">미입력</span>'}</span>`;
    }).join('')}</div>`;
-   /* 준비물 줄: 적은 날만 보이고(요일 포함), 안 적은 날은 빈칸이지만 자리는 그대로 남겨 등원복 줄과 칸이 맞게. 최대 4글자 */
+   /* 준비물 줄: 적은 날만 보이고(요일 포함), 안 적은 날은 빈칸이지만 자리는 그대로 남겨 등원복 줄과 칸이 맞게. 5글자부터는 칸에 맞게 글씨 축소 */
    const prepRow=data=>`<div class="home-clothes-row hc-prep-row"><b class="home-clothes-name">준비물</b>${days.slice(0,5).map((d,i)=>{
-     const isToday=i+1===currentDay,v=[...String(data[d]||'').trim()].slice(0,4).join('');
+     const isToday=i+1===currentDay,v=String(data[d]||'').trim();
      return v?`<span class="home-clothes-day ${isToday?'today-clothes':''}"><b>${d}</b> <span class="hc-txt">${escapeHtml(v)}</span></span>`:`<span class="home-clothes-day hc-blank" aria-hidden="true"><b>${d}</b> <span class="hc-txt">　</span></span>`;
    }).join('')}</div>`;
    return `<div class="home-clothes-child">${chip}${row('등원복',x.c)}${Object.values(x.prep||{}).some(v=>String(v||'').trim())?prepRow(x.prep):''}</div>`;
  }).join('');
  $('homeClothes').innerHTML=homeRows;
+ /* 칸을 넘는 글자(보통 5글자부터)는 한 칸을 넘지 않게 글씨를 줄임 */
+ const hcFit=()=>$('homeClothes').querySelectorAll('.home-clothes-day:not(.hc-blank)').forEach(cell=>{const t=cell.querySelector('.hc-txt');if(!t||!cell.clientWidth)return;t.style.fontSize='';
+  const rg=document.createRange(),w=()=>{rg.selectNodeContents(cell);return rg.getBoundingClientRect().width};let f=1;while(w()>cell.clientWidth-2&&f>0.5){f-=0.05;t.style.fontSize=f.toFixed(2)+'em'}});
+ requestAnimationFrame(hcFit);if(!window.__hcFitR){window.__hcFitR=1;addEventListener('resize',()=>requestAnimationFrame(hcFit))}
  if($('clothesWeekLabel'))$('clothesWeekLabel').textContent=`기록 주간: ${wk} (일요일 시작)`;
 }
 $('clothPrepDay').addEventListener('change',()=>{const wk=weekKey(clothTarget()),all=read('clothesPrepByWeek',{}),key=wk+(activeClothChild==='first'?'':'@'+activeClothChild),prep=all[key]||{};$('clothSupplies').value=String(prep[$('clothPrepDay').value]||'')});
@@ -2211,7 +2215,7 @@ function widgetBuild(){
    const row=clothKids().map(k=>[String(k.name||''),String(clothesForWeek(wk,k.id)[wd]||'').trim()]).filter(r=>r[1]);if(row.length)clothes[ds]=row}
   /* 앱 홈의 '이번 주 등원복'과 같은 모양: 주(일요일 시작)마다 아이별 월~금 */
   for(const off of [0,7]){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),wk=weekKey(d);
-   cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id),pp=(read('clothesPrepByWeek',{})||{})[wk+(k.id==='first'?'':'@'+k.id)]||{};return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12)),['월','화','수','목','금'].map(x=>[...String(pp[x]||'').trim()].slice(0,4).join(''))]})}}}catch(e){}
+   cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id),pp=(read('clothesPrepByWeek',{})||{})[wk+(k.id==='first'?'':'@'+k.id)]||{};return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12)),['월','화','수','목','금'].map(x=>[...String(pp[x]||'').trim()].slice(0,12).join(''))]})}}}catch(e){}
  const fam=String(prof.familyName||'').trim()||'우리';
  window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,pd,mb});
 }
@@ -3938,10 +3942,11 @@ window.famScanParse=function(texts){
  const KINDS={out:'지출',in:'수입',sav:'저축'};
  const LG1='<svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">',LGK={out:LG1+'<circle cx="12" cy="12" r="9" fill="#fbe4ee"/><path d="M8.5 15.5l7-7M10 8.5h5.5V14"/></svg>',in:LG1+'<circle cx="12" cy="12" r="9" fill="#e7dcf8"/><path d="M15.5 8.5l-7 7M8.5 10v5.5H14"/></svg>',sav:LG1+'<circle cx="12" cy="12" r="9" fill="#fff3c9"/><path d="M12 7.5v9M9.5 10a2.5 2 0 012.5-1.5 2.5 2 0 010 4 2.5 2 0 000 4 2.5 2 0 002.5-1.5" stroke-width="1.6"/></svg>'};
  const defCats=()=>({out:{main:['식비','육아','생활','교통','의료','기타'],sub:{식비:['외식','장보기','간식'],육아:['기저귀·분유','병원','교육'],생활:['공과금','통신'],교통:['대중교통','주유']}},in:{main:['급여','용돈','기타'],sub:{}},sav:{main:['예금','적금','투자'],sub:{}}});
- const cats=()=>{const c=read('ledgerCats',null);return c&&c.out?c:defCats()};
+ const cats=()=>{const c0=read('ledgerCats',null),c=c0&&c0.out?c0:defCats();/* 지출 대분류 '고정지출'은 항상 있음 (지우거나 이름을 바꿀 수 없음) */c.out.main=c.out.main||[];c.out.sub=c.out.sub||{};if(!c.out.main.includes('고정지출'))c.out.main.push('고정지출');c.out.sub['고정지출']=c.out.sub['고정지출']||[];return c};
  const won=n=>Number(n).toLocaleString('ko-KR')+'원';
  const ledgerRows=()=>read('ledger',[]).map(x=>({...x,kind:x.kind||'out'}));
  function renderLedger(){
+  try{fxAuto()}catch(e){console.error(e)}
   if(st.lgView==='hist')st.lgView='stat'; /* 내역+통계 합침 */
   const [y,m]=st.lgMonth.split('-');$('lgMonth').textContent=`${y}년 ${Number(m)}월`;$('lgPrev').parentElement.style.display=st.lgView==='in'?'none':'';
   const monthNav=$('lgMonth').closest('.cal-head.cp-month');
@@ -3970,7 +3975,7 @@ window.famScanParse=function(texts){
   const kd=st.lgKind;let tgt='';const ov=document.createElement('div');ov.className='lgcm-ov';document.body.appendChild(ov);
   const rename=(kind,o,n)=>{const a=read('ledger',[]);a.forEach(x=>{if((x.kind||'out')!==kind)return;if(x.main===o)x.main=n;if(x.sub===o)x.sub=n});save('ledger',a)};
   let ord=false;
-  const btns=(k,i,n,first,last)=>ord?`<button type="button" class="btn lgcm-mv" data-up="${esc(k)}" ${(first??i===0)?'disabled':''} aria-label="위로">▲</button><button type="button" class="btn lgcm-mv" data-dn="${esc(k)}" ${(last??i===n-1)?'disabled':''} aria-label="아래로">▼</button>`:`<button type="button" class="btn" data-ren="${esc(k)}">수정</button><button type="button" class="btn" data-del="${esc(k)}">삭제</button>`;
+  const btns=(k,i,n,first,last)=>ord?`<button type="button" class="btn lgcm-mv" data-up="${esc(k)}" ${(first??i===0)?'disabled':''} aria-label="위로">▲</button><button type="button" class="btn lgcm-mv" data-dn="${esc(k)}" ${(last??i===n-1)?'disabled':''} aria-label="아래로">▼</button>`:(st.lgKind==='out'&&k==='고정지출')?`<em class="lgcm-lock">고정 · 소분류는 고정지출 설정에 나와요</em>`:`<button type="button" class="btn" data-ren="${esc(k)}">수정</button><button type="button" class="btn" data-del="${esc(k)}">삭제</button>`;
   const draw=()=>{const C=cats(),cur=C[st.lgKind];if(tgt&&!cur.main.includes(tgt))tgt='';
    ov.innerHTML=`<div class="lgcm"><div class="lgcm-h"><b>분류 설정</b><button type="button" class="btn" data-ord>${ord?'순서 완료':'순서 변경'}</button></div>
    <div class="cp-chips">${Object.entries(KINDS).map(([k,n])=>`<button type="button" class="cp-chip ${k===st.lgKind?'on':''}" data-k="${k}">${LGK[k]}${n}</button>`).join('')}</div>
@@ -4012,49 +4017,49 @@ window.famScanParse=function(texts){
  function lgHist(){
   const rows=monthRows();
   const mode=st.lgHistMode||'',selected=new Set(st.lgHistSelected||[]),[y,m]=st.lgMonth.split('-');
-  if(st.lgFD&&!String(st.lgFD).startsWith(st.lgMonth))st.lgFD='';
+  if(st.lgFD&&!String(st.lgFD).startsWith(st.lgMonth))st.lgFD='';if(st.lgFW&&!st.lgFW.includes(st.lgMonth))st.lgFW='';
   $('lgHistH').textContent='상세내역';
-  $('lgFDay').innerHTML=st.lgFD?`<button type="button" class="cp-chip on lg-fday" data-fday-clear>${Number(st.lgFD.slice(8,10))}일 내역만 보는 중 <span aria-hidden="true">✕</span></button>`:'';
-  const fdc=$('lgFDay').querySelector('[data-fday-clear]');if(fdc)fdc.onclick=()=>{st.lgFD='';lgStat()};
+  $('lgFDay').innerHTML=st.lgFW?`<button type="button" class="cp-chip on lg-fday" data-fday-clear>${st.lgFW.split('~').map(d=>Number(d.slice(5,7))+'.'+Number(d.slice(8,10))).join(' ~ ')} 내역만 보는 중 <span aria-hidden="true">✕</span></button>`:st.lgFD?`<button type="button" class="cp-chip on lg-fday" data-fday-clear>${Number(st.lgFD.slice(8,10))}일 내역만 보는 중 <span aria-hidden="true">✕</span></button>`:'';
+  const fdc=$('lgFDay').querySelector('[data-fday-clear]');if(fdc)fdc.onclick=()=>{st.lgFD='';st.lgFW='';lgStat()};
   /* 필터: 지출/수입/저축을 세로로, 고르면 오른쪽에 하위분류가 열림 */
   const re=()=>{st.lgHistSelected=[];lgHist()};
   $('lgFMains').innerHTML='';
   $('lgFKinds').innerHTML=Object.entries(KINDS).map(([k,n])=>`<div class="lg-fk-row"><button type="button" class="cp-chip lg-fk-btn${st.lgFK.includes(k)?' on':''}" data-fk-t="${k}">${LGK[k]||''}${esc(n)}</button><div class="lg-fk-r" data-fr="${k}"></div></div>`).join('');
   $('lgFKinds').onclick=e=>{const b=e.target.closest('[data-fk-t]');if(!b)return;const k=b.dataset.fkT;if(st.lgFK.includes(k)){st.lgFK=st.lgFK.filter(x=>x!==k);st.lgFM=st.lgFM.filter(x=>!x.startsWith(k+'|'));st.lgFS=(st.lgFS||[]).filter(x=>!x.startsWith(k+'|'));if(k==='out')st.lgFP=[]}else st.lgFK=[...st.lgFK,k];re()};
-  let r=rows.filter(x=>!st.lgFK.length||st.lgFK.includes(x.kind));
-  const allKeys=[...new Set(rows.filter(x=>x.main).map(x=>x.kind+'|'+x.main))];st.lgFM=st.lgFM.filter(k=>allKeys.includes(k)&&st.lgFK.includes(k.split('|')[0]));
+  /* 대분류는 항상 보이고, 대분류를 누르면 소분류가 열림. 구분(지출/수입/저축)이나 그 대분류를 고르면 그 구분이 '선택됨' */
+  const allKeys=[...new Set(rows.filter(x=>x.main).map(x=>x.kind+'|'+x.main))];st.lgFM=st.lgFM.filter(k=>allKeys.includes(k));
+  const fmK=k=>st.lgFM.filter(f=>f.startsWith(k+'|')),act=k=>st.lgFK.includes(k)||fmK(k).length>0||(k==='out'&&st.lgFP.length>0),anyAct=Object.keys(KINDS).some(act);
+  let r=rows.filter(x=>!anyAct||act(x.kind));
   st.lgFS=(st.lgFS||[]).filter(k=>st.lgFM.includes(k.split('|').slice(0,2).join('|')));
-  st.lgFK.forEach(k=>{const host=$('lgFKinds').querySelector(`[data-fr="${k}"]`);if(!host)return;
+  Object.keys(KINDS).forEach(k=>{const host=$('lgFKinds').querySelector(`[data-fr="${k}"]`);if(!host)return;
    const ms=[...new Set(rows.filter(x=>x.kind===k&&x.main).map(x=>x.main))];
    host.innerHTML=`<div class="cp-chips" data-fm-host></div>`;
    if(ms.length)mchips(host.querySelector('[data-fm-host]'),ms.map(m=>({k:k+'|'+m,n:m})),st.lgFM.filter(x=>x.startsWith(k+'|')),a=>{st.lgFM=st.lgFM.filter(x=>!x.startsWith(k+'|')).concat(a);re()});
-   else host.querySelector('[data-fm-host]').innerHTML='<span class="lg-fk-none">기록 없음</span>';
+   else host.querySelector('[data-fm-host]').innerHTML='<span class="lg-fk-none">이 달 기록 없음</span>';
    st.lgFM.filter(x=>x.startsWith(k+'|')).forEach(km=>{const m=km.split('|')[1],subs=[...new Set(rows.filter(x=>x.kind===k&&x.main===m&&x.sub).map(x=>x.sub))];if(!subs.length)return;
     host.insertAdjacentHTML('beforeend',`<div class="lg-fk-sub"><span>${esc(m)}</span><div class="cp-chips" data-fs="${esc(km)}"></div></div>`);
     mchips(host.querySelector(`[data-fs="${CSS.escape(km)}"]`),subs.map(sb=>({k:km+'|'+sb,n:sb})),st.lgFS.filter(x=>x.startsWith(km+'|')),a=>{st.lgFS=st.lgFS.filter(x=>!x.startsWith(km+'|')).concat(a);re()})});
-   if(k==='out'){host.insertAdjacentHTML('beforeend',`<div class="lg-fk-sub"><span>결제</span><div class="cp-chips" data-fp></div></div>`);mchips(host.querySelector('[data-fp]'),Object.entries(PAY).map(([pk,pn])=>({k:pk,n:pn})),st.lgFP,a=>{st.lgFP=a;re()})}
+   if(k==='out'&&act('out')){host.insertAdjacentHTML('beforeend',`<div class="lg-fk-sub"><span>결제</span><div class="cp-chips" data-fp></div></div>`);mchips(host.querySelector('[data-fp]'),Object.entries(PAY).map(([pk,pn])=>({k:pk,n:pn})),st.lgFP,a=>{st.lgFP=a;re()})}
   });
-  r=r.filter(x=>(!st.lgFM.length||st.lgFM.includes(x.kind+'|'+x.main))&&(!st.lgFS.length||!st.lgFS.some(f=>f.startsWith(x.kind+'|'+x.main+'|'))||st.lgFS.includes(x.kind+'|'+x.main+'|'+x.sub))&&(!st.lgFP.length||x.kind!=='out'||st.lgFP.includes(x.pay))&&(!st.lgFD||x.date===st.lgFD)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  r=r.filter(x=>(!fmK(x.kind).length||st.lgFM.includes(x.kind+'|'+x.main))&&(!st.lgFS.length||!st.lgFS.some(f=>f.startsWith(x.kind+'|'+x.main+'|'))||st.lgFS.includes(x.kind+'|'+x.main+'|'+x.sub))&&(!st.lgFP.length||x.kind!=='out'||st.lgFP.includes(x.pay))&&(!st.lgFD||x.date===st.lgFD)&&(!st.lgFW||(x.date>=st.lgFW.split('~')[0]&&x.date<=st.lgFW.split('~')[1]))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
   const ids=r.map(x=>String(x.id));st.lgHistSelected=(st.lgHistSelected||[]).filter(id=>ids.includes(String(id)));
   const allChecked=ids.length>0&&ids.every(id=>selected.has(id));
   const top=mode==='edit'?`<button type="button" class="btn" data-pal="lav" data-lg-hact="save">저장</button><button type="button" class="btn" data-pal="lav" data-lg-hact="del">삭제</button>`:mode==='del'?`<button type="button" class="btn" data-pal="pale" data-lg-hact="cancel">취소</button><button type="button" class="btn" data-pal="lav" data-lg-hact="bulkdel">선택 삭제</button>`:`<button type="button" class="btn" data-pal="lav" data-lg-hact="edit">수정</button>`;
   $('lgHistActs').innerHTML=top;
   let last='';
-  const rowOf=(x,noHead)=>{
-   const h=(!noHead&&x.date!==last)?(()=>{const dr=r.filter(z=>z.date===x.date),t=k=>dr.filter(z=>z.kind===k).reduce((a,z)=>a+num(z.amount),0),o=t('out'),i=t('in'),sv=t('sav');return `<div class="cp-day lg-dayh"><span>${Number(x.date.slice(5,7))}월 ${Number(x.date.slice(8,10))}일 <small>${'일월화수목금토'[new Date(x.date+'T00:00').getDay()]}요일</small></span><span class="lg-dayt">${i?`<i class="lg-in">+${won(i)}</i>`:''}${sv?`<i class="lg-sav">${won(sv)}</i>`:''}${o?`<i class="lg-out">-${won(o)}</i>`:''}</span></div>`})():'';if(!noHead)last=x.date;
+  const rowOf=(x,noHead,src)=>{
+   const h=(!noHead&&x.date!==last)?(()=>{const dr=(src||r).filter(z=>z.date===x.date),t=k=>dr.filter(z=>z.kind===k).reduce((a,z)=>a+num(z.amount),0),o=t('out'),i=t('in'),sv=t('sav');return `<div class="cp-day lg-dayh"><span>${Number(x.date.slice(5,7))}월 ${Number(x.date.slice(8,10))}일 <small>${'일월화수목금토'[new Date(x.date+'T00:00').getDay()]}요일</small></span><span class="lg-dayt">${i?`<i class="lg-in">+${won(i)}</i>`:''}${sv?`<i class="lg-sav">${won(sv)}</i>`:''}${o?`<i class="lg-out">-${won(o)}</i>`:''}</span></div>`})():'';if(!noHead)last=x.date;
    const cat=[x.main,x.sub].filter(Boolean).join(' › '),pay=x.pay?` · ${PAY[x.pay]}`:'';
    if(mode==='edit'){const C=(cats()[x.kind]||{main:[],sub:{}}),opt=(arr,v)=>[...new Set([...(v?[v]:[]),...arr])].map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('');
     return h+`<div class="cp-row lg-edit-row" data-lg-row="${esc(String(x.id))}" data-kind="${esc(x.kind)}"><input class="field family-date-input" type="text" data-lg-field="date" value="${esc(x.date||'')}" aria-label="날짜"><input class="field cp-main" data-lg-field="item" value="${esc(x.item||'')}" aria-label="내역"><input class="field" type="number" min="0" step="1" data-lg-field="amount" value="${esc(String(x.amount||''))}" aria-label="금액"><button type="button" class="field lg-sel" data-lg-field="main" value="${esc(x.main||'')}">${esc(x.main||'대분류')}</button><button type="button" class="field lg-sel" data-lg-field="sub" value="${esc(x.sub||'')}">${esc(x.sub||'소분류')}</button>${x.kind==='out'?`<button type="button" class="field lg-sel" data-lg-field="pay" value="${esc(x.pay||'card')}">${esc(PAY[x.pay||'card']||x.pay)}</button>`:''}</div></div>`}
-   return h+`<div class="cp-row">${mode==='del'?`<input type="checkbox" class="cd-ck" data-lg-select="${esc(String(x.id))}" ${selected.has(String(x.id))?'checked':''} aria-label="${esc(x.item)} 선택">`:''}<span class="cp-main">${esc(x.item)}<small><em class="lg-kindtag lk-${esc(x.kind)}">${esc(KINDS[x.kind])}</em>${x.main?esc(x.main):''}${x.sub?' › '+esc(x.sub):''}${pay?' · '+esc(PAY[x.pay]):''}</small></span><b class="${x.kind==='out'&&x.pay==='voucher'?'lg-voucher':'lg-'+x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b></div>`
+   return h+`<div class="cp-row lg-lr">${mode==='del'?`<input type="checkbox" class="cd-ck" data-lg-select="${esc(String(x.id))}" ${selected.has(String(x.id))?'checked':''} aria-label="${esc(x.item)} 선택">`:''}<span class="cp-main lg-nm">${esc(x.item)}${(()=>{const tg=x.fixed?fxTag(fixedList().find(f=>f.id===x.fixed),(x.date||'').slice(0,7)):'';return tg?`<em class="lg-inst">${esc(tg)}</em>`:''})()}</span><i class="lg-ld" aria-hidden="true"></i><b class="${x.kind==='out'&&x.pay==='voucher'?'lg-voucher':'lg-'+x.kind}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><small class="lg-sm"><em class="lg-kindtag lk-${esc(x.kind)}">${esc(KINDS[x.kind])}</em>${x.main?esc(x.main):''}${x.sub?' › '+esc(x.sub):''}${pay&&x.kind==='out'?' · '+esc(PAY[x.pay]):''}</small></div>`
   };
   /* 고정지출 + 그 외 내역을 한 창에서: 필터에 따라 보이는 것만 */
-  const rF=r.filter(isFixedRec).sort((a,b)=>a.date.localeCompare(b.date)),rO=r.filter(x=>!isFixedRec(x)),showOut=!st.lgFK.length||st.lgFK.includes('out');
+  const rF=r.filter(isFixedRec),rO=r.filter(x=>!isFixedRec(x)),showOut=(!anyAct||act('out'))&&(!fmK('out').length||st.lgFM.includes('out|고정지출'));
   const dim=new Date(+y,+m,0).getDate(),allM=monthRows(),fxAll=fixedList();
-  const pend=fxAll.filter(f=>!allM.some(x=>x.fixed===f.id||(x.kind==='out'&&x.item===f.name))&&(!st.lgFM.length||st.lgFM.includes('out|고정지출'))&&(!st.lgFP.length||st.lgFP.includes(f.pay))&&(!st.lgFD||+st.lgFD.slice(8,10)===Math.min(f.day,dim)));
-  const pendHtml=pend.map(f=>`<div class="lg-fx-row"><span class="lg-fx-d">매달 ${f.day}일</span><span class="lg-fx-n">${esc(f.name)}<small>${f.sub?esc(f.sub)+' · ':''}${esc(PAY[f.pay]||'')}</small></span><b>${won(num(f.amount))}</b><button type="button" class="btn lg-fx-add" data-pal="lav" data-fx-add="${esc(f.id)}">기록하기</button></div>`).join('');
   const fSum=rF.reduce((a,x)=>a+num(x.amount),0),oOut=rO.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0);
-  const fxHtml=showOut?`<div class="lg-subh"><span>고정지출</span><small>${won(fSum)}</small></div>${rF.map(x=>rowOf(x,true)).join('')}${pendHtml}${!rF.length&&!pend.length?(fxAll.length?'<div class="cp-empty">조건에 맞는 고정지출이 없어요.</div>':'<div class="cp-empty">입력 화면의 고정지출 설정에서 매달 나가는 돈(월세·보험·통신비 등)을 등록하면 여기에 나와요.</div>'):''}`:'';
-  $('lgList').innerHTML=(mode==='del'?`<label class="md-tl-all"><input type="checkbox" data-lg-hact="all" ${allChecked?'checked':''}> 월 전체 선택</label>`:'')+fxHtml+`<div class="lg-subh"><span>그 외 내역</span>${oOut?`<small>지출 ${won(oOut)}</small>`:''}</div>`+(rO.length?rO.map(x=>rowOf(x)).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>');
+  const fxHtml=showOut?`<div class="lg-subh"><span>고정지출</span><small>${won(fSum)}</small></div>${(last='',rF.map(x=>rowOf(x,false,rF)).join(''))}${!rF.length?(fxAll.length?'<div class="cp-empty">조건에 맞는 고정지출이 없어요.</div>':'<div class="cp-empty">입력 화면의 고정지출 설정에서 매달 나가는 돈(월세·보험·통신비 등)을 등록하면 여기에 나와요.</div>'):''}`:'';
+  $('lgList').innerHTML=(mode==='del'?`<label class="md-tl-all"><input type="checkbox" data-lg-hact="all" ${allChecked?'checked':''}> 월 전체 선택</label>`:'')+fxHtml+`<div class="lg-subh"><span>그 외 내역</span>${oOut?`<small>지출 ${won(oOut)}</small>`:''}</div>`+(last='',rO.length?rO.map(x=>rowOf(x,false,rO)).join(''):'<div class="cp-empty" style="margin-top:12px">조건에 맞는 기록이 없어요.</div>');
   if(mode==='edit')$('lgList').querySelectorAll('[data-lg-field="date"]').forEach(input=>{const trigger=FamilyPickers.date({input,label:'날짜 선택',short:true});if(trigger)trigger.classList.add('lg-history-date-trigger')});
  }
  /* 상세내역 수정: 대분류·소분류·결제 고르는 창 (테마) */
@@ -4093,10 +4098,10 @@ window.famScanParse=function(texts){
  const shade=(h,k)=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*(1-k)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
  const catCol=(n,i)=>n==='바우처 사용'?'#c46b9a':PAL[i%PAL.length];
  const sumBy=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x)||'미분류';m[k]=(m[k]||0)+num(x.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- function donut(list,total,pal,lab){const PAL_=pal||PAL;
+ function donut(list,total,pal,lab,only){const PAL_=pal||PAL;
   const R=48,C=2*Math.PI*R;let off=0;
   const seg=list.map(([n,v],i)=>{const l=total?v/total*C:0,color=n==='바우처 사용'?'#c46b9a':PAL_[i%PAL_.length],s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l;return s}).join('');
-  return `<svg viewBox="0 0 140 140" width="150" height="150" class="st-donut" role="img" aria-label="카테고리별 지출"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#f3edf8" stroke-width="22"/>${seg}<text x="70" y="66" text-anchor="middle" font-size="9" fill="#a79bb3">${lab||'총 사용'}</text><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#5d4a78">${total.toLocaleString('ko-KR')}</text></svg>`;
+  return `<svg viewBox="0 0 140 140" width="150" height="150" class="st-donut" role="img" aria-label="카테고리별 지출"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#f3edf8" stroke-width="22"/>${seg}${only?`<text x="70" y="75" text-anchor="middle" font-size="${lab.length>4?12.5:14}" font-weight="600" fill="#5d4a78">${lab}</text>`:`<text x="70" y="66" text-anchor="middle" font-size="9" fill="#a79bb3">${lab||'총 사용'}</text><text x="70" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#5d4a78">${total.toLocaleString('ko-KR')}</text>`}</svg>`;
  }
  function bars(rows){
   const W=310,H=160,L=6,B=26,T=30,n=rows.length||1,mx=Math.max(1,...rows.flatMap(r=>[r.in,r.out])),bw=Math.min(16,(W-L*2)/n/2.6),gw=(W-L*2)/n,fmt=v=>v>=10000?Math.round(v/1000)/10+'만':v.toLocaleString('ko-KR');
@@ -4122,7 +4127,7 @@ window.famScanParse=function(texts){
   const rows=monthRows(),isVoucher=x=>x.kind==='out'&&x.pay==='voucher',voucher=rows.filter(isVoucher).reduce((s,x)=>s+num(x.amount),0),sum=k=>rows.filter(x=>x.kind===k&&!(k==='out'&&isVoucher(x))).reduce((s,x)=>s+num(x.amount),0);
   const inc=sum('in'),out=sum('out'),sav=sum('sav'),bal=inc-out-sav;
   const outs=rows.filter(x=>x.kind==='out'&&!isVoucher(x)),mainList=sumBy(outs,x=>x.main),chartList=[...mainList,...(voucher?[['바우처 사용',voucher]]:[])],chartTotal=out+voucher;
-  const sp=(st.lgSP&&st.lgSP!=='cat')?st.lgSP:'month',days=new Date(Number(st.lgMonth.slice(0,4)),Number(st.lgMonth.slice(5)),0).getDate();
+  const sp=st.lgSP==='year'?'year':'month', /* 주별은 월별 안의 '주별 지출'로 합침 (예전 주별 화면 코드는 남겨 둠) */days=new Date(Number(st.lgMonth.slice(0,4)),Number(st.lgMonth.slice(5)),0).getDate();
   let body='';
   if(sp==='month'){body=lgMonthDetail(rows,inc,out,sav,voucher,days)
   }else if(sp==='year'){body=lgYearDetail()
@@ -4133,38 +4138,63 @@ window.famScanParse=function(texts){
   $('lgNavSlot').replaceWith(monthNav);monthNav.style.display='';
   if(sp==='year')$('lgMonth').textContent=st.lgMonth.slice(0,4)+'년';
   $('lgHist').hidden=sp==='year';if(sp!=='year')lgHist();
-  chips($('lgSP'),[{k:'week',n:'주별'},{k:'month',n:'월별'},{k:'year',n:'연별'}],sp,k=>{st.lgSP=k;lgStat()});
+  chips($('lgSP'),[{k:'month',n:'월별'},{k:'year',n:'연별'}],sp,k=>{st.lgSP=k;lgStat()});
   if(sp==='month')lgMonthBind();
  }
  /* ===== 월별 통계: 한 달씩 (위 ‹ › 또는 옆으로 밀어서 넘김) ===== */
  function fixedList(){return read('ledgerFixed',[])||[]}
- function isFixedRec(x){return x.kind==='out'&&(x.fixed||fixedList().some(f=>f.name===x.item))}
+ /* 고정지출 칸 = 대분류가 '고정지출'인 지출 (입력·수정에서 대분류를 바꾸면 칸도 따라 움직임) */
+ function isFixedRec(x){return x.kind==='out'&&x.main==='고정지출'}
+ const ymAdd=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return `${y}-${String(m).padStart(2,'0')}`},ymDiff=(a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return (by-ay)*12+bm-am},ymTxt=ym=>ym?`${ym.slice(0,4)}.${ym.slice(5)}`:'';
+ /* 고정지출 설정의 반복 기간: start(시작 달) ~ end(끝 달, 없으면 계속), inst(할부 개월 수) */
+ /* 고정지출 자동 기록: 결제일이 지난 달은 저절로 기록 (기록한 달은 done에 남겨서, 지운 기록이 다시 생기지 않게) */
+ function fxAuto(){const fx=fixedList();if(!fx.length)return;const t=today(),tym=t.slice(0,7),a=read('ledger',[]);let ch=false,chF=false,n=0;
+  fx.forEach(f=>{if(!f.start){f.start=tym;chF=true}f.done=f.done||[];const end=fxEnd(f);
+   for(let ym=f.start,g=0;g<120&&ym<=tym&&(!end||ym<=end);g++,ym=ymAdd(ym,1)){if(f.done.includes(ym))continue;
+    const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),date=`${ym}-${String(Math.min(f.day,dim)).padStart(2,'0')}`;if(date>t)continue;
+    if(!a.some(x=>x.fixed===f.id&&String(x.date||'').startsWith(ym))){a.push({id:Date.now().toString(36)+'f'+(n++),date,kind:'out',main:'고정지출',sub:f.sub||'',pay:f.pay||'card',item:f.name,amount:String(num(f.amount)),fixed:f.id});ch=true}
+    f.done.push(ym);chF=true}});
+  if(ch)save('ledger',a);if(chF)save('ledgerFixed',fx)}
+ function fxEnd(f){return f.inst?ymAdd(f.start||'2000-01',f.inst-1):(f.end||'')}
+ function fxActive(f,ym){return (!f.start||ym>=f.start)&&(!fxEnd(f)||ym<=fxEnd(f))}
+ function fxTag(f,ym){if(!f)return '';if(f.inst){const n=ymDiff(f.start,ym)+1;return n>=1&&n<=f.inst?`할부 ${n}/${f.inst}`:''}return f.end?`~${ymTxt(f.end)}`:''}
  function lgMonthDetail(rows,inc,out,sav,voucher,days){
-  const [y,m]=st.lgMonth.split('-').map(Number),mx=Math.max(1,inc,out+voucher,sav);
+  const [y,m]=st.lgMonth.split('-').map(Number),mx=Math.max(1,inc,out,voucher,sav);
   /* 1) 총수입·총지출·총저축 막대 */
-  const B=[['수입',inc,'lgGi','#8b6fc9','in'],['지출',out+voucher,'lgGo','#d86b9c','out'],['저축',sav,'lgGs','#c99a1e','sav']],W=132,H=150,T=22,BT=18,bw=30,gap=(W-bw*3)/4;
-  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m}월 수입 지출 저축"><defs><linearGradient id="lgGi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f9f6fe"/><stop offset="1" stop-color="#b196ee"/></linearGradient><linearGradient id="lgGo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fef3f7"/><stop offset="1" stop-color="#ee86b2"/></linearGradient><linearGradient id="lgGs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f2c94c"/></linearGradient></defs>${B.map(([n,v,g,c,k],i)=>{const h=Math.max(v?3:0,(H-T-BT)*v/mx),x=gap+(bw+gap)*i;return `<g data-fk-go="${k}" class="lg-tap"><rect x="${x-gap/2}" y="0" width="${bw+gap}" height="${H}" fill="transparent"/><rect x="${x}" y="${H-BT-h}" width="${bw}" height="${h}" rx="8" fill="url(#${g})"/><text x="${x+bw/2}" y="${H-BT-h-5}" text-anchor="middle" font-size="8.5" fill="${c}">${v>=10000?Math.round(v/1000)/10+'만':won(v)}</text><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="#8d849d">${n}</text></g>`}).join('')}</svg>`;
+  /* 바우처를 쓴 달은 바우처 막대를 따로 (지출 막대는 바우처를 뺀 금액) */
+  const B=[['수입',inc,'lgGi','#8b6fc9','in'],['지출',out,'lgGo','#d86b9c','out'],...(voucher?[['바우처',voucher,'lgGv','#c46b9a','voucher']]:[]),['저축',sav,'lgGs','#c99a1e','sav']],W=132,H=150,T=22,BT=18,bw=B.length>3?24:30,gap=(W-bw*B.length)/(B.length+1);
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${m}월 수입 지출 저축"><defs><linearGradient id="lgGi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f9f6fe"/><stop offset="1" stop-color="#b196ee"/></linearGradient><linearGradient id="lgGo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fef3f7"/><stop offset="1" stop-color="#ee86b2"/></linearGradient><linearGradient id="lgGs" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f2c94c"/></linearGradient><linearGradient id="lgGv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fbeef4"/><stop offset="1" stop-color="#c46b9a"/></linearGradient></defs>${B.map(([n,v,g,c,k],i)=>{const h=Math.max(v?3:0,(H-T-BT)*v/mx),x=gap+(bw+gap)*i;return `<g ${k==='voucher'?'data-fp-go="voucher"':`data-fk-go="${k}"`} class="lg-tap"><rect x="${x-gap/2}" y="0" width="${bw+gap}" height="${H}" fill="transparent"/><rect x="${x}" y="${H-BT-h}" width="${bw}" height="${h}" rx="8" fill="url(#${g})"/><text x="${x+bw/2}" y="${H-BT-h-5}" text-anchor="middle" font-size="8.5" fill="${c}">${v>=10000?Math.round(v/1000)/10+'만':won(v)}</text><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="#8d849d">${n}</text></g>`}).join('')}</svg>`;
   /* 2) 결제수단별 */
   const outsAll=rows.filter(x=>x.kind==='out'),pays=sumBy(outsAll,x=>x.pay||'기타'),tot=outsAll.reduce((s2,x)=>s2+num(x.amount),0);
-  const PPc=['#ee86b2','#c9b6f2','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2'],payHtml=pays.length?`<div class="lg-md-cat"><div class="lg-md-donut">${donut(pays.map(([n,v])=>[PAY[n]||n,v]),tot,PPc,'총 지출')}</div><div class="st-list">${pays.map(([n,v],i)=>`<div class="st-lrow lg-tap" data-fp-go="${esc(n)}"><i style="background:${PPc[i%PPc.length]}"></i><span>${esc(PAY[n]||n)}</span><b>${won(v)}</b><em>${tot?Math.round(v/tot*100):0}%</em></div>`).join('')}</div></div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
+  const PPc=['#ee86b2','#c9b6f2','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2'];
   /* 3) 작은 달력: 지출 있는 날 / 없는 날 */
   const dm={};outsAll.forEach(x=>{const d=+String(x.date).slice(8,10);dm[d]=(dm[d]||0)+num(x.amount)});
   const lead=new Date(y,m-1,1).getDay(),tdy=today(),spentN=Object.keys(dm).length;
-  let cal=['일','월','화','수','목','금','토'].map((w,i)=>`<b class="lmc-w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'.repeat(lead);
-  for(let d=1;d<=days;d++){const ds=`${st.lgMonth}-${String(d).padStart(2,'0')}`,fut=ds>tdy;cal+=`<span class="lmc-d lg-tap ${dm[d]?'spend':''}${st.lgFD===ds?' sel':''}" data-fd-go="${ds}" title="${d}일 ${won(dm[d]||0)}"><em>${d}</em></span>`}
+  /* 주(일~토)마다 지출 합계: 달력 오른쪽에 가로 막대로 */
+  const wk=[];{let d=1;while(d<=days){const e=Math.min(days,d+6-new Date(y,m-1,d).getDay());wk.push([d,e]);d=e+1}}
+  const wkey=([a,b])=>`${st.lgMonth}-${String(a).padStart(2,'0')}~${st.lgMonth}-${String(b).padStart(2,'0')}`;
+  const wOut=wk.map(([a,b])=>outsAll.filter(x=>{const dd=+x.date.slice(8,10);return dd>=a&&dd<=b}).reduce((s2,x)=>s2+num(x.amount),0)),wmx=Math.max(1,...wOut);
+  const wBar=k=>`<span class="lmc-wb lg-tap${st.lgFW===wkey(wk[k])?' sel':''}" data-fw-go="${wkey(wk[k])}" title="${k+1}주 ${won(wOut[k])}"><span class="lmc-wt"><i style="width:${wOut[k]?Math.max(4,wOut[k]/wmx*100):0}%"></i></span><small>${wOut[k]?won(wOut[k]):'-'}</small></span>`;
+  let cal=['일','월','화','수','목','금','토'].map((w,i)=>`<b class="lmc-w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'+'<i></i>'.repeat(lead);
+  for(let d=1,wi=0;d<=days;d++){const ds=`${st.lgMonth}-${String(d).padStart(2,'0')}`;cal+=`<span class="lmc-d lg-tap ${dm[d]?'spend':''}${st.lgFD===ds?' sel':''}" data-fd-go="${ds}" title="${d}일 ${won(dm[d]||0)}"><em>${d}</em></span>`;
+   if(d===wk[wi][1]){const dow=new Date(y,m-1,d).getDay();cal+='<i></i>'.repeat(6-dow)+wBar(wi);wi++}}
   const passed=st.lgMonth<tdy.slice(0,7)?days:st.lgMonth===tdy.slice(0,7)?+tdy.slice(8,10):0;
   /* 4) 고정지출 / 그 외 */
   /* 5) 카테고리별 지출 (동그라미) + 일별 지출 */
   const outsC=outsAll.filter(x=>x.pay!=='voucher'),cList=[...sumBy(outsC,x=>x.main),...(voucher?[['바우처 사용',voucher]]:[])],cTot=out+voucher;
-  const catBox=cList.length?`<div class="lg-md-cat"><div class="lg-md-donut">${donut(cList,cTot)}</div><div class="st-list">${cList.map(([nm,v],i)=>`<div class="st-lrow lg-tap" ${nm==='바우처 사용'?'data-fp-go="voucher"':`data-fm-go="${esc(nm)}"`}><i style="background:${catCol(nm,i)}"></i><span>${esc(nm)}</span><b>${won(v)}</b><em>${cTot?Math.round(v/cTot*100):0}%</em></div>`).join('')}</div></div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
+  /* 항목별로 1주·2주… 금액을 가로로 */
+  const wkLine=src=>{const parts=wk.map(([a,b],k)=>[k+1,src.filter(x=>{const dd=+x.date.slice(8,10);return dd>=a&&dd<=b}).reduce((s2,x)=>s2+num(x.amount),0)]);return `<div class="lg-cat-wk" style="grid-template-columns:repeat(${parts.length},minmax(0,1fr))">${parts.map(([k,v2])=>`<span${v2?'':' class="z"'}><small>${k}주</small><b>${v2?v2.toLocaleString('ko-KR'):'-'}</b></span>`).join('')}</div>`};
+  const payHtml=pays.length?`<div class="st-list lg-wl">${pays.map(([n,v],i)=>`<div class="st-lrow lg-tap" data-fp-go="${esc(n)}"><i style="background:${PPc[i%PPc.length]}"></i><span>${esc(PAY[n]||n)}</span><b>${won(v)}</b><em>${tot?Math.round(v/tot*100):0}%</em></div>${wkLine(outsAll.filter(x=>(x.pay||'기타')===n))}`).join('')}</div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
+  const figs=`<div class="lg-figs"><div class="lg-fig">${svg}</div><div class="lg-fig">${cList.length?donut(cList,cTot,null,'카테고리별',true):donut([],0,null,'카테고리별',true)}</div><div class="lg-fig">${pays.length?donut(pays.map(([n,v])=>[PAY[n]||n,v]),tot,PPc,'결제수단별',true):donut([],0,PPc,'결제수단별',true)}</div></div>`;
+  const catBox=cList.length?`<div class="st-list lg-wl">${cList.map(([nm,v],i)=>`<div class="st-lrow lg-tap" ${nm==='바우처 사용'?'data-fp-go="voucher"':`data-fm-go="${esc(nm)}"`}><i style="background:${catCol(nm,i)}"></i><span>${esc(nm)}</span><b>${won(v)}</b><em>${cTot?Math.round(v/cTot*100):0}%</em></div>${wkLine(nm==='바우처 사용'?outsAll.filter(x=>x.pay==='voucher'):outsC.filter(x=>x.main===nm))}`).join('')}</div>`:'<div class="cp-empty">이 달의 지출이 없어요.</div>';
   const dmC={};outsC.forEach(x=>{const d=+x.date.slice(8,10);dmC[d]=(dmC[d]||0)+num(x.amount)});const dmx=Math.max(1,...Object.values(dmC));
   const dBars=`<div class="st-days lg-days">${[...Array(days)].map((_,i)=>`<i class="lg-tap${dmC[i+1]?' on':''}" data-fd-go="${st.lgMonth}-${String(i+1).padStart(2,'0')}" title="${i+1}일 ${won(dmC[i+1]||0)}" style="height:${dmC[i+1]?Math.max(4,Math.round(dmC[i+1]/dmx*56)):2}px;${dmC[i+1]?'':'background:#efe7f6'}"></i>`).join('')}</div><div class="st-axis"><span>1일</span><span>${Math.ceil(days/2)}일</span><span>${days}일</span></div>`;
   return `<div class="lg-md" id="lgMD">
-   <div class="st-h">${m}월 한눈에 <small>쓴 날 ${spentN}일 · 안 쓴 날 ${Math.max(0,passed-spentN)}일</small></div>
-   <div class="lg-md-top"><div class="lg-mcal">${cal}</div><div class="lg-md-bars">${svg}</div></div>
+   <div class="lg-mcal lg-mcal-wk"><div class="st-h lg-mcal-t">${m}월 한눈에 <small>쓴 날 ${spentN}일 · 안 쓴 날 ${Math.max(0,passed-Object.keys(dm).filter(d=>+d<=passed).length)}일</small></div><div class="st-h lg-mcal-t lg-mcal-tw">주별 지출</div>${cal}</div>
    <div class="st-h">일별 지출</div>${dBars}
-   <div class="st-h">카테고리별 지출</div>${catBox}
-   <div class="st-h">결제수단별 지출</div>${payHtml}
+   <div class="st-h">이번 달 돈 흐름 <small>수입·지출·저축 · 카테고리 · 결제수단</small></div>${figs}
+   <div class="st-h">카테고리별 주간 지출</div>${catBox}
+   <div class="st-h">결제수단별 주간 지출</div>${payHtml}
   </div>`;
  }
  /* ===== 연별 통합: 그해 전체 ===== */
@@ -4204,9 +4234,10 @@ window.famScanParse=function(texts){
   md.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){(dx<0?$('lgNext'):$('lgPrev')).click()}},{passive:true});
   md.addEventListener('click',e=>{
    /* 누르면 아래 내역에서 그것만 보기 (한 번 더 누르면 해제) */
-   const t=e.target.closest('[data-fd-go],[data-fk-go],[data-fm-go],[data-fp-go]');if(!t)return;
+   const t=e.target.closest('[data-fd-go],[data-fw-go],[data-fk-go],[data-fm-go],[data-fp-go]');if(!t)return;
    const go=()=>{st.lgHistSelected=[];lgStat();const h=$('lgHistH');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})};
-   if(t.dataset.fdGo){st.lgFD=st.lgFD===t.dataset.fdGo?'':t.dataset.fdGo;return go()}
+   if(t.dataset.fdGo){st.lgFW='';st.lgFD=st.lgFD===t.dataset.fdGo?'':t.dataset.fdGo;return go()}
+   if(t.dataset.fwGo){st.lgFD='';st.lgFW=st.lgFW===t.dataset.fwGo?'':t.dataset.fwGo;return go()}
    if(t.dataset.fkGo){const k=t.dataset.fkGo;st.lgFK=(st.lgFK.length===1&&st.lgFK[0]===k)?[]:[k];st.lgFM=[];st.lgFS=[];st.lgFP=[];return go()}
    if(t.dataset.fmGo){const km='out|'+t.dataset.fmGo,on=st.lgFM.length===1&&st.lgFM[0]===km;st.lgFK=on?[]:['out'];st.lgFM=on?[]:[km];st.lgFS=[];st.lgFP=[];return go()}
    if(t.dataset.fpGo){const k=t.dataset.fpGo,on=st.lgFP.length===1&&st.lgFP[0]===k&&!st.lgFM.length;st.lgFK=on?[]:['out'];st.lgFM=[];st.lgFS=[];st.lgFP=on?[]:[k];return go()}
@@ -4214,23 +4245,46 @@ window.famScanParse=function(texts){
  }
  /* 고정지출 설정 */
  function lgFixedSheet(){
-  /* 고정지출 = 대분류. 소분류와 결제(현금·카드)만 고름 */
-  const w=document.createElement('div');w.className='fvc-wrap';let pay='card';
-  const draw=()=>{const fx=fixedList();
-   w.innerHTML=`<div class="fvc-card lg-fx-card" role="dialog"><div class="fvc-title">고정지출 설정</div>
-    <div class="lg-fx-list">${fx.length?fx.map(f=>`<div class="lg-fx-row"><span class="lg-fx-d">매달 ${f.day}일</span><span class="lg-fx-n">${esc(f.name)}<small>${f.sub?esc(f.sub)+' · ':''}${esc(PAY[f.pay]||'')}</small></span><b>${won(f.amount)}</b><button type="button" class="btn" data-pal="pale" data-fx-del="${esc(f.id)}">삭제</button></div>`).join(''):'<div class="cp-empty">아직 없어요.</div>'}</div>
-    <div class="lg-fx-form"><input class="field" data-fx="name" placeholder="이름 (예: 월세)"><input class="field" data-fx="sub" placeholder="소분류 (예: 주거)"><input class="field" data-fx="amount" inputmode="numeric" placeholder="금액"><input class="field" data-fx="day" inputmode="numeric" placeholder="매달 며칠 (1~31)">
-     <div class="lg-fx-pay"><span>결제</span><div class="cp-chips">${['cash','card'].map(k=>`<button type="button" class="cp-chip${pay===k?' on':''}" data-fx-pay="${k}">${esc(PAY[k])}</button>`).join('')}</div></div></div>
-    <div class="fvc-act"><button type="button" class="btn" data-pal="lav" data-fx-save>추가</button><button type="button" class="btn" data-pal="pale" data-fx-close>닫기</button></div></div>`};
+  /* 고정지출 = 대분류. 소분류는 설정해 둔 것 중에서 고르고, 반복 기간(계속/끝나는 달/할부)을 정함 */
+  const w=document.createElement('div');w.className='fvc-wrap lg-fx-wrap';
+  const nowYM=today().slice(0,7);let pay='card',sub='',mode='keep',endYM=ymAdd(nowYM,11),startYM=nowYM,inst=12,addingSub=false;
+  const subs=()=>{const C=cats();return ((C.out&&C.out.sub)||{})['고정지출']||[]};
+  const stepper=(k,label)=>`<div class="lg-fx-step"><button type="button" class="btn" data-pal="pink" data-step="${k}" data-d="-1" aria-label="${label} 줄이기">‹</button><b data-stepv="${k}"></b><button type="button" class="btn" data-pal="pink" data-step="${k}" data-d="1" aria-label="${label} 늘리기">›</button></div>`;
+  const keep=()=>{const o={};w.querySelectorAll('[data-fx]').forEach(i=>o[i.dataset.fx]=i.value);return o};
+  const draw=(vals)=>{const fx=fixedList(),sl=subs();vals=vals||{};
+   w.innerHTML=`<div class="fvc-card lg-fx-card" role="dialog" aria-label="고정지출 설정"><div class="fvc-title">고정지출 설정</div>
+    <div class="lg-fx-list">${fx.length?fx.map(f=>{const tg=fxTag(f,nowYM),ended=fxEnd(f)&&fxEnd(f)<nowYM;return `<div class="lg-fx-row${ended?' ended':''}"><span class="lg-fx-d">매달 ${f.day}일</span><span class="lg-fx-n">${esc(f.name)}${tg&&f.inst?`<em class="lg-inst">${tg}</em>`:ended?'<em class="lg-inst done">끝남</em>':''}<small>${f.sub?esc(f.sub)+' · ':''}${esc(PAY[f.pay]||'')}${f.inst?` · ${ymTxt(f.start)}~${ymTxt(fxEnd(f))}`:f.end?` · ~${ymTxt(f.end)}`:' · 계속'}</small></span><b>${won(num(f.amount))}</b><button type="button" class="btn" data-pal="pale" data-fx-del="${esc(f.id)}">삭제</button></div>`}).join(''):'<div class="cp-empty">아직 없어요. 아래에서 추가해 주세요.</div>'}</div>
+    <div class="lg-fx-form">
+     <div class="lg-fx-two"><input class="field" data-fx="name" placeholder="이름 (예: 월세)" value="${esc(vals.name||'')}"><input class="field" data-fx="amount" inputmode="numeric" placeholder="금액" value="${esc(vals.amount||'')}"></div>
+     <div class="lg-fx-line"><span>소분류</span><div class="cp-chips">${sl.map(v=>`<button type="button" class="cp-chip${sub===v?' on':''}" data-fx-sub="${esc(v)}">${esc(v)}</button>`).join('')}${sl.length?'':'<span class="lg-fx-nosub">가계부 설정 › 고정지출에서 소분류를 추가해 주세요</span>'}</div></div>
+     <div class="lg-fx-line"><span>결제</span><div class="cp-chips">${['cash','card'].map(k=>`<button type="button" class="cp-chip${pay===k?' on':''}" data-fx-pay="${k}">${esc(PAY[k])}</button>`).join('')}</div></div>
+     <div class="lg-fx-line"><span>날짜</span><div class="lg-fx-day">매달 <input class="field" data-fx="day" inputmode="numeric" maxlength="2" placeholder="25" value="${esc(vals.day||'')}"> 일</div></div>
+     <div class="lg-fx-line"><span>반복</span><div class="cp-chips">${[['keep','계속'],['end','끝나는 달'],['inst','할부']].map(([k,n])=>`<button type="button" class="cp-chip${k==='inst'?' lg-fx-inst':''}${mode===k?' on':''}" data-fx-mode="${k}">${n}</button>`).join('')}</div></div>
+     ${mode==='end'?`<div class="lg-fx-line sub"><span>끝 달</span>${stepper('end','끝 달')}<small>까지 매달</small></div>`:''}
+     ${mode==='inst'?`<div class="lg-fx-line sub"><span>시작</span>${stepper('start','시작 달')}</div><div class="lg-fx-line sub"><span>개월</span>${stepper('inst','할부 개월')}</div><div class="lg-fx-instsum"></div>`:''}
+    </div>
+    <div class="fvc-act"><button type="button" class="btn" data-pal="lav" data-fx-save>추가</button><button type="button" class="btn" data-pal="pale" data-fx-close>닫기</button></div></div>`;
+   paint()};
+  const paint=()=>{const v=k=>w.querySelector(`[data-stepv="${k}"]`);if(v('end'))v('end').textContent=ymTxt(endYM);if(v('start'))v('start').textContent=ymTxt(startYM);if(v('inst'))v('inst').textContent=inst+'개월';const sm=w.querySelector('.lg-fx-instsum');if(sm)sm.textContent=`${ymTxt(startYM)}~${ymTxt(ymAdd(startYM,inst-1))} · 내역에 '할부 1/${inst}'로 표시`};
   draw();document.body.append(w);
-  w.onclick=e=>{if(e.target===w||e.target.closest('[data-fx-close]')){w.remove();renderLedger();return}
+  /* 키패드가 올라오면 보이는 화면 높이에 맞춰 창을 올림 */
+  const vv=window.visualViewport,fit=()=>{if(!vv)return;w.style.height=vv.height+'px';w.style.top=vv.offsetTop+'px';w.classList.toggle('kb',vv.height<window.innerHeight*0.8)};
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+  w.addEventListener('focusin',e=>{if(e.target.matches('input'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),250)});
+  const close=()=>{if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}w.remove();renderLedger()};
+  w.onclick=e=>{if(e.target===w||e.target.closest('[data-fx-close]'))return close();
    const pb=e.target.closest('[data-fx-pay]');if(pb){pay=pb.dataset.fxPay;w.querySelectorAll('[data-fx-pay]').forEach(b=>b.classList.toggle('on',b===pb));return}
-   const del=e.target.closest('[data-fx-del]');if(del){save('ledgerFixed',fixedList().filter(f=>f.id!==del.dataset.fxDel));draw();return}
-   if(e.target.closest('[data-fx-save]')){const g=k=>w.querySelector(`[data-fx="${k}"]`).value.trim(),name=g('name'),amount=g('amount').replace(/\D/g,''),dd=parseInt(g('day'),10);
+   const sb=e.target.closest('[data-fx-sub]');if(sb){sub=sub===sb.dataset.fxSub?'':sb.dataset.fxSub;w.querySelectorAll('[data-fx-sub]').forEach(b=>b.classList.toggle('on',b.dataset.fxSub===sub));return}
+   const mb=e.target.closest('[data-fx-mode]');if(mb){mode=mb.dataset.fxMode;draw(keep());return}
+   const st2=e.target.closest('[data-step]');if(st2){const d=+st2.dataset.d,k=st2.dataset.step;if(k==='end'){endYM=ymAdd(endYM,d);if(endYM<nowYM)endYM=nowYM}else if(k==='start')startYM=ymAdd(startYM,d);else inst=Math.max(2,Math.min(60,inst+d));paint();return}
+   const del=e.target.closest('[data-fx-del]');if(del){save('ledgerFixed',fixedList().filter(f=>f.id!==del.dataset.fxDel));draw(keep());return}
+   if(e.target.closest('[data-fx-save]')){const k=keep(),name=(k.name||'').trim(),amount=(k.amount||'').replace(/\D/g,''),dd=parseInt(k.day,10);
     if(!name||!amount||!dd){toast('이름, 금액, 날짜를 입력해 주세요.');return}
-    const a=fixedList();a.push({id:'fx'+Date.now().toString(36),name,sub:g('sub'),amount,day:Math.min(31,Math.max(1,dd)),main:'고정지출',pay});a.sort((x,y)=>x.day-y.day);save('ledgerFixed',a);
+    const a=fixedList(),f={id:'fx'+Date.now().toString(36),name,sub,amount,day:Math.min(31,Math.max(1,dd)),main:'고정지출',pay,start:mode==='inst'?startYM:nowYM};
+    if(mode==='end')f.end=endYM;if(mode==='inst')f.inst=inst;
+    a.push(f);a.sort((x,y)=>x.day-y.day);save('ledgerFixed',a);
     try{const C=cats();if(!C.out.main.includes('고정지출')){C.out.main.push('고정지출');save('ledgerCats',C)}}catch(err){}
-    draw()}};
+    sub='';draw()}};
  }
  /* 예산 */
  function lgBud(){
@@ -6371,7 +6425,7 @@ button:focus-visible, .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px 
  /* 최종 팔레트: 색 정의는 CSS([data-pal]), 여기서는 역할만 지정 */
  const MAP={'244,237,252|224,210,245':'lav','241,236,249|223,212,242':'lav','239,235,249|220,211,242':'lav','236,226,249|224,210,245':'lav','253,241,246|244,219,232':'pink','251,233,242|239,201,221':'pink','217,201,245|244,182,210':'pink','255,247,214|247,231,168':'butter','255,249,222|246,225,154':'butter','251,243,216|245,229,169':'butter','251,244,215|246,230,165':'butter','249,245,254|236,226,249':'pale'};
 
-const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#lgSave','lav'],['[data-lg-hact="edit"]','pale'],['[data-lg-hact="cancel"]','pale'],['[data-lg-hact="save"]','pale'],['[data-lg-hact="bulkdel"]','lav'],['[data-lg-hact="del"]','lav'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav'],['.lg-fx-add','lav'],['#lgFxSet','pale']];
+const OV=[['#micPermissionLater','pale'],['#micPermissionAllow','lav'],['.hw-mv','pale'],['#tvLimitEdit','pale'],['#tvGo,.tw-go','lav'],['#tvStop,.tw-stop','pink'],['.tvm-again','pale'],['.tvm-ok','lav'],['#calOcrBtn','blush'],['#calSmsBtn','pink'],['.ci-card [data-ci="go"]','lav'],['.ci-opt','lav'],['.ci-paste','pale'],['.ci-row [data-ci="go"]','lav'],['.fam-wg .fw-btn,.fw-quick .fw-save','lav'],['.fw-quick .fq-hold','pink'],['.fq-holdbtn','pink'],['#todayMonth','blush'],['.md-tl-foot [data-mt="cancel"]','pale'],['.md-tl-foot [data-mt="dodel"],.md-tl-foot [data-mt="dosave"]','lav'],['#meds.md-view #mdModeBtn,#mdWriteBtn','blush'],['#backFromMenstrual,#menstrualStartToday,#calendarAddFromDetail,.cal-add2','pink'],['#menstrualSaveStart,#menstrualSaveEnd,#menstrualHistory [data-period-delete],[data-scan-use],[data-plan-del]','lav'],['[data-scan-plan]','blush'],['#mdScanBtn,#mdTempHead,#mdPlanBtn,#mdMyBtn','white'],['#growthNav [data-growth-view="chart"]','blush'],['#mdModeBtn,#mdGraphBtn,#growthNav [data-growth-view="records"]','pink'],['.tile.pink','pink'],['#prevMonth,#nextMonth,#lgPrev,#lgNext,.fam-mb,.family-date-month button','pink'],['#profileAddThird','pale'],['#profileAddDday','lav'],['#growth [data-growth-child]','white'],['.fp-btn,[data-md-temp]','white'],['#calendarSearchToggle,#calendarModalClose,.ingredient-pane-back,#ingredientBulkBar button,#tlWPrev,#tlWNext,#syncGoogleLogin,#syncCreateFamily,#syncJoinFamily,#syncPermBtn,#syncWidgetBtn,#syncLogout,#ingredientModeChoice [data-ing-mode]:first-child','lav'],['#calendarSearchClear,#ingredientFilters button','white'],['#mealsRecBtn','pink'],['#saveMeals,#addIngredient','lav'],['#calendarAllDay,#cancelCalendarEntry','pale'],['#mealEntryChoice [data-meal-dest].selected','sel'],['.lgcm-h [data-ord]','lav'],['.lgcm-f [data-sv]','pale'],['.lgcm-f [data-x]','lav'],['#clothChildTabs button:not(.active)','white'],['.family-date-actions [data-cancel]','pale'],['.family-date-actions [data-ok]','lav'],['#lgSms','pink'],['#tlModeBtn','pink'],['#mdModeBtn','pink'],['#familyVoiceInputBtn,.pf-close,.fvs-again [data-fvs-ex]','pale'],['.fvs-again [data-fvs-mic]','lav'],['#openFamilyProfile,[data-mo-alb],#pfReg2Add,#hwOpen,#stConnect,#cdActs [data-cd="cancel"],.cd-ed,#tlStudyStop,#tlChkAlb,#cdActs [data-cd="del"]','lav'],['#lgRcpt','blush'],['#tlDetBtn,.fb-primary','lav'],['#tlCfg,.md-pl-clr,#mealOcrBtn,[data-mo-cam],.meal-split,#gwHoldBtn,.tl-cfg [data-x],#tlCalcBtn,.dev-nav .btn,#tlStudyGo,#tlChkCam,#tlVacAdd,#cdActs [data-cd="edit"]','pale'],['#mdWriteBtn','blush'],['.lgcm-pick','white'],['[data-pok]','lav'],['[data-pno]','pale'],['#footInsta','blush'],['.fb-secondary','pale'],['#mdMyImp,[data-my-edit],[data-my-delsel],[data-mh-react]','pale'],['[data-mh-recipe],[data-rc-add],[data-rparse],[data-ralb]','lav'],['[data-rpaste],[data-rfile],[data-rcam],[data-rpdel]','pale'],['#mdMyAdd,[data-my-use]','lav'],['#syncShareInvite,#syncQrInvite','pale'],['.apku [data-later]','pale'],['.apku [data-go]','lav'],['.perm-help [data-open-set]','lav'],['#tlSleepStart','pale'],['#tlSleepWake','lav'],['#lgCatBtn','pale'],['#lgSave','lav'],['[data-lg-hact="edit"]','pale'],['[data-lg-hact="cancel"]','pale'],['[data-lg-hact="save"]','pale'],['[data-lg-hact="bulkdel"]','lav'],['[data-lg-hact="del"]','lav'],['#addShop','lav'],['.mc-tools [data-mc-rot]','pale'],['.mc-tools [data-mc-all]','lav'],['.lg-fx-add','lav'],['.lg-fx-step .btn','pink']];
  const FRONT=new Set(['취소','수정']),BACK=new Set(['저장','삭제','추가','완료','닫기']);
  const key=e=>{const c=getComputedStyle(e),m=[...(c.backgroundImage+' '+c.backgroundColor).matchAll(/rgba?\(([^)]+)\)/g)].map(x=>x[1].split(',').slice(0,3).map(v=>+v.trim()).join(','));return m.length>=2?m[0]+'|'+m[1]:''};
  function flat(e){
@@ -7156,11 +7210,11 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #lgFKinds .lg-fk-r { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 #lgFKinds .lg-fk-r:empty { display: none; }
 #lgHist #lgFKinds .lg-fk-r .cp-chips { gap: 5px; margin: 0; padding: 0; border: 0; }
-#lgHist #lgFKinds .lg-fk-r .cp-chip { min-width: 0; padding: 0 10px; min-height: 32px; height: 32px; font-size: 12.5px; }
+#lgHist #lgFKinds .lg-fk-r .cp-chip { min-width: 0; padding: 0 10px; min-height: 30px; height: 30px; font-size: 12px; border-radius: 11px; } /* 투약 '투여 방법' 칩과 같은 크기 */
 #lgFKinds .lg-fk-row:has(.lg-fk-r:not(:empty)) { padding-bottom: 6px; border-bottom: 1px solid rgb(244, 238, 248); }
 #lgFKinds .lg-fk-sub { display: flex; align-items: center; gap: 6px; }
 #lgFKinds .lg-fk-sub > span { flex: 0 0 auto; font-size: 11px; color: #a79bb3; min-width: 2.2em; }
-#lgFKinds .lg-fk-none { font-size: 11.5px; color: #b5aac2; line-height: 32px; }
+#lgFKinds .lg-fk-none { font-size: 11.5px; color: #b5aac2; line-height: 30px; }
 .lg-pick-card .cp-chips { justify-content: center; gap: 6px; }
 .lg-pick-card .fvc-title { margin-bottom: 10px; }
 #lgList .lg-fx-row .lg-fx-d { order: 0; padding: 1px 6px; border-radius: 8px; background: linear-gradient(135deg, #f8f2fd, #fdf0f6); color: #8a76ad; font-size: 11px; }
@@ -7173,6 +7227,17 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #lgList .lg-dayt { display: flex; gap: 8px; }
 #lgList .lg-dayt i { font-style: normal; font-weight: 600; font-size: 11.5px; }
 #lgList .cp-row .cp-main { font-size: 14px; color: rgb(80, 64, 104); }
+#lgList .cp-row { padding: 6px 10px 6px 14px; /* 오른쪽 끝 = 날짜 띠 안 금액 끝 */ border-bottom: 0; }
+#lgList .cp-day.lg-dayh { margin-bottom: 0; }
+/* 내역 줄: 이름 ─ ─ ─ 금액 (영수증처럼), 아래 줄에 분류 */
+#lgList .cp-row.lg-lr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; }
+#lgList .lg-lr .lg-nm { flex: 0 1 auto; min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lgList .lg-lr .lg-ld { flex: 1 1 24px; min-width: 24px; margin: 0 -2px 0 4px; /* 금액 앞 −, + 기호와 겹쳐 보이지 않게 점선 하나만큼 띄움 */ height: 1px; background: repeating-linear-gradient(90deg, #e2dce8 0 3px, transparent 3px 8px); }
+#lgList .lg-lr > b { flex: 0 0 auto; white-space: nowrap; }
+#lgList .lg-lr .lg-sm { flex: 0 0 100%; display: block; font-size: 12px; color: rgb(150, 140, 165); }
+#lgList .lg-lr .cd-ck { flex: 0 0 auto; }
+#lgList .lg-lr .cd-ck ~ .lg-sm { padding-left: 30px; }
+#lgList .lg-dayh + .cp-row { padding-top: 5px; margin-top: 0; }
 #lgStats .lg-ot-d { font-style: normal; display: inline-block; min-width: 38px; margin-right: 6px; padding: 1px 6px; border-radius: 8px; background: linear-gradient(135deg, #f8f2fd, #fdf0f6); color: #8a76ad; font-size: 11px; text-align: center; vertical-align: 1px; }
 #lgStats .ly-sub { display: flex; gap: 14px; justify-content: center; margin: 8px 0 2px; font-size: 12.5px; color: rgb(93, 74, 120); }
 #lgStats .ly-note { text-align: center; margin: 2px 0 6px; }
@@ -7214,6 +7279,28 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #lgStats .lg-md-top { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; align-items: end; }
 #lgStats .lg-md-bars svg { display: block; width: 132px; height: auto; }
 #lgStats .lg-mcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+#lgStats .lg-mcal.lg-mcal-wk { grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(92px, 2.3fr); column-gap: 3px; row-gap: 3px; }
+#lgStats .lg-mcal-t { grid-column: 1 / 8; margin: 0 0 4px; white-space: nowrap; }
+#lgStats .lg-mcal-tw { grid-column: 8; padding-left: 8px; }
+#lgStats .lmc-wb { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 2px 4px 2px 8px; border-radius: 8px; min-width: 0; }
+#lgStats .lmc-wb.sel { background: linear-gradient(135deg, #f8f2fd, #fdf0f6); }
+#lgStats .lmc-wt { display: block; height: 7px; border-radius: 6px; background: #f4eef8; overflow: hidden; }
+#lgStats .lmc-wt i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #fbe3a6, #d9cbf8 55%, #f9cde0); }
+#lgStats .lmc-wb small { font-size: 10px; line-height: 1.1; color: #d86b9c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lgStats .lg-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+#lgStats .lg-fig svg { display: block; width: 100%; height: auto; }
+#lgStats .lg-fig .st-donut { width: 100%; height: auto; max-width: 130px; margin: 0 auto 14px; }
+#lgStats .lg-cat-wk { display: grid; gap: 4px; padding: 2px 0 8px 18px; margin-top: -2px; border-bottom: 1px solid rgb(244, 238, 248); }
+#lgStats .lg-wl .st-lrow { display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; }
+#lgStats .lg-wl .st-lrow > i { align-self: center; flex: 0 0 auto; }
+#lgStats .lg-wl .st-lrow > span { flex: 0 0 auto; }
+#lgStats .lg-wl .st-lrow > b { flex: 0 0 auto; margin-left: 2px; }
+#lgStats .lg-wl .st-lrow > em { flex: 0 0 auto; width: auto; min-width: 0; margin: 0; text-align: left; font-size: 11.5px; }
+#lgStats .lg-wl .st-lrow > b { width: auto; min-width: 0; text-align: left; }
+#lgStats .lg-cat-wk span { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 3px 0; border-radius: 8px; background: rgba(248, 242, 253, .7); }
+#lgStats .lg-cat-wk small { font-size: 10px; color: #a79bb3; line-height: 1.2; }
+#lgStats .lg-cat-wk span.z b { color: #cfc6da; }
+#lgStats .lg-cat-wk b { font-weight: 400; font-size: 11px; color: rgb(110, 96, 130); white-space: nowrap; letter-spacing: -0.3px; }
 #lgStats .lmc-w { text-align: center; font-size: 10.5px; color: rgb(141, 132, 157); }
 #lgStats .lmc-w.su { color: #d65a5a; } #lgStats .lmc-w.sa { color: #829fb8; }
 #lgStats .lmc-d { display: flex; align-items: center; justify-content: center; min-height: 24px; border-radius: 8px; font-size: 11.5px; color: rgb(93, 74, 120); }
@@ -7231,7 +7318,49 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 /* 고정지출 설정 팝업: 연보라 그라데이션 상자 */
 .fvc-card.lg-fx-card { background: linear-gradient(160deg, #fdfaff 0%, #f3ecfc 55%, #ece2f9 100%); }
 .lg-fx-card .lg-fx-list { max-height: 36vh; overflow-y: auto; }
-.lg-fx-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
+.lg-fx-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, .55); }
+.lg-fx-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 7px; }
+.lg-fx-line { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.lg-fx-line > span { flex: 0 0 3.2em; font-size: 12.5px; color: rgb(150, 132, 190); }
+.lg-fx-line .cp-chips { margin: 0; gap: 6px; flex-wrap: wrap; }
+.lg-fx-line .cp-chip { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12.5px; }
+.lg-fx-line .lg-fx-plus { color: #8a76ad; border-style: dashed; }
+.lg-fx-line .lg-fx-newsub { width: 7em; height: 32px; min-height: 32px; font-size: 12.5px; padding: 0 10px; }
+.lg-fx-line.sub { padding-left: 14px; border-left: 3px solid #e6dbf8; margin-left: 4px; }
+.lg-fx-line small { font-size: 11.5px; color: #a79bb3; }
+.lg-fx-day { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgb(101, 86, 111); }
+.lg-fx-day .field { width: 3.6em; height: 32px; min-height: 32px; text-align: center; padding: 0 6px; }
+.lg-fx-step { display: flex; align-items: center; gap: 6px; }
+.lg-fx-step .btn { width: 30px; min-width: 30px; height: 30px; min-height: 30px; padding: 0; }
+.lg-fx-step b { min-width: 5.2em; text-align: center; font-size: 13.5px; color: rgb(93, 74, 120); font-weight: 600; }
+.lg-inst { font-style: normal; display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; line-height: 17px; vertical-align: 2px; color: #b0841a; background: linear-gradient(135deg, #fff7d6, #f7e7a8); }
+.lg-fx-card .lg-fx-n { text-align: left; }
+.lg-fx-card .lg-fx-row b { font-size: 14px; }
+.lg-fx-instsum { margin: -2px 0 0 22px; font-size: 11px; color: #a79bb3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px; }
+.lg-inst.done { color: #a79bb3; background: #f3eef7; }
+.lg-fx-row.ended { opacity: .6; }
+.fvc-wrap.lg-fx-wrap { bottom: auto; height: 100%; }
+.fvc-wrap.lg-fx-wrap .lg-fx-card { max-height: calc(100% - 24px); overflow-y: auto; }
+.fvc-wrap.lg-fx-wrap.kb { align-items: flex-start; padding-top: 10px; }
+.fvc-wrap.lg-fx-wrap.kb .lg-fx-list { max-height: 16vh; }
+.lg-date-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.lg-fx-line .cp-chip.lg-fx-inst { margin-left: 6px; color: #b0841a; border-color: #f2df9f; background: linear-gradient(135deg, #fffdf3, #fff4d2); }
+.lg-fx-line .cp-chip.lg-fx-inst.on { color: #9a7012; background: linear-gradient(135deg, #fff1bd, #f7dc8a); border-color: #efd27c; }
+.lg-fx-nosub { font-size: 11.5px; color: #b5aac2; }
+.lgcm-lock { font-style: normal; font-size: 11px; color: #a79bb3; padding: 0 4px; }
+#lgStats .st-lrow:has(+ .lg-cat-wk) { border-bottom: 0; padding-bottom: 2px; }
+.lg-date-head .lg-fx-btn { height: 34px; min-height: 34px; padding: 0 12px; gap: 5px; }
+.lg-date-head .lg-fx-btn .lg-fx-ico { flex: 0 0 auto; }
+#lgStats .st-h small { font-weight: 400; }
+#lgStats .lg-wk { display: flex; flex-direction: column; gap: 2px; }
+#lgStats .lg-wk-row { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 6px; border-radius: 10px; }
+#lgStats .lg-wk-row.sel { background: linear-gradient(135deg, #f8f2fd, #fdf0f6); }
+#lgStats .lg-wk-row em { grid-column: 2 / -1; font-style: normal; font-size: 11px; display: flex; gap: 8px; justify-content: flex-end; margin-top: -4px; }
+#lgStats .lg-wk-n { font-size: 13px; color: rgb(93, 74, 120); font-weight: 600; }
+#lgStats .lg-wk-n small { display: block; font-size: 10.5px; color: #a79bb3; font-weight: 400; }
+#lgStats .lg-wk-track { height: 8px; border-radius: 6px; background: #f4eef8; overflow: hidden; }
+#lgStats .lg-wk-track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #fbe3a6, #d9cbf8 55%, #f9cde0); }
+#lgStats .lg-wk-row b { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .lg-fx-form .field { background: rgba(255, 255, 255, .75); }
 .lg-fx-pay { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
 .lg-fx-pay > span { font-size: 12.5px; color: rgb(150, 132, 190); }
@@ -7391,6 +7520,6 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 .tl-sleep-edit .field { min-width: 0; }
 .tl-sleep-kind .cp-chips { display: flex; flex-wrap: nowrap; gap: 3px; margin: 5px 0 0; }
 .tl-sleep-kind .cp-chip { flex: 1 1 0; min-width: 0; height: 30px; padding: 0 5px; font-size: 12px; white-space: nowrap; }
-.home-clothes-day { border-radius: 6px; }.home-clothes-day.today-clothes { color: rgb(117, 96, 165); text-underline-offset: 3px; }.home-clothes-row { align-items: center; font-size: clamp(10px, 3.1vw, 12.5px); white-space: nowrap; }.home-clothes-row .home-clothes-name { margin: 0px 2px 0px 0px; }.home-clothes-row + .home-clothes-row { margin-top: 3px; }.home-clothes-name { color: rgb(117, 96, 165); }.cl-empty { font-size: 0.92em; }.home-clothes-day.today-clothes { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) left bottom / 100% 2px no-repeat; }.home-clothes-day.today-clothes :is(.hc-txt, .cl-empty) { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) text; color: transparent; font-weight: 700; }.home-clothes-row { display: flex; justify-content: center; gap: 0px; }.home-clothes-row .home-clothes-day { flex: 1 1 0px; min-width: 0px; text-align: center; margin: 2px 0px; padding: 2px 0px 4px; }.home-clothes-day > b { font-family: "Gowun Dodum", sans-serif; }.home-clothes-day.today-clothes > b { display:inline; background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }.home-clothes-row .home-clothes-name { flex: 0 0 auto; }#week .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#week .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#week .day { text-align: center; }.cl-empty { font-family: Dotum, 돋움, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }#weekSupplies .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#weekSupplies .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#weekSupplies .day { text-align: center; }.home-clothes-child{min-width:0}.home-clothes-child-chip{display:block;margin:0 0 4px;line-height:1.25}.home-clothes-child-chip b{display:inline-block;padding:2px 10px;border-radius:99px;background:linear-gradient(135deg,#f4edfc,#e0d2f5);color:#8c76b5;font-family:"Gowun Dodum",sans-serif;font-weight:400}</style>
+.home-clothes-day { border-radius: 6px; }.home-clothes-day.today-clothes { color: rgb(117, 96, 165); text-underline-offset: 3px; }.home-clothes-row { align-items: center; font-size: clamp(10px, 3.1vw, 12.5px); white-space: nowrap; }.home-clothes-row .home-clothes-name { margin: 0px 2px 0px 0px; }.home-clothes-row + .home-clothes-row { margin-top: 3px; }.home-clothes-name { color: rgb(117, 96, 165); }.cl-empty { font-size: 0.92em; }.home-clothes-day.today-clothes { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) left bottom / 100% 2px no-repeat; }.home-clothes-day.today-clothes :is(.hc-txt, .cl-empty) { background: linear-gradient(90deg, rgb(242, 184, 75), rgb(169, 139, 240) 50%, rgb(240, 138, 184)) text; color: transparent; font-weight: 700; }.home-clothes-row { display: flex; justify-content: center; gap: 0px; }.home-clothes-row .home-clothes-day { flex: 1 1 0px; min-width: 0px; text-align: center; margin: 2px 0px; padding: 2px 0px 4px; }.home-clothes-day > b { font-family: "Gowun Dodum", sans-serif; }.home-clothes-day.today-clothes > b { display:inline; background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }.home-clothes-row .home-clothes-name { flex: 0 0 auto; }#week .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#week .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#week .day { text-align: center; }.cl-empty { font-family: Dotum, 돋움, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }#weekSupplies .day.today { background: linear-gradient(135deg, rgb(248, 241, 253), rgb(253, 238, 246)); border: 1px solid rgb(234, 223, 237); }#weekSupplies .day.today :is(b, .cl-empty, span) { background:var(--grad-nobobun); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }#weekSupplies .day { text-align: center; }#week .hc-txt, #weekSupplies .hc-txt { word-break: keep-all; }.home-clothes-child{min-width:0}.home-clothes-child-chip{display:block;margin:0 0 4px;line-height:1.25}.home-clothes-child-chip b{display:inline-block;padding:2px 10px;border-radius:99px;background:linear-gradient(135deg,#f4edfc,#e0d2f5);color:#8c76b5;font-family:"Gowun Dodum",sans-serif;font-weight:400}</style>
 
 <style id="ledger-voucher-and-payment-settings">.lg-voucher{color:#d98aa9}.lgcm-pay{margin-top:12px;padding-top:12px;border-top:1px solid #eee2f1}.lgcm-paylist{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.lgcm-pay .lgcm-add{display:flex;gap:7px}.lgcm-pay .lgcm-add .field{flex:1;min-width:0}</style>
