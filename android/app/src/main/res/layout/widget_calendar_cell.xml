@@ -3,8 +3,9 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cellroot" android:clipChildren="false" android:clipToPadding="false"
     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-    <LinearLayout android:id="@+id/cell" android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false"
-        android:orientation="vertical" android:paddingTop="3dp" android:paddingStart="2dp" android:paddingEnd="2dp"
+    <!-- 아래 12dp는 가임기 막대 자리: 일정이 넘쳐도 막대 위에서 잘리고 겹치지 않게 clipToPadding=true -->
+    <LinearLayout android:id="@+id/cell" android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="true"
+        android:orientation="vertical" android:paddingTop="3dp" android:paddingBottom="12dp" android:paddingStart="2dp" android:paddingEnd="2dp"
         android:background="@drawable/cell_none">
         <LinearLayout android:layout_width="match_parent" android:layout_height="21dp"
             android:orientation="horizontal" android:gravity="center">
@@ -34,7 +35,7 @@
                 android:lineSpacingExtra="1.5dp" android:maxLines="3" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r2" android:layout_width="match_parent" android:clipChildren="false" android:clipToPadding="false" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="0.5dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b2" android:layout_width="2dp" android:layout_height="match_parent"
                 android:layout_marginTop="2dp" android:layout_marginBottom="3dp" />
             <TextView android:id="@+id/t2" android:layout_width="0dp" android:layout_height="wrap_content"
@@ -43,7 +44,7 @@
                 android:lineSpacingExtra="1.5dp" android:maxLines="3" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r3" android:layout_width="match_parent" android:clipChildren="false" android:clipToPadding="false" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="0.5dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b3" android:layout_width="2dp" android:layout_height="match_parent"
                 android:layout_marginTop="2dp" android:layout_marginBottom="3dp" />
             <TextView android:id="@+id/t3" android:layout_width="0dp" android:layout_height="wrap_content"
@@ -52,7 +53,7 @@
                 android:lineSpacingExtra="1.5dp" android:maxLines="3" android:textColor="@color/ink" android:textSize="10.5dp" />
         </LinearLayout>
         <LinearLayout android:id="@+id/r4" android:layout_width="match_parent" android:clipChildren="false" android:clipToPadding="false" android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" android:orientation="horizontal" android:visibility="gone">
+            android:layout_marginTop="0.5dp" android:orientation="horizontal" android:visibility="gone">
             <TextView android:id="@+id/b4" android:layout_width="2dp" android:layout_height="match_parent"
                 android:layout_marginTop="2dp" android:layout_marginBottom="3dp" />
             <TextView android:id="@+id/t4" android:layout_width="0dp" android:layout_height="wrap_content"

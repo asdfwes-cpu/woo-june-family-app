@@ -332,11 +332,11 @@ public class CalendarWidget extends AppWidgetProvider {
                 float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
                 for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? (2 * LINE_DP + 14f) : (LINE_DP + 8f);
                 final boolean hasStk = sd != null && sd.has(ds) && !other[i]; // 스티커 있는 날은 하루종일 상자 사이를 더 띄움
-                final float LINE = LINE_DP, BAR_OH = 6f, PILL_OH = hasStk ? 16.5f : 13.5f, MORE = 12f;
+                final float LINE = LINE_DP, BAR_OH = 4.5f, PILL_OH = hasStk ? 12f : 9f, MORE = 12f; // 실제 폰 화면에서 잰 간격 (상자는 덜, 막대 일정은 촘촘하게)
                 int n = items.size();
                 int[] want = new int[n];
                 float[] oh = new float[n];
-                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? PILL_CPL : BAR_CPL, 3).size()); }
+                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : (BAR_OH + (k == 0 ? 1.5f : 0f)); want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? PILL_CPL : BAR_CPL, 3).size()); }
                 int show = 0; float used = 0f;
                 while (show < Math.min(n, 4)) {
                     float need = used + oh[show] + LINE + ((show + 1 < n) ? MORE : 0f);
