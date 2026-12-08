@@ -292,11 +292,12 @@ public class CalendarWidget extends AppWidgetProvider {
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
                 float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 9f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
                 for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? 36f : 19f;
-                final float LINE = 11f, BAR_OH = 6f, PILL_OH = 11.5f, MORE = 12f;
+                final boolean hasStk = sd != null && sd.has(ds) && !other[i]; // 스티커 있는 날은 하루종일 상자 사이를 더 띄움
+                final float LINE = 11f, BAR_OH = 6f, PILL_OH = hasStk ? 16.5f : 13.5f, MORE = 12f;
                 int n = items.size();
                 int[] want = new int[n];
                 float[] oh = new float[n];
-                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? 5 : 4, 2).size()); }
+                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? 5 : 4, 3).size()); }
                 int show = 0; float used = 0f;
                 while (show < Math.min(n, 4)) {
                     float need = used + oh[show] + LINE + ((show + 1 < n) ? MORE : 0f);
@@ -307,6 +308,7 @@ public class CalendarWidget extends AppWidgetProvider {
                 int[] lines = new int[Math.max(show, 1)];
                 for (int k = 0; k < show; k++) lines[k] = 1;
                 for (int k = 0; k < show; k++) if (want[k] > 1 && used + LINE <= avail) { lines[k] = 2; used += LINE; }
+                for (int k = 0; k < show; k++) if (want[k] > 2 && lines[k] == 2 && used + LINE <= avail) { lines[k] = 3; used += LINE; } // 공간이 남으면 3줄까지
                 for (int k = 0; k < show; k++) {
                     JSONArray e = items.get(k);
                     int col = color(e.optString(1));
@@ -318,7 +320,7 @@ public class CalendarWidget extends AppWidgetProvider {
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
                         cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(4 * dens), Math.round(1 * dens), 0); // 글씨를 2.5dp 위로 올린 만큼 상자 위 여백을 더 줌 → 위 상자와 안 겹침
                         cell.setViewPadding(R_TXT[k], 0, 0, 0, Math.round(1.5f * dens));
-                        if (k > 0 && Build.VERSION.SDK_INT >= 31) cell.setViewLayoutMargin(R_ROW[k], RemoteViews.MARGIN_TOP, 4f, android.util.TypedValue.COMPLEX_UNIT_DIP); // 위 일정과 간격 조금 더
+                        if (k > 0 && Build.VERSION.SDK_INT >= 31) cell.setViewLayoutMargin(R_ROW[k], RemoteViews.MARGIN_TOP, hasStk ? 9f : 6f, android.util.TypedValue.COMPLEX_UNIT_DIP); // 위 일정과 간격 조금 더
                         cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
                     } else {
                         paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
