@@ -2261,6 +2261,7 @@ function permSheet(){
  w.innerHTML=`<div class="fvc-card perm-card" role="dialog" aria-label="권한 설정"><div class="fvc-title">${pic('lock')}권한 설정</div>
   <div class="perm-grid">${PERMS.map(p=>`<label class="perm-row" data-pk="${p.k}"><span class="perm-top">${pic(p.k)}<b>${p.n}</b><input type="checkbox" aria-label="${p.n}"></span><small>${p.d}</small><em class="perm-st"></em></label>`).join('')}</div>
   <div class="perm-help" hidden></div>
+  ${localStorage.getItem('famApkV')?`<div class="perm-help perm-alarm"><span>⏰ 앱이 꺼져 있어도 알람이 제시간에 울리게<br><small>두 가지를 허용해 주세요. (안드로이드 앱 전용)</small></span><button type="button" class="btn" data-pal="lav" data-open-set="exact">정확한 알람 허용</button><button type="button" class="btn" data-pal="lav" data-open-set="battery">배터리 제한 없음</button></div>`:''}
   <div class="md-hint perm-note">끄기는 이 앱에서만 쓰지 않는 거예요.<br>폰 권한 자체를 바꾸려면 휴대폰 <b>설정 › 애플리케이션 › 우리가족AI비서</b>(마이크·카메라는 <b>Chrome</b>) › <b>권한</b>에서 바꿀 수 있어요.</div>
   <div class="fvc-act"><button type="button" class="fb-primary" data-x>닫기</button></div></div>`;
  document.body.append(w);
@@ -2314,7 +2315,7 @@ window.famMedOffSync=off=>{if(!user||!familyId||!(localStorage.getItem('famPushT
 /* ===== 홈 화면 위젯 =====
    앱이 캘린더·등원복 요약을 families/{id}/shared/widget 에 적어 두면, APK 위젯이 알람 서버(/widget)를 통해 읽어 감 */
 const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
-const WKEYS=new Set(['family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
+const WKEYS=new Set(['family_medPlans','family_dawn','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
 const wPad=n=>String(n).padStart(2,'0'),wDK=d=>`${d.getFullYear()}-${wPad(d.getMonth()+1)}-${wPad(d.getDate())}`;
 function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
@@ -2344,7 +2345,18 @@ function widgetBuild(){
   for(const off of [0,7]){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off),wk=weekKey(d);
    cw[wk]=clothKids().map(k=>{const c=clothesForWeek(wk,k.id),pp=(read('clothesPrepByWeek',{})||{})[wk+(k.id==='first'?'':'@'+k.id)]||{};return [String(k.name||''),['월','화','수','목','금'].map(x=>String(c[x]||'').trim().slice(0,12)),['월','화','수','목','금'].map(x=>[...String(pp[x]||'').trim()].slice(0,12).join(''))]})}}}catch(e){}
  const fam=String(prof.familyName||'').trim()||'우리';
- window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,hol,pd,mb});
+ /* 폰 알람(앱이 꺼져 있어도 울림): 앞으로 3일 치 복약·새벽배송 알람 시각을 APK에 넘김 */
+ const al=[];try{const RJ=k=>{try{return JSON.parse(localStorage.getItem('family_'+k)||'null')}catch(e){return null}};
+  const hid=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{},KN=k=>(window.famKidName?famKidName(k):k==='mom'?'엄마':k==='dad'?'아빠':'아이'),nowMs=Date.now();
+  const addD=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number);return wDK(new Date(y,m-1,d+n))};
+  if(!hid.medalarm)(RJ('medPlans')||[]).forEach(p=>{if(!p||!Array.isArray(p.times))return;const end=p.end!==undefined?(p.end||'9999-12-31'):addD(p.start,(p.days||1)-1);
+   for(let o=0;o<3;o++){const t=wDK(new Date(now.getFullYear(),now.getMonth(),now.getDate()+o));if(t<p.start||t>end)continue;if(p.wd&&p.wd.length&&!p.wd.includes(new Date(t+'T12:00:00').getDay()))continue;
+    p.times.forEach((tm,i)=>{const at=new Date(t+'T'+tm+':00').getTime();if(!(at>nowMs)||(p.done&&p.done[t+'_'+i]))return;
+     al.push({id:'m_'+p.id+'_'+t+'_'+i,t:at,ti:`💊 ${KN(p.kid)} 약 먹을 시간이에요`,b:[p.name,p.dose].filter(Boolean).join(' ')||'복약 알람',q:'tab=meds'})})}});
+  (RJ('dawn')||[]).forEach(x=>{if(!x||x.done||!x.date)return;const at=Math.max(new Date(x.date+'T'+(x.time||'07:00')+':00').getTime(),x.snz||0);if(!(at>nowMs)||at-nowMs>3*864e5)return;
+   al.push({id:'d_'+x.id+'_'+at,t:at,ti:'🚚 새벽배송 도착했어요',b:(x.shop||'새벽배송')+' 정리할 시간이에요',q:'dawn=1'})});
+  al.sort((a,b)=>a.t-b.t);al.splice(40)}catch(e){}
+ window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,hol,pd,mb,al});
 }
 /* 위젯용 스티커: 64px로 줄여 같은 그림은 한 번만 보냄 (stk 표 + sd 날짜→번호) */
 const wStkCache=new Map();
@@ -3441,6 +3453,7 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return Number.isFinite(n)?n:0};
  const kids=()=>{const p=familyProfile,a=[{k:'first',n:p.firstName||'첫째'},{k:'second',n:p.secondName||'둘째'}];if(p.thirdName||p.thirdDob)a.push({k:'third',n:p.thirdName||'셋째'});if(p.fourthName||p.fourthDob)a.push({k:'fourth',n:p.fourthName||'넷째'});const g=(()=>{try{const g=JSON.parse(localStorage.getItem('family_kidsGone')||'[]');return Array.isArray(g)?g:[]}catch(e){return []}})(),b=a.filter(x=>!g.includes(x.k));return b.length?b:a};
  const kidName=k=>k==='mom'?'엄마':k==='dad'?'아빠':(kids().find(x=>x.k===k)||{n:'첫째'}).n;
+ window.famKidName=kidName;
  const dobOf=k=>({first:familyProfile.firstDob,second:familyProfile.secondDob,third:familyProfile.thirdDob,fourth:familyProfile.fourthDob})[k]||'';
  const ageMonths=(k,at=new Date())=>{const d=dobOf(k);if(!d)return null;const b=new Date(d+'T12:00:00');if(isNaN(b))return null;let m=(at.getFullYear()-b.getFullYear())*12+at.getMonth()-b.getMonth();if(at.getDate()<b.getDate())m--;return Math.max(0,m)};
  const ageText=m=>m==null?'생년월일 미등록':m<24?`생후 ${m}개월`:`만 ${Math.floor(m/12)}세 ${m%12}개월`;
@@ -3512,7 +3525,7 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
   st.tlKid=ensureKid(st.tlKid,'timeline');
   st.tlMode=st.tlMode||'write';{const e=$('timeline');e.classList.toggle('tl-view',st.tlMode==='view');e.classList.toggle('tl-write',st.tlMode==='write')}if(st.tlMode==='write')st.tlView='day';$('tlModeBtn').textContent=st.tlMode==='view'?'기록 쓰기':'타임라인';
   chips($('tlKids'),vk('timeline'),st.tlKid,k=>{st.tlKid=k;renderTimeline()});
-  chips($('tlViews'),[{k:'day',n:'1일'},{k:'week',n:'1주일'},{k:'month',n:'1달'}],st.tlView,k=>{st.tlView=k;renderTimeline()});
+  chips($('tlViews'),[{k:'day',n:'1일'},{k:'week',n:'1주일'},{k:'month',n:'한 달'}],st.tlView,k=>{st.tlView=k;renderTimeline()});
   $('tlDayView').hidden=st.tlView!=='day';$('tlWeekView').hidden=st.tlView==='day';$('tlWHead').style.display=st.tlView==='month'?'none':'';
   tlMonth();
   if(st.tlView==='week')return renderWeek();
@@ -6108,6 +6121,10 @@ window.famScanParse=function(texts){
 .perm-help small { color: rgb(160, 110, 140); font-size: 11px; }
 .perm-help span { flex: 1 1 auto; min-width: 0; }
 .perm-help .btn { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; padding: 8px 12px; }
+.perm-alarm { flex-wrap: wrap; background: linear-gradient(135deg, #f1ecfb, #e6ddf6); color: rgb(96, 78, 140); }
+.perm-alarm span { flex-basis: 100%; }
+.perm-alarm small { color: rgb(120, 106, 160); }
+.perm-alarm .btn { flex: 1 1 0; }
 .home-family-box .item:last-child { padding-bottom: 0px; }
 .home-family-box .item span { line-height: 1.4; }
 #clothes > p.muted { line-height: 1.7; word-break: keep-all; }

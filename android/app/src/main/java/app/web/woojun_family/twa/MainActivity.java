@@ -14,6 +14,8 @@ public class MainActivity extends LauncherActivity {
         super.onCreate(savedInstanceState);
         WidgetData.refresh(getApplicationContext(), null);
         WidgetData.scheduleBurst(getApplicationContext()); // 앱에서 바꾼 내용이 위젯에 금방 반영되게
+        PhoneAlarms.channel(getApplicationContext());
+        PhoneAlarms.schedule(getApplicationContext()); // 저장된 알람 목록으로 바로 예약
     }
 
     @Override

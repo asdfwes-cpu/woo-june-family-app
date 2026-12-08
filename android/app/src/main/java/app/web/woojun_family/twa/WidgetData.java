@@ -80,6 +80,7 @@ public final class WidgetData {
                     String body = sb.toString();
                     new JSONObject(body); // 형식 확인
                     p.edit().putString("json", body).putLong("at", System.currentTimeMillis()).putString("err", "").apply();
+                    PhoneAlarms.schedule(c); // 앱이 꺼져 있어도 울리는 알람 다시 예약
                 } else {
                     p.edit().putString("err", "code " + code).apply();
                 }

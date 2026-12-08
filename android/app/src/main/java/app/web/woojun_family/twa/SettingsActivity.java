@@ -33,6 +33,33 @@ public class SettingsActivity extends Activity {
                     }
                 }
                 openNotificationSettings();
+            } else if ("exact".equals(type)) {
+                // 앱이 꺼져 있어도 복약 알람이 '정확한 시각'에 울리게 (안드로이드 12 이상)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                    if (am != null && am.canScheduleExactAlarms()) {
+                        Toast.makeText(this, "이미 허용돼 있어요 👍", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Intent x = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
+                        x.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(x);
+                        Toast.makeText(this, "‘알람 및 리마인더’를 켜 주세요", Toast.LENGTH_LONG).show();
+                    }
+                } else {
+                    Toast.makeText(this, "이 폰은 따로 허용하지 않아도 돼요 👍", Toast.LENGTH_SHORT).show();
+                }
+                PhoneAlarms.schedule(this);
+            } else if ("battery".equals(type)) {
+                boolean ok = false;
+                if (Build.VERSION.SDK_INT >= 23) {
+                    android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                    ok = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+                }
+                if (ok) Toast.makeText(this, "이미 ‘제한 없음’이에요 👍", Toast.LENGTH_SHORT).show();
+                else {
+                    openAppDetails(getPackageName());
+                    Toast.makeText(this, "배터리 › ‘제한 없음’(또는 최적화 안 함)으로 바꿔 주세요", Toast.LENGTH_LONG).show();
+                }
             } else if ("alpha".equals(type)) {
                 // 앱 설정 › 위젯 투명도 (이 폰의 위젯에만 적용)
                 int pct = 100;
