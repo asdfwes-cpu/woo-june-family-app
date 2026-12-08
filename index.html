@@ -8298,6 +8298,37 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 #familyProfileModal .pf-kdel::before{content:'×';font-size:11px;line-height:1;margin-top:-1px}
 #familyProfileModal .pf-kdel:active{background:#fbe0ec!important}
 </style>
+<script>
+/* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
+   다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
+(function(){
+ const NEWS={ver:'2026-12-09',
+  add:['앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
+  fix:['앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
+ const K='family_newsVer';
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
+ function show(){const w=document.createElement('div');w.className='fvc-wrap news-wrap';
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  w.innerHTML=`<div class="fvc-card news-card" role="dialog" aria-label="업데이트 소식"><div class="nw-badge">✨ 업데이트</div><div class="fvc-title">이런 게 달라졌어요</div>
+   ${NEWS.add.length?`<div class="nw-h add">추가된 기능</div><ul class="nw-l add">${li(NEWS.add)}</ul>`:''}
+   ${NEWS.fix.length?`<div class="nw-h fix">고친 오류</div><ul class="nw-l fix">${li(NEWS.fix)}</ul>`:''}
+   <button type="button" class="btn nw-ok" data-pal="lav">확인</button></div>`;
+  document.body.append(w);
+  w.onclick=e=>{if(e.target===w||e.target.closest('.nw-ok')){localStorage.setItem(K,NEWS.ver);w.remove()}}}
+ function start(){if(localStorage.getItem(K)===NEWS.ver)return;if(isNew()){localStorage.setItem(K,NEWS.ver);return}
+  let n=0;const t=setInterval(()=>{n++;if(document.querySelector('.fvc-wrap:not(.news-wrap)')&&n<40)return;clearInterval(t);if(localStorage.getItem(K)!==NEWS.ver)show()},800)}
+ window.famNewsShow=show;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,1500));else setTimeout(start,1500);
+})();
+</script>
+<style>
+.news-card{text-align:left}.news-card .fvc-title{text-align:center;margin-bottom:4px}
+.nw-badge{display:table;margin:0 auto 4px;font-size:11.5px;color:#8a76ad;background:linear-gradient(135deg,#f9f5fe,#ece2f9);border-radius:10px;padding:3px 10px}
+.nw-h{font-size:12.5px;font-weight:700;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
+.nw-l{margin:0;padding:8px 10px 8px 24px;border-radius:14px;font-size:13px;line-height:1.55;color:rgb(81,71,101)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
+.news-card .nw-ok{width:100%;margin-top:12px;height:40px;border:0;border-radius:14px;background:linear-gradient(135deg,#ece2f9,#e0d2f5);color:#5d4a78;font-size:14px}
+</style>
 </body>
 </html>
 
