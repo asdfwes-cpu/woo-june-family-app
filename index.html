@@ -7939,6 +7939,10 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
 #monthCalendar .cal-stk { top: 76px; bottom: auto; right: 0; width: 40px; height: 36px; max-width: none; max-height: none; object-fit: contain; object-position: right top; z-index: 2; }
 #monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
+/* 생리·가임기 띠 밑 빈 줄 없애기: 주 사이 간격과 날짜 위 여백을 줄임 */
+#monthCalendar{row-gap:0!important}#monthCalendar .cal-cell:not(.cal-weekday){padding-top:3px!important}
+/* 여러 날 하루종일 상자 글자 줄 간격을 하루짜리 상자(9일)와 똑같이 */
+#monthCalendar .calendar-multiday-segment,#monthCalendar .calendar-multiday-segment .wrap{line-height:1.12!important}
 </style>
 <style id="calendar-holiday-memo-layout">
 
