@@ -10,6 +10,11 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Typeface;
+import android.graphics.Paint;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.os.Build;
 import android.util.Base64;
 import android.net.Uri;
@@ -75,6 +80,11 @@ public class CalendarWidget extends AppWidgetProvider {
         return cal;
     }
 
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        updateAll(c, m); // 위젯 크기를 바꾸면 글자 수·줄 수를 다시 계산
+    }
+
     static void updateAll(Context c, AppWidgetManager m) {
         int[] ids = m.getAppWidgetIds(new ComponentName(c, CalendarWidget.class));
         if (ids == null || ids.length == 0) return;
@@ -99,7 +109,7 @@ public class CalendarWidget extends AppWidgetProvider {
             rv.setViewVisibility(R.id.weeks, linked ? View.VISIBLE : View.GONE);
             rv.removeAllViews(R.id.weeks);
             if (linked) {
-                try { android.os.Bundle op = m.getAppWidgetOptions(id); int hdp = op == null ? 0 : Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0), op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)); fillWeeks(c, rv, mon, hdp); }
+                try { android.os.Bundle op = m.getAppWidgetOptions(id); int hdp = op == null ? 0 : Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0), op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)); WDP = op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); fillWeeks(c, rv, mon, hdp); }
                 catch (Throwable t) { // 그리다 문제가 생겨도 위젯이 통째로 사라지지 않게
                     rv.removeAllViews(R.id.weeks);
                     rv.setViewVisibility(R.id.hint, View.VISIBLE);
@@ -126,6 +136,34 @@ public class CalendarWidget extends AppWidgetProvider {
     }
 
     /** 한 줄에 글자 n개까지, 최대 max줄. 띄어쓰기가 있으면 단어 단위로 줄을 바꿈 (예: "호랭둥이 천안" → 호랭둥이 / 천안) */
+    // ---- 폰마다 맞추기: 위젯 폭·폰 글꼴로 한 줄 글자 수와 줄 높이를 직접 잼 ----
+    static int WDP = 0;            // 위젯 폭(dp, 세로 화면 기준)
+    static int BAR_CPL = 4, PILL_CPL = 5;
+    static float LINE_DP = 11f;
+    static void measure(Context c) {
+        float dens = c.getResources().getDisplayMetrics().density;
+        TextPaint tp = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
+        tp.setTypeface(Typeface.DEFAULT);
+        tp.setTextSize(10.5f * dens);
+        float charW = tp.measureText("가나다라마바사아") / 8f / dens;   // 한글 한 글자 폭(dp)
+        float line = 11f;
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                StaticLayout.Builder b = StaticLayout.Builder.obtain("가나\n가나\n가나", 0, 8, tp, 2000)
+                        .setAlignment(Layout.Alignment.ALIGN_NORMAL).setIncludePad(false).setLineSpacing(1.5f * dens, 1f);
+                if (Build.VERSION.SDK_INT >= 28) b.setUseLineSpacingFromFallbacks(true);
+                StaticLayout sl = b.build();
+                line = (sl.getLineTop(2) - sl.getLineTop(1)) / dens;   // 실제로 그려지는 한 줄 높이
+            } else { Paint.FontMetrics fm = tp.getFontMetrics(); line = (fm.descent - fm.ascent) / dens + 1.5f; }
+        } catch (Throwable ignore) {}
+        LINE_DP = Math.max(10f, Math.min(18f, line));
+        if (WDP >= 200) {
+            float cell = (WDP - 16f) / 7f;                 // 위젯 좌우 여백 8+8dp
+            BAR_CPL = Math.max(3, Math.min(8, (int) Math.floor((cell - 11f) / charW)));
+            PILL_CPL = Math.max(3, Math.min(9, (int) Math.floor((cell - 9f) / charW)));
+        } else { BAR_CPL = 4; PILL_CPL = 5; }
+    }
+
     static List<String> chunk(String t, int n, int max) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
@@ -184,6 +222,7 @@ public class CalendarWidget extends AppWidgetProvider {
         JSONArray stk = all.optJSONArray("stk");
         Bitmap[] stkBmp = new Bitmap[stk == null ? 0 : stk.length()];
         int stkUsed = 0;
+        measure(c);
         float dens = c.getResources().getDisplayMetrics().density;
         int px21 = Math.round(21 * dens);
         String today = WidgetData.ymd(Calendar.getInstance());
@@ -219,7 +258,7 @@ public class CalendarWidget extends AppWidgetProvider {
                 String s1 = s0.compareTo(wd[0]) < 0 ? wd[0] : s0, e1 = e0.compareTo(wd[6]) > 0 ? wd[6] : e0;
                 for (int i = 0; i < 7; i++) { if (wd[i].equals(s1)) g.s = i; if (wd[i].equals(e1)) g.e = i; }
                 g.first = s1.equals(s0); g.last = e1.equals(e0);
-                g.lines = g.s == g.e ? Math.max(1, chunk(g.t, 5, 2).size()) : 1; // 한 칸 조각만 2줄까지
+                g.lines = g.s == g.e ? Math.max(1, chunk(g.t, PILL_CPL, 2).size()) : 1; // 한 칸 조각만 2줄까지
                 segs.add(g);
             }
             Collections.sort(segs, (x, y) -> x.s != y.s ? x.s - y.s : (y.e - y.s) - (x.e - x.s));
@@ -290,14 +329,14 @@ public class CalendarWidget extends AppWidgetProvider {
                 JSONArray list = cal.optJSONArray(ds);
                 if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
-                float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 9f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
-                for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? 36f : 19f;
+                float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
+                for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? (2 * LINE_DP + 14f) : (LINE_DP + 8f);
                 final boolean hasStk = sd != null && sd.has(ds) && !other[i]; // 스티커 있는 날은 하루종일 상자 사이를 더 띄움
-                final float LINE = 11f, BAR_OH = 6f, PILL_OH = hasStk ? 16.5f : 13.5f, MORE = 12f;
+                final float LINE = LINE_DP, BAR_OH = 6f, PILL_OH = hasStk ? 16.5f : 13.5f, MORE = 12f;
                 int n = items.size();
                 int[] want = new int[n];
                 float[] oh = new float[n];
-                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? 5 : 4, 3).size()); }
+                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? PILL_CPL : BAR_CPL, 3).size()); }
                 int show = 0; float used = 0f;
                 while (show < Math.min(n, 4)) {
                     float need = used + oh[show] + LINE + ((show + 1 < n) ? MORE : 0f);
@@ -314,7 +353,7 @@ public class CalendarWidget extends AppWidgetProvider {
                     int col = color(e.optString(1));
                     boolean fill = e.optInt(2, 0) == 1;
                     cell.setViewVisibility(R_ROW[k], View.VISIBLE);
-                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, lines[k])));
+                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? PILL_CPL : BAR_CPL, lines[k])));
                     if (fill) { // 하루 종일: 색 상자, 진한 색이면 흰 글씨
                         cell.setViewVisibility(R_BAR[k], View.GONE);
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
@@ -368,7 +407,7 @@ public class CalendarWidget extends AppWidgetProvider {
                     int span = g.e - g.s + 1;
                     int layout = span == 1 && g.lines == 2 ? R.layout.widget_bar_1t : BAR[span];
                     RemoteViews bar = new RemoteViews(c.getPackageName(), layout);
-                    bar.setTextViewText(R.id.bar, span == 1 ? join(chunk(g.t, 5, 2)) : g.t);
+                    bar.setTextViewText(R.id.bar, span == 1 ? join(chunk(g.t, PILL_CPL, 2)) : g.t);
                     bar.setTextColor(R.id.bar, dark(g.col) ? Color.WHITE : INK);
                     // 앱과 같은 모양: 긴 막대는 양 끝이 완전히 둥근 알약, 한 칸 2줄 조각은 네 모서리가 둥근 상자
                     paint(bar, R.id.bar, layout == R.layout.widget_bar_1t ? R.drawable.bar_box : R.drawable.bar_pill, g.col);
