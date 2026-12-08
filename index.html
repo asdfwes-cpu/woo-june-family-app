@@ -483,7 +483,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <style id="cal-allday-fix">
 /* 하루종일 상자: 높이 제한(24px) 때문에 3줄 제목의 윗줄이 가려지던 문제 → 높이 제한 없애고 칸 너비만큼 쓰고 3줄까지 */
 #monthCalendar .calendar-all-day-entry{max-height:none!important;align-items:flex-start!important;padding-top:2px;padding-bottom:2px}
-#monthCalendar .calendar-all-day-entry>span{width:auto!important;max-width:none!important;flex:1 1 auto!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden}
+#monthCalendar .calendar-all-day-entry>span{width:auto!important;max-width:none!important;flex:1 1 auto!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden;word-break:keep-all!important;overflow-wrap:anywhere!important;line-break:strict}
 </style>
 </head>
 <body>
