@@ -486,6 +486,14 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 #monthCalendar .calendar-all-day-entry{max-height:none!important;align-items:flex-start!important;padding-top:2px;padding-bottom:2px;width:calc(100% + 4px)!important;max-width:none!important;margin-left:-3px!important;margin-right:-1px!important;padding-left:6px!important;padding-right:2px!important}
 #monthCalendar .calendar-all-day-entry>span{width:auto!important;max-width:none!important;flex:1 1 auto!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden;word-break:keep-all!important;overflow-wrap:anywhere!important;line-break:strict}
 </style>
+<style id="ing-names-css">
+#ingredientHistoryScreen .ing-ntot{margin:4px 2px 6px;color:#7c6a99;font-size:14px}#ingredientHistoryScreen .ing-ntot b{color:#5d4a78}
+#ingredientHistoryScreen .ing-names{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+#ingredientHistoryScreen .ing-name{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;background:#fff;border:1px solid #ece3f3;font-size:14px;color:#5d4a78;box-shadow:0 2px 6px rgba(150,120,200,.08)}
+#ingredientHistoryScreen .ing-name i{font-style:normal;font-size:10.5px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:#f3ecfc;color:#8a76ad;padding:0 4px}
+#ingredientHistoryScreen .ing-name.alg{border-color:#f1b8cf;background:#fff7fa}
+#ingredientHistoryScreen .ing-nhint{font-size:11.5px;margin-top:4px}
+</style>
 </head>
 <body>
 <header id="familyMainHeader"><div class="wrap family-header-layout">
@@ -5281,7 +5289,7 @@ window.famScanParse=function(texts){
      select.innerHTML=months().map(m=>`<option value="${m}">${m==='기록 없음'?m:m.replace('-','년 ')+'월'}</option>`).join('');
      const CATS=['곡류','채소','과일','단백질','유제품','기타'];
      screen._edit=false;screen._mode=screen._mode||'date';
-     if(!screen.querySelector('.ing-modebar')){screen.querySelector('[data-history-nav]').insertAdjacentHTML('beforebegin','<div class="cp-chips ing-modebar">'+[['date','전체보기'],['month','월별'],['cat','분류순'],['pref','선호도순']].map(m=>`<button type="button" class="cp-chip" data-ing-mode2="${m[0]}">${m[1]}</button>`).join('')+'</div>');
+     if(!screen.querySelector('.ing-modebar')){screen.querySelector('[data-history-nav]').insertAdjacentHTML('beforebegin','<div class="cp-chips ing-modebar">'+[['date','전체보기'],['month','월별'],['cat','분류순'],['pref','선호도순'],['names','이름만']].map(m=>`<button type="button" class="cp-chip" data-ing-mode2="${m[0]}">${m[1]}</button>`).join('')+'</div>');
        screen.querySelector('.ing-modebar').onclick=e=>{const b=e.target.closest('[data-ing-mode2]');if(!b)return;screen._mode=b.dataset.ingMode2;screen._render()}}
      const groups=(list,mode,fn)=>{if(mode==='month')return list.map(fn).join('');
        if(mode==='date'){const ds=[...new Set(list.map(x=>x.date||'날짜 미입력'))];return ds.map(d=>`<h4 class="ing-grp">${escapeHistory(d.replaceAll('-','.'))} <span>${list.filter(x=>(x.date||'날짜 미입력')===d).length}</span></h4>`+list.filter(x=>(x.date||'날짜 미입력')===d).map(fn).join('')).join('')}
@@ -5294,6 +5302,10 @@ window.famScanParse=function(texts){
        const mode=screen._mode,month=select.value,all=getIngredients().map((x,i)=>({...x,_i:i})),list=all.filter(x=>mode!=='month'||(x.date||'').slice(0,7)===month).sort((a,b)=>(b.date||'').localeCompare(a.date||''));screen.querySelector('[data-history-nav]').hidden=mode!=='month';screen.querySelectorAll('[data-ing-mode2]').forEach(b=>b.classList.toggle('on',b.dataset.ingMode2===mode));
        eb.classList.toggle('on',screen._edit);
        if(!list.length){results.innerHTML='<p class="muted">'+(mode==='month'?'선택한 달에':'아직')+' 저장된 식재료 기록이 없어요.</p>';return}
+       if(mode==='names'&&!screen._edit){/* 이름만: 같은 식재료는 한 번만, 분류별로 칩 나열 */
+         const by={};list.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(x=>{const n=String(x.name||'').trim();if(!n)return;const c=x.category||'기타';(by[c]=by[c]||{});const o=by[c][n]||(by[c][n]={n,first:x.date||'',cnt:0,r:0,alg:false});o.cnt++;o.r=Math.max(o.r,+x.rating||0);if(x.allergy)o.alg=true});
+         const cats=CATS.concat(Object.keys(by).filter(c=>!CATS.includes(c))).filter(c=>by[c]);const tot=cats.reduce((a,c)=>a+Object.keys(by[c]).length,0);
+         results.innerHTML=`<p class="ing-ntot">지금까지 먹어 본 식재료 <b>${tot}가지</b></p>`+cats.map(c=>{const it=Object.values(by[c]).sort((a,b)=>a.n.localeCompare(b.n,'ko'));return `<h4 class="ing-grp">${escapeHistory(c)} <span>${it.length}</span></h4><div class="ing-names">${it.map(o=>`<span class="ing-name${o.alg?' alg':''}" title="처음 ${escapeHistory(o.first)}">${escapeHistory(o.n)}${o.cnt>1?`<i>${o.cnt}</i>`:''}</span>`).join('')}</div>`}).join('')+`<p class="muted ing-nhint">숫자는 먹은 횟수예요 · 분홍 테두리는 알레르기 반응이 있었던 식재료예요</p>`;return}
        const cardOf=x=>{
          if(!screen._edit)return `<article class="family-history-card"><div class="family-history-card-head"><b>${escapeHistory(x.date||'날짜 미입력')} · ${escapeHistory(x.name||'')}</b></div><div class="family-history-meta">${escapeHistory(x.category||'기타')} ${x.age?`· ${escapeHistory(x.age)}일`:''} · 선호도 ${'★'.repeat(Math.max(0,Math.min(5,+x.rating||0)))}</div>${x.allergy?`<div class="family-history-note">알레르기 반응 있음${window.famAlg?famAlg.label(x):''}</div>`:''}${x.memo?`<div class="family-history-note">${escapeHistory(x.memo)}</div>`:''}</article>`;
          const cats=CATS.includes(x.category)?CATS:[...CATS,x.category].filter(Boolean);
