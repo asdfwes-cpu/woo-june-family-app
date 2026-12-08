@@ -99,7 +99,7 @@ public class CalendarWidget extends AppWidgetProvider {
             rv.setViewVisibility(R.id.weeks, linked ? View.VISIBLE : View.GONE);
             rv.removeAllViews(R.id.weeks);
             if (linked) {
-                try { android.os.Bundle op = m.getAppWidgetOptions(id); fillWeeks(c, rv, mon, op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)); }
+                try { android.os.Bundle op = m.getAppWidgetOptions(id); int hdp = op == null ? 0 : Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0), op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)); fillWeeks(c, rv, mon, hdp); }
                 catch (Throwable t) { // 그리다 문제가 생겨도 위젯이 통째로 사라지지 않게
                     rv.removeAllViews(R.id.weeks);
                     rv.setViewVisibility(R.id.hint, View.VISIBLE);
@@ -195,7 +195,7 @@ public class CalendarWidget extends AppWidgetProvider {
         int curMonth = mon.get(Calendar.MONTH);
 
         // 한 주 줄 높이(dp): 위젯 높이에서 머리(제목·요일 약 80dp)를 빼고 주 수로 나눔. 모르면 100dp로 봄
-        float rowDp = hdp > 0 ? Math.max(60f, (hdp - 80f) / weeks) : 100f;
+        float rowDp = hdp >= 250 ? Math.max(60f, (hdp - 80f) / weeks) : 112f; // 높이를 못 읽으면(일부 런처) 큰 위젯 기준 112dp
         for (int w = 0; w < weeks; w++) {
             String[] wd = new String[7];
             int[] dnum = new int[7];
@@ -292,7 +292,7 @@ public class CalendarWidget extends AppWidgetProvider {
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
                 float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 9f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
                 for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? 36f : 19f;
-                final float LINE = 11.5f, BAR_OH = 6f, PILL_OH = 9.5f, MORE = 12f;
+                final float LINE = 11f, BAR_OH = 6f, PILL_OH = 11.5f, MORE = 12f;
                 int n = items.size();
                 int[] want = new int[n];
                 float[] oh = new float[n];
@@ -318,6 +318,7 @@ public class CalendarWidget extends AppWidgetProvider {
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
                         cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(4 * dens), Math.round(1 * dens), 0); // 글씨를 2.5dp 위로 올린 만큼 상자 위 여백을 더 줌 → 위 상자와 안 겹침
                         cell.setViewPadding(R_TXT[k], 0, 0, 0, Math.round(1.5f * dens));
+                        if (k > 0 && Build.VERSION.SDK_INT >= 31) cell.setViewLayoutMargin(R_ROW[k], RemoteViews.MARGIN_TOP, 4f, android.util.TypedValue.COMPLEX_UNIT_DIP); // 위 일정과 간격 조금 더
                         cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
                     } else {
                         paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
