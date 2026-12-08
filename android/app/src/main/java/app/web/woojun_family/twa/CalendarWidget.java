@@ -99,7 +99,7 @@ public class CalendarWidget extends AppWidgetProvider {
             rv.setViewVisibility(R.id.weeks, linked ? View.VISIBLE : View.GONE);
             rv.removeAllViews(R.id.weeks);
             if (linked) {
-                try { fillWeeks(c, rv, mon); }
+                try { android.os.Bundle op = m.getAppWidgetOptions(id); fillWeeks(c, rv, mon, op == null ? 0 : op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)); }
                 catch (Throwable t) { // 그리다 문제가 생겨도 위젯이 통째로 사라지지 않게
                     rv.removeAllViews(R.id.weeks);
                     rv.setViewVisibility(R.id.hint, View.VISIBLE);
@@ -172,7 +172,7 @@ public class CalendarWidget extends AppWidgetProvider {
     static class Seg { String t; int col, s, e; boolean first, last; int lines; }
 
     /** 달력 칸: 이번 달 앞뒤 날짜까지 일~토로 채우고, 주마다 여러 날 일정 막대를 위에 겹쳐 그림 */
-    static void fillWeeks(Context c, RemoteViews rv, Calendar mon) {
+    static void fillWeeks(Context c, RemoteViews rv, Calendar mon, int hdp) {
         JSONObject all = WidgetData.data(c);
         JSONObject lun = all.optJSONObject("lun");
         JSONObject hol = all.optJSONObject("hol");
@@ -194,6 +194,8 @@ public class CalendarWidget extends AppWidgetProvider {
         start.add(Calendar.DAY_OF_MONTH, -lead);
         int curMonth = mon.get(Calendar.MONTH);
 
+        // 한 주 줄 높이(dp): 위젯 높이에서 머리(제목·요일 약 80dp)를 빼고 주 수로 나눔. 모르면 100dp로 봄
+        float rowDp = hdp > 0 ? Math.max(60f, (hdp - 80f) / weeks) : 100f;
         for (int w = 0; w < weeks; w++) {
             String[] wd = new String[7];
             int[] dnum = new int[7];
@@ -287,18 +289,35 @@ public class CalendarWidget extends AppWidgetProvider {
                 for (Seg g : overflow) if (i >= g.s && i <= g.e) items.add(new JSONArray().put(g.t).put(String.format("#%06X", g.col & 0xFFFFFF)).put(1));
                 JSONArray list = cal.optJSONArray(ds);
                 if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
-                int room = Math.max(1, 4 - depth), n = items.size(), show = n > room ? room - 1 : n;
-                if (show < 1) show = Math.min(1, n);
+                // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
+                float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 9f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
+                for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? 36f : 19f;
+                final float LINE = 11.5f, BAR_OH = 6f, PILL_OH = 9.5f, MORE = 12f;
+                int n = items.size();
+                int[] want = new int[n];
+                float[] oh = new float[n];
+                for (int k = 0; k < n; k++) { boolean f = items.get(k).optInt(2, 0) == 1; oh[k] = f ? PILL_OH : BAR_OH; want[k] = Math.max(1, chunk(items.get(k).optString(0), f ? 5 : 4, 2).size()); }
+                int show = 0; float used = 0f;
+                while (show < Math.min(n, 4)) {
+                    float need = used + oh[show] + LINE + ((show + 1 < n) ? MORE : 0f);
+                    if (need > avail && show > 0) break;
+                    used += oh[show] + LINE; show++;
+                }
+                if (show < n) used += MORE;
+                int[] lines = new int[Math.max(show, 1)];
+                for (int k = 0; k < show; k++) lines[k] = 1;
+                for (int k = 0; k < show; k++) if (want[k] > 1 && used + LINE <= avail) { lines[k] = 2; used += LINE; }
                 for (int k = 0; k < show; k++) {
                     JSONArray e = items.get(k);
                     int col = color(e.optString(1));
                     boolean fill = e.optInt(2, 0) == 1;
                     cell.setViewVisibility(R_ROW[k], View.VISIBLE);
-                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, show >= 3 ? 1 : 2))); // 일정이 3개 이상이면 한 줄씩 → 한 칸에 3개까지 들어감
+                    cell.setTextViewText(R_TXT[k], join(chunk(e.optString(0), fill ? 5 : 4, lines[k])));
                     if (fill) { // 하루 종일: 색 상자, 진한 색이면 흰 글씨
                         cell.setViewVisibility(R_BAR[k], View.GONE);
                         paint(cell, R_ROW[k], R.drawable.ev_pill, col);
-                        cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(2 * dens), Math.round(1 * dens), 0);
+                        cell.setViewPadding(R_ROW[k], Math.round(2 * dens), Math.round(4 * dens), Math.round(1 * dens), 0); // 글씨를 2.5dp 위로 올린 만큼 상자 위 여백을 더 줌 → 위 상자와 안 겹침
+                        cell.setViewPadding(R_TXT[k], 0, 0, 0, Math.round(1.5f * dens));
                         cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
                     } else {
                         paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
