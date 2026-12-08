@@ -480,6 +480,11 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 .pm-bar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px}.pm-bar .btn{height:34px;padding:0 14px;font-size:13px}
 .pm-sheet .fvc-card{text-align:left}.pm-sheet label.muted{display:block;margin:10px 0 4px}.pm-sheet .cp-chip{height:32px}
 </style>
+<style id="cal-allday-fix">
+/* 하루종일 상자: 높이 제한(24px) 때문에 3줄 제목의 윗줄이 가려지던 문제 → 높이 제한 없애고 칸 너비만큼 쓰고 3줄까지 */
+#monthCalendar .calendar-all-day-entry{max-height:none!important;align-items:flex-start!important;padding-top:2px;padding-bottom:2px}
+#monthCalendar .calendar-all-day-entry>span{width:auto!important;max-width:none!important;flex:1 1 auto!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3!important;overflow:hidden}
+</style>
 </head>
 <body>
 <header id="familyMainHeader"><div class="wrap family-header-layout">
