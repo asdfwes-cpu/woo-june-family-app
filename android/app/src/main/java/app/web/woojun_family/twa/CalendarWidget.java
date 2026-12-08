@@ -183,7 +183,14 @@ public class CalendarWidget extends AppWidgetProvider {
             }
         }
         if (cur.length() > 0) out.add(cur.toString());
-        return out.size() > max ? out.subList(0, max) : out;
+        if (out.size() <= max) return out;
+        // 다 못 보여 주면 마지막 줄 끝에 … (예: 다솔유치원 설명회 → 다솔유…) — 잘린 걸 알 수 있게
+        List<String> cut = new ArrayList<>(out.subList(0, max));
+        String last = cut.get(max - 1);
+        int ll = last.codePointCount(0, last.length());
+        if (ll >= n) last = last.substring(0, last.offsetByCodePoints(0, ll - 1));
+        cut.set(max - 1, last + "…");
+        return cut;
     }
 
     private static String join(List<String> l) {
@@ -235,6 +242,10 @@ public class CalendarWidget extends AppWidgetProvider {
 
         // 한 주 줄 높이(dp): 위젯 높이에서 머리(제목·요일 약 80dp)를 빼고 주 수로 나눔. 모르면 100dp로 봄
         float rowDp = hdp >= 250 ? Math.max(60f, (hdp - 80f) / weeks) : 112f; // 높이를 못 읽으면(일부 런처) 큰 위젯 기준 112dp
+        try { // 알람 점검 화면에서 보여 줄 위젯 치수 (폰마다 맞출 때 씀)
+            WidgetData.prefs(c).edit().putString("dbg", "높이 " + hdp + " · 폭 " + WDP + " · 주 " + weeks + " · 칸높이 " + Math.round(rowDp)
+                    + " · 줄 " + Math.round(LINE_DP * 10) / 10f + " · 글자 " + BAR_CPL + "/" + PILL_CPL + " · 밀도 " + dens).apply();
+        } catch (Exception ignored) {}
         for (int w = 0; w < weeks; w++) {
             String[] wd = new String[7];
             int[] dnum = new int[7];

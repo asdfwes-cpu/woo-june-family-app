@@ -69,6 +69,46 @@ public class PhoneAlarms extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, 0, i, WidgetData.flags(false));
     }
 
+    /** 1분 뒤 테스트 알람 + 점검 결과 문구 (권한·예약 개수·다음 알람·위젯 치수) */
+    static String test(Context ctx) {
+        Context c = ctx.getApplicationContext();
+        channel(c);
+        long t = System.currentTimeMillis() + 60_000L;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        String id = "test_" + t;
+        boolean exact = Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms());
+        if (am != null) {
+            PendingIntent pi = pending(c, id, "⏰ 테스트 알람", "앱이 꺼져 있어도 이렇게 울려요", "");
+            if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, t, pi);
+        }
+        boolean notif = Build.VERSION.SDK_INT < 33 || c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        boolean chOn = true;
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            NotificationChannel ch = nm == null ? null : nm.getNotificationChannel(CH);
+            chOn = ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
+            if (nm != null && !nm.areNotificationsEnabled()) notif = false;
+        }
+        boolean batt = true;
+        if (Build.VERSION.SDK_INT >= 23) {
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            batt = pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        }
+        JSONArray al = WidgetData.data(c).optJSONArray("al");
+        int cnt = 0; long next = 0, now = System.currentTimeMillis();
+        if (al != null) for (int i = 0; i < al.length(); i++) { JSONObject a = al.optJSONObject(i); long x = a == null ? 0 : a.optLong("t", 0); if (x > now) { cnt++; if (next == 0 || x < next) next = x; } }
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.KOREA);
+        long at = WidgetData.prefs(c).getLong("at", 0);
+        String err = WidgetData.prefs(c).getString("err", "");
+        return "1분 뒤 테스트 알람이 울려요. 앱을 닫고 기다려 보세요.\n"
+                + "알림 권한 " + (notif && chOn ? "O" : "X") + " · 정확한 알람 " + (exact ? "O" : "X") + " · 배터리 제한없음 " + (batt ? "O" : "X") + "\n"
+                + "예약할 알람 " + (al == null ? "없음(데이터에 알람 목록 없음)" : cnt + "개" + (next > 0 ? " · 다음 " + f.format(new java.util.Date(next)) : "")) + "\n"
+                + "위젯 데이터 받은 시각 " + (at > 0 ? f.format(new java.util.Date(at)) : "없음") + (err == null || err.isEmpty() ? "" : " (오류: " + err + ")") + "\n"
+                + WidgetData.prefs(c).getString("dbg", "");
+    }
+
     static void channel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);

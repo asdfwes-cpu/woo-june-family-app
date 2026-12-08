@@ -2261,7 +2261,7 @@ function permSheet(){
  w.innerHTML=`<div class="fvc-card perm-card" role="dialog" aria-label="권한 설정"><div class="fvc-title">${pic('lock')}권한 설정</div>
   <div class="perm-grid">${PERMS.map(p=>`<label class="perm-row" data-pk="${p.k}"><span class="perm-top">${pic(p.k)}<b>${p.n}</b><input type="checkbox" aria-label="${p.n}"></span><small>${p.d}</small><em class="perm-st"></em></label>`).join('')}</div>
   <div class="perm-help" hidden></div>
-  ${localStorage.getItem('famApkV')?`<div class="perm-help perm-alarm"><span>⏰ 앱이 꺼져 있어도 알람이 제시간에 울리게<br><small>두 가지를 허용해 주세요. (안드로이드 앱 전용)</small></span><button type="button" class="btn" data-pal="lav" data-open-set="exact">정확한 알람 허용</button><button type="button" class="btn" data-pal="lav" data-open-set="battery">배터리 제한 없음</button></div>`:''}
+  ${localStorage.getItem('famApkV')?`<div class="perm-help perm-alarm"><span>⏰ 앱이 꺼져 있어도 알람이 제시간에 울리게<br><small>두 가지를 허용해 주세요. (안드로이드 앱 전용)</small></span><button type="button" class="btn" data-pal="lav" data-open-set="exact">정확한 알람 허용</button><button type="button" class="btn" data-pal="lav" data-open-set="battery">배터리 제한 없음</button><button type="button" class="btn" data-pal="pink" data-open-set="alarmtest">1분 뒤 테스트 · 점검</button></div>`:''}
   <div class="md-hint perm-note">끄기는 이 앱에서만 쓰지 않는 거예요.<br>폰 권한 자체를 바꾸려면 휴대폰 <b>설정 › 애플리케이션 › 우리가족AI비서</b>(마이크·카메라는 <b>Chrome</b>) › <b>권한</b>에서 바꿀 수 있어요.</div>
   <div class="fvc-act"><button type="button" class="fb-primary" data-x>닫기</button></div></div>`;
  document.body.append(w);
@@ -4095,7 +4095,7 @@ window.famScanParse=function(texts){
   ps.forEach(p=>{if(!planOn(p,t))return;p.fired=p.fired||{};p.times.forEach((tm,i)=>{const key=t+'_'+i;if(p.fired[key])return;
    const sn=p.snooze&&p.snooze[key];const [h,m]=tm.split(':').map(Number),at=h*60+m;
    if(sn){if(Date.now()<sn)return;delete p.snooze[key]}else if(mn<at)return;
-   p.fired[key]=1;ch=true;if(!sn&&mn-at>180)return;
+   p.fired[key]=1;ch=true;if(!sn&&mn-at>5)return; /* 5분 넘게 지난 알람은 앱을 열 때 한꺼번에 울리지 않음 (폰 알람이 이미 울렸어요) */
    if(p.done&&p.done[key])return;ring(p,i,key)})});
   if(ch)savePlans(ps)}catch(e){}}
  $('mdPlans').onclick=e=>{const d=e.target.closest('[data-plan-del]');if(d){savePlans(plans().filter(x=>x.id!==d.dataset.planDel));syncPlanTasks()}};
@@ -6125,6 +6125,7 @@ window.famScanParse=function(texts){
 .perm-alarm span { flex-basis: 100%; }
 .perm-alarm small { color: rgb(120, 106, 160); }
 .perm-alarm .btn { flex: 1 1 0; }
+.perm-alarm [data-open-set="alarmtest"] { flex-basis: 100%; }
 .home-family-box .item:last-child { padding-bottom: 0px; }
 .home-family-box .item span { line-height: 1.4; }
 #clothes > p.muted { line-height: 1.7; word-break: keep-all; }

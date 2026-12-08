@@ -49,6 +49,15 @@ public class SettingsActivity extends Activity {
                     Toast.makeText(this, "이 폰은 따로 허용하지 않아도 돼요 👍", Toast.LENGTH_SHORT).show();
                 }
                 PhoneAlarms.schedule(this);
+            } else if ("alarmtest".equals(type)) {
+                // 1분 뒤 테스트 알람 + 점검 결과를 창으로 보여 줌 (캡처해서 보내기 좋게)
+                WidgetData.refresh(this, null);
+                String msg = PhoneAlarms.test(this);
+                new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                        .setTitle("알람 점검").setMessage(msg)
+                        .setPositiveButton("확인", (d, w) -> finish())
+                        .setOnDismissListener(d -> finish()).show();
+                return;
             } else if ("battery".equals(type)) {
                 boolean ok = false;
                 if (Build.VERSION.SDK_INT >= 23) {
