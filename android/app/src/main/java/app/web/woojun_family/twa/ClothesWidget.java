@@ -100,7 +100,12 @@ public class ClothesWidget extends AppWidgetProvider {
                         }
                         // 준비물을 적은 주에는 같은 칸 아래에 준비물을 작게 (줄을 따로 늘리지 않아 4x1 그대로)
                         RemoteViews cell = new RemoteViews(c.getPackageName(), anyPrep ? R.layout.widget_clothes_day2 : R.layout.widget_clothes_day);
-                        cell.setTextViewText(R.id.dt, sb);
+                        if (anyPrep) {
+                            // 요일은 왼쪽 칸(dl)에 따로, 등원복(dt)과 준비물(dp)은 같은 줄에서 시작
+                            cell.setTextViewText(R.id.dl, DAYS[i]);
+                            if (today) cell.setTextColor(R.id.dl, TODAY);
+                            cell.setTextViewText(R.id.dt, sb.subSequence(st, sb.length()));
+                        } else cell.setTextViewText(R.id.dt, sb);
                         if (anyPrep) {
                             String pv = prep.optString(i, "").trim();
                             cell.setTextViewText(R.id.dp, pv);
