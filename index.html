@@ -1537,12 +1537,12 @@ function renderGrowth(){
   const ref=[{day:xMin,v:interpolate(xMin)},...rawRef.filter(p=>p.day>xMin&&p.day<xMax),{day:xMax,v:interpolate(xMax)}];
   const vals=pts.map(p=>p.v).concat(ref.map(p=>p.v)),min=Math.min(...vals),max=Math.max(...vals),pad=Math.max((max-min)*.16,field==='height'?2:field==='weight'?.7:.7),lo=Math.max(0,min-pad),hi=max+pad;
   /* 처음엔 최근 1년만 화면에 보이게: 기간이 길면 그래프를 옆으로 넓히고(글씨 크기는 그대로) 맨 오른쪽(최근)부터 보여 줌 */
-  const FX=Math.max(1,(xMax-xMin)/365),W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,X=d=>L+(d-xMin)/(xMax-xMin)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const FX0=Math.max(1,(xMax-xMin)/365),FX=window.grFXv?Math.min(Math.max(1,window.grFXv),Math.max(8,FX0*5)):FX0,W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,X=d=>L+(d-xMin)/(xMax-xMin)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
   const ticks=5,grid=Array.from({length:ticks+1},(_,i)=>lo+(hi-lo)*i/ticks);
   const reference=path(ref),actual=path(pts);
   const yAxis=`<svg class="gr-yax" viewBox="0 0 ${L} ${H}" style="width:${(L/680*100).toFixed(3)}%">${grid.map(v=>`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}</svg>`;
-  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})${FX>1?'<span class="gr-swipe">← 옆으로 밀면 지난 기록</span>':''}</div><div class="gr-cw">${yAxis}<div class="gr-sc" data-fx="${FX}"><svg viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
+  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})<span class="gr-swipe">${FX>1?'← 밀면 지난 기록 · ':''}두 손가락으로 확대</span></div><div class="gr-cw">${yAxis}<div class="gr-sc" data-fx="${FX}"><svg viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
   ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/>`).join('')}
   <line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#aaa"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#aaa"/>
   <path d="${reference}" fill="none" stroke="#28a9b7" stroke-width="3" stroke-dasharray="7 5"/>
@@ -1553,7 +1553,16 @@ function renderGrowth(){
   <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div></div>`;
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
- {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done){e.target.scrollLeft=e.target.scrollWidth;e.target.dataset.done='1'}}));$('growthChart').querySelectorAll('.gr-sc').forEach(sc=>{sc.scrollLeft=sc.scrollWidth;if(sc.scrollWidth)sc.dataset.done='1';io.observe(sc)})}
+ {const A=window.__grAnchor;window.__grAnchor=null;const toPos=sc=>{if(A)sc.scrollLeft=A.ratio*sc.scrollWidth-A.off;else sc.scrollLeft=sc.scrollWidth};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done){toPos(e.target);e.target.dataset.done='1'}}));
+  $('growthChart').querySelectorAll('.gr-sc').forEach(sc=>{toPos(sc);if(sc.scrollWidth)sc.dataset.done='1';io.observe(sc);
+   /* 두 손가락으로 벌리면 확대·오므리면 축소 (가로로만, 글씨 크기는 그대로) · 두 번 톡 치면 처음 크기 */
+   let d0=0,f0=1,ratio=0,off=0,svg=sc.querySelector('svg'),lastTap=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+   sc.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);f0=+sc.dataset.fx||1;const r=sc.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2;off=mx-r.left;ratio=(sc.scrollLeft+off)/sc.scrollWidth;svg.setAttribute('preserveAspectRatio','none')}
+    else if(e.touches.length===1){const n=Date.now();if(n-lastTap<300&&window.grFXv){window.grFXv=null;renderGrowth()}lastTap=n}},{passive:true});
+   sc.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const k=dist(e.touches)/d0;svg.style.width=(Math.max(1,f0*k)*100)+'%';sc.scrollLeft=ratio*sc.scrollWidth-off}},{passive:false});
+   sc.addEventListener('touchend',e=>{if(d0&&e.touches.length<2){const k=parseFloat(svg.style.width)/100/f0||1;d0=0;window.grFXv=Math.max(1,f0*k);window.__grAnchor={ratio,off};renderGrowth()}});
+  })}
 }
 window.grSel=[];
 document.querySelectorAll('[data-growth-child]').forEach(b=>b.onclick=()=>{if(document.querySelector('#growthNav [data-growth-view="records"].active')&&window.grRecRender){const k=b.dataset.growthChild,vis=[...document.querySelectorAll('#growthKids [data-growth-child]')].filter(x=>x.offsetParent).map(x=>x.dataset.growthChild);let a=grSel.includes(k)?grSel.filter(y=>y!==k):[...grSel,k];if(a.length>=vis.length)a=[];grSel=a;grRecRender();return}activeGrowthChild=b.dataset.growthChild;editingGrowthId=null;$('growthSave').textContent='저장';renderGrowth();});
@@ -8300,7 +8309,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
  const NEWS={ver:'2026-12-09b',
-  add:['성장 그래프가 최근 1년부터 보여요. 옆으로 밀면 지난 기록이 나와요','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
+  add:['성장 그래프가 최근 1년부터 보여요. 옆으로 밀면 지난 기록, 두 손가락으로 벌리면 확대돼요 (두 번 톡 치면 원래대로)','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
   fix:['일부 날짜 칸에서 테마 달력 대신 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -8351,7 +8360,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 })();
 </script>
 <style>
-.gr-cw{position:relative}.gr-sc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:12px}.gr-sc::-webkit-scrollbar{display:none}
+.gr-cw{position:relative}.gr-sc{touch-action:pan-x pan-y;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:12px}.gr-sc::-webkit-scrollbar{display:none}
 .gr-yax{position:absolute;left:0;top:0;z-index:2;background:linear-gradient(90deg,#fff 82%,rgba(255,255,255,0));border-radius:12px 0 0 12px;pointer-events:none}
 .gr-swipe{float:right;font-size:11px;font-weight:400;color:#a79bb3;margin-top:4px}
 .gr-hit{cursor:pointer}
