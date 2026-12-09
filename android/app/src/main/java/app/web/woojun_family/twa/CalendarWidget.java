@@ -241,7 +241,8 @@ public class CalendarWidget extends AppWidgetProvider {
         int curMonth = mon.get(Calendar.MONTH);
 
         // 한 주 줄 높이(dp): 위젯 높이에서 머리(제목·요일 약 80dp)를 빼고 주 수로 나눔. 모르면 100dp로 봄
-        float rowDp = hdp >= 250 ? Math.max(60f, (hdp - 80f) / weeks) : 112f; // 높이를 못 읽으면(일부 런처) 큰 위젯 기준 112dp
+        // 런처가 알려 주는 높이는 실제 화면보다 약 1.2배 큼 (두 폰에서 잰 값: 706→588dp, 652→541dp). 머리(제목·요일) 약 75dp
+        float rowDp = hdp >= 250 ? Math.max(60f, (hdp * 0.83f - 75f) / weeks) : 100f;
         try { // 알람 점검 화면에서 보여 줄 위젯 치수 (폰마다 맞출 때 씀)
             WidgetData.prefs(c).edit().putString("dbg", "높이 " + hdp + " · 폭 " + WDP + " · 주 " + weeks + " · 칸높이 " + Math.round(rowDp)
                     + " · 줄 " + Math.round(LINE_DP * 10) / 10f + " · 글자 " + BAR_CPL + "/" + PILL_CPL + " · 밀도 " + dens).apply();
@@ -340,10 +341,10 @@ public class CalendarWidget extends AppWidgetProvider {
                 JSONArray list = cal.optJSONArray(ds);
                 if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
-                float avail = rowDp - 24f - (weekHol ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
+                float avail = rowDp - 21f - (weekHol ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
                 for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? (2 * LINE_DP + 14f) : (LINE_DP + 8f);
                 final boolean hasStk = sd != null && sd.has(ds) && !other[i]; // 스티커 있는 날은 하루종일 상자 사이를 더 띄움
-                final float LINE = LINE_DP * 0.87f, BAR_OH = 3.5f, PILL_OH = hasStk ? 9f : 6f, MORE = 12f; // 실제 위젯 화면에서 잰 값: 글줄은 잰 값보다 13% 작게 그려짐 // 실제 폰 화면에서 잰 간격 (상자는 덜, 막대 일정은 촘촘하게)
+                final float LINE = LINE_DP * 0.83f, BAR_OH = 3f, PILL_OH = hasStk ? 7f : 4f, MORE = 12f; // 실제 화면에서 잰 값: 글줄은 잰 값의 83%, 막대 일정 간격 3dp, 상자 위아래 4dp
                 int n = items.size();
                 int[] want = new int[n];
                 float[] oh = new float[n];
