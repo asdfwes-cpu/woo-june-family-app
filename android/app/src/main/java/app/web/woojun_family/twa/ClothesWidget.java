@@ -108,6 +108,7 @@ public class ClothesWidget extends AppWidgetProvider {
                         } else cell.setTextViewText(R.id.dt, sb);
                         if (anyPrep) {
                             String pv = prep.optString(i, "").trim();
+                            if (pv.length() > 5) pv = pv.replaceAll(",\\s*", ",\n"); // 준비물이 길면 쉼표 뒤에서 다음 줄로 (앞치마,/머릿수건)
                             cell.setTextViewText(R.id.dp, pv);
                             if (today && !pv.isEmpty()) cell.setTextColor(R.id.dp, TODAY);
                         }

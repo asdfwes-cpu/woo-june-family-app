@@ -11,12 +11,10 @@
             <TextView android:id="@+id/dt" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:gravity="start|center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"
                 android:textColor="@color/ink" android:textSize="12dp" />
-            <TextView android:id="@+id/dp" android:layout_width="match_parent" android:layout_height="12dp"
-                android:layout_marginTop="1dp" android:gravity="start|center_vertical" android:maxLines="1" android:includeFontPadding="false"
-                android:paddingEnd="1dp"
-                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="10dp"
-                android:autoSizeStepGranularity="0.5dp"
-                android:textColor="#D86B9C" android:textSize="10dp" />
+            <TextView android:id="@+id/dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="1dp" android:gravity="start|top" android:maxLines="2" android:ellipsize="end" android:includeFontPadding="false"
+                android:paddingEnd="1dp" android:lineSpacingExtra="0.5dp"
+                android:textColor="#D86B9C" android:textSize="9.5dp" />
         </LinearLayout>
     </LinearLayout>
     <TextView android:id="@+id/dbar" android:layout_width="match_parent" android:layout_height="2dp"
