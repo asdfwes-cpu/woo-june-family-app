@@ -2316,7 +2316,7 @@ window.famMedOffSync=off=>{if(!user||!familyId||!(localStorage.getItem('famPushT
 /* ===== 홈 화면 위젯 =====
    앱이 캘린더·등원복 요약을 families/{id}/shared/widget 에 적어 두면, APK 위젯이 알람 서버(/widget)를 통해 읽어 감 */
 const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
-const WKEYS=new Set(['family_medPlans','family_dawn','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
+const WKEYS=new Set(['family_medPlans','family_dawn','family_tvRun','family_tvLimit','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
 const wPad=n=>String(n).padStart(2,'0'),wDK=d=>`${d.getFullYear()}-${wPad(d.getMonth()+1)}-${wPad(d.getDate())}`;
 function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
@@ -2356,6 +2356,10 @@ function widgetBuild(){
      al.push({id:'m_'+p.id+'_'+t+'_'+i,t:at,ti:`💊 ${KN(p.kid)} 약 먹을 시간이에요`,b:[p.name,p.dose].filter(Boolean).join(' ')||'복약 알람',q:'tab=meds'})})}});
   (RJ('dawn')||[]).forEach(x=>{if(!x||x.done||!x.date)return;const at=Math.max(new Date(x.date+'T'+(x.time||'07:00')+':00').getTime(),x.snz||0);if(!(at>nowMs)||at-nowMs>3*864e5)return;
    al.push({id:'d_'+x.id+'_'+at,t:at,ti:'🚚 새벽배송 도착했어요',b:(x.shop||'새벽배송')+' 정리할 시간이에요',q:'dawn=1'})});
+  {const runs=RJ('tvRun')||{},lim=RJ('tvLimit')||{},tl=RJ('timeline')||[],td=wDK(now);Object.keys(runs).forEach(k=>{const x=runs[k];if(!x||!x.start)return;
+    const rm=x2=>{const a=+x2.amount||+x2.dur;if(a)return a;if(x2.time&&x2.end){const [h1,m1]=x2.time.split(':').map(Number),[h2,m2]=x2.end.split(':').map(Number);return ((h2*60+m2)-(h1*60+m1)+1440)%1440}return 0};
+    const w=tl.filter(y=>y&&y.child===k&&y.type==='tv'&&y.date===td).reduce((t,y)=>t+rm(y),0)+Math.max(0,(nowMs-x.start)/60000),L=lim[k]==null?120:+lim[k],lt=nowMs+Math.max(0,L-w)*60000,ft=x.target?Math.min(x.target,lt):lt;
+    if(ft>nowMs)al.push({id:'tv_'+k+'_'+x.start,t:ft,ti:`📺 ${KN(k)}, TV 끌 시간이야`,b:x.target&&x.target<=lt?'타이머가 끝났어요':'오늘 볼 수 있는 TV 시간을 다 봤어요',q:'tab=timeline'})})}
   al.sort((a,b)=>a.t-b.t);al.splice(40)}catch(e){}
  window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,hol,pd,mb,al});
 }
@@ -7336,11 +7340,12 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
   else if(o&&o.m==='rest')target=null;
   else if(o&&o.m)target=now+o.m*60000;
   r[k]={start:st,target,prog:(o&&o.prog)||''};setRuns(r);
+  {const n=nameOf(k),lt=now+remain(k)*60000,ft=target?Math.min(target,lt):lt;window.famNativeAlarm&&famNativeAlarm('tv_'+k+'_'+st,ft,`📺 ${callName(n)}, TV 끌 시간이야`,target&&target<=lt?'타이머가 끝났어요':'오늘 볼 수 있는 TV 시간을 다 봤어요','tab=timeline')}
   try{Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}
   tt(target?`${hm(new Date(target))}까지 타이머를 맞췄어요`:'TV 시간을 재기 시작했어요');paintAll();tick();
  }
  function stop(k,when,silent){
-  const r=runs(),x=r[k];if(!x)return;delete r[k];setRuns(r);
+  const r=runs(),x=r[k];if(!x)return;delete r[k];setRuns(r);window.famNativeCancel&&famNativeCancel('tv_'+k+'_'+x.start);
   const end=Math.min(when||Date.now(),Date.now()),mins=Math.max(1,Math.round((end-x.start)/60000));
   const a=J('timeline',[])||[];a.push({id:Date.now().toString(36),child:k,date:iso(new Date(x.start)),time:hm(new Date(x.start)),end:hm(new Date(end)),dur:String(mins),amount:String(mins),type:'tv',sub:'',memo:'',prog:x.prog||'',detail:[]});put('timeline',a);
   try{if(window.familyPageRender&&!$('timeline').classList.contains('hidden'))familyPageRender.timeline()}catch(e){}
@@ -8309,8 +8314,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-09c',
-  add:['육아 기록 양 칸 옆에 🧮 계산기가 생겼어요','성장 그래프는 다시 전체 기록이 한 화면에 보여요. 두 손가락으로 확대하면 손을 놓아도 그대로예요 (두 번 톡 = 원래대로)','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
+ const NEWS={ver:'2026-12-09d',
+  add:['TV 타이머가 끝나면 앱이 꺼져 있어도 알림과 목소리로 알려 줘요 (안드로이드 앱)','육아 기록 양 칸 옆에 🧮 계산기가 생겼어요','성장 그래프는 다시 전체 기록이 한 화면에 보여요. 두 손가락으로 확대하면 손을 놓아도 그대로예요 (두 번 톡 = 원래대로)','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
   fix:['일부 날짜 칸에서 테마 달력 대신 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -8406,6 +8411,14 @@ html,body{touch-action:pan-x pan-y}.gr-cw{position:relative}.gr-sc{touch-action:
 #tlKPad .ck2 .fn{background:#f4eefb;border:0}
 #tlKPad .tcuse{width:100%;margin-top:6px;border:0;background:linear-gradient(135deg,#ece2f9,#e0d2f5);color:#5d4a78}
 </style>
+<script>
+/* ===== 안드로이드 앱에 바로 알람 맞추기 (TV 타이머처럼 지금 시작하는 알람: 서버를 기다리지 않음) ===== */
+(function(){
+ const go=(type,q)=>{if(!localStorage.getItem('famApkV'))return;try{const p=Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');location.href=`intent://settings?type=${type}&${p}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;end`}catch(e){}};
+ window.famNativeAlarm=(id,t,ti,b,q)=>{if(t>Date.now())go('alarm',{id,t:Math.round(t),ti,b,q:q||''})};
+ window.famNativeCancel=id=>go('alarmcancel',{id});
+})();
+</script>
 </body>
 </html>
 

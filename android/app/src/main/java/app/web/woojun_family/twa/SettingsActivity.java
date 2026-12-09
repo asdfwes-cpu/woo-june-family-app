@@ -49,6 +49,16 @@ public class SettingsActivity extends Activity {
                     Toast.makeText(this, "이 폰은 따로 허용하지 않아도 돼요 👍", Toast.LENGTH_SHORT).show();
                 }
                 PhoneAlarms.schedule(this);
+            } else if ("alarm".equals(type)) {
+                // 앱에서 바로 맞추는 알람 (TV 타이머): 화면 없이 예약만 하고 닫힘
+                long t = 0;
+                try { t = Long.parseLong(String.valueOf(u.getQueryParameter("t"))); } catch (Exception ignored) {}
+                PhoneAlarms.channel(this);
+                PhoneAlarms.scheduleOne(this, u.getQueryParameter("id"), t, u.getQueryParameter("ti"), u.getQueryParameter("b"), u.getQueryParameter("q"));
+                WidgetData.scheduleBurst(this);
+            } else if ("alarmcancel".equals(type)) {
+                PhoneAlarms.cancelOne(this, u.getQueryParameter("id"));
+                WidgetData.scheduleBurst(this);
             } else if ("alarmtest".equals(type)) {
                 // 1분 뒤 테스트 알람 + 점검 결과를 창으로 보여 줌 (캡처해서 보내기 좋게)
                 WidgetData.refresh(this, null);

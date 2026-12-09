@@ -55,6 +55,8 @@ public class PhoneAlarms extends BroadcastReceiver {
             }
             old.removeAll(now);
             for (String id : old) { // 앱에서 지우거나 '먹었어요'로 체크한 알람은 취소
+                long d = sp.getLong("direct_" + id, 0);
+                if (d > 0 && t0 - d < 180_000L) { now.add(id); continue; } // 앱에서 방금 바로 맞춘 알람(TV 타이머)은 서버 자료가 늦어도 지우지 않음
                 am.cancel(pending(c, id, "", "", ""));
             }
             sp.edit().putStringSet("ids", now).apply();
@@ -109,6 +111,37 @@ public class PhoneAlarms extends BroadcastReceiver {
                 + WidgetData.prefs(c).getString("dbg", "");
     }
 
+    /** 앱에서 바로 맞추는 알람 (TV 타이머 등): 서버를 거치지 않고 즉시 예약 */
+    static void scheduleOne(Context ctx, String id, long t, String ti, String b, String q) {
+        try {
+            Context c = ctx.getApplicationContext();
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null || id == null || id.isEmpty() || t <= System.currentTimeMillis()) return;
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            Set<String> ids = new HashSet<>(sp.getStringSet("ids", new HashSet<>()));
+            ids.add(id);
+            sp.edit().putStringSet("ids", ids).putLong("direct_" + id, System.currentTimeMillis()).remove("shown_" + id).apply();
+            PendingIntent pi = pending(c, id, ti, b, q == null ? "" : q);
+            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            if (exact && Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+            else if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, t, pi);
+        } catch (Exception ignored) {}
+    }
+
+    static void cancelOne(Context ctx, String id) {
+        try {
+            Context c = ctx.getApplicationContext();
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null || id == null) return;
+            am.cancel(pending(c, id, "", "", ""));
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            Set<String> ids = new HashSet<>(sp.getStringSet("ids", new HashSet<>()));
+            ids.remove(id);
+            sp.edit().putStringSet("ids", ids).remove("direct_" + id).putBoolean("shown_" + id, true).apply();
+        } catch (Exception ignored) {}
+    }
+
     static void channel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
@@ -145,6 +178,7 @@ public class PhoneAlarms extends BroadcastReceiver {
             if (Build.VERSION.SDK_INT < 26) nb.setPriority(android.app.Notification.PRIORITY_HIGH).setDefaults(android.app.Notification.DEFAULT_ALL);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.notify(id.hashCode(), nb.build());
+            if (id.startsWith("tv_")) speak(c, String.valueOf(in.getStringExtra("ti")).replaceAll("[^\\p{L}\\p{N}\\s,.!?]", "").trim(), goAsync()); // "연우야, TV 끌 시간이야"를 소리 내어 읽어 줌
             // 오래된 '울림' 표시 정리 (7일 지나면 지움)
             cleanup(sp);
         } else {
@@ -152,6 +186,27 @@ public class PhoneAlarms extends BroadcastReceiver {
             schedule(c);
             WidgetData.refresh(c, null);
         }
+    }
+
+    /** 알림과 함께 목소리로 읽어 주기 (앱이 꺼져 있어도) */
+    private static void speak(Context c, String text, PendingResult pr) {
+        final android.speech.tts.TextToSpeech[] tts = new android.speech.tts.TextToSpeech[1];
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable done = () -> { try { if (tts[0] != null) tts[0].shutdown(); } catch (Exception ignored) {} try { pr.finish(); } catch (Exception ignored) {} };
+        h.postDelayed(done, 9000);
+        try {
+            tts[0] = new android.speech.tts.TextToSpeech(c, st -> {
+                if (st != android.speech.tts.TextToSpeech.SUCCESS) return;
+                try {
+                    tts[0].setLanguage(java.util.Locale.KOREAN);
+                    tts[0].setSpeechRate(0.95f);
+                    android.os.Bundle p = new android.os.Bundle();
+                    p.putInt(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_ALARM);
+                    tts[0].speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, p, "tv");
+                    tts[0].speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, p, "tv2");
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception e) { done.run(); }
     }
 
     private static void cleanup(SharedPreferences sp) {
