@@ -1536,33 +1536,24 @@ function renderGrowth(){
   const interpolate=day=>{let i=rawRef.findIndex(p=>p.day>=day);if(i<=0)return rawRef[0].v;const a=rawRef[i-1],b=rawRef[i];return a.v+(b.v-a.v)*(day-a.day)/(b.day-a.day);};
   const ref=[{day:xMin,v:interpolate(xMin)},...rawRef.filter(p=>p.day>xMin&&p.day<xMax),{day:xMax,v:interpolate(xMax)}];
   const vals=pts.map(p=>p.v).concat(ref.map(p=>p.v)),min=Math.min(...vals),max=Math.max(...vals),pad=Math.max((max-min)*.16,field==='height'?2:field==='weight'?.7:.7),lo=Math.max(0,min-pad),hi=max+pad;
-  const W=680,H=300,L=55,R=18,T=18,B=42,X=d=>L+(d-xMin)/(xMax-xMin)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  /* 처음엔 최근 1년만 화면에 보이게: 기간이 길면 그래프를 옆으로 넓히고(글씨 크기는 그대로) 맨 오른쪽(최근)부터 보여 줌 */
+  const FX=Math.max(1,(xMax-xMin)/365),W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,X=d=>L+(d-xMin)/(xMax-xMin)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
   const ticks=5,grid=Array.from({length:ticks+1},(_,i)=>lo+(hi-lo)*i/ticks);
   const reference=path(ref),actual=path(pts);
-  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})</div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:310px;background:#fff;border-radius:12px">
-  ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}
+  const yAxis=`<svg class="gr-yax" viewBox="0 0 ${L} ${H}" style="width:${(L/680*100).toFixed(3)}%">${grid.map(v=>`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}</svg>`;
+  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})${FX>1?'<span class="gr-swipe">← 옆으로 밀면 지난 기록</span>':''}</div><div class="gr-cw">${yAxis}<div class="gr-sc" data-fx="${FX}"><svg viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
+  ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/>`).join('')}
   <line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#aaa"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#aaa"/>
   <path d="${reference}" fill="none" stroke="#28a9b7" stroke-width="3" stroke-dasharray="7 5"/>
   <path d="${actual}" fill="none" stroke="#5269bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-  ${pts.map(p=>`<circle cx="${X(p.day)}" cy="${Y(p.v)}" r="5.5" fill="#fff" stroke="#5269bd" stroke-width="3"><title>${p.date} · ${p.v}${unit} · 생후 ${p.day}일</title></circle>`).join('')}
+  ${pts.map(p=>`<circle cx="${X(p.day)}" cy="${Y(p.v)}" r="5.5" fill="#fff" stroke="#5269bd" stroke-width="3"/><circle class="gr-hit" cx="${X(p.day)}" cy="${Y(p.v)}" r="16" fill="transparent" data-gp="${field}|${p.day}|${p.v}|${p.date}|${unit}|${label}"/>`).join('')}
   ${pts.map(p=>`<text x="${X(p.day)}" y="${Y(p.v)-10}" text-anchor="middle" font-size="11" fill="#3f4f9c">${p.v}</text>`).join('')}
   <text x="${L}" y="${H-12}" font-size="11" fill="#666">생후 ${xMin}일</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#666">생후 ${xMax}일</text>
-  <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div>`;
+  <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div></div>`;
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
- $('growthChart').querySelectorAll('svg').forEach(svg=>{
-  let startDist=0,startScale=1,scale=1;
-  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  const wrap=svg.parentElement;wrap.style.overflow='auto';wrap.style.touchAction='pan-x pan-y';
-  svg.style.width='100%';svg.style.maxWidth='none';
-  wrap.addEventListener('touchstart',e=>{if(e.touches.length===2){startDist=dist(e.touches);startScale=scale;}},{passive:true});
-  wrap.addEventListener('touchmove',e=>{
-   if(e.touches.length===2&&startDist){e.preventDefault();scale=Math.max(1,Math.min(3,startScale*dist(e.touches)/startDist));svg.style.width=`${scale*100}%`;wrap.style.overflow='auto';}
-  },{passive:false});
-  wrap.addEventListener('touchend',e=>{if(e.touches.length<2)startDist=0;},{passive:true});
- });
-
+ {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done){e.target.scrollLeft=e.target.scrollWidth;e.target.dataset.done='1'}}));$('growthChart').querySelectorAll('.gr-sc').forEach(sc=>{sc.scrollLeft=sc.scrollWidth;if(sc.scrollWidth)sc.dataset.done='1';io.observe(sc)})}
 }
 window.grSel=[];
 document.querySelectorAll('[data-growth-child]').forEach(b=>b.onclick=()=>{if(document.querySelector('#growthNav [data-growth-view="records"].active')&&window.grRecRender){const k=b.dataset.growthChild,vis=[...document.querySelectorAll('#growthKids [data-growth-child]')].filter(x=>x.offsetParent).map(x=>x.dataset.growthChild);let a=grSel.includes(k)?grSel.filter(y=>y!==k):[...grSel,k];if(a.length>=vis.length)a=[];grSel=a;grRecRender();return}activeGrowthChild=b.dataset.growthChild;editingGrowthId=null;$('growthSave').textContent='저장';renderGrowth();});
@@ -3215,7 +3206,13 @@ function renderInlineGrowthRecords(){
  const KN={yeonwoo:p.firstName,yeonjun:p.secondName,third:p.thirdName,fourth:p.fourthName,family:'가족 공통'};
  $('growthRecords').innerHTML='<div id="grNav"></div>'+(ml.length?ml.map(x=>{const key=x._k,kname=KN[key]||'',at=ageText(x.date,BIR[key]||''),dn=parseInt(at)||0,ym=at.split('\u3000')[1]||'',ph=x.photos&&x.photos.length?x.photos:x.photo?[x.photo]:[],nt=x.note||x.diary||'';
   return `<article class="gr-card" data-growth-record="${esc(x.id)}" data-gk="${esc(key)}"><div class="gr-l1"><b>${String(x.date||'').replaceAll('-','.')}</b></div>${dn?`<div class="gr-l2">${kname?`<b>${esc(kname)}</b> · `:''}<b class="gr-bd">태어난 지 ${dn}일${ym?` <span class="gr-age">${ym}</span>`:''}</b></div>`:kname?`<div class="gr-l2"><b>${esc(kname)}</b></div>`:''}${(x.height||x.weight||x.head)?`<div class="gr-vals"><span>키 <b>${x.height||'-'}</b>cm</span><span>몸무게 <b>${x.weight||'-'}</b>kg</span>${key!=='yeonwoo'?`<span>머리둘레 <b>${x.head||'-'}</b>cm</span>`:''}</div>`:''}${x.dev&&x.dev.first&&x.dev.first.length?`<div class="gr-dev gr-first"><div><strong class="gd-t"><svg class="gr-star" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#f6d98a" stroke="#dcae55" stroke-width="1.1" stroke-linejoin="round"/></svg>처음 해냈어요<svg class="gr-star" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#f6d98a" stroke="#dcae55" stroke-width="1.1" stroke-linejoin="round"/></svg></strong>${x.dev.first.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:''}${x.teeth&&x.teeth.length?`<div class="gr-dev th"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.2 2.6c1.2-.6 2.5.3 3.8.3s2.6-.9 3.8-.3c1.5.8 1.5 3.3.9 5.1-.5 1.6-.8 3.1-1.2 4.8-.3 1.2-1.4 1.2-1.7.1l-.6-2.5c-.3-.9-1.4-.9-1.7 0l-.6 2.5c-.3 1.1-1.4 1.1-1.7-.1-.4-1.7-.7-3.2-1.2-4.8-.6-1.8-.6-4.3.2-5.1z" fill="#fff" stroke="#a98bf0" stroke-width="1.1" stroke-linejoin="round"/></svg><div><b>이가 났어요</b>${x.teeth.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>`:''}${x.tsnap&&window.famTeethMini?`<div class="gr-dev th gr-oral"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.2 2.6c1.2-.6 2.5.3 3.8.3s2.6-.9 3.8-.3c1.5.8 1.5 3.3.9 5.1-.5 1.6-.8 3.1-1.2 4.8-.3 1.2-1.4 1.2-1.7.1l-.6-2.5c-.3-.9-1.4-.9-1.7 0l-.6 2.5c-.3 1.1-1.4 1.1-1.7-.1-.4-1.7-.7-3.2-1.2-4.8-.6-1.8-.6-4.3.2-5.1z" fill="#fff" stroke="#a98bf0" stroke-width="1.1" stroke-linejoin="round"/></svg><div><b>구강관리</b>${famTeethMini(x.tsnap)}${(x.toothEv||[]).map(e=>`<span>${esc(e.n)} · ${({in:'유치가 났어요',lost:'빠졌어요',perm:'영구치가 났어요',decay:'썩었어요',treat:'치료 중이에요',cured:'치료 끝났어요',undecay:'썩음 표시 지움',clear:'표시 지움',acc:'다쳐서 빠졌어요',molar:'영구치가 났어요'})[e.a]||''}</span>`).join('')}</div></div>`:''}${nt?`<div class="gr-note" data-gr-note>${esc(nt)}</div>`:''}${ph.length?`<div class="gr-grid g${Math.min(ph.length,3)}">${ph.map(u=>`<img src="${u}" alt="성장 기록 사진">`).join('')}</div><div class="gr-car">${ph.map(u=>`<div class="gr-slide"><img src="${u}" alt="성장 기록 사진"></div>`).join('')}</div>${ph.length>1?`<div class="gr-cnt">1 / ${ph.length}</div>`:''}`:''}<div class="gr-btns"><button type="button" class="btn" data-inline-edit="${esc(x.id)}">수정</button><button type="button" class="btn" data-inline-delete="${esc(x.id)}">삭제</button></div></article>`}).join(''):'<div class="cp-empty">이 달에는 성장 기록이 없어요.</div>');
- window.grRecRender=renderInlineGrowthRecords;window.grChipHL=grChipHL;const gNav=ym=>{gMonth=ym;renderInlineGrowthRecords()};famMNav($('grNav'),gMonth,gNav);famMNav($('growthChartNav'),gMonth,gNav);
+ {const mode=`<div class="cp-chips gr-mode"><button type="button" class="cp-chip${window.grAll?'':' on'}" data-grmode="m">월별 보기</button><button type="button" class="cp-chip${window.grAll?' on':''}" data-grmode="all">누적 기록</button></div>`;
+  if(window.grAll){const rows=list.filter(x=>x.height||x.weight||x.head),showHead=rows.some(x=>x.head),multi=new Set(rows.map(x=>x._k)).size>1;
+   const prevOf=(x,i,f)=>{for(let j=i+1;j<rows.length;j++)if(rows[j]._k===x._k&&rows[j][f])return Number(rows[j][f]);return null};
+   const cell=(x,i,f,u)=>{if(!x[f])return '<td class="gt-n">-</td>';const pv=prevOf(x,i,f),d=pv==null?'':Math.round((Number(x[f])-pv)*10)/10;return `<td><b>${x[f]}</b>${d===''?'':`<small class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</small>`}</td>`};
+   $('growthRecords').innerHTML=mode+'<div id="grNav" hidden></div>'+(rows.length?`<div class="gr-tbl-w"><table class="gr-tbl"><thead><tr><th>날짜 (나이)</th>${multi?'<th>이름</th>':''}<th>키 cm</th><th>몸무게 kg</th>${showHead?'<th>머리 cm</th>':''}</tr></thead><tbody>${rows.map((x,i)=>{const at=ageText(x.date,BIR[x._k]||''),ym=(at.split('　')[1]||'').replace(/ 0일$/,'');return `<tr><td class="gt-d">${String(x.date).slice(2).replaceAll('-','.')}${ym?`<span>${ym}</span>`:''}</td>${multi?`<td class="gt-k">${esc(KN[x._k]||'')}</td>`:''}${cell(x,i,'height')}${cell(x,i,'weight')}${showHead?cell(x,i,'head'):''}</tr>`}).join('')}</tbody></table></div><div class="md-hint">작은 숫자는 바로 전 측정과의 차이예요.</div>`:'<div class="muted gr-empty">아직 키·몸무게 기록이 없어요.</div>')}
+  else $('growthRecords').insertAdjacentHTML('afterbegin',mode)}
+ window.grRecRender=renderInlineGrowthRecords;window.grChipHL=grChipHL;const gNav=ym=>{gMonth=ym;renderInlineGrowthRecords()};famMNav($('grNav'),gMonth,gNav);famMNav($('growthChartNav'),gMonth,gNav);if(window.grAll&&$('grNav'))$('grNav').style.display='none';
  grChipHL();const mlc=ml.filter(x=>x._k===(typeof activeGrowthChild!=='undefined'?activeGrowthChild:x._k)),lt=mlc[0];/* 그래프에 보이는 아이의 측정만 요약 */$('growthMonthSum').textContent=lt?`이 달 측정 ${mlc.length}회 · 가장 최근 ${lt.date.slice(5).replace('-','.')} · 키 ${lt.height||'-'}cm · 몸무게 ${lt.weight||'-'}kg`:'이 달에는 측정 기록이 없어요.';
 }
 $('growthRecords').addEventListener('click',e=>{const edit=e.target.closest('[data-inline-edit]'),del=e.target.closest('[data-inline-delete]');if(!edit&&!del)return;const key=e.target.closest('[data-growth-record]')?.dataset.gk||activeGrowthChild||'yeonwoo';let all={};try{all=JSON.parse(localStorage.getItem('growthMeasurements')||'{}')}catch{}const list=all[key]||[],id=(edit||del).dataset[edit?'inlineEdit':'inlineDelete'],idx=list.findIndex(x=>x.id===id);if(idx<0)return;if(del){if(confirm('이 성장 기록을 삭제할까요?')){list.splice(idx,1);all[key]=list;localStorage.setItem('growthMeasurements',JSON.stringify(all));renderGrowth();}return;}const card=e.target.closest('[data-growth-record]'),x=list[idx];if(card.querySelector('.inline-growth-editor'))return;const KN2={yeonwoo:familyProfile.firstName||'첫째',yeonjun:familyProfile.secondName||'둘째',third:familyProfile.thirdName,fourth:familyProfile.fourthName},kids2=Object.keys(KN2).filter(k=>KN2[k]&&(k!=='third'||familyProfile.thirdName)&&(k!=='fourth'||familyProfile.fourthName));const ph0=x.photos&&x.photos.length?x.photos.slice():x.photo?[x.photo]:[];
@@ -8302,9 +8299,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-09',
-  add:['앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
-  fix:['앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
+ const NEWS={ver:'2026-12-09b',
+  add:['성장 그래프가 최근 1년부터 보여요. 옆으로 밀면 지난 기록이 나와요','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
+  fix:['일부 날짜 칸에서 테마 달력 대신 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
@@ -8328,6 +8325,45 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 .nw-h{font-size:12.5px;font-weight:700;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .nw-l{margin:0;padding:8px 10px 8px 24px;border-radius:14px;font-size:13px;line-height:1.55;color:rgb(81,71,101)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
 .news-card .nw-ok{width:100%;margin-top:12px;height:40px;border:0;border-radius:14px;background:linear-gradient(135deg,#ece2f9,#e0d2f5);color:#5d4a78;font-size:14px}
+</style>
+<script>
+/* ===== 성장: 그래프 점을 누르면 그때 백분위(대략), 누적 기록 칩 ===== */
+(function(){
+ /* 2017 소아청소년 성장도표 50백분위(M)에 나이별 대략적인 퍼짐(S)·치우침(L)을 붙여 백분위를 어림함 — 참고용 */
+ const SD={height:{L:1,S:[[0,.038],[12,.035],[24,.037],[36,.039],[60,.041],[72,.042]]},weight:{L:-.3,S:[[0,.13],[12,.11],[24,.115],[36,.12],[60,.13],[72,.135]]},head:{L:1,S:[[0,.035],[12,.029],[36,.028],[72,.028]]}};
+ const lerp=(a,x)=>{if(x<=a[0][0])return a[0][1];for(let i=1;i<a.length;i++)if(x<=a[i][0]){const p=a[i-1],q=a[i];return p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0])}return a[a.length-1][1]};
+ const ncdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+ window.famGrowthPct=(field,day,v)=>{try{const mo=(day-1)*12/365.2425,M=lerp(growthMedian[field],mo),S=lerp(SD[field].S,mo),L=SD[field].L,z=L?(Math.pow(v/M,L)-1)/(L*S):Math.log(v/M)/S;return Math.max(1,Math.min(99,Math.round(ncdf(z)*100)))}catch(e){return null}};
+ let tip=null,tipAt=0;const hide=()=>{if(tip&&Date.now()-tipAt>350){tip.remove();tip=null}};
+ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-gp]');if(!c){if(tip&&!tip.contains(e.target))hide();return}
+  if(tip){tip.remove();tip=null}tipAt=Date.now();const [f,day,v,date,u,lab]=c.dataset.gp.split('|'),pc=famGrowthPct(f,+day,+v),r=c.getBoundingClientRect();
+  tip=document.createElement('div');tip.className='gr-tip';tip.innerHTML=`<b>${date.replaceAll('-','.')}</b><span>${lab} ${v}${u} · 생후 ${day}일</span>${pc!=null?`<em>약 ${pc}백분위</em><small>같은 나이 100명 중 작은 쪽부터 ${pc}번째쯤 (참고용)</small>`:''}`;
+  document.body.append(tip);const w=tip.offsetWidth,h=tip.offsetHeight;let l=r.left+r.width/2-w/2,t=r.top-h-8;l=Math.max(8,Math.min(innerWidth-w-8,l));if(t<8)t=r.bottom+8;tip.style.left=l+'px';tip.style.top=t+'px'},true);
+ addEventListener('scroll',hide,true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-grmode]');if(!b)return;window.grAll=b.dataset.grmode==='all';if(window.grRecRender)grRecRender()});
+})();
+/* ===== 날짜 고르기: 아직 기본(안드로이드) 달력이 뜨는 날짜 칸도 모두 우리 테마 달력(FamilyPickers)으로 ===== */
+(function(){
+ const conv=el=>{if(!window.FamilyPickers||el.dataset.fp||el.type!=='date'||el.classList.contains('hidden')||el.getAttribute('aria-hidden')==='true')return;try{FamilyPickers.date({input:el,label:'날짜 선택'})}catch(e){}};
+ const scan=r=>{(r.querySelectorAll?r.querySelectorAll('input[type=date]'):[]).forEach(conv);if(r.matches&&r.matches('input[type=date]'))conv(r)};
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&scan(n)))).observe(document.documentElement,{childList:true,subtree:true});
+ const go=()=>scan(document);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,300));else setTimeout(go,300);
+})();
+</script>
+<style>
+.gr-cw{position:relative}.gr-sc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:12px}.gr-sc::-webkit-scrollbar{display:none}
+.gr-yax{position:absolute;left:0;top:0;z-index:2;background:linear-gradient(90deg,#fff 82%,rgba(255,255,255,0));border-radius:12px 0 0 12px;pointer-events:none}
+.gr-swipe{float:right;font-size:11px;font-weight:400;color:#a79bb3;margin-top:4px}
+.gr-hit{cursor:pointer}
+.gr-tip{position:fixed;z-index:100000;max-width:250px;background:#fff;border-radius:16px;padding:9px 12px;box-shadow:0 10px 28px rgba(110,80,150,.22),0 0 0 1.5px #ece2f9;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:rgb(81,71,101)}
+.gr-tip b{font-size:13px}.gr-tip em{font-style:normal;font-weight:700;color:#8a6fc7;font-size:14px}.gr-tip small{font-size:11px;color:#a79bb3}
+.gr-mode{margin:4px 0 8px}
+.gr-tbl-w{background:#fff;border-radius:16px;box-shadow:0 0 0 1.5px #efe7f8;overflow:hidden}
+.gr-tbl{width:100%;border-collapse:collapse;font-size:13px;color:rgb(81,71,101)}
+.gr-tbl th{background:linear-gradient(135deg,#f6f1fd,#fbf3f7);font-weight:600;font-size:11.5px;color:#8a76ad;padding:8px 6px;text-align:right}.gr-tbl th:first-child{text-align:left;padding-left:12px}
+.gr-tbl td{padding:8px 6px;text-align:right;border-top:1px solid #f3edf9;white-space:nowrap}.gr-tbl td b{font-weight:600}.gr-tbl td small{display:block;font-size:10.5px;color:#b3a8c2}.gr-tbl td small.up{color:#8a6fc7}.gr-tbl td small.dn{color:#d0678f}
+.gr-tbl .gt-d{text-align:left;padding-left:12px}.gr-tbl .gt-d span{display:block;font-size:10.5px;color:#b3a8c2}.gr-tbl .gt-k{text-align:center;font-size:12px}.gr-tbl .gt-n{color:#cbc2d8}
+.gr-tbl tbody tr:nth-child(even) td{background:#fcfaff}
 </style>
 </body>
 </html>
