@@ -578,7 +578,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <div id="devCheck" class="dev-ck" hidden></div><div id="teethCheck" class="dev-ck th-ck" hidden></div><label class="muted" style="display:block;margin-top:10px">메모</label><textarea id="growthNote" class="field" rows="3" placeholder="성장·발달 변화나 기억하고 싶은 순간을 자유롭게 적어주세요."></textarea>
 <input id="growthPhoto" type="file" accept="image/*" class="field"><div id="growthPhotoPreview"></div>
 <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn yellowbtn" id="growthSave">저장</button></div></div>
-<div class="meal-card growth-view" id="growthChartPane"><b id="growthChartTitle">성장 그래프</b><div id="growthChartNav"></div><div id="growthMonthSum" class="cp-note"></div><div id="growthAgeInfo" class="muted" style="font-size:12px;margin:5px 0"></div><div id="growthChart" style="width:100%;overflow-x:auto"></div><div class="muted" style="font-size:11px;margin-top:7px">성별·연령별 성장도표 기준선과 실제 측정값을 비교해요.<br>이 그래프와 백분위는 참고용입니다.</div></div>
+<div class="meal-card growth-view" id="growthChartPane"><b id="growthChartTitle">성장 그래프</b><div id="growthChartNav"></div><div id="growthMonthSum" class="cp-note"></div><div id="growthAgeInfo" class="muted" style="font-size:12px;margin:5px 0"></div><div id="growthChart" style="width:100%;overflow-x:auto"></div><div class="muted" style="font-size:11px;margin-top:7px">성별·연령별 성장도표 기준선과 실제 측정값을 비교해요.<br>〃 표시는 줄인 기간 · 그래프와 백분위는 참고용입니다.</div></div>
 <div id="growthRecords" class="growth-view"></div></div>
 </section>
 <div id="calendarEntryFormHost" class="hidden"></div><div id="calendarDayModal" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;touch-action:pan-y"><div style="position:relative;z-index:1;background:#fffdf9;border-radius:20px;padding:18px;width:min(440px,100%);max-height:80vh;overflow:auto;box-shadow:0 12px 40px #0003;pointer-events:auto"><div class="row" style="justify-content:space-between;align-items:center"><b id="calendarModalTitle">날짜 기록</b><button class="tab" id="calendarModalClose" type="button">닫기 ✕</button></div><div id="calendarModalContent" style="margin-top:12px"></div></div></div>
@@ -1538,7 +1538,11 @@ function renderGrowth(){
   const vals=pts.map(p=>p.v).concat(ref.map(p=>p.v)),min=Math.min(...vals),max=Math.max(...vals),pad=Math.max((max-min)*.16,field==='height'?2:field==='weight'?.7:.7),lo=Math.max(0,min-pad),hi=max+pad;
   /* 처음엔 최근 1년만 화면에 보이게: 기간이 길면 그래프를 옆으로 넓히고(글씨 크기는 그대로) 맨 오른쪽(최근)부터 보여 줌 */
   /* 전체 기록을 한 화면에 (흐름이 보이게) — 자세히 보려면 두 손가락으로 확대 */
-  const FX=1,W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,X=d=>L+(d-xMin)/(xMax-xMin)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  /* 측정과 측정 사이가 길면(3달 넘게) 그 기간을 줄여서 그림 — 흐름이 한눈에 보이게. 너무 가까운 점은 조금 띄움 */
+  const kn=[...new Set(pts.map(p=>p.day))].sort((a,b)=>a-b),eg=g=>g>90?90+(g-90)*.2:Math.max(g,Math.min(30,g*3)),pos=[0];for(let i=1;i<kn.length;i++)pos.push(pos[i-1]+eg(kn[i]-kn[i-1]));
+  const M=d=>{if(d<=kn[0])return d-kn[0];for(let i=1;i<kn.length;i++)if(d<=kn[i])return pos[i-1]+(d-kn[i-1])/(kn[i]-kn[i-1])*(pos[i]-pos[i-1]);return pos[pos.length-1]+(d-kn[kn.length-1])};
+  const gaps=[];for(let i=1;i<kn.length;i++)if(kn[i]-kn[i-1]>90)gaps.push([kn[i-1],kn[i]]);
+  const FX=1,W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,m0=M(xMin),m1=Math.max(M(xMax),m0+1),X=d=>L+(M(d)-m0)/(m1-m0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
   const ticks=5,grid=Array.from({length:ticks+1},(_,i)=>lo+(hi-lo)*i/ticks);
   const reference=path(ref),actual=path(pts);
@@ -1550,6 +1554,7 @@ function renderGrowth(){
   ${pts.map(p=>`<circle cx="${X(p.day)}" cy="${Y(p.v)}" r="5.5" fill="#fff" stroke="#5269bd" stroke-width="3"/><circle class="gr-hit" cx="${X(p.day)}" cy="${Y(p.v)}" r="16" fill="transparent" data-gp="${field}|${p.day}|${p.v}|${p.date}|${unit}|${label}"/>`).join('')}
   ${pts.map(p=>`<text x="${X(p.day)}" y="${Y(p.v)-10}" text-anchor="middle" font-size="11" fill="#3f4f9c">${p.v}</text>`).join('')}
   <text x="${L}" y="${H-12}" font-size="11" fill="#666">생후 ${xMin}일</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#666">생후 ${xMax}일</text>
+  ${gaps.map(([a,b])=>{const x=(X(a)+X(b))/2,mo=Math.round((b-a)/30.44);return `<g><rect x="${x-26}" y="${H-B-7}" width="52" height="14" rx="7" fill="#fff"/><path d="M${x-22} ${H-B+5} l5 -10 M${x-16} ${H-B+5} l5 -10" stroke="#b9a3e8" stroke-width="1.6"/><text x="${x+5}" y="${H-B+4}" text-anchor="middle" font-size="10.5" fill="#8a76ad">${mo}개월</text></g>`}).join('')}
   <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div></div>`;
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
@@ -2319,7 +2324,7 @@ const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
 const WKEYS=new Set(['family_medPlans','family_dawn','family_tvRun','family_tvLimit','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
 const wPad=n=>String(n).padStart(2,'0'),wDK=d=>`${d.getFullYear()}-${wPad(d.getMonth()+1)}-${wPad(d.getDate())}`;
 function widgetBuild(){
- const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-1,1),to=new Date(now.getFullYear(),now.getMonth()+2,0);
+ const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-6,1),to=new Date(now.getFullYear(),now.getMonth()+13,0); /* 위젯에서 6달 전~12달 뒤까지 넘겨 볼 수 있게 */
  const prof=(()=>{try{return JSON.parse(localStorage.getItem('family_profileSettings')||'{}')||{}}catch(e){return {}}})();
  const special=(()=>{try{return JSON.parse(localStorage.getItem('family_special')||'[]')||[]}catch(e){return []}})();
  const cal={},clothes={},cw={},lun={},hol={},pd={},mb=[],mbSeen=new Set(),stkDay={},WD=['일','월','화','수','목','금','토'];
@@ -8314,9 +8319,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-09d',
-  add:['TV 타이머가 끝나면 앱이 꺼져 있어도 알림과 목소리로 알려 줘요 (안드로이드 앱)','육아 기록 양 칸 옆에 🧮 계산기가 생겼어요','성장 그래프는 다시 전체 기록이 한 화면에 보여요. 두 손가락으로 확대하면 손을 놓아도 그대로예요 (두 번 톡 = 원래대로)','성장 그래프의 점을 누르면 그때 몇 백분위쯤인지 알려 줘요','성장 타임라인에 ‘누적 기록’ 칩: 키·몸무게를 한 표로, 지난번보다 얼마나 컸는지도 보여요','앱이 꺼져 있어도 복약 알람·새벽배송 알람이 제시간에 울려요 (안드로이드 앱)','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’ 버튼이 생겼어요','육아 기록 ‘1달’ 보기 이름이 ‘한 달’로 바뀌었어요'],
-  fix:['일부 날짜 칸에서 테마 달력 대신 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯에서 일정이 가임기 막대와 겹치던 것','위젯에서 빈자리가 있는데도 일정 글씨가 잘리던 것','위젯 일정 사이 간격이 너무 넓던 것']};
+ const NEWS={ver:'2026-12-10',
+  add:['성장 그래프: 측정 사이가 긴 기간은 줄여서 보여 줘요 (〃 표시) — 흐름이 한눈에','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 볼 수 있어요 (새 APK)'],
+  fix:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것 (새 APK)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));

@@ -50,7 +50,7 @@ public class CalendarWidget extends AppWidgetProvider {
         String a = intent.getAction();
         if (PREV.equals(a) || NEXT.equals(a)) {
             int off = WidgetData.prefs(c).getInt("calOffset", 0) + (PREV.equals(a) ? -1 : 1);
-            off = Math.max(-1, Math.min(1, off)); // 받아 둔 데이터: 지난달~다음 달
+            off = Math.max(-6, Math.min(12, off)); // 받아 둔 데이터: 6달 전~12달 뒤
             WidgetData.prefs(c).edit().putInt("calOffset", off).apply();
             updateAll(c, AppWidgetManager.getInstance(c));
         } else if (SELECT.equals(a)) {
