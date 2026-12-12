@@ -8319,9 +8319,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-10',
+ const NEWS={ver:'2026-12-12',
   add:['성장 그래프: 측정 사이가 긴 기간은 줄여서 보여 줘요 (〃 표시) — 흐름이 한눈에','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 볼 수 있어요 (새 APK)'],
-  fix:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것 (새 APK)']};
+  fix:['앱을 켜 둔 채 날짜가 지나면 홈의 오늘 식단·할 일이 지난 날짜로 남던 것','등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것 (새 APK)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
@@ -8422,6 +8422,15 @@ html,body{touch-action:pan-x pan-y}.gr-cw{position:relative}.gr-sc{touch-action:
  const go=(type,q)=>{if(!localStorage.getItem('famApkV'))return;try{const p=Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');location.href=`intent://settings?type=${type}&${p}#Intent;scheme=woojunwidget;package=app.web.woojun_family.twa;end`}catch(e){}};
  window.famNativeAlarm=(id,t,ti,b,q)=>{if(t>Date.now())go('alarm',{id,t:Math.round(t),ti,b,q:q||''})};
  window.famNativeCancel=id=>go('alarmcancel',{id});
+})();
+</script>
+<script>
+/* ===== 날짜가 바뀌면 화면 새로 고침: 앱을 며칠 켜 둔 채로 다시 열어도 '오늘' 식단·할 일·투약이 지난 날짜로 남지 않게 ===== */
+(function(){
+ const dk=()=>{try{return window.dayKey?dayKey():new Date().toISOString().slice(0,10)}catch(e){return ''}};let boot=dk();
+ const busy=()=>{const a=document.activeElement;return !!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)||!!document.querySelector('.fvc-wrap:not(.news-wrap),.fam-sheet-bg,.family-date-modal')};
+ const check=()=>{if(document.visibilityState!=='visible')return;const d=dk();if(d&&boot&&d!==boot&&!busy()){boot=d;location.reload()}};
+ document.addEventListener('visibilitychange',check);addEventListener('focus',check);addEventListener('pageshow',check);setInterval(check,60000);
 })();
 </script>
 </body>
