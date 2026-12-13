@@ -8381,7 +8381,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 (function(){
  const NEWS={ver:'2026-12-14a',
   add:['색 이름표 옆 ‘내역’: 이름표(예: 생일)별로 저장한 날짜·내용과 기념일/일정을 한눈에 보고, 눌러서 바로 고쳐요','위젯에서 날짜를 두 번 누르면: 그날 기록이 있으면 그날 목록(수정·추가), 없으면 바로 새 일정 등록','등원복·준비물: 월~금 칸을 누르면 그 요일이 골라지고 적어 둔 내용이 입력칸에 들어와요','기록 종류·공유 설정·반복은 누른 칸 바로 아래에서 골라요','캘린더 돋보기: 한 번 누르면 검색창, 한 번 더 누르면 닫혀요','지난 기록 점 색을 통계 색과 맞췄어요'],
-  fix:['알림 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제, 인터넷이 느릴 때 화면이 안 뜨던 문제','반복의 계속 반복/종료일까지 칸 색과 날짜 칸 여백','등원복 위젯: 밑줄을 글자 길이만큼, 오늘 요일 칸 색, 금요일 준비물 잘림 (새 APK)']};
+  fix:['알림 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제, 인터넷이 느릴 때 화면이 안 뜨던 문제','반복의 계속 반복/종료일까지 칸 색과 날짜 칸 여백','등원복 위젯: 밑줄을 글자 길이만큼, 오늘 요일 글씨 색, 금요일 준비물 잘림 (새 APK)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
