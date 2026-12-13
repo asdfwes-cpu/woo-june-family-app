@@ -21,7 +21,7 @@ import java.util.Calendar;
 /** 등원복 위젯: 앱 홈의 '이번 주 등원복'과 같은 모양 (아이별 월~금, 오늘 칸 강조) */
 public class ClothesWidget extends AppWidgetProvider {
     private static final String[] DAYS = {"월", "화", "수", "목", "금"};
-    private static final int TODAY = Color.parseColor("#7560A5"), MUTED = Color.parseColor("#B3A8C4");
+    private static final int TODAY = Color.parseColor("#9A6BE6") /* 오늘 요일 글씨: 평소 글씨(진한 보라 #5D4A78)와 확실히 다르게 밝은 보라 */, MUTED = Color.parseColor("#B3A8C4");
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -113,7 +113,6 @@ public class ClothesWidget extends AppWidgetProvider {
                             if (today && !pv.isEmpty()) cell.setTextColor(R.id.dp, TODAY);
                         }
                         cell.setViewVisibility(R.id.dbar, today ? View.VISIBLE : View.INVISIBLE);
-                        if (today) cell.setInt(R.id.cbg, "setBackgroundResource", R.drawable.clothes_today); // 오늘 요일 칸은 바탕색도 바꿈
                         row.addView(R.id.crow, cell);
                     }
                     rv.addView(R.id.crows, row);
