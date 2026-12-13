@@ -25,7 +25,7 @@ import java.util.Set;
  *  위젯이 새로고침될 때마다 여기서 폰 AlarmManager에 예약함. 서버·앱 실행 없이 폰이 직접 울림. */
 public class PhoneAlarms extends BroadcastReceiver {
     static final String FIRE = "app.web.woojun_family.twa.ALARM_FIRE";
-    static final String CH = "family_alarm";
+    static final String CH = "family_notice"; // 짧은 알림음 채널 (예전 family_alarm은 알람음이라 지움)
     private static final String PREFS = "alarms";
 
     /** 위젯 JSON의 al 목록대로 알람을 다시 예약 (없어진 알람은 취소) */
@@ -145,13 +145,15 @@ public class PhoneAlarms extends BroadcastReceiver {
     static void channel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CH) != null) return;
-        NotificationChannel ch = new NotificationChannel(CH, "가족 알람 (복약·새벽배송)", NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("앱이 꺼져 있어도 울리는 알람");
+        if (nm == null) return;
+        try { if (nm.getNotificationChannel("family_alarm") != null) nm.deleteNotificationChannel("family_alarm"); } catch (Exception ignored) {}
+        if (nm.getNotificationChannel(CH) != null) return;
+        NotificationChannel ch = new NotificationChannel(CH, "가족 알림 (복약·새벽배송·TV)", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("앱이 꺼져 있어도 오는 알림 · 짧은 알림음");
         ch.enableVibration(true);
-        ch.setVibrationPattern(new long[]{0, 400, 200, 400});
-        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        ch.setVibrationPattern(new long[]{0, 300, 150, 300});
+        ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         nm.createNotificationChannel(ch);
     }
 
@@ -173,7 +175,7 @@ public class PhoneAlarms extends BroadcastReceiver {
                     .setContentTitle(in.getStringExtra("ti"))
                     .setContentText(in.getStringExtra("b"))
                     .setAutoCancel(true)
-                    .setCategory(android.app.Notification.CATEGORY_ALARM)
+                    .setCategory(android.app.Notification.CATEGORY_REMINDER)
                     .setContentIntent(WidgetData.openApp(c, q == null || q.isEmpty() ? null : q, 700 + (id.hashCode() & 0xff)));
             if (Build.VERSION.SDK_INT < 26) nb.setPriority(android.app.Notification.PRIORITY_HIGH).setDefaults(android.app.Notification.DEFAULT_ALL);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
