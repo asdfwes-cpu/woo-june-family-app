@@ -81,6 +81,7 @@ public final class WidgetData {
                     new JSONObject(body); // 형식 확인
                     p.edit().putString("json", body).putLong("at", System.currentTimeMillis()).putString("err", "").apply();
                     PhoneAlarms.schedule(c); // 앱이 꺼져 있어도 울리는 알람 다시 예약
+                    PhoneAlarms.news(c); // 가족이 올린 새 일정·장보기·할 일 → 배너
                 } else {
                     p.edit().putString("err", "code " + code).apply();
                 }

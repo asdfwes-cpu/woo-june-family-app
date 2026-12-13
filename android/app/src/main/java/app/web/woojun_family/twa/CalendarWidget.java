@@ -54,7 +54,7 @@ public class CalendarWidget extends AppWidgetProvider {
             WidgetData.prefs(c).edit().putInt("calOffset", off).apply();
             updateAll(c, AppWidgetManager.getInstance(c));
         } else if (SELECT.equals(a)) {
-            // 한 번 누르면 위젯 안에서 날짜만 고름. 고른 칸은 다시 누르면 앱이 그 날짜로 열림
+            // 한 번 누르면 위젯 안에서 날짜만 고름. 고른 칸을 다시 누르면 그 날짜 일정 등록 화면이 열림
             String ds = intent.getData() == null ? null : intent.getData().getLastPathSegment();
             if (ds != null) WidgetData.prefs(c).edit().putString("calSel", ds).apply();
             updateAll(c, AppWidgetManager.getInstance(c));
@@ -401,7 +401,7 @@ public class CalendarWidget extends AppWidgetProvider {
                     }
                 }
                 int req = w * 7 + i;
-                if (isSel) cell.setOnClickPendingIntent(R.id.cell, WidgetData.openApp(c, "date=" + ds, 100 + req));
+                if (isSel) cell.setOnClickPendingIntent(R.id.cell, WidgetData.openApp(c, "add=" + ds, 100 + req)); // 고른 날을 한 번 더 누르면 바로 일정 등록
                 else {
                     Intent pick = new Intent(c, CalendarWidget.class);
                     pick.setAction(SELECT);

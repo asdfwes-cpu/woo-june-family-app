@@ -56,6 +56,13 @@ public class SettingsActivity extends Activity {
                 PhoneAlarms.channel(this);
                 PhoneAlarms.scheduleOne(this, u.getQueryParameter("id"), t, u.getQueryParameter("ti"), u.getQueryParameter("b"), u.getQueryParameter("q"));
                 WidgetData.scheduleBurst(this);
+            } else if ("dev".equals(type)) {
+                // 가족 소식 배너: 이 폰의 기기 번호(내가 올린 소식은 빼기)와 끄기 설정
+                WidgetData.prefs(this).edit().putString("dev", String.valueOf(u.getQueryParameter("d")))
+                        .putBoolean("newsOff", "1".equals(u.getQueryParameter("off"))).apply();
+                PhoneAlarms.schedulePoll(getApplicationContext());
+                finish();
+                return;
             } else if ("alarmcancel".equals(type)) {
                 PhoneAlarms.cancelOne(this, u.getQueryParameter("id"));
                 WidgetData.scheduleBurst(this);

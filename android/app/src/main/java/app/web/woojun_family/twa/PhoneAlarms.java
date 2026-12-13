@@ -25,6 +25,7 @@ import java.util.Set;
  *  위젯이 새로고침될 때마다 여기서 폰 AlarmManager에 예약함. 서버·앱 실행 없이 폰이 직접 울림. */
 public class PhoneAlarms extends BroadcastReceiver {
     static final String FIRE = "app.web.woojun_family.twa.ALARM_FIRE";
+    static final String POLL = "app.web.woojun_family.twa.NEWS_POLL"; // 가족 소식 확인 (15분마다)
     static final String CH = "family_notice"; // 짧은 알림음 채널 (예전 family_alarm은 알람음이라 지움)
     private static final String PREFS = "alarms";
 
@@ -60,7 +61,81 @@ public class PhoneAlarms extends BroadcastReceiver {
                 am.cancel(pending(c, id, "", "", ""));
             }
             sp.edit().putStringSet("ids", now).apply();
+            schedulePoll(c);
         } catch (Exception ignored) {}
+    }
+
+    /** 가족 소식(일정·장보기·할 일 등록)을 앱이 꺼져 있어도 확인: 15분쯤마다 위젯 데이터를 새로 받음 */
+    static void schedulePoll(Context c) {
+        try {
+            Intent i = new Intent(c, PhoneAlarms.class).setAction(POLL);
+            if (PendingIntent.getBroadcast(c, 900, i, PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)) != null) return;
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP, android.os.SystemClock.elapsedRealtime() + 5 * 60_000L,
+                    AlarmManager.INTERVAL_FIFTEEN_MINUTES, PendingIntent.getBroadcast(c, 900, i, WidgetData.flags(false)));
+        } catch (Exception ignored) {}
+    }
+
+    /** 위젯 데이터의 "ac"(가족 소식)에서 새로 생긴 것 중 다른 가족이 올린 것만 배너로 */
+    static void news(Context ctx) {
+        try {
+            Context c = ctx.getApplicationContext();
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            SharedPreferences wp = WidgetData.prefs(c);
+            JSONArray ac = WidgetData.data(c).optJSONArray("ac");
+            if (ac == null) return;
+            long seen = sp.getLong("acSeen", -1), top = seen, now = System.currentTimeMillis();
+            String me = wp.getString("dev", "");
+            boolean off = wp.getBoolean("newsOff", false);
+            for (int i = 0; i < ac.length(); i++) {
+                JSONObject a = ac.optJSONObject(i);
+                if (a == null) continue;
+                long at = a.optLong("at", 0);
+                if (at > top) top = at;
+                if (seen < 0 || at <= seen || off || now - at > 6 * 3600_000L) continue; // 처음 한 번은 지난 소식은 건너뜀
+                if (!me.isEmpty() && me.equals(a.optString("d", ""))) continue; // 내가 올린 건 빼기
+                String who = a.optString("r", ""); if (who.isEmpty()) who = "가족";
+                JSONArray it = a.optJSONArray("it");
+                StringBuilder b = new StringBuilder();
+                int n = 0;
+                if (it != null) for (int k = 0; k < it.length(); k++) {
+                    JSONObject x = it.optJSONObject(k); if (x == null) continue;
+                    String key = x.optString("k", ""), t = x.optString("t", "");
+                    String lb = "shopping".equals(key) ? "장보기" : "tasks".equals(key) ? "할 일" : "일정";
+                    String line = "shopping".equals(key) && !t.isEmpty() ? ga(who) + " 장보기에 “" + t + "”" + (fin(t) ? "을" : "를") + " 담았어요"
+                            : ga(who) + " " + (t.isEmpty() ? lb + (fin(lb) ? "을" : "를") : lb + " “" + t + "”" + (fin(t) ? "을" : "를")) + " 등록했어요";
+                    if (n < 3) { if (b.length() > 0) b.append("\n"); b.append(line); }
+                    n++;
+                }
+                if (n == 0) continue;
+                if (n > 3) b.append("\n외 ").append(n - 3).append("건");
+                show(c, "act_" + at, "👨‍👩‍👧 가족 소식", b.toString(), "");
+            }
+            sp.edit().putLong("acSeen", Math.max(top, seen < 0 ? now : top)).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private static boolean fin(String w) {
+        String s = w.replaceAll("[”\"')\\s]+$", "");
+        if (s.isEmpty()) return false;
+        char ch = s.charAt(s.length() - 1);
+        return ch >= 0xAC00 && ch <= 0xD7A3 && (ch - 0xAC00) % 28 != 0;
+    }
+    private static String ga(String w) { return w + (fin(w) ? "이" : "가"); }
+
+    private static void show(Context c, String id, String ti, String b, String q) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        channel(c);
+        android.app.Notification.Builder nb = Build.VERSION.SDK_INT >= 26
+                ? new android.app.Notification.Builder(c, CH) : new android.app.Notification.Builder(c);
+        nb.setSmallIcon(R.drawable.ic_notification).setContentTitle(ti).setContentText(b)
+                .setStyle(new android.app.Notification.BigTextStyle().bigText(b))
+                .setAutoCancel(true).setCategory(android.app.Notification.CATEGORY_SOCIAL)
+                .setContentIntent(WidgetData.openApp(c, q == null || q.isEmpty() ? null : q, 700 + (id.hashCode() & 0xff)));
+        if (Build.VERSION.SDK_INT < 26) nb.setPriority(android.app.Notification.PRIORITY_HIGH).setDefaults(android.app.Notification.DEFAULT_ALL);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(id.hashCode(), nb.build());
     }
 
     private static PendingIntent pending(Context c, String id, String ti, String b, String q) {
@@ -183,6 +258,9 @@ public class PhoneAlarms extends BroadcastReceiver {
             if (id.startsWith("tv_")) speak(c, String.valueOf(in.getStringExtra("ti")).replaceAll("[^\\p{L}\\p{N}\\s,.!?]", "").trim(), goAsync()); // "연우야, TV 끌 시간이야"를 소리 내어 읽어 줌
             // 오래된 '울림' 표시 정리 (7일 지나면 지움)
             cleanup(sp);
+        } else if (POLL.equals(act)) {
+            final PendingResult pr = goAsync();
+            WidgetData.refresh(c, pr::finish);
         } else {
             // 폰 재부팅·앱 업데이트·시간 변경 뒤: 위젯 데이터 새로 받고 다시 예약
             schedule(c);
