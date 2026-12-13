@@ -3514,7 +3514,7 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  const st={tlKid:'first',tlType:'milk',tlSub:'formula',tlDet:[],tlDetOpen:false,tlView:'day',tlWeek:null,mdKid:'first',mdDrug:'apap',mdRoute:'물약',mdPow:'tab',lgView:'home',lgKind:'out',lgMonth:today().slice(0,7),lgMain:'',lgSub:'',lgPay:'card',lgEdit:false,lgFK:[],lgFM:[],lgFP:[]};
 
  /* ===== 타임라인 ===== */
- const TL={milk:{n:'수유',amt:1},food:{n:'이유식',u:'g',amt:1},snack:{n:'간식'},sleep:{n:'수면',u:'분'},pee:{n:'소변'},poop:{n:'대변'},temp:{n:'체온',u:'℃',amt:1},hosp:{n:'병원'},tv:{n:'TV 시청',u:'분'},study:{n:'공부',u:'분'}},HOSPR=['영유아검진','건강검진','정기검진','치과','예방접종','진료','영양·내분비','재활'],HDX=['진료','영양·내분비','재활'],TLK=()=>Object.keys(TL).filter(k=>k!=='temp'),tlOffOf=k=>{const v=read('tlTypeOff',{});return Array.isArray(v)?v:((v&&v[k])||[])},tlOn=()=>{const off=tlOffOf(st.tlKid);return TLK().filter(k=>!off.includes(k))};
+ const TL={milk:{n:'수유',amt:1},food:{n:'이유식',u:'g',amt:1},snack:{n:'간식',u:'g',amt:1},sleep:{n:'수면',u:'분'},pee:{n:'소변'},poop:{n:'대변'},temp:{n:'체온',u:'℃',amt:1},hosp:{n:'병원'},tv:{n:'TV 시청',u:'분'},study:{n:'공부',u:'분'}},HOSPR=['영유아검진','건강검진','정기검진','치과','예방접종','진료','영양·내분비','재활'],HDX=['진료','영양·내분비','재활'],TLK=()=>Object.keys(TL).filter(k=>k!=='temp'),tlOffOf=k=>{const v=read('tlTypeOff',{});return Array.isArray(v)?v:((v&&v[k])||[])},tlOn=()=>{const off=tlOffOf(st.tlKid);return TLK().filter(k=>!off.includes(k))};
  const TLI={milk:'<rect x="5" y="5.5" width="6" height="8.5" rx="2" fill="#fde3ef" stroke="#c98bb0"/><path d="M6.2 5.5V3.6h3.6v1.9" fill="#fff" stroke="#c98bb0"/><path d="M5.2 9.2h5.6" stroke="#c98bb0"/>',food:'<path d="M2.5 8.2h11a5.5 4.6 0 0 1-11 0z" fill="#fdf0c8" stroke="#c9a24f"/><path d="M8.2 7.8c.2-2 1.6-3.6 3.6-4.3" fill="none" stroke="#a98bf0"/>',snack:'<circle cx="8" cy="8" r="5.4" fill="#f6dfb8" stroke="#c9a24f"/><circle cx="6.3" cy="6.6" r=".9" fill="#a0784a" stroke="none"/><circle cx="9.7" cy="8.6" r=".9" fill="#a0784a" stroke="none"/><circle cx="7" cy="10.3" r=".7" fill="#a0784a" stroke="none"/>',sleep:'<path d="M11.8 10.4A5 5 0 0 1 6.2 3a5.2 5.2 0 1 0 5.6 7.4z" fill="#e7dcf8" stroke="#8b6fc9"/>',pee:'<path d="M8 2.6c2 3 4 4.8 4 7a4 4 0 0 1-8 0c0-2.2 2-4 4-7z" fill="#fdf3c4" stroke="#d1b04a"/>',poop:'<path d="M4 12.8h8a2 2 0 0 0 0-4h-.4a2 2 0 0 0-1.6-3.2h-.3C9.7 4.1 8.9 3 7.4 3c.4 1-.4 2.3-1.5 2.3A2 2 0 0 0 4.5 8.8H4a2 2 0 0 0 0 4z" fill="#ead9c6" stroke="#a88566"/>',temp:'<path d="M6.5 3.5a1.5 1.5 0 0 1 3 0v5.6a3 3 0 1 1-3 0z" fill="#fde3ef" stroke="#e98ab3"/>',hosp:'<rect x="3" y="3" width="10" height="10" rx="3" fill="#fde3ef" stroke="#e98ab3"/><path d="M8 5.6v4.8M5.6 8h4.8" stroke="#e06a9a" stroke-width="1.6"/>',tv:'<rect x="2.5" y="4.6" width="11" height="7.6" rx="2" fill="#e3effb" stroke="#7fa3cf"/><path d="M6 2.6 8 4.6l2-2M6 13.6h4" fill="none" stroke="#7fa3cf"/>',study:'<path d="M2.5 4.2c2-.8 3.8-.6 5.5.6v8.4c-1.7-1.2-3.5-1.4-5.5-.6zM13.5 4.2c-2-.8-3.8-.6-5.5.6v8.4c1.7-1.2 3.5-1.4 5.5-.6z" fill="#e7dcf8" stroke="#8b6fc9"/>'},tlIcons=h=>{if(h)h.querySelectorAll('[data-k],[data-tk]').forEach(b=>{const k=b.dataset.k||b.dataset.tk;if(TLI[k]&&!b.querySelector('.tl-ic'))b.insertAdjacentHTML('afterbegin',`<svg class="tl-ic" viewBox="0 0 16 16" aria-hidden="true" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${TLI[k]}</svg>`)})};
  const durTxt=m=>{m=Math.round(+m||0);const h=Math.floor(m/60),r=m%60;return (h?h+'시간':'')+(h&&r?' ':'')+(r||!h?r+'분':'')};
  const SUB={formula:{n:'분유',u:'ml',ph:'예: 120'},breast:{n:'모유',u:'분',ph:'예: 10'}};
@@ -8333,7 +8333,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 (function(){
  const NEWS={ver:'2026-12-13b',
   add:['캘린더 색: ‘전에 쓴 색’을 눌러 같은 색을 다시 쓰고, 자주 쓰는 색은 ‘색 이름표’(예: 생일)로 저장해요','캘린더 반복에 ‘매년 (음력)’이 생겼어요. 음력 생일·제사를 매년 음력 날짜로 반복해요','반복 아래에서 ‘계속 반복’ 또는 ‘종료일까지’를 골라요. 생일은 ‘계속 반복’으로 두면 끝없이 표시돼요','가족이 일정·장보기·할 일을 등록하면 폰(앱 설치 버전)이 직접 확인해서 배너로 알려줘요 (몇 분 늦을 수 있어요)','캘린더 위젯: 날짜를 한 번 누르면 선택, 한 번 더 누르면 바로 일정 등록 화면'],
-  fix:['주사·수액·좌약·패치 알람 문구 수정','폰 알람을 짧은 알림음으로']};
+  fix:['간식에 계산기 버튼이 보이던 문제 · 간식에도 양(g) 입력 칸','지금 먹기 시작·다 먹었어요 버튼 색','주사·수액·좌약·패치 알람 문구 수정','폰 알람을 짧은 알림음으로']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
@@ -8503,6 +8503,10 @@ html,body{touch-action:pan-x pan-y}.gr-cw{position:relative}.gr-sc{touch-action:
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 </script>
+<style>
+#tlCalcKBtn[hidden],#tlCalcBtn[hidden],#tlNowStart[hidden],#tlNowEnd[hidden]{display:none!important}
+#tlNowStart,#tlNowEnd{border:0!important;background:linear-gradient(90deg,#f1e9fd,#fbe4ef)!important;color:#7a5cc4!important;font-weight:700;box-shadow:0 1px 4px #b196ee33}
+</style>
 </body>
 </html>
 
