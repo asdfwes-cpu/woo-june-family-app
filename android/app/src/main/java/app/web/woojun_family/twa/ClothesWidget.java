@@ -108,11 +108,12 @@ public class ClothesWidget extends AppWidgetProvider {
                         } else cell.setTextViewText(R.id.dt, sb);
                         if (anyPrep) {
                             String pv = prep.optString(i, "").trim();
-                            if (pv.length() > 5) pv = pv.replaceAll(",\\s*", ",\n"); // 준비물이 길면 쉼표 뒤에서 다음 줄로 (앞치마,/머릿수건)
+                            pv = pv.replaceAll(",\\s*", ", "); // 길면 칸 안에서 저절로 줄바꿈·글씨 줄임 (잘리지 않게)
                             cell.setTextViewText(R.id.dp, pv);
                             if (today && !pv.isEmpty()) cell.setTextColor(R.id.dp, TODAY);
                         }
                         cell.setViewVisibility(R.id.dbar, today ? View.VISIBLE : View.INVISIBLE);
+                        if (today) cell.setInt(R.id.cbg, "setBackgroundResource", R.drawable.clothes_today); // 오늘 요일 칸은 바탕색도 바꿈
                         row.addView(R.id.crow, cell);
                     }
                     rv.addView(R.id.crows, row);

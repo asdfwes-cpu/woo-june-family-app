@@ -1,6 +1,22 @@
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* 공유하기(사진·문자)로 들어온 내용을 잠깐 보관했다가 앱에서 캘린더 자동 추가로 열기 */
+/* 앱 화면(index.html) 빨리 열기: 인터넷이 느리면(3초) 지난번에 받아 둔 화면을 먼저 보여 주고, 새 버전은 뒤에서 받아 둠 */
+const SHELL='fam-shell-v1';
+self.addEventListener('fetch',e=>{
+  const r=e.request,uu=new URL(r.url);
+  if(r.method==='GET'&&r.mode==='navigate'&&uu.origin===self.location.origin&&(uu.pathname==='/'||uu.pathname==='/index.html')){
+    e.respondWith((async()=>{
+      const c=await caches.open(SHELL);
+      const net=fetch(r).then(res=>{if(res&&res.ok&&(res.headers.get('content-type')||'').includes('text/html'))c.put('/',res.clone());return res});
+      e.waitUntil(net.catch(()=>{}));
+      const old=await c.match('/');
+      if(!old)return net;
+      return Promise.race([net.catch(()=>old),new Promise(ok=>setTimeout(()=>ok(old),3000))]);
+    })());
+    return;
+  }
+});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method==='POST'&&u.pathname==='/share-target'){

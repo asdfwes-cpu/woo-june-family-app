@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 등원복 한 칸. 밑줄(dbar)은 글자 길이만큼만, 오늘 칸은 바탕색(cbg)도 바뀜 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cbg"
     android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-    android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="3dp">
-    <TextView android:id="@+id/dt" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:gravity="start|center_vertical" android:paddingStart="2dp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"
-        android:textColor="@color/ink" android:textSize="12dp" />
-    <TextView android:id="@+id/dbar" android:layout_width="match_parent" android:layout_height="2dp"
-        android:layout_marginTop="2dp" android:background="@drawable/bar_grad" android:visibility="invisible" />
+    android:layout_marginStart="1dp" android:layout_marginEnd="1dp"
+    android:orientation="vertical" android:paddingTop="2dp" android:paddingBottom="3dp"
+    android:paddingStart="2dp" android:paddingEnd="2dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/dt" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:gravity="start|center_vertical" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"
+            android:textColor="@color/ink" android:textSize="12dp" />
+        <TextView android:id="@+id/dbar" android:layout_width="match_parent" android:layout_height="2dp"
+            android:layout_marginTop="2dp" android:background="@drawable/bar_grad" android:visibility="invisible" />
+    </LinearLayout>
 </LinearLayout>
