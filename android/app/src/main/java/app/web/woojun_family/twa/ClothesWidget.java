@@ -4,7 +4,13 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.text.TextPaint;
 import android.graphics.Typeface;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -21,7 +27,26 @@ import java.util.Calendar;
 /** 등원복 위젯: 앱 홈의 '이번 주 등원복'과 같은 모양 (아이별 월~금, 오늘 칸 강조) */
 public class ClothesWidget extends AppWidgetProvider {
     private static final String[] DAYS = {"월", "화", "수", "목", "금"};
-    private static final int TODAY = Color.parseColor("#9A6BE6") /* 오늘 요일 글씨: 평소 글씨(진한 보라 #5D4A78)와 확실히 다르게 밝은 보라 */, MUTED = Color.parseColor("#B3A8C4");
+    private static final int TODAY = Color.parseColor("#A98BF0") /* 오늘 준비물 글씨: 그라데이션 가운데 보라 */, MUTED = Color.parseColor("#B3A8C4");
+
+    // 오늘 칸 글씨: 밑줄(bar_grad)과 같은 노랑→보라→분홍 그라데이션. 위젯 글자칸은 그라데이션을 못 써서 그림으로 그림
+    private static final int[] GRAD = {Color.parseColor("#F2B84B"), Color.parseColor("#A98BF0"), Color.parseColor("#F08AB8")};
+    static TextPaint gradPaint(Context c) {
+        TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextSize(12f * c.getResources().getDisplayMetrics().density);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        return p;
+    }
+    /** off: 전체 글줄에서 이 조각이 시작하는 위치, total: 전체 글줄 너비 (요일 글자와 옷 글자가 한 줄로 이어진 그라데이션이 되게) */
+    static Bitmap gradText(Context c, String t, float off, float total) {
+        TextPaint p = gradPaint(c);
+        Paint.FontMetrics fm = p.getFontMetrics();
+        int w = Math.max(1, (int) Math.ceil(p.measureText(t)) + 2), h = Math.max(1, (int) Math.ceil(fm.descent - fm.ascent));
+        p.setShader(new LinearGradient(-off, 0, Math.max(1f, total) - off, 0, GRAD, null, Shader.TileMode.CLAMP));
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        new Canvas(b).drawText(t, 1, -fm.ascent, p);
+        return b;
+    }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -113,6 +138,22 @@ public class ClothesWidget extends AppWidgetProvider {
                             if (today && !pv.isEmpty()) cell.setTextColor(R.id.dp, TODAY);
                         }
                         cell.setViewVisibility(R.id.dbar, today ? View.VISIBLE : View.INVISIBLE);
+                        if (today) {
+                            String body = v.isEmpty() ? "미입력" : v;
+                            TextPaint gp = gradPaint(c);
+                            if (anyPrep) {
+                                float dw = gp.measureText(DAYS[i]), total = dw + gp.measureText(" " + body);
+                                cell.setImageViewBitmap(R.id.dli, gradText(c, DAYS[i], 0, total));
+                                cell.setViewVisibility(R.id.dli, View.VISIBLE);
+                                cell.setViewVisibility(R.id.dl, View.GONE);
+                                cell.setImageViewBitmap(R.id.dti, gradText(c, body, dw + gp.measureText(" "), total));
+                            } else {
+                                String all = DAYS[i] + " " + body;
+                                cell.setImageViewBitmap(R.id.dti, gradText(c, all, 0, gp.measureText(all)));
+                            }
+                            cell.setViewVisibility(R.id.dti, View.VISIBLE);
+                            cell.setViewVisibility(R.id.dt, View.GONE);
+                        }
                         row.addView(R.id.crow, cell);
                     }
                     rv.addView(R.id.crows, row);
