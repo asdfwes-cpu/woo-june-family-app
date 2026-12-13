@@ -118,7 +118,7 @@ public class ClothesWidget extends AppWidgetProvider {
                     rv.addView(R.id.crows, row);
                 }
             }
-            rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, null, 21));
+            rv.setOnClickPendingIntent(R.id.root, WidgetData.openApp(c, "clothes=1", 21)); // 누르면 등원복 입력 화면으로
             m.updateAppWidget(id, rv);
         }
     }

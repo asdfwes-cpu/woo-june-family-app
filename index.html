@@ -2056,9 +2056,11 @@ $('calendarSearchClear').onclick=()=>{$('calendarSearchInput').value='';renderMo
 $('monthCalendar').addEventListener('click',e=>{
  const cell=e.target.closest('[data-page-date]');
  if(!cell)return;
- selectedCalendarDate=cell.dataset.pageDate;
+ const ds=cell.dataset.pageDate,again=window.__calLastTap===ds;window.__calLastTap=ds;
+ selectedCalendarDate=ds;
  showDateDetailsPage(selectedCalendarDate,true);
  renderMonthPage();
+ if(again&&!e.target.closest('[data-entry-index],[data-ci],.cal-ev,.event-chip')){window.__calLastTap='';setTimeout(()=>{try{selectedCalendarDate=ds;const b=$('calendarAddFromDetail');if(b)b.click()}catch(_){}},60)} /* 같은 날짜를 한 번 더 누르면 바로 일정 등록 */
 });
 $('prevMonth').onclick=()=>{shownPageMonth.setMonth(shownPageMonth.getMonth()-1);renderMonthPage()};$('nextMonth').onclick=()=>{shownPageMonth.setMonth(shownPageMonth.getMonth()+1);renderMonthPage()};$('todayMonth').onclick=()=>{shownPageMonth=new Date();selectedCalendarDate=dayKey();renderMonthPage();showDateDetailsPage(selectedCalendarDate)};
 
@@ -2405,12 +2407,18 @@ async function widgetLink(){
  setTimeout(()=>notice('홈 화면을 길게 눌러 위젯 → 우리가족AI비서에서 위젯을 추가해 보세요.'),900)}
 $('syncWidgetBtn').onclick=widgetLink;
 /* 위젯에서 열기: ?date=날짜 → 그 날짜 캘린더 / ?voice=1 → 바로 음성 듣기 */
-(()=>{const u=new URL(location.href),a=u.searchParams.get('add'),d=u.searchParams.get('date')||a,v=u.searchParams.get('voice'),w=u.searchParams.get('widget');if(!d&&!v&&!w)return;
- try{['date','add','voice','widget'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+(()=>{const u=new URL(location.href),a=u.searchParams.get('add'),d=u.searchParams.get('date')||a,v=u.searchParams.get('voice'),w=u.searchParams.get('widget'),cl=u.searchParams.get('clothes');if(!d&&!v&&!w&&!cl)return;
+ try{['date','add','voice','widget','clothes'].forEach(x=>u.searchParams.delete(x));history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+ if(a||cl)window.__famDeepLink=true; /* 위젯에서 바로 입력하러 온 때는 업데이트 소식 창을 이번엔 띄우지 않음 */
+ /* 위젯 → 일정 등록 / 등원복 입력: 앱이 다 뜰 때까지 몇 번 다시 시도 */
+ const tryOpen=(n)=>{try{
+   if(a&&/^\d{4}-\d{2}-\d{2}$/.test(a)){const f=$('calendarEntryForm');if(f&&!f.classList.contains('hidden'))return;try{if(typeof window.show==='function')window.show('calendar')}catch(e){}selectedCalendarDate=a;try{shownPageMonth=new Date(a+'T12:00:00');renderMonthPage()}catch(e){}const b=$('calendarAddFromDetail');if(b)b.click();if(f&&!f.classList.contains('hidden')){f.scrollIntoView({block:'start'});return}}
+   if(cl){const sec=$('clothes');if(sec&&!sec.classList.contains('hidden')){const i=sec.querySelector('input:not([type=hidden]),textarea');if(i){i.scrollIntoView({block:'center'})}return}const b=$('familyClothesShortcut');if(b)b.click()}
+  }catch(e){}if(n<12)setTimeout(()=>tryOpen(n+1),700)};
+ if(a||cl)setTimeout(()=>tryOpen(0),900);
  setTimeout(()=>{
-  if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){try{selectedCalendarDate=d}catch(e){}try{shownPageMonth=new Date(d+'T12:00:00')}catch(e){}
-   try{renderMonthPage()}catch(e){}try{showDateDetailsPage(d,true)}catch(e){}const c=$('monthCalendar');if(c)c.scrollIntoView({block:'start'});
-   if(a){setTimeout(()=>{try{selectedCalendarDate=d;const b=$('calendarAddFromDetail');if(b)b.click()}catch(e){}},300)}}
+  if(d&&!a&&/^\d{4}-\d{2}-\d{2}$/.test(d)){try{selectedCalendarDate=d}catch(e){}try{shownPageMonth=new Date(d+'T12:00:00')}catch(e){}
+   try{renderMonthPage()}catch(e){}try{showDateDetailsPage(d,true)}catch(e){}const c=$('monthCalendar');if(c)c.scrollIntoView({block:'start'})}
   if(v==='1'){const b=$('familyVoiceInputBtn');if(b){b.scrollIntoView({block:'center'});try{b.click()}catch(e){}}}
   if(w==='nolink')alert('홈 화면 위젯은 새 버전 앱(APK)에서만 연결할 수 있어요. 새 APK를 설치한 뒤 앱 안에서 다시 눌러 주세요.');
  },1200)})();
@@ -2911,6 +2919,9 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
      if(typeof window.showDateDetailsPage==='function')window.showDateDetailsPage(date,true);
      if(typeof window.renderMonthPage==='function')window.renderMonthPage();
      const detailDate=$('detailDate');if(detailDate)detailDate.textContent=date;
+     /* 같은 날짜를 한 번 더 누르면 바로 일정 등록 (일정 칸을 누른 건 빼고) */
+     const again=window.__calLastTap===date;window.__calLastTap=date;
+     if(again&&!e.target.closest('[data-entry-index],[data-ci],.cal-ev,.event-chip,.cal-entry')){window.__calLastTap='';setTimeout(()=>{try{selectedCalendarDate=date}catch(_){}const b=$('calendarAddFromDetail');if(b)b.click()},60)}
    },true);
  }
  // Normalize the add-form header to: event/anniversary + shared/private on one row.
@@ -8335,8 +8346,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-13b',
-  add:['설정 › 다른 캘린더 가져오기: 구글 캘린더에서 내보낸 .ics/.zip 파일을 올리면 일정이 한 번에 들어와요','캘린더 색: ‘전에 쓴 색’을 눌러 같은 색을 다시 쓰고, 자주 쓰는 색은 ‘색 이름표’(예: 생일)로 저장해요','캘린더 반복에 ‘매년 (음력)’이 생겼어요. 음력 생일·제사를 매년 음력 날짜로 반복해요','반복 아래에서 ‘계속 반복’ 또는 ‘종료일까지’를 골라요. 생일은 ‘계속 반복’으로 두면 끝없이 표시돼요','가족이 일정·장보기·할 일을 등록하면 폰(앱 설치 버전)이 직접 확인해서 배너로 알려줘요 (몇 분 늦을 수 있어요)','캘린더 위젯: 날짜를 한 번 누르면 선택, 한 번 더 누르면 바로 일정 등록 화면'],
+ const NEWS={ver:'2026-12-13c',
+  add:['캘린더에서 같은 날짜를 한 번 더 누르면 바로 일정 등록 화면이 열려요','위젯: 날짜를 두 번 누르면 일정 등록, 등원복 위젯을 누르면 등원복 입력 화면으로 바로 가요','설정 › 다른 캘린더 가져오기: 구글 캘린더에서 내보낸 .ics/.zip 파일을 올리면 일정이 한 번에 들어와요','캘린더 색: ‘전에 쓴 색’을 눌러 같은 색을 다시 쓰고, 자주 쓰는 색은 ‘색 이름표’(예: 생일)로 저장해요','캘린더 반복에 ‘매년 (음력)’이 생겼어요. 음력 생일·제사를 매년 음력 날짜로 반복해요','반복 아래에서 ‘계속 반복’ 또는 ‘종료일까지’를 골라요. 생일은 ‘계속 반복’으로 두면 끝없이 표시돼요','가족이 일정·장보기·할 일을 등록하면 폰(앱 설치 버전)이 직접 확인해서 배너로 알려줘요 (몇 분 늦을 수 있어요)','캘린더 위젯: 날짜를 한 번 누르면 선택, 한 번 더 누르면 바로 일정 등록 화면'],
   fix:['간식에 계산기 버튼이 보이던 문제 · 간식에도 양(g) 입력 칸','지금 먹기 시작·다 먹었어요 버튼 색','주사·수액·좌약·패치 알람 문구 수정','폰 알람을 짧은 알림음으로']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -8349,7 +8360,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
    <button type="button" class="btn nw-ok" data-pal="lav">확인</button></div>`;
   document.body.append(w);
   w.onclick=e=>{if(e.target===w||e.target.closest('.nw-ok')){localStorage.setItem(K,NEWS.ver);w.remove()}}}
- function start(){if(localStorage.getItem(K)===NEWS.ver)return;if(isNew()){localStorage.setItem(K,NEWS.ver);return}
+ function start(){if(localStorage.getItem(K)===NEWS.ver||window.__famDeepLink)return;if(isNew()){localStorage.setItem(K,NEWS.ver);return}
   let n=0;const t=setInterval(()=>{n++;if(document.querySelector('.fvc-wrap:not(.news-wrap)')&&n<40)return;clearInterval(t);if(localStorage.getItem(K)!==NEWS.ver)show()},800)}
  window.famNewsShow=show;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,1500));else setTimeout(start,1500);
