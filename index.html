@@ -2100,9 +2100,9 @@ function renderHomeAnniversaries(){
  $('homeAnniversaries').innerHTML=items.length?items.map(x=>{
   const start=x.date||today,end=x.endDate||start,target=new Date(start+'T00:00:00'),diff=Math.round((target-todayDate)/86400000);
   const dday=diff===0?'D-day':diff>0?`D-${diff}`:'진행 중';
-  const type=x.type==='anniversary'?'기념일':'일정',label=(x.icon&&window.ANNIV_ICONS)?`<span class="anv-wrap${diff>=0&&diff<=7?' anv-near':''}">${ANNIV_ICONS.svg(x.icon,18)}</span>`:x.emoji?escapeHtml(x.emoji)+' ':'';
+  const type=x.type==='anniversary'?'기념일':'일정',label=`<span class="anv-wrap${x.icon&&diff>=0&&diff<=7?' anv-near':''}">${x.icon&&window.ANNIV_ICONS?ANNIV_ICONS.svg(x.icon,18):''}</span>`; /* 그림 칸은 항상 한 칸 비워 둠 → 그림이 없어도 제목이 같은 세로줄에서 시작 */
   const when=x.allDay?'하루종일':x.time?escapeHtml(x.time):'';
-  return `<div style="padding:6px 0;font-size:13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #f1ebf4"><b style="white-space:nowrap">${fmtRange(x)}</b><small style="color:#9b8fa5;white-space:nowrap">${type}</small><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}${escapeHtml(x.text||'')}</span>${when?`<small style="color:#9b8fa5;white-space:nowrap">${when}</small>`:''}<span class="dday-grad" style="margin-left:auto">${dday}</span></div>`;
+  return `<div class="anv-line" style="padding:6px 0;font-size:13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #f1ebf4"><b class="anv-date" style="white-space:nowrap">${fmtRange(x)}</b><small class="anv-type" style="color:#9b8fa5;white-space:nowrap">${type}</small>${label}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(x.text||'')}</span>${when?`<small style="color:#9b8fa5;white-space:nowrap">${when}</small>`:''}<span class="dday-grad" style="margin-left:auto">${dday}</span></div>`;
  }).join(''):'<div class="muted">이번 달에 등록된 기념일과 일정이 없어요.</div>';
 
  const records=menstrualRecords().slice().sort((a,b)=>a.start.localeCompare(b.start));
@@ -8695,7 +8695,8 @@ window.ANNIV_ICONS=(function(){
 .anv-pick button i{font-style:normal;font-size:9.5px;line-height:1}.anv-pick .anv-none{font-size:11px}
 .anv-pick button.on{background:linear-gradient(135deg,#f4edfc,#fbe8f1);border-color:#cdb9ef;box-shadow:0 2px 8px rgba(169,139,240,.25);color:#6b5a85}
 
-.anv-wrap{display:inline-flex;vertical-align:-4px;margin-right:4px;position:relative}
+.anv-wrap{display:inline-flex;flex:0 0 18px;width:18px;height:18px;align-items:center;justify-content:center;position:relative}
+#homeAnniversaries .anv-date{flex:0 0 auto;min-width:3.1em}#homeAnniversaries .anv-type{flex:0 0 auto;min-width:3em;text-align:left}
 .anv-near .anv-ic{animation:anvBob 2.6s ease-in-out infinite;transform-origin:50% 90%}
 .anv-near::after{content:"";position:absolute;right:-3px;top:-2px;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#F2B84B 31% 100%);animation:anvTw 1.8s ease-in-out infinite}
 @keyframes anvBob{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
