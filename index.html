@@ -740,7 +740,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <div class="sync-row"><button id="syncCreateFamily" class="btn yellowbtn">초대 코드 생성</button><input id="syncInviteInput" class="field" placeholder="코드 8자리" maxlength="8"><button id="syncJoinFamily" class="btn">참여</button></div>
   <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
   <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
-  <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button>
+  <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button><button id="famNewsBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit" onclick="window.famNewsShow&&famNewsShow()">업데이트 내역</button>
   <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button>
   <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
  </div>
@@ -8391,25 +8391,38 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
+ const NEWS_HIST=[
+  {d:'12월 14일',t:'캘린더·기념일 꾸미기',g:[['캘린더·기념일',['기념일 그림 고르기 (케이크·폭죽·별·선물·하트 등)','일주일 안 기념일은 그림이 살짝 반짝여요','색 이름표 옆 ‘내역’으로 이름표별 기록 모아 보기','기록 종류·공유·반복은 누른 칸 바로 아래에서 고르기','돋보기: 한 번 누르면 검색, 한 번 더 누르면 닫기','지난 기록 점 색을 통계 색과 맞춤']],['위젯·등원복',['위젯 날짜 두 번: 기록 있으면 그날 목록, 없으면 새 일정','등원복 월~금 칸을 누르면 그 요일 입력칸으로']]],f:['알림·확인 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제','등원복 위젯 밑줄·오늘 요일 색·금요일 준비물 잘림 (새 APK)']},
+  {d:'12월 13일',t:'일정 등록 쉽게 · 가족 알림',g:[['캘린더',['같은 날짜를 한 번 더 누르면 바로 일정 등록','다른 캘린더(.ics/.zip) 한 번에 가져오기','전에 쓴 색 다시 쓰기, 색 이름표 저장','매년 (음력) 반복, 계속 반복·종료일까지']],['가족·위젯',['가족이 일정·장보기·할 일을 올리면 폰 배너로 알림','캘린더 위젯: 한 번 선택, 한 번 더 누르면 등록','등원복 위젯을 누르면 등원복 입력 화면으로']]],f:['간식에 계산기 버튼이 보이던 문제, 간식 양(g) 칸','주사·수액·좌약·패치 알람 문구','폰 알람을 짧은 알림음으로']},
+  {d:'12월 12일',t:'수유·분유·식재료 편하게',g:[['육아 기록',['수유: ‘지금 먹기 시작 / 다 먹었어요’로 시각 바로 넣기','분유: 탄 양과 남은 양으로 먹은 양 자동 계산']],['식재료',['첫 도입일을 고르면 그때 일수가 자동으로']]],f:['식재료 별점이 누른 별까지 모두 칠해지게','계산기 버튼은 수유·이유식에서만']},
+  {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
+  {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15n',
+ const NEWS={ver:'2026-12-15o',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 분류만 고르면 기한을 알아서 맞춰 줘요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
-   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)']]],
+   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
   fix:['식단표에 어제 식단이 오늘로 넘어오던 문제','업데이트 창이 길면 스크롤이 안 되고 뒤 화면이 움직이던 문제','설정 › 가족 초대 칸이 세로로 깨지던 문제']};
+
+ const nwEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const nwGroups=g=>(g||[]).map(([t,a])=>`<div class="nw-g"><div class="nw-gt">${nwEsc(t)}</div><ul class="nw-gl">${a.map(x=>`<li>${nwEsc(x)}</li>`).join('')}</ul></div>`).join('');
+ const nwFix=a=>a&&a.length?`<div class="nw-g fix"><div class="nw-gt">고친 오류</div><ul class="nw-gl">${a.map(x=>`<li>${nwEsc(x)}</li>`).join('')}</ul></div>`:'';
+ const nwHist=()=>`<button type="button" class="nw-hb" data-nwh>이전 업데이트 내역 <span>▾</span></button><div class="nw-hl" hidden>${NEWS_HIST.map((h,i)=>`<div class="nw-hi"><button type="button" class="nw-hh" data-nwi="${i}"><b>${nwEsc(h.d)}</b><span>${nwEsc(h.t)}</span><i>›</i></button><div class="nw-hc" hidden>${nwGroups(h.g)}${nwFix(h.f)}</div></div>`).join('')}</div>`;
+ const nwBody=()=>nwGroups(NEWS.groups)+nwFix(NEWS.fix)+nwHist();
+ const nwClick=e=>{const hb=e.target.closest('[data-nwh]');if(hb){const l=hb.nextElementSibling;l.hidden=!l.hidden;hb.classList.toggle('on',!l.hidden);return true}
+  const hi=e.target.closest('[data-nwi]');if(hi){const c=hi.nextElementSibling;c.hidden=!c.hidden;hi.classList.toggle('on',!c.hidden);return true}return false};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
  function show(){const w=document.createElement('div');w.className='fvc-wrap news-wrap';
   const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
   w.innerHTML=`<div class="fvc-card news-card" role="dialog" aria-label="업데이트 소식"><div class="nw-badge">✨ 업데이트</div><div class="fvc-title">이런 게 달라졌어요</div>
-   <div class="nw-body">${(NEWS.groups||[]).map(([t,a],i)=>`<div class="nw-g"><div class="nw-gt"><span>${i+1}</span>${esc(t)}</div><ul class="nw-l add">${li(a)}</ul></div>`).join('')}${NEWS.add.length?`<div class="nw-h add">추가된 기능</div><ul class="nw-l add">${li(NEWS.add)}</ul>`:''}
-   ${NEWS.fix.length?`<div class="nw-h fix">고친 오류</div><ul class="nw-l fix">${li(NEWS.fix)}</ul>`:''}</div>
+   <div class="nw-body">${nwBody()}</div>
    <button type="button" class="btn nw-ok" data-pal="lav">확인</button></div>`;
   document.body.append(w);
-  w.onclick=e=>{if(e.target===w||e.target.closest('.nw-ok')){localStorage.setItem(K,NEWS.ver);w.remove()}}}
+  w.onclick=e=>{if(nwClick(e))return;if(e.target===w||e.target.closest('.nw-ok')){localStorage.setItem(K,NEWS.ver);w.remove()}}}
  function start(){if(localStorage.getItem(K)===NEWS.ver||window.__famDeepLink)return;if(isNew()){localStorage.setItem(K,NEWS.ver);return}
   let n=0;const t=setInterval(()=>{n++;if(document.querySelector('.fvc-wrap:not(.news-wrap)')&&n<40)return;clearInterval(t);if(localStorage.getItem(K)!==NEWS.ver)show()},800)}
  window.famNewsShow=show;
@@ -8425,11 +8438,29 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 .news-card{max-height:calc(100dvh - 48px)!important;display:flex!important;flex-direction:column;overflow:hidden}
 .news-card .nw-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
 .news-card .nw-ok{flex:none}
-.nw-g{margin-top:10px}
-.nw-gt{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#6d5a8c;margin:0 0 5px 2px}
-.nw-gt span{width:19px;height:19px;border-radius:7px;background:linear-gradient(135deg,#e6dcfa,#f8d3e3);color:#6d5a8c;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
-.news-card .nw-l{font-size:12.5px;line-height:1.5;padding:7px 10px 7px 22px}
-.news-card .nw-l li{margin:1px 0}
+.nw-g{margin-top:12px;text-align:left}
+.nw-g:first-child{margin-top:6px}
+.nw-gt{font-size:14px;font-weight:800;color:#5c4a86;margin:0 0 4px 2px;display:flex;align-items:center;gap:6px;-webkit-text-stroke:.2px currentColor}
+.nw-gt::before{content:'';width:4px;height:14px;border-radius:2px;background:linear-gradient(#c9b4f0,#f2a9c6)}
+.nw-g.fix .nw-gt{color:#c0588a}
+.nw-g.fix .nw-gt::before{background:#f2a9c6}
+.nw-gl{margin:0;padding:2px 0 2px 26px;font-size:12.5px;line-height:1.55;color:#514765}
+.nw-gl li{margin:2px 0}
+.nw-hb{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:14px;border:0;border-top:2px dashed #e3d6f5;background:none;padding:10px 0 4px;font-size:12.5px;color:#8b6fc9;cursor:pointer;font-family:inherit}
+.nw-hb span{transition:transform .2s}
+.nw-hb.on span{transform:rotate(180deg)}
+.nw-hl{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.nw-hl[hidden],.nw-hc[hidden]{display:none}
+.nw-hi{border-radius:12px;background:#faf7fe;border:1px solid #eee7f4;overflow:hidden}
+.nw-hh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:9px 11px;font-family:inherit;color:#514765;cursor:pointer;text-align:left}
+.nw-hh b{font-size:12.5px;flex:none;color:#8b6fc9}
+.nw-hh span{flex:1;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-hh i{font-style:normal;color:#b9a6e6;transition:transform .2s}
+.nw-hh.on i{transform:rotate(90deg)}
+.nw-hc{padding:0 10px 10px}
+.nw-hc .nw-gt{font-size:13px}
+.nw-hc .nw-gl{font-size:12px}
+
 .fvc-wrap,.fr-ov{overscroll-behavior:contain;touch-action:pan-y}
 .fvc-card{overscroll-behavior:contain}
 html.fam-lock,html.fam-lock body{overflow:hidden!important}
@@ -8913,7 +8944,8 @@ window.ANNIV_ICONS=(function(){
 .fh-box.first{background:linear-gradient(160deg,#fff4f8,#fff);border-color:#f6d5e2}
 .fh-box.rec{background:linear-gradient(160deg,#f8f3ff,#fff)}
 .fh-box.stat{background:linear-gradient(160deg,#fdf3f7,#fff)}
-.fh-h{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;margin-bottom:3px}
+.fh-h{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;margin-bottom:4px;padding-bottom:5px;border-bottom:1px dashed #eee3f6;-webkit-text-stroke:.25px currentColor;color:#514765}
+.fh-box>:not(.fh-h){margin-left:8px}
 .fh-h svg{width:17px;height:17px;flex:none}
 .fh-h small{margin-left:auto;font-weight:400;color:var(--muted);font-size:11px}
 .fh-it{display:flex;align-items:center;gap:4px;border:0;background:none;padding:3px 0;font:inherit;color:var(--ink);cursor:pointer;min-width:0;text-align:left}
@@ -8924,13 +8956,13 @@ window.ANNIV_ICONS=(function(){
 .fh-empty{font-size:11px;color:var(--muted);line-height:1.45;padding:4px 0}
 .fh-fridge{grid-column:1/-1;border:0;border-radius:18px;padding:11px 12px 12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;background:linear-gradient(135deg,#ece2f9,#f8d3e3);box-shadow:0 4px 14px rgba(139,111,201,.16)}
 .fh-fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.fh-fh span{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#514765}
+.fh-fh span{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:#514765;-webkit-text-stroke:.3px currentColor}
 .fh-fh span svg{width:24px;height:24px}
 .fh-fh small{font-size:11.5px;color:#6d5a8c}
 .fh-pl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .fh-p{background:rgba(255,255,255,.78);border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .fh-p svg{width:20px;height:20px}
-.fh-p b{font-size:11.5px;font-weight:600;white-space:nowrap}
+.fh-p b{font-size:11.5px;font-weight:800;white-space:nowrap;-webkit-text-stroke:.2px currentColor}
 .fh-p small{font-size:10px;color:var(--muted);white-space:nowrap}
 .fh-p em{font-style:normal;color:#b0670f}
 .fh-r{display:flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 0;min-width:0}
