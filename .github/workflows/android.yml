@@ -64,9 +64,11 @@ jobs:
       - name: woojun.apk 올리기
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk woojun.apk
+          # 앱의 '새 버전이 나왔어요' 확인용 (저장소를 비공개로 바꿔도 Firebase 주소에서 읽힘)
+          echo "{\"v\": $((100 + ${{ github.run_number }}))}" > apk.json
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add woojun.apk
+          git add woojun.apk apk.json
           git commit -m "새 APK 빌드 #${{ github.run_number }}" || exit 0
           git pull --rebase origin main
           git push
@@ -75,3 +77,11 @@ jobs:
         with:
           name: woojun-apk-${{ github.run_number }}
           path: woojun.apk
+
+      # 새 APK를 웹앱 주소(woojun-family.web.app/woojun.apk)에도 올림. QR·업데이트 버튼이 여기서 받음
+      # (Actions가 올린 커밋으로는 Deploy가 저절로 돌지 않아서 여기서 같이 올림)
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
+          projectId: woojun-family
