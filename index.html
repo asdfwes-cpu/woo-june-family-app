@@ -1674,7 +1674,8 @@ function mealsForDate(date){
  let all=read('mealsByDate',{});
  if(!all[date]){
   let legacy=read('meals',{});
-  if(date===dayKey() && Object.keys(legacy).length)all[date]=legacy;
+  /* 예전 ‘오늘 식단’ 칸은 날짜가 없어서, 날짜별 기록이 하나도 없을 때(처음 옮길 때)만 씀 — 어제 식단이 오늘로 넘어오던 문제 */
+  if(date===dayKey() && Object.keys(legacy).length && !Object.keys(all).length)all[date]=legacy;
  }
  {const d=all[date]||{},s=familyProfile.secondName;if(s&&d[s]&&!d[s]['아침']&&(d[s]['1끼']||d[s]['2끼']))d[s]=Object.assign({},d[s],{'아침':d[s]['1끼']||'','점심':d[s]['2끼']||''});return d}
 }
@@ -2106,7 +2107,7 @@ function renderHomeAnniversaries(){
   const overlaps=end>=today&&start<=`${year}-${String(month+1).padStart(2,'0')}-${String(monthEnd.getDate()).padStart(2,'0')}`;
   return overlaps;
  }).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||calendarTimeSort(a.time).localeCompare(calendarTimeSort(b.time)));
- const fmtRange=x=>{const a=new Date((x.date||today)+'T12:00:00'),b=new Date((x.endDate||x.date||today)+'T12:00:00');const left=`${a.getMonth()+1}.${String(a.getDate()).padStart(2,'0')}`;if((x.endDate||x.date)===x.date||!x.endDate||x.endDate===x.date)return left;return a.getMonth()===b.getMonth()?`${left}~${b.getDate()}`:`${left}~${b.getMonth()+1}.${String(b.getDate()).padStart(2,'0')}`};
+ const fmtRange=x=>{const a=new Date((x.date||today)+'T12:00:00'),b=new Date((x.endDate||x.date||today)+'T12:00:00');const left=`${a.getMonth()+1}.${String(a.getDate()).padStart(2,'0')}`;if((x.endDate||x.date)===x.date||!x.endDate||x.endDate===x.date)return left;const nd=Math.round((b-a)/864e5)+1;return `<span class="anv-s">${left}</span><span class="anv-e">~${a.getMonth()===b.getMonth()?b.getDate():(b.getMonth()+1)+'.'+String(b.getDate()).padStart(2,'0')}<i class="anv-n"> · ${nd}일</i></span>`};
  $('homeAnniversaries').innerHTML=items.length?items.map(x=>{
   const start=x.date||today,end=x.endDate||start,target=new Date(start+'T00:00:00'),diff=Math.round((target-todayDate)/86400000);
   const dday=diff===0?'D-day':diff>0?`D-${diff}`:'진행 중';
@@ -5325,7 +5326,7 @@ window.famScanParse=function(texts){
      const screen=makeHistoryScreen('mealHistoryScreen','🍚 식단표 기록 보기');
      const T=['아침','점심','저녁'];
      const PEOPLE=d=>[...famMP(d,(read('mealsByDate',{})||{})[d]||{},0).map(n=>[n,T]),...(famReg('first')?[[familyProfile.firstName,T]]:[]),...(famReg('second')?[[familyProfile.secondName,T]]:[]),...(familyProfile.thirdName?[[familyProfile.thirdName,T]]:[]),...(familyProfile.fourthName?[[familyProfile.fourthName,T]]:[])];
-     const loadRec=()=>{const all=read('mealsByDate',{}),legacy=read('meals',{}),r={...all};if(Object.keys(legacy).length&&!r[dayKey()])r[dayKey()]=legacy;return r};
+     const loadRec=()=>{const all=read('mealsByDate',{}),legacy=read('meals',{}),r={...all};if(Object.keys(legacy).length&&!Object.keys(all).length)r[dayKey()]=legacy;return r};
      let records=loadRec();
      const dateList=()=>Object.keys(records).filter(d=>Object.values(records[d]||{}).some(person=>Object.values(person||{}).some(v=>String(v||'').trim()))).sort((a,b)=>b.localeCompare(a));
      let dates=dateList();
@@ -8390,9 +8391,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-15i',
+ const NEWS={ver:'2026-12-15j',
   add:['병원 이름·접종·간식·이유식 메뉴 등은 몇 글자만 쳐도 예전에 적은 것이 아래에 떠요 (예: 은평 → 은평성모병원)','추천 요리에 내가 등록한 레시피와 식단표 반응(“12월 3일 연우는 김치찌개를 맛있게 먹었다고 했어요”)도 함께, 알레르기 기록이 있으면 알려 줘요','육아 기록 이유식 메뉴·간식에 ‘냉장고에서’ 버튼: 냉장고에 있는 것을 눌러 바로 넣어요','냉장고 분류에 ‘이유식’ 추가, ‘밥·빵·떡’은 ‘밥·면’과 ‘빵·떡’으로 나눴어요','김치냉장고: 맨 위에서 김치/다른 음식을 고르고, 김치는 종류와 넣은 날만 (기한 없이 며칠째인지로 표시)','냉장고 ‘추천 요리’: 넣어 둔 재료로 만들 수 있는 요리를, 기한이 가까운 재료를 쓰는 것부터 추천 (없는 재료는 장보기로)','냉장고 ‘버린 음식 통계’: 이번 달·최근 3달·전체, 자주 버린 음식·분류·칸, 버린 비율','기한 색: 지남·오늘·3일 안·7일 안이 각각 다른 색','홈 메뉴 버튼은 그룹마다 한 줄로 (개수에 맞춰 크기만 바뀌어요)','냉장고에 실온 칸 추가, 음식 이름과 칸에 맞춰 기한을 미리 추천해 넣어 줘요 (치즈·소스처럼 제품마다 다른 건 비워 둬요)','가족 관리에 냉장고가 생겼어요: 냉장실·냉동실·김치냉장고·실온 칸별로 무엇을 넣었는지 적어 두세요','냉장고 목록은 한 줄에 3개씩 작게, 누르면 바로 아래에 더보기(다 먹음·버림·수정)','옮기기는 위쪽 버튼으로: 여러 개를 골라 한 번에 다른 칸으로','+ 추가를 누르면 새 창에서 분류(계란·채소·고기 등)를 고르면 기한을 맞춰 드려요. 넣은 날도 고를 수 있어요','기한 3일 전·하루 전·당일엔 앱을 열 때 알려 주고, 오래된 음식은 “아직 있나요?” 하고 물어봐요','장보기에서 산 걸 체크하면 “냉장고에 넣을까요?”, 다 먹으면 “장보기에 다시 넣을까요?”','홈 위젯 ‘냉장고 · 곧 먹어야 할 것’ (일요일엔 한 주 정리도 함께, 설정에서 끌 수 있어요)'],
-  fix:['업데이트 소식 창이 길 때 스크롤이 안 되고 뒤 화면이 움직이던 문제','홈 ‘기념일 및 일정’: 날짜는 한 줄로, 그림 칸은 좁게, 제목은 늘 같은 세로줄에서 시작','새로 생기는 버튼도 회색이 아니라 앱 테마 색으로','투약을 하나로 합쳤어요: 투약 화면에서 엄마·아빠·아이 칩을 눌러 오가요 (자녀관리의 자녀투약 버튼은 빠졌어요)']};
+  fix:['식단표: 입력하지 않은 오늘 칸에 어제(마지막으로 쓴 날) 식단이 넘어와 보이던 문제','업데이트 소식 창이 길 때 스크롤이 안 되고 뒤 화면이 움직이던 문제','홈 ‘기념일 및 일정’: 날짜는 한 줄로, 그림 칸은 좁게, 제목은 늘 같은 세로줄에서 시작','새로 생기는 버튼도 회색이 아니라 앱 테마 색으로','투약을 하나로 합쳤어요: 투약 화면에서 엄마·아빠·아이 칩을 눌러 오가요 (자녀관리의 자녀투약 버튼은 빠졌어요)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
@@ -8719,6 +8720,13 @@ window.ANNIV_ICONS=(function(){
 .anv-wrap{display:inline-flex;flex:0 0 18px;width:18px;height:18px;align-items:center;justify-content:center;position:relative}
 #homeAnniversaries .anv-date{flex:0 0 auto;min-width:3.1em}
 #homeAnniversaries .anv-line{gap:6px!important}
+#homeAnniversaries .anv-date .anv-e{display:block;line-height:1.15}
+#homeAnniversaries .anv-n{display:none;font-style:normal}
+#homeAnniversaries:not([data-dv]) .anv-e,#homeAnniversaries[data-dv="a"] .anv-e{font-size:10.5px;font-weight:400;color:#a59fb0;margin-top:1px}
+#homeAnniversaries[data-dv="b"] .anv-e{font-size:inherit;font-weight:inherit;color:inherit;margin-top:2px}
+#homeAnniversaries[data-dv="c"] .anv-e{display:table;margin-top:3px;font-size:10px;font-weight:600;color:#7a68a0;background:linear-gradient(90deg,#efe7fb,#fbe3ef);border-radius:8px;padding:1px 6px;white-space:nowrap}
+#homeAnniversaries[data-dv="c"] .anv-n{display:inline;color:#b4566f}
+
 #homeAnniversaries .anv-type{min-width:0!important}
 #homeAnniversaries .anv-wrap{flex:0 0 15px;width:15px;margin:0 -2px}
 #homeAnniversaries .anv-wrap svg{width:15px;height:15px}#homeAnniversaries .anv-type{flex:0 0 auto;min-width:3em;text-align:left}
