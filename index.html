@@ -8399,9 +8399,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15w',
+ const NEWS={ver:'2026-12-15x',
   groups:[
-   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·통조림·밀키트·술, 빵·떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
+   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·빵·통조림·밀키트·술, 떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
@@ -9049,7 +9049,7 @@ window.ANNIV_ICONS=(function(){
  const IC={
   egg:SV(`<path d="M24 7c7 0 12 10 12 18a12 12 0 0 1-24 0c0-8 5-18 12-18z" fill="${W}" transform="rotate(-8 24 26)"/><circle cx="24.5" cy="28" r="5.5" fill="${Y}" stroke="none"/><path d="M18 17q1.5-3 4-4" stroke="${L}"/>`),
   dairy:SV(`<path d="M15 17l3-8h12l3 8v23H15z" fill="${W}"/><path d="M15 25h18v15H15z" fill="${L}" stroke="none"/><path d="M15 17l3-8h12l3 8v23H15zM15 17h18"/><path d="M24 33.5c-2.5-2-4-3.2-4-4.7 0-1.3 1-2.1 2-2.1.9 0 1.6.5 2 1.2.4-.7 1.1-1.2 2-1.2 1 0 2 .8 2 2.1 0 1.5-1.5 2.7-4 4.7z" fill="${P}" stroke="none"/>`),
-  meat:SV(`<path d="M10 26c-1-9 7-16 16-15s14 8 12 16-11 12-18 10-9-5-10-11z" fill="${P}"/><path d="M17 22q5-5 12-3" stroke="${W}" stroke-width="2.6"/><circle cx="31" cy="27" r="3.4" fill="${W}"/>`),
+  meat:SV(`<path d="M19 26l-8.5 8.5" stroke="#8b6fc9" stroke-width="8.5"/><path d="M19 26l-8.5 8.5" stroke="#fff8ec" stroke-width="5"/><circle cx="7.5" cy="34" r="3.6" fill="#fff8ec"/><circle cx="11" cy="39.5" r="3.6" fill="#fff8ec"/><path d="M24 7c8-3.5 18 2 18 11 0 7-6 12-12 13-3 .5-6 2-8 4l-6-6c2-2 3.5-5 4-8 .5-6 1.5-12 4-14z" fill="#f4b49c"/><path d="M28 12c4-1.5 8 1 8.5 5" stroke="#fff" stroke-width="2.6"/><path d="M33 24c2 0 3.5-1 4-2.5" stroke="#e58f78" stroke-width="2"/>`),
   sea:SV(`<path d="M7 24c5-7 13-9 21-5l9-6v22l-9-6c-8 4-16 2-21-5z" fill="${L}"/><circle cx="15" cy="22.5" r="1.6" fill="#8b6fc9" stroke="none"/><path d="M21 24q3 3 6 0" stroke="${P}" stroke-width="2.6"/>`),
   veg:SV(`<path d="M30 17C36 22 23 40 11 42 12 30 24 14 30 17z" fill="${Y}"/><path d="M21 28l4 1.5M18 34l4 1" stroke="${W}" stroke-width="2.6"/><path d="M31 15c-1-6 3-9 8-9 0 4-3 8-8 9z" fill="${G}"/><path d="M31 15c-5-5-4-9-1-11 3 3 3 7 1 11z" fill="${G}"/>`),
   fruit:SV(`<path d="M24 15c-6-4-15 0-15 9s6 17 11 17c2 0 2.5-1 4-1s2 1 4 1c5 0 11-8 11-17s-9-13-15-9z" fill="${P}"/><path d="M24 15q0-5 4-8" /><path d="M28 11c3-3 7-3 9-1-3 3-6 3-9 1z" fill="${G}"/><path d="M15 22q1-3 4-4" stroke="${W}" stroke-width="2.6"/>`),
@@ -9090,15 +9090,16 @@ window.ANNIV_ICONS=(function(){
   ['soup','국·찌개',[3,30,3,0],/국$|찌개|탕$|수프|스프|카레|짜장|육수/],
   ['grain','밥',[3,30,3,1],/밥$|볶음밥|주먹밥|쌀|잡곡|현미|누룽지/],
   ['noodle','면',[3,30,3,180],/국수|면$|파스타|라면|우동|소면|냉면|쫄면|스파게티/],
+  ['bread','빵',[4,30,4,3],/빵|식빵|베이글|케이크|케익|머핀|와플|크로와상|도넛|토스트/],
   ['mealkit','밀키트',[3,30,3,0],/밀키트|간편식|즉석|컵밥|도시락|레토르트|볶음밥 ?키트/],
   ['frozen','냉동식품',[2,180,2,0],/만두|돈까스|너겟|동그랑땡|떡갈비|냉동|아이스크림|얼음|빙수|피자/],
   ['drink','음료',[7,0,7,30],/주스|음료|식혜|콜라|사이다|생수|커피|탄산|우롱|차$/],
   ['alcohol','술',[30,0,30,365],/술$|소주|맥주|와인|막걸리|양주|위스키|사케|하이볼|청주|매실주|샴페인/],
   ['sauce','소스·양념',[90,0,90,180],/소스|케첩|마요|드레싱|잼|고추장|된장|쌈장|간장|식초|참기름|들기름|올리브|꿀|설탕|소금|양념|조미료|맛술/],
-  ['snack','간식',[14,60,14,60],/빵|식빵|베이글|떡(?!갈비)|케이크|케익|머핀|와플|크로와상|과자|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
+  ['snack','간식',[14,60,14,60],/떡(?!갈비)|과자|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
   ['can','통조림',[3,0,3,365],/통조림|참치캔|캔$|옥수수캔|꽁치캔|골뱅이/],
   ['etc','기타',[5,60,14,14],null]];
- const CN=k=>{if(k==='bread')k='snack';return CATS.find(c=>c[0]===k)||CATS[CATS.length-1]};
+ const CN=k=>CATS.find(c=>c[0]===k)||CATS[CATS.length-1];
  const catList=()=>{let o=[];try{o=R('fridgeCatOrder',[])||[]}catch(e){}const ks=o.filter(k=>CATS.some(c=>c[0]===k));CATS.forEach(c=>{if(!ks.includes(c[0])){const i=CATS.indexOf(c);ks.splice(Math.min(i,ks.length),0,c[0])}});return ks.map(k=>CN(k))};
  /* 이름이 더 구체적이면 그쪽 기간을 우선 [이름, 냉장, 냉동, 김치, 실온] */
  const SHELF=[
@@ -9120,7 +9121,7 @@ window.ANNIV_ICONS=(function(){
  const put=d=>{d.log=d.log.slice(-600);S('fridge',d)};
  const off=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_fridge}catch(e){return false}};
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
- const icOf=x=>IC[x.kimchi?'kimchi':((x.cat==='bread'?'snack':x.cat)||catOf(x.name)||'etc')]||IC.etc;
+ const icOf=x=>IC[x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc')]||IC.etc;
  function stat(x,t){t=t||TD();const st={};if(x.exp){st.left=DD(t,x.exp)}st.age=x.in?DD(x.in,t):0;st.old=!x.exp&&!x.kimchi&&st.age>=(OLD[x.place]||14);return st}
  function badge(x,t){const s=stat(x,t);if(x.exp){const l=s.left;
    if(l<0)return `<span class="fr-d over">${-l}일 지남</span>`;if(l===0)return `<span class="fr-d now">오늘까지</span>`;if(l<=3)return `<span class="fr-d soon">D-${l}</span>`;if(l<=7)return `<span class="fr-d week">D-${l}</span>`;return `<span class="fr-d">D-${l}</span>`}
