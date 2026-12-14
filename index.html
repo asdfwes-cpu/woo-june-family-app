@@ -536,6 +536,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <div class="panel" id="homeTasksPanel" style="margin-top:10px"><b id="homeTaskTitle">💗 우리가족 할 일 한눈에 보기</b><div class="home-family-columns"><div class="home-family-box" id="homeTaskBox"><b>📝 할 일</b><div id="homeTaskList" style="margin-top:7px"></div></div><div class="home-family-box" id="homeShopBox"><b>🛒 사야 할 것</b><div id="homeShoppingList" style="margin-top:7px"></div></div></div></div>
 <div class="panel" id="homeAnnivPanel" style="margin-top:10px"><b id="homeAnniversariesTitle">🗓️ 11월 기념일 및 일정</b><div id="homeAnniversaries" style="margin-top:7px"></div></div>
 
+<div class="panel" id="homeFridgePanel" style="margin-top:10px"><b>🧊 냉장고 · 곧 먹어야 할 것</b><div id="homeFridgeList" style="margin-top:7px"></div></div>
 <div class="panel" id="homeMedPanel" style="margin-top:10px" hidden><b>💊 오늘 투약</b><div id="homeMedList" style="margin-top:7px"></div></div>
 <div class="panel meal-summary" id="homeMealsPanel" style="margin-top:10px"><h2><span id="homeMealTitleText">🍚 우리가족식단표</span> <span id="homeMealDate" class="muted" style="font-size:13px"></span></h2><div id="homeMeals"></div></div>
 <div class="home-group-label" id="hgFam">가족 관리</div>
@@ -544,13 +545,13 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <button data-open="tasks" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f2" d="M24 40 C8 29 7 17 15 14.5 C20 13 23 16 24 19 C26 15 30 12.5 34 14.5 C41 18 40 29 24 40Z"/><path class="s" d="M16 20 q2-3 5-2"/></svg></div><strong id="tileTaskTitle">할 일</strong></button>
 <button data-open="meals" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M7 24 q.5 14 17 14.5 q16.5 -.6 17 -14.5 Z"/><path class="s" d="M14 42h20"/><path class="s" d="M17 9 q-3 4 0 7 M25 7 q-3 4 0 8 M32 10 q-2.5 3 0 6"/></svg></div><strong>식단표</strong></button>
 <button data-open="shopping" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="s" d="M6 10 h6 l4 20 h20 l4 -14 H14"/><circle class="f2" cx="19" cy="37" r="3.2"/><circle class="f1" cx="33" cy="37.5" r="3.2"/><path class="f3" d="M18 18 h20 l-2.5 9 H19.5Z"/></svg></div><strong>장보기</strong></button>
+<button data-open="fridge" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f3" x="12" y="5" width="24" height="38" rx="5"/><path class="s" d="M12 19h24"/><path class="s" d="M17 11v4M17 24v7"/><circle class="f2" cx="29" cy="31" r="3.2"/><path class="f1" d="M27 11.5c1.8-.9 3.6-.9 5 0"/></svg></div><strong>냉장고</strong></button>
 <button data-open="pmeds" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 22 26)"><path class="f2" d="M22 18 H14 a8 8 0 0 0 0 16 H22Z"/><path class="f3" d="M22 18 H30 a8 8 0 0 1 0 16 H22Z"/></g><path class="f1 s" d="M34 9.5c1.6-2.6 6-2 6 1.6 0 2.7-3.3 4.8-6 6.9-2.7-2.1-6-4.2-6-6.9 0-3.6 4.4-4.2 6-1.6z"/></svg></div><strong>투약</strong></button>
 </div>
 <div class="home-group-label" id="hgKid">자녀관리</div>
 <div id="homeChildGrid" class="grid" style="margin-top:6px">
 <button data-open="growth" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="s" d="M24 41 V22"/><path class="f3" d="M24 24 C14 24 9 18 9 11 C18 10 24 15 24 24Z"/><path class="f1" d="M24 28 C33 28 39 22 39 15 C30 14 24 19 24 28Z"/><path class="s" d="M14 41h20"/></svg></div><strong>성장발달</strong></button>
 <button data-open="ingredients" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M32 17 C37 22 24 40 12 42 C13 30 25 14 32 17Z" transform="rotate(8 24 28)"/><path class="s" d="M22 27l4 1.5M19 34l4 1"/><path class="f3" d="M33 15 C32 9 36 6 40 6 C40 10 38 14 33 15Z"/><path class="f3" d="M33 15 C28 10 29 6 32 4 C35 7 35 11 33 15Z"/></svg></div><strong>식재료</strong></button>
-<button data-open="meds" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 24 24)"><path class="f2" d="M24 14 H14 a10 10 0 0 0 0 20 H24Z"/><path class="f3" d="M24 14 H34 a10 10 0 0 1 0 20 H24Z"/></g><path class="s" d="M14 20 q1.5-2 4-2.5"/></svg></div><strong>자녀투약</strong></button>
 <button data-open="timeline" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M17 18 q-3 3 -3 8 v12 q0 4 4 4 h12 q4 0 4 -4 V26 q0 -5 -3 -8Z"/><path class="f2" d="M20 18 v-5 q0 -3 4 -3 q4 0 4 3 v5Z"/><path class="s" d="M14 29h6M14 34h6"/></svg></div><strong>육아 기록</strong></button>
 <button type="button" id="familyClothesShortcut" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M17 8 q7 5 14 0 l10 6 -5 8 -4 -2 v21 H16 V20 l-4 2 -5 -8Z"/><path class="s" d="M21 18 q3 2 6 0"/><circle class="f1" cx="24" cy="30" r="2"/></svg></div><strong>등원복</strong></button>
 </div>
@@ -636,7 +637,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 </div>
 </section>
 <section id="meds" class="panel hidden">
-<div class="row cp-head"><h2>💊 자녀투약</h2><div class="md-hbtns"><button class="btn" type="button" id="mdWriteBtn" hidden>기록 쓰기</button><button class="btn" type="button" id="mdModeBtn">타임라인</button><button type="button" class="btn" id="mdGraphBtn">그래프</button></div></div>
+<div class="row cp-head"><h2>💊 투약</h2><div class="md-hbtns"><button class="btn" type="button" id="mdWriteBtn" hidden>기록 쓰기</button><button class="btn" type="button" id="mdModeBtn">타임라인</button><button type="button" class="btn" id="mdGraphBtn">그래프</button></div></div>
 <div id="mdKids" class="cp-chips"></div><div class="md-tools"><button type="button" class="btn" id="mdScanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>처방전 촬영</button><button type="button" class="btn" id="mdTempHead" data-md-temp><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="#fff"/><circle cx="12" cy="17.5" r="2" fill="#f4a7c6" stroke="none"/></svg>체온 입력</button><button type="button" class="btn" id="mdPlanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="#fdf0c8"/><path d="M10 21h4"/></svg>복약 알람</button><button type="button" class="btn" id="mdMyBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="#e7dcf8"/><path d="M12 7v6M9 10h6"/></svg>내 약 등록·사용</button></div>
 <input type="file" id="mdScanFile" accept="image/*" hidden><input type="file" id="mdImpFile" accept="image/*" hidden><div id="mdScanMsg" class="md-hint" hidden></div>
 <div id="mdTempBox" hidden><div class="cp-two"><div><label class="muted">체온 (℃)</label><input id="mdTempVal" class="field" inputmode="decimal" placeholder="예: 37.8"></div><div><label class="muted">시간</label><input id="mdTempTime" class="field"></div></div><div class="cp-two"><div><label class="muted">날짜</label><input id="mdTempDate" class="field"></div><div></div></div><div class="cp-save"><button class="btn" type="button" id="mdTempCancel">취소</button><button class="btn" type="button" id="mdTempSave">저장</button></div></div>
@@ -717,9 +718,9 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
  <div class="fp-addrow"><button type="button" id="profileAddThird" class="fp-btn">자녀 추가</button><button type="button" id="profileAddDday" class="fp-btn">디데이 추가</button></div>
   <label class="muted">날씨 지역 (최대 2곳, 예: 수원, 서울 강남구)</label><input id="profileWeatherRegion" class="field" maxlength="30" placeholder="지역 1" autocomplete="off"><div id="pfReg2Row" class="pf-reg2" hidden><input id="profileWeatherRegion2" class="field" maxlength="30" placeholder="지역 2" autocomplete="off"><button type="button" class="btn" id="pfReg2Del">삭제</button></div><div class="pf-reg-add"><button type="button" class="btn" id="pfReg2Add">지역 추가</button></div><div class="md-hint">첫 화면에는 지금 있는 곳의 날씨가 나오고, 옆으로 넘기면 설정한 지역을 볼 수 있어요.</div>
 <h3 class="fs-onoff">🌷 ON / OFF</h3>
-<div class="fs-group-title fs-hw-title"><span>홈 위젯</span><button type="button" class="btn" id="hwOpen">미리보기 · 순서</button></div><div class="fs-toggles"><label class="fs-toggle"><input type="checkbox" data-feature="weather"><span>날씨</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTasks"><span>할 일 한눈에</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeAnniv"><span>기념일·일정</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeMeals"><span>오늘 식단</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeBaby"><span>🍼육아 기록</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeLedger"><span>💰가계부</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeGrowth"><span>🌱성장발달</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTv"><span>📺TV 시청</span></label><label class="fs-toggle"><input type="checkbox" data-feature="medalarm"><span>💊복약 알람</span></label><label class="fs-toggle"><input type="checkbox" id="profileShowVoice"><span>음성명령</span></label></div>
-<div class="fs-group-title">가족관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_calendar"><span>캘린더</span></label><div class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" data-feature="m_menstrual"><span>생리주기</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_lunar"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 3.4a8.2 8.2 0 1 0 4.8 14.8A8.8 8.8 0 0 1 15.8 3.4Z" fill="#eadcf8" stroke="#8e78aa" stroke-width="1.35" stroke-linejoin="round"/><path d="m17.8 5.2.65 1.35 1.45.2-1.05 1.02.25 1.45-1.3-.68-1.3.68.25-1.45-1.05-1.02 1.45-.2Z" fill="#e9c9a2"/></svg> 음력 표시</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_holidays"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3" fill="#f8e6ef" stroke="#b77e9b" stroke-width="1.3"/><path d="M4.5 9.5h15" stroke="#b77e9b" stroke-width="1.2"/><path d="M8 3.8v3.5M16 3.8v3.5" stroke="#8e78aa" stroke-width="1.7" stroke-linecap="round"/><path d="m12 11.5.8 1.7 1.9.25-1.4 1.3.35 1.9-1.65-.9-1.65.9.35-1.9-1.4-1.3 1.9-.25Z" fill="#d7b66d"/></svg> 공휴일·명절 표시</span></label></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_tasks"><span>할 일</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meals"><span>식단표</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_shopping"><span>장보기</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_pmeds"><span>투약</span></label></div></div>
-<label class="fs-toggle fs-kidsw"><input type="checkbox" id="profileKidsOn"><span>👶 자녀관리 사용 <small>자녀가 없으면 꺼 두세요</small></span></label><div class="fs-group-title">자녀관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_growth"><span>성장발달</span></label><div class="fs-kidsub" data-kidfeat="growth"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowIngredients"><span>식재료</span></label><div class="fs-kidsub" data-kidfeat="ingredients"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meds"><span>자녀투약</span></label><div class="fs-kidsub" data-kidfeat="meds"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_timeline"><span>육아 기록</span></label><div class="fs-kidsub" data-kidfeat="timeline"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowClothes"><span>등원복</span></label><div id="profileClothesKids" class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" id="profileClothesFirst"><span data-kid-label="first">첫째</span></label><label class="fs-toggle"><input type="checkbox" id="profileClothesSecond"><span data-kid-label="second">둘째</span></label><label class="fs-toggle" id="profileClothesThirdWrap" hidden><input type="checkbox" id="profileClothesThird"><span data-kid-label="third">셋째</span></label><label class="fs-toggle" id="profileClothesFourthWrap" hidden><input type="checkbox" id="profileClothesFourth"><span data-kid-label="fourth">넷째</span></label></div></div></div>
+<div class="fs-group-title fs-hw-title"><span>홈 위젯</span><button type="button" class="btn" id="hwOpen">미리보기 · 순서</button></div><div class="fs-toggles"><label class="fs-toggle"><input type="checkbox" data-feature="weather"><span>날씨</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTasks"><span>할 일 한눈에</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeAnniv"><span>기념일·일정</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeMeals"><span>오늘 식단</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeFridge"><span>냉장고</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeBaby"><span>🍼육아 기록</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeLedger"><span>💰가계부</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeGrowth"><span>🌱성장발달</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTv"><span>📺TV 시청</span></label><label class="fs-toggle"><input type="checkbox" data-feature="medalarm"><span>💊복약 알람</span></label><label class="fs-toggle"><input type="checkbox" id="profileShowVoice"><span>음성명령</span></label></div>
+<div class="fs-group-title">가족관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_calendar"><span>캘린더</span></label><div class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" data-feature="m_menstrual"><span>생리주기</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_lunar"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 3.4a8.2 8.2 0 1 0 4.8 14.8A8.8 8.8 0 0 1 15.8 3.4Z" fill="#eadcf8" stroke="#8e78aa" stroke-width="1.35" stroke-linejoin="round"/><path d="m17.8 5.2.65 1.35 1.45.2-1.05 1.02.25 1.45-1.3-.68-1.3.68.25-1.45-1.05-1.02 1.45-.2Z" fill="#e9c9a2"/></svg> 음력 표시</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_holidays"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3" fill="#f8e6ef" stroke="#b77e9b" stroke-width="1.3"/><path d="M4.5 9.5h15" stroke="#b77e9b" stroke-width="1.2"/><path d="M8 3.8v3.5M16 3.8v3.5" stroke="#8e78aa" stroke-width="1.7" stroke-linecap="round"/><path d="m12 11.5.8 1.7 1.9.25-1.4 1.3.35 1.9-1.65-.9-1.65.9.35-1.9-1.4-1.3 1.9-.25Z" fill="#d7b66d"/></svg> 공휴일·명절 표시</span></label></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_tasks"><span>할 일</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meals"><span>식단표</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_shopping"><span>장보기</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_fridge"><span>냉장고</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_pmeds"><span>투약</span></label></div></div>
+<label class="fs-toggle fs-kidsw"><input type="checkbox" id="profileKidsOn"><span>👶 자녀관리 사용 <small>자녀가 없으면 꺼 두세요</small></span></label><div class="fs-group-title">자녀관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_growth"><span>성장발달</span></label><div class="fs-kidsub" data-kidfeat="growth"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowIngredients"><span>식재료</span></label><div class="fs-kidsub" data-kidfeat="ingredients"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meds"><span>투약 (아이)</span></label><div class="fs-kidsub" data-kidfeat="meds"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_timeline"><span>육아 기록</span></label><div class="fs-kidsub" data-kidfeat="timeline"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowClothes"><span>등원복</span></label><div id="profileClothesKids" class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" id="profileClothesFirst"><span data-kid-label="first">첫째</span></label><label class="fs-toggle"><input type="checkbox" id="profileClothesSecond"><span data-kid-label="second">둘째</span></label><label class="fs-toggle" id="profileClothesThirdWrap" hidden><input type="checkbox" id="profileClothesThird"><span data-kid-label="third">셋째</span></label><label class="fs-toggle" id="profileClothesFourthWrap" hidden><input type="checkbox" id="profileClothesFourth"><span data-kid-label="fourth">넷째</span></label></div></div></div>
  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button id="profileSave" class="btn yellowbtn" type="button">저장</button></div>
  <hr style="border:0;border-top:1px solid #eee7f4;margin:18px 0">
  <h3 style="margin:0">🔗 기기 연결</h3>
@@ -979,7 +980,8 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   {k:'tasks',n:'할 일 한눈에',ic:'💗',el:['homeTasksPanel'],ck:'[data-feature="homeTasks"]',p:2},
   {k:'anniv',n:'기념일·일정',ic:'🗓️',el:['homeAnnivPanel'],ck:'[data-feature="homeAnniv"]',p:2},
   {k:'med',n:'오늘 투약',ic:'💊',el:['homeMedPanel'],ck:'[data-feature="medalarm"]',p:2},
-  {k:'meals',n:'오늘 식단',ic:'🍚',el:['homeMealsPanel'],ck:'[data-feature="homeMeals"]',p:2}];
+  {k:'meals',n:'오늘 식단',ic:'🍚',el:['homeMealsPanel'],ck:'[data-feature="homeMeals"]',p:2},
+  {k:'fridge',n:'냉장고 · 곧 먹어야 할 것',ic:'🧊',el:['homeFridgePanel'],ck:'[data-feature="homeFridge"]',p:2}];
  const DEF=HB.map(b=>b.k),hb=k=>HB.find(b=>b.k===k);
  const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('family_'+k)||'null');return v==null?d:v}catch(e){return d}};
  const put=(k,v)=>{try{if(typeof save==='function')save(k,v);else localStorage.setItem('family_'+k,JSON.stringify(v))}catch(x){localStorage.setItem('family_'+k,JSON.stringify(v))}};
@@ -3835,6 +3837,7 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
     box.innerHTML=h+row('1회 성분량',`${d.min?+lo.toFixed(0)+'~':'~'}${+hi.toFixed(0)}mg (${d.min?d.min+'~':''}${d.max}mg/kg × ${kg}kg)`)+row('가루약 양',`${d.min?f(lo)+'~':'~'}${f(hi)}${u}`)+(c.ml>0?row('입력한 양',`${c.ml}${u} = ${+(c.ml*c.conc).toFixed(1)}mg`):'')+(d.per?row('1일 한도',`${d.per}회 · ${d.gap?d.gap+'시간 간격 · ':''}총 ${+(d.max*d.per*kg).toFixed(0)}mg`):'')}}
   return ev;
  }
+ window.__medKids=()=>vk('meds');window.__medKidGo=x=>{st.mdKid=x;try{renderMeds()}catch(e){}};
  function renderMeds(){
   st.mdKid=ensureKid(st.mdKid,'meds');const k=st.mdKid;
   chips($('mdKids'),vk('meds'),k,x=>{st.mdKid=x;renderMeds()});
@@ -4856,13 +4859,13 @@ window.famScanParse=function(texts){
 
  /* ===== ON/OFF 화면 구성 ===== */
  const FEATURES=[['weather','#familyWeather'],['homeTasks','#homeTasksPanel'],['homeAnniv','#homeAnnivPanel'],['homeMeals','#homeMealsPanel'],
-  ['t_calendar','#homeAppGrid [data-open="calendar"]'],['t_tasks','#homeAppGrid [data-open="tasks"]'],['t_meals','#homeAppGrid [data-open="meals"]'],['t_shopping','#homeAppGrid [data-open="shopping"]'],['t_pmeds','#homeAppGrid [data-open="pmeds"]'],
+  ['t_calendar','#homeAppGrid [data-open="calendar"]'],['t_tasks','#homeAppGrid [data-open="tasks"]'],['t_meals','#homeAppGrid [data-open="meals"]'],['t_shopping','#homeAppGrid [data-open="shopping"]'],['t_pmeds','#homeAppGrid [data-open="pmeds"]'],['t_fridge','#homeAppGrid [data-open="fridge"]'],['homeFridge','#homeFridgePanel'],
   ['m_menstrual','#openMenstrualPage'],['t_growth','#homeChildGrid [data-open="growth"]'],['t_meds','#homeChildGrid [data-open="meds"]'],['t_timeline','#homeChildGrid [data-open="timeline"]']];
  window.recolorFamilyTiles=()=>{
   ['homeAppGrid','homeChildGrid'].forEach(id=>{const g=$(id);if(!g)return;g.style.display='';
    const vis=[...g.querySelectorAll('.tile')].filter(t=>getComputedStyle(t).display!=='none');
    vis.forEach((t,i)=>{t.classList.remove('lav','pink','butter');t.classList.add(i%2===0?'lav':'pink')});
-   g.style.display=vis.length?'':'none';const l=g.previousElementSibling;if(l&&l.classList.contains('home-group-label'))l.style.display=vis.length?'':'none'});
+   g.style.display=vis.length?'':'none';try{const n=Math.max(...['homeAppGrid','homeChildGrid'].map(x=>{const q=$(x);return q?[...q.querySelectorAll('.tile')].filter(t=>getComputedStyle(t).display!=='none').length:0}));['homeAppGrid','homeChildGrid'].forEach(x=>{const q=$(x);if(q)q.style.gridTemplateColumns=n>5?'repeat(4,minmax(0,1fr))':''})}catch(e){}const l=g.previousElementSibling;if(l&&l.classList.contains('home-group-label'))l.style.display=vis.length?'':'none'});
  };
  window.applyFamilyFeatures=()=>{
   const h=(familyProfile&&familyProfile.hidden)||{},gm={first:'yeonwoo',second:'yeonjun',third:'third',fourth:'fourth'},m={};
@@ -8387,9 +8390,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-14c',
-  add:['기념일을 저장할 때 우리 그림(케이크·폭죽·별·선물·하트·풍선·왕관·꽃) 중 하나를 고를 수 있어요','홈 ‘기념일 및 일정’에서 제목 옆에 고른 그림이 작게 보이고, 일주일 안에 다가온 기념일은 살짝 흔들리며 반짝여요','색 이름표 옆 ‘내역’: 이름표별로 저장한 날짜·내용과 기념일/일정을 한눈에','위젯에서 날짜를 두 번 누르면: 그날 기록이 있으면 그날 목록, 없으면 바로 새 일정 등록','등원복·준비물: 월~금 칸을 누르면 그 요일이 골라지고 적어 둔 내용이 입력칸에'],
-  fix:['알림 창과 삭제할까요? 같은 확인 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제','등원복 위젯: 오늘 요일 글씨를 밑줄과 같은 그라데이션으로, 금요일 준비물 잘림 (새 APK)']};
+ const NEWS={ver:'2026-12-15a',
+  add:['가족 관리에 냉장고가 생겼어요: 냉장실·냉동실·김치냉장고 칸별로 무엇을 넣었는지 적어 두세요','소비기한·유통기한을 고르고 +3일·+1주·+1달·+3달로 빠르게 넣을 수 있어요. 개봉일·남은 양·메모·칸 옮기기도 돼요','기한 3일 전·하루 전·당일엔 앱을 열 때 알려 주고, 오래된 음식은 “아직 있나요?” 하고 물어봐요','장보기에서 산 걸 체크하면 “냉장고에 넣을까요?”, 다 먹으면 “장보기에 다시 넣을까요?”','홈 위젯 ‘냉장고 · 곧 먹어야 할 것’ (일요일엔 한 주 정리도 함께, 설정에서 끌 수 있어요)'],
+  fix:['투약을 하나로 합쳤어요: 투약 화면에서 엄마·아빠·아이 칩을 눌러 오가요 (자녀관리의 자녀투약 버튼은 빠졌어요)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
@@ -8710,6 +8713,207 @@ window.ANNIV_ICONS=(function(){
 @keyframes anvBob{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @keyframes anvTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.anv-near .anv-ic,.anv-near::after{animation:none}}</style>
+<style id="fridge-css">
+#fridge .fr-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+#fridge .fr-tab{border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 4px;font-size:13px;color:var(--ink);cursor:pointer;font-weight:600}
+#fridge .fr-tab small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+#fridge .fr-tab.on{background:linear-gradient(135deg,#efe7fb,#fbe3ef);border-color:#cdbbee;color:#5c4a86}
+#fridge .fr-form{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fffafd;margin-bottom:10px}
+#fridge .fr-form label.muted{display:block;font-size:12px;margin:8px 0 4px}
+#fridge .fr-form .field{width:100%}
+#fridge .fr-row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+#fridge .fr-chips{display:flex;flex-wrap:wrap;gap:5px}
+#fridge .fr-chips .cp-chip{width:auto;min-width:0}
+#fridge .fr-save{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+#fridge .fr-list{display:flex;flex-direction:column;gap:6px}
+#fridge .fr-it{border:1px solid var(--line);border-radius:14px;background:#fff;padding:9px 11px}
+#fridge .fr-top{display:flex;align-items:center;gap:8px;cursor:pointer}
+#fridge .fr-nm{flex:1;min-width:0}
+#fridge .fr-nm b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fridge .fr-nm small{font-size:11px;color:var(--muted)}
+.fr-d{font-size:11px;font-weight:700;border-radius:10px;padding:3px 7px;white-space:nowrap;background:#f1ecf8;color:#7a68a0}
+.fr-d.soon{background:#fff1d6;color:#a5741c}
+.fr-d.now{background:#fde0ea;color:#b44a72}
+.fr-d.old{background:#eef3e6;color:#66804a}
+#fridge .fr-left{font-size:11px;color:#8b6fc9;white-space:nowrap}
+#fridge .fr-act{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:7px}
+#fridge .fr-act .lbl{font-size:11px;color:var(--muted);margin-right:4px}
+#fridge .fr-act .btn{padding:7px 11px;font-size:12px}
+#fridge .fr-act .fr-line{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#fridge .fr-empty{font-size:13px;color:var(--muted);text-align:center;padding:18px 0}
+.fr-ask{border-radius:16px;padding:11px 12px;background:linear-gradient(135deg,#f6f0fd,#fdeef5);border:1px solid #e6dbf6;margin-bottom:8px;font-size:13px}
+.fr-ask .fr-line{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fr-ask .btn{padding:7px 11px;font-size:12px;background:#fff}
+#fridge .fr-memo{font-size:12px;color:#6d5a8c;white-space:pre-wrap}
+#homeFridgeList .fr-h{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer;font-size:13px}
+#homeFridgeList .fr-h:last-child{border-bottom:0}
+#homeFridgeList .fr-h>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#homeFridgeList .fr-h small{color:var(--muted);font-size:11px}
+#homeFridgeList .fr-wk{font-size:12px;color:#6d5a8c;background:#f7f2fd;border-radius:10px;padding:6px 9px;margin-bottom:6px}
+#homeFridgePanel>b{cursor:pointer}
+.fr-bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9500;width:min(92vw,420px);background:#fffafd;border:1px solid #e3d6f5;border-radius:18px;box-shadow:0 10px 30px rgba(110,80,160,.22);padding:12px 13px;font-size:13px;color:var(--ink)}
+.fr-bar .fr-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fr-bar .btn{padding:7px 11px;font-size:12px}
+.fr-bar .btn.pri{background:linear-gradient(135deg,#efe7fb,#fbe3ef);border-color:#cdbbee;font-weight:700}
+#pmWho .fr-kid,#mdKids .fr-adult{opacity:.92}
+</style>
+<script id="fridge-module">
+(function(){
+ const $=id=>document.getElementById(id);
+ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const R=(k,d)=>{try{if(typeof read==='function')return read(k,d)}catch(e){}try{const v=JSON.parse(localStorage.getItem('family_'+k)||'null');return v==null?d:v}catch(e){return d}};
+ const S=(k,v)=>{try{if(typeof save==='function')return save(k,v)}catch(e){}localStorage.setItem('family_'+k,JSON.stringify(v))};
+ const T=m=>{try{window.toast&&toast(m)}catch(e){}};
+ const DK=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const TD=()=>DK(new Date());
+ const AD=(ymd,n,u)=>{const d=new Date(ymd+'T12:00');if(u==='m')d.setMonth(d.getMonth()+n);else d.setDate(d.getDate()+n);return DK(d)};
+ const DD=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+ const MD=ymd=>ymd?(+ymd.slice(5,7))+'.'+(+ymd.slice(8,10)):'';
+ const PL=[['fr','냉장실'],['fz','냉동실'],['kc','김치냉장고']],PN=k=>(PL.find(p=>p[0]===k)||PL[0])[1];
+ const OLD={fr:14,fz:90,kc:60};
+ const LEFT=[['full','가득'],['half','반쯤'],['low','조금']],LN=k=>(LEFT.find(x=>x[0]===k)||[0,''])[1];
+ const NOTFOOD=/기저귀|물티슈|휴지|화장지|세제|샴푸|린스|치약|칫솔|비누|건전지|배터리|봉투|비닐|랩$|호일|키친타[월올]|로션|크림|수세미|고무장갑|마스크|면봉|생리대|섬유유연제|락스|방향제|양말|속옷|장난감|약$|밴드|테이프/;
+ const guess=n=>/냉동|아이스|얼음|만두|동그랑땡|너겟|돈까스|떡갈비|빙수|아이스크림/.test(n)?'fz':/김치|깍두기|섞박지|동치미|장아찌/.test(n)?'kc':'fr';
+ const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.log=Array.isArray(d.log)?d.log:[];return d};
+ const put=d=>{d.log=d.log.slice(-600);S('fridge',d)};
+ const off=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_fridge}catch(e){return false}};
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ /* 상태 계산 */
+ function stat(x,t){t=t||TD();const st={};if(x.exp){st.left=DD(t,x.exp)}st.age=x.in?DD(x.in,t):0;st.old=!x.exp&&st.age>=(OLD[x.place]||14);return st}
+ function badge(x,t){const s=stat(x,t);if(x.exp){const l=s.left,ty=x.expType==='유통'?'유통':'소비';
+   if(l<0)return `<span class="fr-d now">${ty} ${-l}일 지남</span>`;if(l===0)return `<span class="fr-d now">${ty} 오늘까지</span>`;return `<span class="fr-d${l<=3?' soon':''}">${ty} D-${l}</span>`}
+  if(s.old)return `<span class="fr-d old">${s.age}일째</span>`;return ''}
+ const urgent=x=>{const s=stat(x);return (x.exp&&s.left<=3)||s.old};
+ const order=(a,b)=>{const sa=stat(a),sb=stat(b),ka=a.exp?sa.left:(sa.old?50:9999),kb=b.exp?sb.left:(sb.old?50:9999);return ka-kb||(a.in||'').localeCompare(b.in||'')};
+
+ /* 화면 */
+ let sec=$('fridge');if(!sec){sec=document.createElement('section');sec.id='fridge';sec.className='panel hidden';(document.querySelector('main')||document.body).append(sec)}
+ let cur='fr',open=null,F=null;
+ const blank=()=>({id:'',name:'',qty:'',place:cur,expType:'소비',exp:'',open:'',memo:'',left:'full'});
+ function formHTML(){const f=F;return `<div class="fr-form">
+  <div class="fr-row2"><div><label class="muted">이름</label><input id="frName" class="field" placeholder="예: 우유, 소고기" value="${E(f.name)}"></div><div><label class="muted">수량</label><input id="frQty" class="field" placeholder="예: 2팩" value="${E(f.qty)}"></div></div>
+  <label class="muted">넣을 칸</label><div class="fr-chips">${PL.map(([k,n])=>`<button type="button" class="cp-chip${f.place===k?' on':''}" data-frp="${k}">${n}</button>`).join('')}</div>
+  <label class="muted">기한 <small>(선택)</small></label><div class="fr-chips">${['소비','유통'].map(k=>`<button type="button" class="cp-chip${f.expType===k?' on':''}" data-frt="${k}">${k}기한</button>`).join('')}</div>
+  <div class="fr-row2" style="margin-top:6px"><div><input id="frExp" type="date" class="field" value="${E(f.exp)}"></div><div class="fr-chips" style="align-items:center">${f.exp?'<button type="button" class="cp-chip" data-frq="clear">지우기</button>':''}</div></div>
+  <div class="fr-chips" style="margin-top:6px">${[['3','d','+3일'],['7','d','+1주'],['1','m','+1달'],['3','m','+3달']].map(([n,u,l])=>`<button type="button" class="cp-chip" data-frq="${n}${u}">${l}</button>`).join('')}</div>
+  <div class="md-hint" style="margin-top:4px">${f.expType==='유통'?'유통기한은 파는 기한이에요. 보관만 잘하면 조금 더 지나도 먹을 수 있는 경우가 많아요.':'포장에 적힌 소비기한을 넣어 두면 3일 전, 하루 전, 당일에 알려 드려요.'}</div>
+  <div class="fr-row2"><div><label class="muted">개봉일 <small>(선택)</small></label><input id="frOpen" type="date" class="field" value="${E(f.open)}"></div><div><label class="muted">&nbsp;</label><button type="button" class="cp-chip" data-frq="open">오늘 개봉</button></div></div>
+  <label class="muted">남은 양</label><div class="fr-chips">${LEFT.map(([k,n])=>`<button type="button" class="cp-chip${f.left===k?' on':''}" data-frl="${k}">${n}</button>`).join('')}</div>
+  <label class="muted">메모 <small>(선택)</small></label><input id="frMemo" class="field" placeholder="예: 아래 칸 왼쪽, 이유식용" value="${E(f.memo)}">
+  <div class="fr-save"><button type="button" class="btn" data-fr="cancel">취소</button><button type="button" class="btn" data-fr="save">${f.id?'수정':'넣기'}</button></div></div>`}
+ function askHTML(d){const t=TD(),q=d.items.filter(x=>stat(x,t).old&&(!x.asked||DD(x.asked,t)>=7)).sort(order).slice(0,2);
+  return q.map(x=>`<div class="fr-ask"><b>${E(x.name)}</b> · ${PN(x.place)}에 들어간 지 ${stat(x,t).age}일 됐어요. 아직 있나요?<div class="fr-line"><button type="button" class="btn" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" class="btn" data-fra="keep" data-id="${x.id}">아직 있음</button><button type="button" class="btn" data-fra="toss" data-id="${x.id}">버림</button></div></div>`).join('')}
+ function itemHTML(x){const t=TD(),s=stat(x,t),on=open===x.id;
+  const sub=[x.qty,'넣은 날 '+MD(x.in)+(s.age?` (${s.age}일 전)`:' (오늘)'),x.open?'개봉 '+MD(x.open):''].filter(Boolean).join(' · ');
+  return `<div class="fr-it"><div class="fr-top" data-fro="${x.id}"><div class="fr-nm"><b>${E(x.name)}</b><small>${E(sub)}</small></div>${x.left&&x.left!=='full'?`<span class="fr-left">${LN(x.left)}</span>`:''}${badge(x,t)}</div>
+  ${x.memo&&on?`<div class="fr-memo" style="margin-top:6px">${E(x.memo)}</div>`:''}
+  ${on?`<div class="fr-act"><div class="fr-line"><span class="lbl">남은 양</span>${LEFT.map(([k,n])=>`<button type="button" class="cp-chip${(x.left||'full')===k?' on':''}" data-frleft="${k}" data-id="${x.id}">${n}</button>`).join('')}</div>
+   <div class="fr-line"><span class="lbl">옮기기</span>${PL.filter(p=>p[0]!==x.place).map(([k,n])=>`<button type="button" class="cp-chip" data-frmv="${k}" data-id="${x.id}">${n}로</button>`).join('')}</div>
+   <div class="fr-line"><button type="button" class="btn" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" class="btn" data-fra="toss" data-id="${x.id}">버림</button><button type="button" class="btn" data-fra="edit" data-id="${x.id}">수정</button></div></div>`:''}</div>`}
+ function render(){const d=data(),t=TD(),cnt=k=>d.items.filter(x=>x.place===k).length,urg=k=>d.items.filter(x=>x.place===k&&urgent(x)).length;
+  const list=d.items.filter(x=>x.place===cur).sort(order);
+  sec.innerHTML=`<div class="row cp-head"><h2>🧊 냉장고</h2>${F?'':'<button type="button" class="btn" data-fr="add">+ 넣기</button>'}</div>
+  <div class="fr-tabs">${PL.map(([k,n])=>`<button type="button" class="fr-tab${cur===k?' on':''}" data-frtab="${k}">${n}<small>${cnt(k)}개${urg(k)?' · 곧 '+urg(k):''}</small></button>`).join('')}</div>
+  ${F?formHTML():''}${askHTML(d)}
+  <div class="fr-list">${list.length?list.map(itemHTML).join(''):`<div class="fr-empty">${PN(cur)}이 비어 있어요.<br>+ 넣기로 넣어 두거나, 장보기에서 산 걸 체크하면 바로 넣을 수 있어요.</div>`}</div>
+  <div class="md-hint" style="margin-top:10px">기한을 안 적은 음식은 ${PN('fr')} ${OLD.fr}일, ${PN('fz')} ${OLD.fz}일, ${PN('kc')} ${OLD.kc}일이 지나면 아직 있는지 물어봐요.</div>`;
+  {const el=$('frExp');if(el&&window.FamilyPickers)try{FamilyPickers.date({input:el,triggerId:'frExpPick',label:'기한'});el.value=F.exp}catch(e){}}
+  {const el=$('frOpen');if(el&&window.FamilyPickers)try{FamilyPickers.date({input:el,triggerId:'frOpenPick',label:'개봉일'});el.value=F.open}catch(e){}}
+ }
+ window.famFridgeRender=render;
+ window.familyPageRender=window.familyPageRender||{};window.familyPageRender.fridge=()=>{if(barEl&&barEl.dataset.notice){barEl.remove();barEl=null}render()};
+ const onF=e=>{if(!F)return;const m={frName:'name',frQty:'qty',frExp:'exp',frOpen:'open',frMemo:'memo'}[e.target.id];if(m)F[m]=e.target.value};
+ sec.addEventListener('input',onF);sec.addEventListener('change',onF);
+ function out(id,how){const d=data(),x=d.items.find(i=>i.id===id);if(!x)return null;d.items=d.items.filter(i=>i.id!==id);
+  d.log.push({id:x.id,name:x.name,place:x.place,in:x.in||'',exp:x.exp||'',date:TD(),how});put(d);open=null;return x}
+ sec.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-frtab]')){cur=b.dataset.frtab;open=null;if(F&&!F.id)F.place=cur;return render()}
+  if(b=t.closest('[data-fr]')){const a=b.dataset.fr;
+   if(a==='add'){F=blank();render();setTimeout(()=>{const n=$('frName');n&&n.focus()},50);return}
+   if(a==='cancel'){F=null;return render()}
+   if(a==='save'){const n=(F.name||'').trim();if(!n){T('이름을 적어 주세요');return}
+    const d=data();if(F.id){const x=d.items.find(i=>i.id===F.id);if(x)Object.assign(x,{name:n,qty:F.qty.trim(),place:F.place,expType:F.expType,exp:F.exp,open:F.open,memo:F.memo.trim(),left:F.left})}
+    else d.items.push({id:uid(),name:n,qty:F.qty.trim(),place:F.place,expType:F.expType,exp:F.exp,open:F.open,memo:F.memo.trim(),left:F.left,in:TD()});
+    put(d);cur=F.place;T(F.id?'수정했어요':PN(F.place)+'에 넣었어요');F=null;render();homeRender();return}
+   return}
+  if(b=t.closest('[data-frp]')){F.place=b.dataset.frp;return render()}
+  if(b=t.closest('[data-frt]')){F.expType=b.dataset.frt;return render()}
+  if(b=t.closest('[data-frl]')){F.left=b.dataset.frl;return render()}
+  if(b=t.closest('[data-frq]')){const q=b.dataset.frq;if(q==='clear')F.exp='';else if(q==='open')F.open=TD();else{const n=parseInt(q,10);F.exp=AD(TD(),n,q.slice(-1))}return render()}
+  if(b=t.closest('[data-fro]')){open=open===b.dataset.fro?null:b.dataset.fro;return render()}
+  if(b=t.closest('[data-frleft]')){const d=data(),x=d.items.find(i=>i.id===b.dataset.id);if(x){x.left=b.dataset.frleft;put(d)}return render()}
+  if(b=t.closest('[data-frmv]')){const d=data(),x=d.items.find(i=>i.id===b.dataset.id);if(x){x.place=b.dataset.frmv;put(d);T(PN(x.place)+'로 옮겼어요')}open=null;return render()}
+  if(b=t.closest('[data-fra]'))return act(b.dataset.fra,b.dataset.id,render);
+ });
+ function act(a,id,after){const d=data(),x=d.items.find(i=>i.id===id);if(!x)return;
+  if(a==='keep'){x.asked=TD();put(d);T('7일 뒤에 다시 물어볼게요');after&&after();homeRender();return}
+  if(a==='edit'){F={id:x.id,name:x.name||'',qty:x.qty||'',place:x.place,expType:x.expType||'소비',exp:x.exp||'',open:x.open||'',memo:x.memo||'',left:x.left||'full'};cur=x.place;open=null;if(sec.classList.contains('hidden')&&window.show)show('fridge');render();sec.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='toss'){out(id,'toss');T(`${x.name} 버림으로 기록했어요`);after&&after();homeRender();return}
+  if(a==='eat'){out(id,'eat');after&&after();homeRender();
+   if(!off())bar(`<b>${E(x.name)}</b> 다 먹었어요. 장보기에 다시 넣을까요?`,[['넣기',1,()=>{addShop(x.name)}],['괜찮아요',0,()=>{}]]);return}}
+ function addShop(n){const a=R('shopping',[]);if(a.some(s=>!s.done&&(s.text||'').trim()===n)){T('이미 장보기에 있어요');return}
+  a.push({text:n,done:false,date:TD()});S('shopping',a);try{window.renderShop&&renderShop()}catch(e){}try{window.renderHomeTasks&&renderHomeTasks()}catch(e){}T('장보기에 넣었어요')}
+
+ /* 아래쪽 질문 막대 (팝업 대신) */
+ let barEl=null,barT=null;
+ function bar(html,btns){if(barEl)barEl.remove();clearTimeout(barT);barEl=document.createElement('div');barEl.className='fr-bar';
+  barEl.innerHTML=html+`<div class="fr-line">${btns.map((b,i)=>`<button type="button" class="btn${b[1]?' pri':''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+  barEl.addEventListener('click',e=>{const k=e.target.closest('[data-i]');if(!k)return;const f=btns[+k.dataset.i][2];barEl.remove();barEl=null;try{f&&f()}catch(x){}});
+  document.body.append(barEl);barT=setTimeout(()=>{if(barEl){barEl.remove();barEl=null}},15000)}
+ window.famFridgeBar=bar;
+
+ /* 장보기에서 산 것 체크 → 냉장고에 넣을까요? */
+ const queue=[];let asking=false;
+ function next(){if(asking||!queue.length)return;const n=queue.shift(),g=guess(n);asking=true;
+  const fin=()=>{asking=false;setTimeout(next,250)};
+  const putIn=k=>{const d=data();d.items.push({id:uid(),name:n,qty:'',place:k,expType:'소비',exp:'',open:'',memo:'',left:'full',in:TD()});put(d);homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}T(PN(k)+'에 넣었어요 · 기한은 냉장고에서 적을 수 있어요');fin()};
+  bar(`<b>${E(n)}</b> 냉장고에 넣을까요?`,[...[g,...PL.map(p=>p[0]).filter(k=>k!==g)].map(k=>[PN(k),k===g,()=>putIn(k)]),['아니요',0,fin]]);
+  setTimeout(()=>{if(asking&&!barEl)fin()},15200)}
+ document.addEventListener('change',e=>{const c=e.target;if(!c||c.type!=='checkbox'||!c.checked)return;
+  if(!(c.matches('[data-shop],[data-home-shop],[data-independent-shop]')))return;if(off())return;
+  let n='';{const a=R('shopping',[]),i=+(c.dataset.shop||c.dataset.homeShop||c.dataset.independentShop);n=a[i]&&a[i].text||''}
+  if(!n){const sp=c.parentElement&&c.parentElement.querySelector('span');n=(sp&&sp.firstChild&&sp.firstChild.textContent||'').trim()}
+  n=n.replace(/\s+/g,' ').trim();if(!n||NOTFOOD.test(n))return;
+  const d=data();if(d.items.some(x=>x.name===n&&x.in===TD()))return;
+  if(!queue.includes(n))queue.push(n);setTimeout(next,350)},true);
+
+ /* 홈 위젯 + 하루 한 번 알림 + 일요일 정리 */
+ function homeRender(){const host=$('homeFridgeList');if(!host)return;const d=data(),t=TD();
+  const list=d.items.filter(urgent).sort(order).slice(0,5);let wk='';
+  if(new Date().getDay()===0){const soon=d.items.filter(x=>x.exp&&stat(x,t).left<=7).length,old=d.items.filter(x=>stat(x,t).old).length,ws=AD(t,-7),toss=d.log.filter(l=>l.how==='toss'&&l.date>ws).length,eat=d.log.filter(l=>l.how==='eat'&&l.date>ws).length;
+   wk=`<div class="fr-wk">이번 주 정리 · 7일 안에 기한 ${soon}개, 오래된 음식 ${old}개 · 지난 7일 다 먹음 ${eat} · 버림 ${toss}</div>`}
+  host.innerHTML=wk+(list.length?list.map(x=>`<div class="fr-h" data-frhome="${x.id}"><span>${E(x.name)} <small>${PN(x.place)}</small></span>${badge(x,t)}</div>`).join(''):'<div class="muted">곧 먹어야 할 음식이 없어요.</div>')}
+ window.famFridgeHome=homeRender;
+ document.addEventListener('click',e=>{const h=e.target.closest('[data-frhome]'),p=e.target.closest('#homeFridgePanel>b');if(!h&&!p)return;
+  if(h){const x=data().items.find(i=>i.id===h.dataset.frhome);if(x){cur=x.place;open=x.id}}window.show&&show('fridge');window.scrollTo({top:0,behavior:'smooth'})});
+ function dailyNotice(){const t=TD();let k='';try{k=localStorage.getItem('fridge_notice')||''}catch(e){}if(k===t||off())return;
+  const d=data(),n0=d.items.filter(x=>x.exp&&stat(x,t).left<=0),n1=d.items.filter(x=>x.exp&&stat(x,t).left===1),n3=d.items.filter(x=>x.exp&&stat(x,t).left>1&&stat(x,t).left<=3);
+  if(!n0.length&&!n1.length&&!n3.length)return;try{localStorage.setItem('fridge_notice',t)}catch(e){}
+  const nm=a=>a.slice(0,2).map(x=>x.name).join(', ')+(a.length>2?` 외 ${a.length-2}개`:'');
+  const parts=[n0.length?`오늘까지·지남: ${E(nm(n0))}`:'',n1.length?`내일까지: ${E(nm(n1))}`:'',n3.length?`3일 안: ${E(nm(n3))}`:''].filter(Boolean);
+  bar(`<b>냉장고 확인</b><br>${parts.join('<br>')}`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['닫기',0,null]]);if(barEl)barEl.dataset.notice='1'}
+ window.addEventListener('family-data-changed',e=>{const k=e.detail&&e.detail.key;if(k&&!/fridge/.test(k))return;homeRender();if(!sec.classList.contains('hidden')&&!F)render()});
+ const boot=()=>{homeRender();setTimeout(()=>{const home=$('home');if(home&&!home.classList.contains('hidden'))dailyNotice()},2500)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* 투약 하나로: 어른(엄마·아빠) ↔ 아이 칩을 오가며 같은 투약 메뉴 안에서 */
+(function(){
+ const kids=()=>{try{return (window.__medKids&&__medKids())||[]}catch(e){return []}};
+ const kidOff=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_meds||(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.kidsOn===false)}catch(e){return false}};
+ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function fixPm(){const w=document.getElementById('pmWho');if(!w||w.querySelector('.fr-kid')||kidOff())return;
+  kids().forEach(k=>{const b=document.createElement('button');b.type='button';b.className='cp-chip fr-kid';b.dataset.medKid=k.k;b.innerHTML=(k.i||'')+E(k.n);w.append(b)})}
+ function fixMd(){const w=document.getElementById('mdKids');if(!w||w.querySelector('.fr-adult'))return;
+  [['dad','아빠'],['mom','엄마']].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='cp-chip fr-adult';b.dataset.medAdult=k;b.textContent=n;w.prepend(b)})}
+ document.addEventListener('click',e=>{const k=e.target.closest('[data-med-kid]');if(k){e.stopPropagation();window.show('meds');try{__medKidGo(k.dataset.medKid)}catch(x){}window.scrollTo({top:0});return}
+  const a=e.target.closest('[data-med-adult]');if(a){e.stopPropagation();window.show('pmeds');const c=document.querySelector('#pmWho [data-pmw="'+a.dataset.medAdult+'"]');c&&c.click();window.scrollTo({top:0})}},true);
+ const os=window.show;if(typeof os==='function')window.show=function(tab){const r=os.apply(this,arguments);if(tab==='meds'){const t=document.querySelector('#homeAppGrid [data-open="pmeds"]');t&&t.classList.add('selected')}return r};
+ const mo=new MutationObserver(()=>{fixPm();fixMd()});
+ const boot=()=>{const m=document.querySelector('main')||document.body;mo.observe(m,{childList:true,subtree:true});fixPm();fixMd()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
 </body>
 </html>
 
