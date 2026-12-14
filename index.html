@@ -8398,11 +8398,11 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15q',
+ const NEWS={ver:'2026-12-15r',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림 분류도 있어요)','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
-   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
+   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
   fix:['식단표에 어제 식단이 오늘로 넘어오던 문제','업데이트 창이 길면 스크롤이 안 되고 뒤 화면이 움직이던 문제','설정 › 가족 초대 칸이 세로로 깨지던 문제']};
 
@@ -8679,7 +8679,7 @@ html,body{touch-action:pan-x pan-y}.gr-cw{position:relative}.gr-sc{touch-action:
   const ds=($('calendarEntryStartDate')&&$('calendarEntryStartDate').value)||window.selectedCalendarDate||'';const d=ds?new Date(ds+'T12:00:00'):null;let h='';
   if(d){const m=d.getMonth()+1,dd=d.getDate();
    if(v==='daily')h='<b>매일</b> 반복돼요';else if(v==='weekly')h=`<b>매주 ${WD[d.getDay()]}요일</b>마다 반복돼요`;else if(v==='monthly')h=`<b>매달 ${dd}일</b>마다 반복돼요`;else if(v==='yearly')h=`<b>매년 ${m}월 ${dd}일</b>마다 반복돼요`;
-   else if(v==='lunar'){const l=window.famLunarOf?famLunarOf(ds):'';if(l){const [lm,ld]=l.replace(/^윤/,'').split('.');h=`<b>음력 ${lm}월 ${ld}일</b>마다 반복돼요 · 양력 날짜는 해마다 바뀌어요${l.startsWith('윤')?'<br>(윤달 날짜라 보통 달의 같은 날로 반복해요)':''}`}else h='이 폰에서는 음력을 계산할 수 없어요'}}
+   else if(v==='lunar'){const l=window.famLunarOf?famLunarOf(ds):'';if(l){const [lm,ld]=l.replace(/^윤/,'').split('.');h=`<b>음력 ${lm}월 ${ld}일</b>마다 반복돼요${l.startsWith('윤')?'<br>(윤달 날짜라 보통 달의 같은 날로 반복해요)':''}`}else h='이 폰에서는 음력을 계산할 수 없어요'}}
   $('calRepHint').innerHTML=h;const end=$('calendarRepeatEnd');if(end&&end.value)mode='until';
   document.querySelectorAll('#calRepBox [data-rp]').forEach(b=>b.classList.toggle('on',b.dataset.rp===mode));$('calRepEndWrap').hidden=mode!=='until'}
  window.calRepSync=sync;
@@ -8777,6 +8777,17 @@ window.ANNIV_ICONS=(function(){
 @keyframes anvBob{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 @keyframes anvTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.anv-near .anv-ic,.anv-near::after{animation:none}}</style>
+<style id="pair-btn-css">
+/* 나란히 있는 버튼: 취소·저장처럼 옅은 보라 → 진한 보라 */
+.ccm-btns .ccm-e,.ccm-btns .ccm-e.on{height:26px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;color:#514765!important;box-shadow:none!important;line-height:26px!important;width:auto!important}
+.ccm-btns .ccm-e{flex:0 0 auto!important;min-width:46px!important;max-width:none!important;text-align:center;letter-spacing:0!important}
+.ccm-btns .ccm-e:first-child{background:linear-gradient(135deg,#f9f5fe,#ece2f9)!important}
+.ccm-btns .ccm-e:last-child{background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
+.crp-chip{border:0!important;font-weight:700;color:#514765!important;box-shadow:none}
+.crp-chip:first-child{background:linear-gradient(135deg,#f9f5fe,#ece2f9)!important}
+.crp-chip:last-child{background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
+.crp-chip.on{background:linear-gradient(90deg,#e6dcfa,#f8d3e3)!important;color:#5c4a86!important;box-shadow:0 2px 8px rgba(177,150,238,.3)!important}
+</style>
 <style id="fridge-css">
 /* 설정·저장 버튼과 같은 그라데이션 상자 */
 #fridge .fr-hbtn .btn,.fr-sheet .fr-save .btn,.fr-bar .fz-box{height:34px!important;min-height:34px!important;min-width:64px;padding:0 14px!important;border-radius:12px!important;font-size:13px!important;font-weight:700!important;border:0!important;box-shadow:none!important;color:#514765!important;background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
@@ -9409,6 +9420,17 @@ window.ANNIV_ICONS=(function(){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+<script id="web-update-check">
+/* 앱을 켜 둔 채 새 버전이 올라오면: 다시 볼 때(화면 켤 때) 확인해서 ‘새로 보기’ 안내 */
+(function(){const CUR=(document.documentElement.innerHTML.match(/const NEWS=\{ver:'([^']+)'/)||[])[1];if(!CUR)return;let shown=false,last=0;
+ async function chk(){if(shown||Date.now()-last<60000)return;last=Date.now();try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const NEWS=\{ver:'([^']+)'/);if(m&&m[1]!==CUR)bar()}catch(e){}}
+ function bar(){if(shown)return;shown=true;const w=document.createElement('div');w.className='wupd';w.innerHTML='<span><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></span><button type="button">새로 보기</button>';
+  w.onclick=()=>{try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(a=>a.forEach(x=>x.update()))}catch(e){}location.reload()};document.body.append(w)}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(()=>{if(document.visibilityState==='visible')chk()},30*60000);setTimeout(chk,8000)})();
+</script>
+<style>.wupd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2000000;display:flex;align-items:center;gap:10px;width:min(92vw,400px);background:#fffafd;border:1px solid #e3d6f5;border-radius:16px;box-shadow:0 8px 24px rgba(110,80,160,.2);padding:9px 10px 9px 14px;font-family:inherit;color:#514765;cursor:pointer}
+.wupd span{flex:1;display:flex;flex-direction:column;font-size:13px}.wupd small{font-size:11px;color:#8d849d}
+.wupd button{border:0;border-radius:12px;height:32px;padding:0 13px;font:inherit;font-size:12.5px;font-weight:700;color:#514765;background:linear-gradient(90deg,#e6dcfa,#f8d3e3)}</style>
 </body>
 </html>
 
