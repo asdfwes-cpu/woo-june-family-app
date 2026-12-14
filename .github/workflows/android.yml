@@ -78,8 +78,8 @@ jobs:
           name: woojun-apk-${{ github.run_number }}
           path: woojun.apk
 
-      # 새 APK를 웹앱 주소(woojun-family.web.app/woojun.apk)에도 올림. QR·업데이트 버튼이 여기서 받음
-      # (Actions가 올린 커밋으로는 Deploy가 저절로 돌지 않아서 여기서 같이 올림)
+      # 새 버전 번호(apk.json)를 웹앱 주소에도 올림 → 앱의 '새 버전이 나왔어요'가 저장소 공개 여부와 상관없이 동작
+      # (APK 파일 자체는 Firebase 무료 요금제가 막아서 GitHub에서 받음. Actions가 올린 커밋으로는 Deploy가 저절로 안 돌아서 여기서 올림)
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
