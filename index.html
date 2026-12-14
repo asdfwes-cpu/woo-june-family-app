@@ -18,6 +18,14 @@ function show(){if(!document.body){document.addEventListener('DOMContentLoaded',
  w.innerHTML='<div class="fam-alert-card"><div class="fam-alert-msg"><i>💜</i><span></span></div><div class="fam-alert-act"><button type="button">확인</button></div></div>';
  w.querySelector('span').textContent=q[0];document.body.appendChild(w);var b=w.querySelector('button');setTimeout(function(){try{b.focus()}catch(e){}},30);
  var close=function(){w.remove();q.shift();if(q.length)show()};b.onclick=close;w.onclick=function(e){if(e.target===w)close()};}
+/* 브라우저 기본 확인 창 대신 테마 확인 창: 처음엔 창을 띄우고 멈췄다가, ‘확인’을 누르면 같은 곳을 한 번 더 눌러 그대로 이어서 실행 */
+var ok=null,tg=null;document.addEventListener('click',function(e){if(!ok)tg=e.target},true);
+window.confirm=function(m){m=String(m==null?'':m);if(ok===m){ok=null;return true}var t=tg;
+ var del=/삭제|지울|지워|뺄까/.test(m),parts=m.split('\n'),w=document.createElement('div');w.className='fam-alert';w.setAttribute('role','alertdialog');
+ w.innerHTML='<div class="fam-alert-card"><div class="fam-alert-msg"><i>💜</i><span></span></div><div class="fam-alert-act" style="gap:8px"><button type="button" data-n style="background:#f3edfb">취소</button><button type="button" data-y>'+(del?(/지울|지워/.test(m)?'지우기':/뺄까/.test(m)?'빼기':'삭제'):'확인')+'</button></div></div>';
+ w.querySelector('span').textContent=m;document.body.appendChild(w);
+ w.onclick=function(e){var y=e.target.closest&&e.target.closest('[data-y]');if(e.target===w||(e.target.closest&&e.target.closest('[data-n]'))){w.remove();return}if(y){w.remove();if(t&&t.isConnected){ok=m;t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));ok=null}}};
+ return false};
 })();</script>
 <script>window.famReg=function(k){var p=(typeof familyProfile!=='undefined'&&familyProfile)||{};return k==='first'?!!(p.firstDob||(p.firstName&&p.firstName!=='첫째')):!!(p.secondDob||(p.secondName&&p.secondName!=='둘째'))};</script>
 <style id="family-font-gowun">/* Gowun Dodum (고운돋움) Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum) - SIL Open Font License 1.1 (http://scripts.sil.org/OFL). 자주 쓰는 글자만 추려서 포함했어요. */
@@ -8379,9 +8387,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 (새로 설치한 사람은 안 보여 줌)
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
- const NEWS={ver:'2026-12-14b',
+ const NEWS={ver:'2026-12-14c',
   add:['기념일을 저장할 때 우리 그림(케이크·폭죽·별·선물·하트·풍선·왕관·꽃) 중 하나를 고를 수 있어요','홈 ‘기념일 및 일정’에서 제목 옆에 고른 그림이 작게 보이고, 일주일 안에 다가온 기념일은 살짝 흔들리며 반짝여요','색 이름표 옆 ‘내역’: 이름표별로 저장한 날짜·내용과 기념일/일정을 한눈에','위젯에서 날짜를 두 번 누르면: 그날 기록이 있으면 그날 목록, 없으면 바로 새 일정 등록','등원복·준비물: 월~금 칸을 누르면 그 요일이 골라지고 적어 둔 내용이 입력칸에'],
-  fix:['알림 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제','등원복 위젯: 오늘 요일 글씨를 밑줄과 같은 그라데이션으로, 금요일 준비물 잘림 (새 APK)']};
+  fix:['알림 창과 삭제할까요? 같은 확인 창을 앱 테마 모양으로','앱을 열 때 하얀 화면·검은 그림이 스치던 문제','등원복 위젯: 오늘 요일 글씨를 밑줄과 같은 그라데이션으로, 금요일 준비물 잘림 (새 APK)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
