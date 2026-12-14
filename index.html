@@ -8399,7 +8399,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15u',
+ const NEWS={ver:'2026-12-15v',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·통조림·밀키트, 빵·떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
@@ -9122,7 +9122,7 @@ window.ANNIV_ICONS=(function(){
  function stat(x,t){t=t||TD();const st={};if(x.exp){st.left=DD(t,x.exp)}st.age=x.in?DD(x.in,t):0;st.old=!x.exp&&!x.kimchi&&st.age>=(OLD[x.place]||14);return st}
  function badge(x,t){const s=stat(x,t);if(x.exp){const l=s.left;
    if(l<0)return `<span class="fr-d over">${-l}일 지남</span>`;if(l===0)return `<span class="fr-d now">오늘까지</span>`;if(l<=3)return `<span class="fr-d soon">D-${l}</span>`;if(l<=7)return `<span class="fr-d week">D-${l}</span>`;return `<span class="fr-d">D-${l}</span>`}
-  if(x.kimchi)return x.in?`<span class="fr-d kim">${s.age?s.age+'일째':'오늘'}</span>`:'<span class="fr-d none">날짜 모름</span>';if(s.old)return `<span class="fr-d old">${s.age}일째</span>`;return '<span class="fr-d none">기한 없음</span>'}
+  if(x.kimchi)return x.in?`<span class="fr-d kim">${s.age?s.age+'일째':'오늘'}</span>`:'';if(s.old)return `<span class="fr-d old">${s.age}일째</span>`;return ''}
  const urgent=x=>{const s=stat(x);return (x.exp&&s.left<=3)||s.old};
  const PIN='<svg class="fr-pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8.6v5.8" stroke="#b9a7c9" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.4" r="3.9" fill="#ef7f8f"/><circle cx="6.7" cy="4.2" r="1.15" fill="#fff" opacity=".75"/></svg>';
  const order=(a,b)=>{if(!!a.first!==!!b.first)return a.first?-1:1;const sa=stat(a),sb=stat(b),ka=a.exp?sa.left:(sa.old?50:9999),kb=b.exp?sb.left:(sb.old?50:9999);return ka-kb||(a.in||'').localeCompare(b.in||'')};
@@ -9132,8 +9132,8 @@ window.ANNIV_ICONS=(function(){
  let cur='fr',openId=null,mv=false,sel=[],panel=null,view='home';
  function askHTML(d){const t=TD(),q=d.items.filter(x=>stat(x,t).old&&(!x.asked||DD(x.asked,t)>=7)).sort(order).slice(0,2);
   return q.map(x=>`<div class="fr-ask"><b>${E(x.name)}</b> · ${PN(x.place)}에 들어간 지 ${stat(x,t).age}일 됐어요. 아직 있나요?<div class="fr-seg" style="margin-top:8px"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="keep" data-id="${x.id}">아직 있음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button></div></div>`).join('')}
- function tile(x,t){return `<div class="fz-tile${x.first?' first':''}${openId===x.id?' on':''}${mv&&sel.includes(x.id)?' sel':''}" data-frt="${x.id}">${mv?'<i class="ck"></i>':x.first?PIN:''}<div class="n">${icOf(x)}<b>${E(x.name)}</b></div><div class="m"><span>${x.in?MD(x.in):'모름'}</span>${badge(x,t)}</div></div>`}
- function moreHTML(x,t){const s=stat(x,t);return `<div class="fr-more"><div class="i"><span>넣은 날</span>${x.in?MD(x.in)+(s.age?` (${s.age}일째)`:' (오늘)'):'모름'}${x.kimchi?'':`<span>기한</span>${x.exp?MD(x.exp)+(x.auto?' (추천)':''):'없음'}`}${x.cat&&!x.kimchi?`<span>분류</span>${CN(x.cat)[1]}`:''}${x.memo?`<span>메모</span>${E(x.memo)}`:''}</div>
+ function tile(x,t){return `<div class="fz-tile${x.first?' first':''}${openId===x.id?' on':''}${mv&&sel.includes(x.id)?' sel':''}" data-frt="${x.id}">${mv?'<i class="ck"></i>':x.first?PIN:''}<div class="n">${icOf(x)}<b>${E(x.name)}</b></div><div class="m"><span>${x.in?MD(x.in):''}</span>${badge(x,t)}</div></div>`}
+ function moreHTML(x,t){const s=stat(x,t);return `<div class="fr-more"><div class="i">${x.in?`<span>넣은 날</span>${MD(x.in)}${s.age?` (${s.age}일째)`:' (오늘)'}`:''}${x.kimchi||!x.exp?'':`<span>기한</span>${MD(x.exp)}${x.auto?' (추천)':''}`}${x.cat&&!x.kimchi?`<span>분류</span>${CN(x.cat)[1]}`:''}${x.memo?`<span>메모</span>${E(x.memo)}`:''}</div>
   <button type="button" class="fr-first${x.first?' on':''}" data-frfirst="${x.id}">${PIN}${x.first?'먼저 먹기 해제':'먼저 먹기로 표시'}</button><div class="fr-seg"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button><button type="button" data-fra="edit" data-id="${x.id}">수정</button></div></div>`}
  /* ---------- 추천 요리 ---------- */
  const ING={계란:/계란|달걀/,돼지고기:/돼지|삼겹|목살|앞다리|제육|대패/,소고기:/소고기|불고기|차돌|등심|안심|국거리|다짐육|간 ?고기/,닭:/닭/,두부:/두부/,애호박:/애호박/,감자:/감자/,양파:/양파/,대파:/대파|쪽파|^파$/,당근:/당근/,김치:/김치|깍두기|섞박지|묵은지/,햄:/햄|스팸|소시지/,어묵:/어묵/,콩나물:/콩나물/,시금치:/시금치/,버섯:/버섯/,우유:/우유/,치즈:/치즈/,떡:/떡(?!갈비)/,라면:/라면/,참치:/참치/,새우:/새우/,오징어:/오징어/,고등어:/고등어/,연어:/연어/,배추:/배추(?!김치)/,무:/^무$|무우|^무 /,양배추:/양배추/,브로콜리:/브로콜리/,토마토:/토마토/,사과:/사과/,바나나:/바나나/,딸기:/딸기/,요거트:/요거트|요구르트|요플레/,식빵:/식빵|빵$/,고구마:/고구마/,단호박:/단호박/,가지:/가지/,오이:/오이/,부추:/부추/,미역:/미역/};
