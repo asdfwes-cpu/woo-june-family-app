@@ -9039,7 +9039,7 @@ window.ANNIV_ICONS=(function(){
   <input id="frName" class="field" style="margin-top:7px" placeholder="직접 입력 (예: 엄마 배추김치)" value="${E(f.name)}" autocomplete="off">
   <span class="k">넣은 날</span><div class="fr-inrow"><input id="frIn" type="date" class="field" value="${E(f.in)}"><button type="button" class="cp-chip" data-frq="in0">오늘</button><button type="button" class="cp-chip" data-frq="in1">어제</button></div>
   <div class="fr-sug">김치는 기한 없이, 넣은 지 며칠째인지로 보여 드려요.</div>
-  <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="예: 2번 통, 친정에서 받은 것" value="${E(f.memo)}">
+  <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="" value="${E(f.memo)}">
   <div class="fr-save"><button type="button" class="btn sub" data-fr="cancel">취소</button><button type="button" class="btn pri" data-fr="save">${f.id?'수정':'추가'}</button></div>`;
   return `<h3>${IC[f.cat||'etc']}${f.id?'수정하기':'냉장고에 추가'}</h3>${f.place==='kc'?kimHTML():''}
   <input id="frName" class="field" placeholder="무엇을 넣나요? 예: 계란, 배추" value="${E(f.name)}" autocomplete="off">
@@ -9049,7 +9049,7 @@ window.ANNIV_ICONS=(function(){
   <div class="fr-two"><div><span class="k">넣은 날</span><input id="frIn" type="date" class="field" value="${E(f.in)}"></div><div><span class="k">기한</span><input id="frExp" type="date" class="field" value="${E(f.exp)}"></div></div>
   <div class="fr-quick"><span class="k" style="display:inline;margin:0 2px 0 0;align-self:center">넣은 날</span><button type="button" class="cp-chip" data-frq="in0">오늘</button><button type="button" class="cp-chip" data-frq="in1">어제</button><span class="k" style="display:inline;margin:0 2px 0 8px;align-self:center">기한</span>${[['3','d','+3일'],['7','d','+1주'],['1','m','+1달']].map(([n,u,l])=>`<button type="button" class="cp-chip" data-frq="${n}${u}">${l}</button>`).join('')}${f.exp?'<button type="button" class="cp-chip" data-frq="clear">없음</button>':''}</div>
   <div class="fr-sug" id="frSug">${sugText()}</div>
-  <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="예: 아래 칸, 이유식용" value="${E(f.memo)}">
+  <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="" value="${E(f.memo)}">
   <div class="fr-save"><button type="button" class="btn sub" data-fr="cancel">취소</button><button type="button" class="btn pri" data-fr="save">${f.id?'수정':'추가'}</button></div>`}
  function pickers(el){['frIn','frExp'].forEach(id=>{const i=el.querySelector('#'+id);if(i&&window.FamilyPickers)try{FamilyPickers.date({input:i,triggerId:id+'Pick',label:id==='frIn'?'넣은 날':'기한'});i.value=F[id==='frIn'?'in':'exp']}catch(e){}})}
  function drawForm(keepFocus){if(!ov)return;const sh=ov.querySelector('.fr-sheet'),st=sh.scrollTop;sh.innerHTML='<div class="fr-grab"></div>'+formHTML();pickers(sh);sh.scrollTop=st}
