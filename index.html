@@ -8392,15 +8392,15 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
 (function(){
  const NEWS={ver:'2026-12-15g',
   add:['김치냉장고: 맨 위에서 김치/다른 음식을 고르고, 김치는 종류와 넣은 날만 (기한 없이 며칠째인지로 표시)','냉장고 ‘추천 요리’: 넣어 둔 재료로 만들 수 있는 요리를, 기한이 가까운 재료를 쓰는 것부터 추천 (없는 재료는 장보기로)','냉장고 ‘버린 음식 통계’: 이번 달·최근 3달·전체, 자주 버린 음식·분류·칸, 버린 비율','기한 색: 지남·오늘·3일 안·7일 안이 각각 다른 색','홈 메뉴 버튼은 그룹마다 한 줄로 (개수에 맞춰 크기만 바뀌어요)','냉장고에 실온 칸 추가, 음식 이름과 칸에 맞춰 기한을 미리 추천해 넣어 줘요 (치즈·소스처럼 제품마다 다른 건 비워 둬요)','가족 관리에 냉장고가 생겼어요: 냉장실·냉동실·김치냉장고·실온 칸별로 무엇을 넣었는지 적어 두세요','냉장고 목록은 한 줄에 3개씩 작게, 누르면 바로 아래에 더보기(다 먹음·버림·수정)','옮기기는 위쪽 버튼으로: 여러 개를 골라 한 번에 다른 칸으로','+ 추가를 누르면 새 창에서 분류(계란·채소·고기 등)를 고르면 기한을 맞춰 드려요. 넣은 날도 고를 수 있어요','기한 3일 전·하루 전·당일엔 앱을 열 때 알려 주고, 오래된 음식은 “아직 있나요?” 하고 물어봐요','장보기에서 산 걸 체크하면 “냉장고에 넣을까요?”, 다 먹으면 “장보기에 다시 넣을까요?”','홈 위젯 ‘냉장고 · 곧 먹어야 할 것’ (일요일엔 한 주 정리도 함께, 설정에서 끌 수 있어요)'],
-  fix:['홈 ‘기념일 및 일정’: 날짜는 한 줄로, 그림 칸은 좁게, 제목은 늘 같은 세로줄에서 시작','새로 생기는 버튼도 회색이 아니라 앱 테마 색으로','투약을 하나로 합쳤어요: 투약 화면에서 엄마·아빠·아이 칩을 눌러 오가요 (자녀관리의 자녀투약 버튼은 빠졌어요)']};
+  fix:['업데이트 소식 창이 길 때 스크롤이 안 되고 뒤 화면이 움직이던 문제','홈 ‘기념일 및 일정’: 날짜는 한 줄로, 그림 칸은 좁게, 제목은 늘 같은 세로줄에서 시작','새로 생기는 버튼도 회색이 아니라 앱 테마 색으로','투약을 하나로 합쳤어요: 투약 화면에서 엄마·아빠·아이 칩을 눌러 오가요 (자녀관리의 자녀투약 버튼은 빠졌어요)']};
  const K='family_newsVer';
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const isNew=()=>!['family_calendarEntries','family_profileSettings','family_medPlans','family_shopping'].some(k=>localStorage.getItem(k));
  function show(){const w=document.createElement('div');w.className='fvc-wrap news-wrap';
   const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
   w.innerHTML=`<div class="fvc-card news-card" role="dialog" aria-label="업데이트 소식"><div class="nw-badge">✨ 업데이트</div><div class="fvc-title">이런 게 달라졌어요</div>
-   ${NEWS.add.length?`<div class="nw-h add">추가된 기능</div><ul class="nw-l add">${li(NEWS.add)}</ul>`:''}
-   ${NEWS.fix.length?`<div class="nw-h fix">고친 오류</div><ul class="nw-l fix">${li(NEWS.fix)}</ul>`:''}
+   <div class="nw-body">${NEWS.add.length?`<div class="nw-h add">추가된 기능</div><ul class="nw-l add">${li(NEWS.add)}</ul>`:''}
+   ${NEWS.fix.length?`<div class="nw-h fix">고친 오류</div><ul class="nw-l fix">${li(NEWS.fix)}</ul>`:''}</div>
    <button type="button" class="btn nw-ok" data-pal="lav">확인</button></div>`;
   document.body.append(w);
   w.onclick=e=>{if(e.target===w||e.target.closest('.nw-ok')){localStorage.setItem(K,NEWS.ver);w.remove()}}}
@@ -8409,9 +8409,19 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
  window.famNewsShow=show;
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,1500));else setTimeout(start,1500);
 })();
+
+/* 팝업이 떠 있는 동안 뒤 화면이 같이 움직이지 않게 */
+(function(){const q='.fvc-wrap,.fr-ov';let on=false;const chk=()=>{const v=!!document.querySelector(q);if(v!==on){on=v;document.documentElement.classList.toggle('fam-lock',v)}};
+ const go=()=>{new MutationObserver(chk).observe(document.body,{childList:true});chk()};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 </script>
 <style>
 .news-card{text-align:left}.news-card .fvc-title{text-align:center;margin-bottom:4px}
+.news-card{max-height:calc(100dvh - 48px)!important;display:flex!important;flex-direction:column;overflow:hidden}
+.news-card .nw-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.news-card .nw-ok{flex:none}
+.fvc-wrap,.fr-ov{overscroll-behavior:contain;touch-action:pan-y}
+.fvc-card{overscroll-behavior:contain}
+html.fam-lock,html.fam-lock body{overflow:hidden!important}
 .nw-badge{display:table;margin:0 auto 4px;font-size:11.5px;color:#8a76ad;background:linear-gradient(135deg,#f9f5fe,#ece2f9);border-radius:10px;padding:3px 10px}
 .nw-h{font-size:12.5px;font-weight:700;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .nw-l{margin:0;padding:8px 10px 8px 24px;border-radius:14px;font-size:13px;line-height:1.55;color:rgb(81,71,101)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
