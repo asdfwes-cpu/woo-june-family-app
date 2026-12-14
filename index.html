@@ -8398,9 +8398,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15o',
+ const NEWS={ver:'2026-12-15p',
   groups:[
-   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 분류만 고르면 기한을 알아서 맞춰 줘요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
+   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림 분류도 있어요)','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
@@ -9040,6 +9040,7 @@ window.ANNIV_ICONS=(function(){
   drink:SV(`<path d="M14 15h20l-3 26H17z" fill="${W}"/><path d="M15.5 24h17l-1.8 17H17.3z" fill="${Y}" stroke="none"/><path d="M14 15h20l-3 26H17z"/><path d="M27 15l4-9h4"/>`),
   sauce:SV(`<path d="M20 6h8v7c4 2 6 5 6 10v15a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V23c0-5 2-8 6-10z" fill="${P}"/><path d="M19 27h10" stroke="${W}" stroke-width="2.6"/><path d="M20 6h8"/>`),
   snack:SV(`<circle cx="24" cy="24" r="15" fill="${Y}"/><circle cx="19" cy="19" r="2" fill="#b98a3a" stroke="none"/><circle cx="28" cy="18" r="2" fill="#b98a3a" stroke="none"/><circle cx="27" cy="29" r="2" fill="#b98a3a" stroke="none"/><circle cx="18" cy="28" r="1.6" fill="#b98a3a" stroke="none"/>`),
+  can:SV(`<ellipse cx="24" cy="13" rx="11" ry="4" fill="${W}"/><path d="M13 13v21c0 2.2 4.9 4 11 4s11-1.8 11-4V13" fill="${L}"/><path d="M13 20c0 2.2 4.9 4 11 4s11-1.8 11-4v8c0 2.2-4.9 4-11 4s-11-1.8-11-4z" fill="${P}" stroke="none"/><path d="M13 13v21c0 2.2 4.9 4 11 4s11-1.8 11-4V13"/><path d="M21 12.5h6"/>`),
   etc:SV(`<path d="M8 16l16-8 16 8v17l-16 8-16-8z" fill="${L}"/><path d="M8 16l16 8 16-8M24 24v17"/><path d="M16 12l16 8" stroke="${W}" stroke-width="2.6"/>`),
   fr:SV(`<rect x="12" y="5" width="24" height="38" rx="6" fill="${L}"/><path d="M12 19h24"/><path d="M17 11v4M17 24v7"/><circle cx="29" cy="31" r="3" fill="${P}" stroke="none"/>`),
   fz:SV(`<circle cx="24" cy="24" r="17" fill="${B}" stroke="none"/><path d="M24 11v26M12.7 17.5l22.6 13M35.3 17.5l-22.6 13" stroke="#7d9fd0"/><path d="M20.5 13l3.5 3 3.5-3M20.5 35l3.5-3 3.5 3" stroke="#7d9fd0"/>`),
@@ -9066,7 +9067,8 @@ window.ANNIV_ICONS=(function(){
   ['frozen','냉동식품',[2,180,2,0],/만두|돈까스|너겟|동그랑땡|떡갈비|냉동|아이스크림|얼음|빙수|피자/],
   ['drink','음료',[7,0,7,30],/주스|음료|식혜|콜라|사이다|생수|커피|탄산|우롱|차$/],
   ['sauce','소스·양념',[90,0,90,180],/소스|케첩|마요|드레싱|잼|고추장|된장|쌈장|간장|식초|참기름|들기름|올리브|꿀|설탕|소금|양념|조미료|맛술/],
-  ['snack','간식',[14,60,14,60],/과자|통조림|참치캔|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
+  ['snack','간식',[14,60,14,60],/과자|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
+  ['can','통조림',[3,0,3,365],/통조림|참치캔|캔$|옥수수캔|꽁치캔|골뱅이/],
   ['etc','기타',[5,60,14,14],null]];
  const CN=k=>(CATS.find(c=>c[0]===k)||CATS[CATS.length-1]);
  /* 이름이 더 구체적이면 그쪽 기간을 우선 [이름, 냉장, 냉동, 김치, 실온] */
@@ -9082,7 +9084,7 @@ window.ANNIV_ICONS=(function(){
   const r=n&&SHELF.find(x=>x[0].test(n));if(r&&r[i+1]){d=r[i+1];src='name'}
   if(!d){const c=CN(cat||catOf(n)||'etc');d=c[2][i];src=cat||catOf(n)?'cat':'etc'}
   if(!d)d=place==='fz'?30:place==='rt'?1:3;return {days:d,src}}
- const placeFor=(cat,name)=>{const n=name||'';if(/라면|과자|통조림|참치캔|시리얼|쌀$|잡곡|감자|고구마|양파|바나나|국수|파스타|분유|생수/.test(n))return 'rt';return cat==='frozen'?'fz':cat==='kimchi'?'kc':null};
+ const placeFor=(cat,name)=>{const n=name||'';if(/라면|과자|통조림|참치캔|시리얼|쌀$|잡곡|감자|고구마|양파|바나나|국수|파스타|분유|생수/.test(n))return 'rt';return cat==='frozen'?'fz':cat==='kimchi'?'kc':cat==='can'?'rt':null};
  const NOTFOOD=/기저귀|물티슈|휴지|화장지|세제|샴푸|린스|치약|칫솔|비누|건전지|배터리|봉투|비닐|랩$|호일|키친타[월올]|로션|크림$|수세미|고무장갑|마스크|면봉|생리대|섬유유연제|락스|방향제|양말|속옷|장난감|약$|밴드|테이프/;
  /* ---------- 저장 ---------- */
  const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.log=Array.isArray(d.log)?d.log:[];return d};
@@ -9229,8 +9231,8 @@ window.ANNIV_ICONS=(function(){
  function sheet(html,onClick){if(ov){ov.remove();ov=null}ov=document.createElement('div');ov.className='fr-ov';ov.innerHTML=`<div class="fr-sheet" role="dialog"><div class="fr-grab"></div>${html}</div>`;
   ov.addEventListener('click',e=>{if(e.target===ov)return close();onClick&&onClick(e)});document.body.append(ov);document.documentElement.style.overflow='hidden';return ov.querySelector('.fr-sheet')}
  window.addEventListener('popstate',()=>{if(ov)close()});
- const sugText=()=>{if(!F||!F.auto||!F.exp)return '';const g=sugg(F.name,F.cat,F.place);return `추천 기한 · ${F.cat?CN(F.cat)[1]+' ':''}${PN(F.place)} 약 ${g.days}일${g.src==='etc'?' (일반 기준)':''} · 다르면 바꿔 주세요`};
- function autoExp(){if(!F||!F.auto)return;const g=sugg(F.name,F.cat,F.place);F.exp=AD(F.in||TD(),g.days)}
+ const sugText=()=>{if(!F)return '';if(!F.cat&&!F.exp)return '분류를 고르면 기한을 맞춰 드려요';if(!F.auto||!F.exp)return '';const g=sugg('',F.cat,F.place);return `추천 기한 · ${CN(F.cat)[1]} ${PN(F.place)} 약 ${g.days}일 · 다르면 바꿔 주세요`};
+ function autoExp(){if(!F||!F.auto)return;if(!F.cat){F.exp='';return}const g=sugg('',F.cat,F.place);F.exp=AD(F.in||TD(),g.days)}
  const KIMS=['배추김치','깍두기','총각김치','열무김치','갓김치','파김치','백김치','동치미','나박김치','섞박지','오이소박이','묵은지'];
  function kimHTML(){const f=F;return `<div class="fr-kt">${[['1','김치'],['0','다른 음식']].map(([k,n])=>`<button type="button" class="${(f.kim?'1':'0')===k?'on':''}" data-frkim="${k}">${k==='1'?IC.kimchi:IC.etc}${n}</button>`).join('')}</div>`}
  function formHTML(){const f=F;if(f.kim)return `<h3>${IC.kimchi}${f.id?'김치 수정':'김치 넣기'}</h3>${kimHTML()}
@@ -9255,16 +9257,15 @@ window.ANNIV_ICONS=(function(){
  function pickers(el){['frInDate','frExp'].forEach(id=>{const i=el.querySelector('#'+id);if(i&&window.FamilyPickers)try{FamilyPickers.date({input:i,triggerId:id+'Pick',label:id==='frInDate'?'넣은 날':'기한'});i.value=F[id==='frInDate'?'in':'exp']}catch(e){}})}
  function drawForm(keepFocus){if(!ov)return;const sh=ov.querySelector('.fr-sheet'),st=sh.scrollTop;sh.innerHTML='<div class="fr-grab"></div>'+formHTML();pickers(sh);sh.scrollTop=st}
  function openForm(x,pre){F=x?{id:x.id,name:x.name||'',cat:x.cat||catOf(x.name),place:x.place,in:x.in||TD(),exp:x.exp||'',memo:x.memo||'',auto:!!x.auto,catSet:!!x.cat,kim:!!x.kimchi,first:!!x.first}
-   :{id:'',name:pre||'',cat:catOf(pre),place:cur,in:TD(),exp:'',memo:'',auto:true,catSet:false,kim:cur==='kc'&&!pre,first:false};
-  if(!x){const p=placeFor(F.cat,F.name);if(p)F.place=p;if(F.name)autoExp()}
+   :{id:'',name:pre||'',cat:pre?catOf(pre):'',place:cur,in:TD(),exp:'',memo:'',auto:true,catSet:false,kim:cur==='kc'&&!pre,first:false};
+  if(!x&&pre){const p=placeFor(F.cat,F.name);if(p)F.place=p;autoExp()}
   const sh=sheet('',formClick);sh.innerHTML='<div class="fr-grab"></div>'+formHTML();pickers(sh);
   ov.addEventListener('input',formInput);ov.addEventListener('change',formInput);
   if(!x&&!pre)setTimeout(()=>{const n=$('frName');n&&n.focus()},80)}
  function formInput(e){if(!F)return;const id=e.target.id;
   if(id==='frFirst'){F.first=e.target.checked;return}
   if(F.kim){if(id==='frName'){F.name=e.target.value;ov.querySelectorAll('[data-frkn]').forEach(b=>b.classList.toggle('on',b.dataset.frkn===F.name.trim()))}else if(id==='frInDate'){if(F.in!==e.target.value){F.in=e.target.value||TD()}}else if(id==='frMemo')F.memo=e.target.value;return}
-  if(id==='frName'){F.name=e.target.value;if(!F.catSet){const c=catOf(F.name);if(c!==F.cat){F.cat=c;const p=!F.placeSet&&placeFor(c,F.name);if(p)F.place=p;autoExp();return redrawKeepName()}}
-   if(F.auto){autoExp();const el=$('frExp');if(el)el.value=F.exp;const h=$('frSug');if(h)h.textContent=sugText()}return}
+  if(id==='frName'){F.name=e.target.value;return} /* 이름은 기한에 쓰지 않아요 — 고른 분류·칸으로만 계산 (글자 치는 중에 화면이 다시 그려지면 한글 입력이 끊겨요) */
   if(id==='frExp'){if(F.exp!==e.target.value){F.exp=e.target.value;F.auto=false;const h=$('frSug');if(h)h.textContent=''}return}
   if(id==='frInDate'){if(F.in!==e.target.value){F.in=e.target.value||TD();autoExp();drawForm()}return}
   if(id==='frMemo')F.memo=e.target.value}
