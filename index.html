@@ -8728,6 +8728,13 @@ window.ANNIV_ICONS=(function(){
 @keyframes anvTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.anv-near .anv-ic,.anv-near::after{animation:none}}</style>
 <style id="fridge-css">
+/* 설정·저장 버튼과 같은 그라데이션 상자 */
+#fridge .fr-hbtn .btn,.fr-sheet .fr-save .btn,.fr-bar .fr-box{height:34px!important;min-height:34px!important;min-width:64px;padding:0 14px!important;border-radius:12px!important;font-size:13px!important;font-weight:700!important;border:0!important;box-shadow:none!important;color:#514765!important;background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
+#fridge .fr-hbtn .btn[data-fr="move"]:not(.on),.fr-sheet .fr-save .btn.sub,.fr-bar .fr-box.plain{background:linear-gradient(135deg,#f9f5fe,#ece2f9)!important}
+.fr-bar .fr-pair{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.fr-sheet .fr-save,#fridge .fr-hbtn{align-items:center}
+.fr-sheet .fr-save .btn,#fridge .fr-hbtn .btn{margin:0!important;transform:none!important;vertical-align:middle}
+
 #homeAppGrid[data-n="6"],#homeChildGrid[data-n="6"],#homeAppGrid[data-n="7"],#homeChildGrid[data-n="7"],#homeAppGrid[data-n="8"],#homeChildGrid[data-n="8"]{gap:5px}
 :is(#homeAppGrid,#homeChildGrid):is([data-n="6"],[data-n="7"],[data-n="8"]) .tile{min-height:66px;padding:7px 1px 6px;border-radius:18px}
 :is(#homeAppGrid,#homeChildGrid):is([data-n="6"],[data-n="7"],[data-n="8"]) .tile strong{font-size:11px;letter-spacing:-.6px;margin-top:4px}
