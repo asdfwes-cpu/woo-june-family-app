@@ -9,7 +9,11 @@
 .fam-alert-msg i{font-style:normal;flex:0 0 auto}
 .fam-alert-act{display:flex;justify-content:flex-end;margin-top:14px}
 .fam-alert-act button{border:0;border-radius:14px;padding:9px 24px;font-size:14px;background:linear-gradient(135deg,#ece4f8,#dcd3f2);color:#514765;font-family:inherit}
-@keyframes famAlIn{from{opacity:0}to{opacity:1}}</style>
+@keyframes famAlIn{from{opacity:0}to{opacity:1}}
+#tlTypes.sorting .cp-chip{animation:frWig .35s ease-in-out infinite alternate}
+#tlTypes .cp-chip.drag{transform:scale(1.1);box-shadow:0 6px 16px rgba(139,111,201,.3);z-index:2;animation:none;background:#fff;position:relative}
+#tlTypes .cp-chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
 <script id="fam-boot">(function(){var h=document.documentElement;h.classList.add('fam-boot');var done=function(){h.classList.remove('fam-boot')};document.addEventListener('DOMContentLoaded',done);setTimeout(done,6000);
 /* 브라우저 기본 알림창(woojun-family.web.app 내용:) 대신 앱 테마 알림 */
 var q=[];window.alert=function(m){q.push(String(m==null?'':m));if(q.length===1)show()};
@@ -1367,7 +1371,7 @@ window.addEventListener('load',fitTaglineWidth);if(document.fonts&&document.font
 function renderFamilyTagline(){fitTaglineWidth();const el=$('familyTagline');if(!el)return;const value=localStorage.getItem('family_tagline')||'';const text=value||'〈오늘의 대표 한마디〉',track=document.createElement('span');track.className='tg-track';const tx=document.createElement('span');tx.className='tg-text';tx.textContent=text;track.appendChild(tx);track.style.setProperty('--tg-dur',Math.max(9,text.length*0.5)+'s');el.replaceChildren(track);el.title='눌러서 오늘의 대표 한마디 수정';}
 function editFamilyTagline(){const current=localStorage.getItem('family_tagline')||'';FamilyPrompt({title:'오늘의 대표 한마디',value:current,placeholder:'가족에게 전하고 싶은 한마디',onOk:next=>{const value=next.trim();if(value)localStorage.setItem('family_tagline',value);else localStorage.removeItem('family_tagline');renderFamilyTagline();}});}
 
-function show(tab){const selectedMenu=tab;let mealDest=null;if(tab==='ingredients'){tab='meals';mealDest='ingredient'}else if(tab==='meals')mealDest='diet';if(tab==='calendar')tab='home';document.querySelectorAll('.grid [data-open]').forEach(b=>b.classList.toggle('selected',b.dataset.open===selectedMenu));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='meals'){renderMealEditor();if(window.familyMealsDest)familyMealsDest(mealDest)}if(window.familyPageRender&&familyPageRender[tab])familyPageRender[tab]();if(tab==='home'){renderMonthPage();showDateDetailsPage(selectedCalendarDate);renderHomeMeals();renderHomeAnniversaries();renderWeek();renderHomeTasks()}if(tab==='tasks')renderTasks();if(tab==='clothes')renderWeek();if(tab==='growth')renderGrowth();}
+function show(tab){const selectedMenu=tab;let mealDest=null;if(tab==='ingredients'){tab='meals';mealDest='ingredient'}else if(tab==='meals')mealDest='diet';if(tab==='calendar')tab='home';document.querySelectorAll('.grid [data-open]').forEach(b=>b.classList.toggle('selected',b.dataset.open===selectedMenu));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='meals'){renderMealEditor();if(window.familyMealsDest)familyMealsDest(mealDest)}if(tab==='timeline'&&window.famTlFresh&&!document.getElementById('timeline').__open)famTlFresh();{const tlp=document.getElementById('timeline');if(tlp)tlp.__open=tab==='timeline'}if(window.familyPageRender&&familyPageRender[tab])familyPageRender[tab]();if(tab==='home'){renderMonthPage();showDateDetailsPage(selectedCalendarDate);renderHomeMeals();renderHomeAnniversaries();renderWeek();renderHomeTasks()}if(tab==='tasks')renderTasks();if(tab==='clothes')renderWeek();if(tab==='growth')renderGrowth();}
 
 
 $('backFromMenstrual').onclick=()=>show('calendar');
@@ -3572,7 +3576,8 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  const st={tlKid:'first',tlType:'milk',tlSub:'formula',tlDet:[],tlDetOpen:false,tlView:'day',tlWeek:null,mdKid:'first',mdDrug:'apap',mdRoute:'물약',mdPow:'tab',lgView:'home',lgKind:'out',lgMonth:today().slice(0,7),lgMain:'',lgSub:'',lgPay:'card',lgEdit:false,lgFK:[],lgFM:[],lgFP:[]};
 
  /* ===== 타임라인 ===== */
- const TL={milk:{n:'수유',amt:1},food:{n:'이유식',u:'g',amt:1},snack:{n:'간식',u:'g',amt:1},sleep:{n:'수면',u:'분'},pee:{n:'소변'},poop:{n:'대변'},temp:{n:'체온',u:'℃',amt:1},hosp:{n:'병원'},tv:{n:'TV 시청',u:'분'},study:{n:'공부',u:'분'}},HOSPR=['영유아검진','건강검진','정기검진','치과','예방접종','진료','영양·내분비','재활'],HDX=['진료','영양·내분비','재활'],TLK=()=>Object.keys(TL).filter(k=>k!=='temp'),tlOffOf=k=>{const v=read('tlTypeOff',{});return Array.isArray(v)?v:((v&&v[k])||[])},tlOn=()=>{const off=tlOffOf(st.tlKid);return TLK().filter(k=>!off.includes(k))};
+ const TL={milk:{n:'수유',amt:1},food:{n:'이유식',u:'g',amt:1},snack:{n:'간식',u:'g',amt:1},sleep:{n:'수면',u:'분'},pee:{n:'소변'},poop:{n:'대변'},temp:{n:'체온',u:'℃',amt:1},hosp:{n:'병원'},tv:{n:'TV 시청',u:'분'},study:{n:'공부',u:'분'}},HOSPR=['영유아검진','건강검진','정기검진','치과','예방접종','진료','영양·내분비','재활'],HDX=['진료','영양·내분비','재활'],TLK=()=>Object.keys(TL).filter(k=>k!=='temp'),tlOffOf=k=>{const v=read('tlTypeOff',{});return Array.isArray(v)?v:((v&&v[k])||[])},tlOrd=()=>{const o=read('tlTypeOrder',[])||[],K=TLK(),ks=o.filter(k=>K.includes(k));K.forEach((k,i)=>{if(!ks.includes(k))ks.splice(Math.min(i,ks.length),0,k)});return ks},tlOn=()=>{const off=tlOffOf(st.tlKid);return tlOrd().filter(k=>!off.includes(k))};
+ window.famTlFresh=()=>{try{st.tlKid=ensureKid(st.tlKid,'timeline');const p=read('tlSleep',{})[st.tlKid],on=tlOn();st.tlType=p&&on.includes('sleep')?'sleep':(on[0]||'milk');st.tlDet=[];st.tlDetOpen=false}catch(e){}};
  const TLI={milk:'<rect x="5" y="5.5" width="6" height="8.5" rx="2" fill="#fde3ef" stroke="#c98bb0"/><path d="M6.2 5.5V3.6h3.6v1.9" fill="#fff" stroke="#c98bb0"/><path d="M5.2 9.2h5.6" stroke="#c98bb0"/>',food:'<path d="M2.5 8.2h11a5.5 4.6 0 0 1-11 0z" fill="#fdf0c8" stroke="#c9a24f"/><path d="M8.2 7.8c.2-2 1.6-3.6 3.6-4.3" fill="none" stroke="#a98bf0"/>',snack:'<circle cx="8" cy="8" r="5.4" fill="#f6dfb8" stroke="#c9a24f"/><circle cx="6.3" cy="6.6" r=".9" fill="#a0784a" stroke="none"/><circle cx="9.7" cy="8.6" r=".9" fill="#a0784a" stroke="none"/><circle cx="7" cy="10.3" r=".7" fill="#a0784a" stroke="none"/>',sleep:'<path d="M11.8 10.4A5 5 0 0 1 6.2 3a5.2 5.2 0 1 0 5.6 7.4z" fill="#e7dcf8" stroke="#8b6fc9"/>',pee:'<path d="M8 2.6c2 3 4 4.8 4 7a4 4 0 0 1-8 0c0-2.2 2-4 4-7z" fill="#fdf3c4" stroke="#d1b04a"/>',poop:'<path d="M4 12.8h8a2 2 0 0 0 0-4h-.4a2 2 0 0 0-1.6-3.2h-.3C9.7 4.1 8.9 3 7.4 3c.4 1-.4 2.3-1.5 2.3A2 2 0 0 0 4.5 8.8H4a2 2 0 0 0 0 4z" fill="#ead9c6" stroke="#a88566"/>',temp:'<path d="M6.5 3.5a1.5 1.5 0 0 1 3 0v5.6a3 3 0 1 1-3 0z" fill="#fde3ef" stroke="#e98ab3"/>',hosp:'<rect x="3" y="3" width="10" height="10" rx="3" fill="#fde3ef" stroke="#e98ab3"/><path d="M8 5.6v4.8M5.6 8h4.8" stroke="#e06a9a" stroke-width="1.6"/>',tv:'<rect x="2.5" y="4.6" width="11" height="7.6" rx="2" fill="#e3effb" stroke="#7fa3cf"/><path d="M6 2.6 8 4.6l2-2M6 13.6h4" fill="none" stroke="#7fa3cf"/>',study:'<path d="M2.5 4.2c2-.8 3.8-.6 5.5.6v8.4c-1.7-1.2-3.5-1.4-5.5-.6zM13.5 4.2c-2-.8-3.8-.6-5.5.6v8.4c1.7-1.2 3.5-1.4 5.5-.6z" fill="#e7dcf8" stroke="#8b6fc9"/>'},tlIcons=h=>{if(h)h.querySelectorAll('[data-k],[data-tk]').forEach(b=>{const k=b.dataset.k||b.dataset.tk;if(TLI[k]&&!b.querySelector('.tl-ic'))b.insertAdjacentHTML('afterbegin',`<svg class="tl-ic" viewBox="0 0 16 16" aria-hidden="true" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${TLI[k]}</svg>`)})};
  const durTxt=m=>{m=Math.round(+m||0);const h=Math.floor(m/60),r=m%60;return (h?h+'시간':'')+(h&&r?' ':'')+(r||!h?r+'분':'')};
  const SUB={formula:{n:'분유',u:'ml',ph:'예: 120'},breast:{n:'모유',u:'분',ph:'예: 10'}};
@@ -3659,6 +3664,20 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
   $('tlWeekList').innerHTML=(dn+bars)+(wk?`<div class="tlw-list">${wk}</div>`:'<div class="cp-empty">이 주에는 기록이 없어요.</div>');
  }
  [[$('tlTime').parentElement],[$('tlSleepWrap')],[$('tlTypes'),$('tlTypes').previousElementSibling],[$('tlSubWrap')],[$('tlRangeWrap')],[$('tlDetWrap')],[$('tlSnackWrap')],[$('tlHospWrap')],[$('tlAmtWrap').parentElement],[$('tlMemo'),$('tlMemo').previousElementSibling],[$('tlSave').parentElement]].flat().forEach(e=>e&&e.classList.add('tl-wr'));
+
+ /* 기록 종류 칩 순서 바꾸기: 꾹 눌러서 옮기기 */
+ (function(){let tm=null,drag=null,sx=0,sy=0,justDragged=0;const grid=()=>$('tlTypes');
+  const saveO=()=>{const vis=[...grid().querySelectorAll('[data-k]')].map(b=>b.dataset.k),rest=tlOrd().filter(k=>!vis.includes(k));save('tlTypeOrder',[...vis,...rest])};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#tlTypes [data-k]');if(!b)return;sx=e.clientX;sy=e.clientY;clearTimeout(tm);
+   tm=setTimeout(()=>{drag=b;b.classList.add('drag');grid().classList.add('sorting');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}},380)},true);
+  document.addEventListener('pointermove',e=>{if(!drag){if(tm&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){clearTimeout(tm);tm=null}return}
+   e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#tlTypes [data-k]');if(!t||t===drag)return;
+   const all=[...grid().children],a=all.indexOf(drag),i=all.indexOf(t);if(a<i)t.after(drag);else t.before(drag)},{passive:false});
+  document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+  const end=()=>{clearTimeout(tm);tm=null;if(!drag)return;drag.classList.remove('drag');grid().classList.remove('sorting');drag=null;justDragged=Date.now();saveO();toast('기록 종류 순서를 바꿨어요');renderTimeline()};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  document.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest&&e.target.closest('#tlTypes')){e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#tlTypes'))e.preventDefault()},true)})();
  $('tlModeBtn').onclick=()=>{st.tlMode=st.tlMode==='view'?'write':'view';renderTimeline()};
  $('tlWPrev').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()-7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
  $('tlWNext').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()+7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
@@ -8399,10 +8418,10 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15y',
+ const NEWS={ver:'2026-12-15z',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·빵·통조림·밀키트·술, 떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
-   ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
+   ['육아 기록',['기록 종류 칩을 꾹 눌러 순서 바꾸기, 들어가면 맨 앞 칩이 골라져 있어요 (잠든 중이면 수면)','이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
   fix:['식단표에 어제 식단이 오늘로 넘어오던 문제','업데이트 창이 길면 스크롤이 안 되고 뒤 화면이 움직이던 문제','설정 › 가족 초대 칸이 세로로 깨지던 문제']};
