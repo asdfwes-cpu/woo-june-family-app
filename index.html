@@ -8398,9 +8398,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15s',
+ const NEWS={ver:'2026-12-15t',
   groups:[
-   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림·밀키트 분류도, 꾹 눌러 순서 바꾸기)','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
+   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림·밀키트 분류도, 꾹 눌러 순서 바꾸기)','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
@@ -8996,6 +8996,8 @@ window.ANNIV_ICONS=(function(){
 .fh-st b{display:block;font-size:17px;color:#6d5a8c}
 .fh-st span{font-size:10px;color:var(--muted)}
 .fh-top{font-size:10.5px;color:#8b6fc9;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mealFridgeRec{margin:10px 0 12px}
+#mealFridgeRec .fr-pn{margin-top:0}
 #fridge .fr-div{display:flex;align-items:center;gap:8px;margin:2px 6px 10px;color:#c9b6ea;font-size:11px}
 #fridge .fr-div i{flex:1;height:0;border-top:2px dashed #e3d6f5}
 .fr-pin{width:13px;height:13px;flex:none}
@@ -9372,6 +9374,15 @@ window.ANNIV_ICONS=(function(){
   const parts=[n0.length?`오늘까지·지남: ${E(nm(n0))}`:'',n1.length?`내일까지: ${E(nm(n1))}`:'',n3.length?`3일 안: ${E(nm(n3))}`:''].filter(Boolean);
   bar(`<b>냉장고 확인</b><br>${parts.join('<br>')}`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['닫기',0,null]]);if(barEl)barEl.dataset.notice='1'}
  window.famFridgeView=v=>{view=v;render()};
+ /* 식단표에도 냉장고 추천 요리 (같은 내용) */
+ function mealRec(){const m=$('meals');if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
+   box.addEventListener('click',e=>{const t=e.target;let b;
+    if(b=t.closest('[data-frrc]')){rcOpen=rcOpen===b.dataset.frrc?null:b.dataset.frrc;return mealRec()}
+    if(b=t.closest('[data-frshop]')){const a=R('shopping',[]);let n=0;b.dataset.frshop.split(',').forEach(k=>{if(!a.some(x=>!x.done&&(x.text||'').trim()===k)){a.push({text:k,done:false,date:TD()});n++}});S('shopping',a);try{window.renderShop&&renderShop()}catch(x){}T(n?`장보기에 ${n}개 넣었어요`:'이미 장보기에 있어요');return}
+    if(t.closest('[data-mrgo]')){window.show&&show('fridge');view='rec';render();window.scrollTo({top:0})}})}
+  box.innerHTML=recHTML(data()).replace('<div class="fr-pnh">오늘 뭐 해 먹지?','<div class="fr-pnh">냉장고 추천 요리 <button type="button" class="fr-link" data-mrgo style="float:right;padding:0">냉장고 ›</button><br><span style="font-weight:400">오늘 뭐 해 먹지?</span>')}
+ {const prev=window.familyPageRender.meals;window.familyPageRender.meals=function(){try{prev&&prev.apply(this,arguments)}catch(e){}try{mealRec()}catch(e){}}}
+
 
  /* ---------- 육아 기록: 냉장고에서 고르기 ---------- */
  function pickHTML(kind){const t=TD(),its=data().items.filter(x=>!x.kimchi&&(x.cat||catOf(x.name))!=='sauce');
