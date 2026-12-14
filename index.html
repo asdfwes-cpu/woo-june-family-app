@@ -793,6 +793,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
    ['할 일','어린이집 서류 제출해야 해','관리비 납부 할 일 추가'],
    ['장보기','우유랑 기저귀 사야 해','물티슈 떨어졌어'],
    ['장보기 체크','우유 샀어','기저귀 사 왔어'],
+   ['냉장고','냉장고에 계란, 우유, 두부 넣어 줘','냉동실에 만두랑 소고기 넣어 줘'],
    ['할 일 완료','서류 제출 다 했어','관리비 납부 끝냈어'],
    ['식단','점심은 계란밥 먹었어','오늘 저녁 된장찌개'],
    ['가계부','점심 12000원 카드로 지출','이번 달 적금 30만원 저축'],
@@ -8398,9 +8399,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15t',
+ const NEWS={ver:'2026-12-15u',
   groups:[
-   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림·밀키트 분류도, 꾹 눌러 순서 바꾸기)','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
+   ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·통조림·밀키트, 빵·떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
@@ -9059,6 +9060,7 @@ window.ANNIV_ICONS=(function(){
   baby:SV(`<path d="M8 24h32c0 9-7 15-16 15S8 33 8 24z" fill="${L}"/><path d="M11 24c2-5 24-5 26 0" fill="${Y}"/><path d="M30 8c3 0 4 3 3 5l-5 9" /><ellipse cx="31.5" cy="9" rx="3" ry="4" fill="${W}" transform="rotate(25 31.5 9)"/><circle cx="19" cy="21" r="1.3" fill="#f2a5c0" stroke="none"/>`),
   bread:SV(`<path d="M10 21c0-6 6-10 14-10s14 4 14 10c0 2-1.3 3.3-3 3.8V39H13V24.8c-1.7-.5-3-1.8-3-3.8z" fill="${Y}"/><path d="M18 19q2 2 1 4M27 18q2 2 1 4" stroke="${W}" stroke-width="2.6"/>`),
   mealkit:SV(`<rect x="8" y="17" width="32" height="21" rx="5" fill="${Y}"/><path d="M8 24h32" /><rect x="8" y="17" width="32" height="21" rx="5"/><path d="M17 11q-2 3 0 5M24 9q-2 3 0 7M31 11q-2 3 0 5" stroke="#b9a6e6"/><circle cx="18" cy="31" r="2.2" fill="${P}" stroke="none"/><circle cx="26" cy="31" r="2.2" fill="${G}" stroke="none"/>`),
+  noodle:SV(`<path d="M7 23h34c0 9-7 15-17 15S7 32 7 23z" fill="${P}"/><path d="M12 23c0-5 2-9 4-9s2 4 4 4 2-6 4-6 2 6 4 6 2-4 4-4 2 4 4 9" fill="${Y}"/><path d="M31 5l-7 15M37 7l-9 13" stroke-width="2"/><path d="M15 42h18"/>`),
   frozen:SV(`<rect x="9" y="9" width="30" height="30" rx="8" fill="${B}" transform="rotate(-4 24 24)"/><path d="M24 15v18M16.5 19.5l15 9M31.5 19.5l-15 9" stroke="#7d9fd0"/>`),
   drink:SV(`<path d="M14 15h20l-3 26H17z" fill="${W}"/><path d="M15.5 24h17l-1.8 17H17.3z" fill="${Y}" stroke="none"/><path d="M14 15h20l-3 26H17z"/><path d="M27 15l4-9h4"/>`),
   sauce:SV(`<path d="M20 6h8v7c4 2 6 5 6 10v15a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V23c0-5 2-8 6-10z" fill="${P}"/><path d="M19 27h10" stroke="${W}" stroke-width="2.6"/><path d="M20 6h8"/>`),
@@ -9085,16 +9087,16 @@ window.ANNIV_ICONS=(function(){
   ['kimchi','김치·절임',[60,0,180,2],/김치|깍두기|섞박지|동치미|열무|총각|장아찌|젓갈|피클|단무지/],
   ['side','반찬',[4,30,5,0],/반찬|볶음|무침|조림|나물|전$|부침|잡채|계란말이/],
   ['soup','국·찌개',[3,30,3,0],/국$|찌개|탕$|수프|스프|카레|짜장|육수/],
-  ['grain','밥·면',[3,30,3,2],/밥$|볶음밥|주먹밥|국수|면$|파스타|라면|쌀|잡곡|현미|밀가루|우동|소면/],
-  ['bread','빵·떡',[4,30,4,2],/빵|식빵|베이글|떡(?!갈비)|케이크|케익|머핀|와플|크로와상/],
+  ['grain','밥',[3,30,3,1],/밥$|볶음밥|주먹밥|쌀|잡곡|현미|누룽지/],
+  ['noodle','면',[3,30,3,180],/국수|면$|파스타|라면|우동|소면|냉면|쫄면|스파게티/],
   ['mealkit','밀키트',[3,30,3,0],/밀키트|간편식|즉석|컵밥|도시락|레토르트|볶음밥 ?키트/],
   ['frozen','냉동식품',[2,180,2,0],/만두|돈까스|너겟|동그랑땡|떡갈비|냉동|아이스크림|얼음|빙수|피자/],
   ['drink','음료',[7,0,7,30],/주스|음료|식혜|콜라|사이다|생수|커피|탄산|우롱|차$/],
   ['sauce','소스·양념',[90,0,90,180],/소스|케첩|마요|드레싱|잼|고추장|된장|쌈장|간장|식초|참기름|들기름|올리브|꿀|설탕|소금|양념|조미료|맛술/],
-  ['snack','간식',[14,60,14,60],/과자|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
+  ['snack','간식',[14,60,14,60],/빵|식빵|베이글|떡(?!갈비)|케이크|케익|머핀|와플|크로와상|과자|시리얼|초콜릿|초코|쿠키|젤리|사탕|분유|견과|간식|푸딩/],
   ['can','통조림',[3,0,3,365],/통조림|참치캔|캔$|옥수수캔|꽁치캔|골뱅이/],
   ['etc','기타',[5,60,14,14],null]];
- const CN=k=>(CATS.find(c=>c[0]===k)||CATS[CATS.length-1]);
+ const CN=k=>{if(k==='bread')k='snack';return CATS.find(c=>c[0]===k)||CATS[CATS.length-1]};
  const catList=()=>{let o=[];try{o=R('fridgeCatOrder',[])||[]}catch(e){}const ks=o.filter(k=>CATS.some(c=>c[0]===k));CATS.forEach(c=>{if(!ks.includes(c[0])){const i=CATS.indexOf(c);ks.splice(Math.min(i,ks.length),0,c[0])}});return ks.map(k=>CN(k))};
  /* 이름이 더 구체적이면 그쪽 기간을 우선 [이름, 냉장, 냉동, 김치, 실온] */
  const SHELF=[
@@ -9116,7 +9118,7 @@ window.ANNIV_ICONS=(function(){
  const put=d=>{d.log=d.log.slice(-600);S('fridge',d)};
  const off=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_fridge}catch(e){return false}};
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
- const icOf=x=>IC[x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc')]||IC.etc;
+ const icOf=x=>IC[x.kimchi?'kimchi':((x.cat==='bread'?'snack':x.cat)||catOf(x.name)||'etc')]||IC.etc;
  function stat(x,t){t=t||TD();const st={};if(x.exp){st.left=DD(t,x.exp)}st.age=x.in?DD(x.in,t):0;st.old=!x.exp&&!x.kimchi&&st.age>=(OLD[x.place]||14);return st}
  function badge(x,t){const s=stat(x,t);if(x.exp){const l=s.left;
    if(l<0)return `<span class="fr-d over">${-l}일 지남</span>`;if(l===0)return `<span class="fr-d now">오늘까지</span>`;if(l<=3)return `<span class="fr-d soon">D-${l}</span>`;if(l<=7)return `<span class="fr-d week">D-${l}</span>`;return `<span class="fr-d">D-${l}</span>`}
@@ -9374,6 +9376,23 @@ window.ANNIV_ICONS=(function(){
   const parts=[n0.length?`오늘까지·지남: ${E(nm(n0))}`:'',n1.length?`내일까지: ${E(nm(n1))}`:'',n3.length?`3일 안: ${E(nm(n3))}`:''].filter(Boolean);
   bar(`<b>냉장고 확인</b><br>${parts.join('<br>')}`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['닫기',0,null]]);if(barEl)barEl.dataset.notice='1'}
  window.famFridgeView=v=>{view=v;render()};
+ /* ---------- 음성: “냉장고에 계란, 우유, 두부 넣어 줘” ---------- */
+ const VPL=[[/김치\s*냉장고|김치통/,'kc'],[/냉동\s*(실|고)?/,'fz'],[/실온|찬장|팬트리/,'rt'],[/냉장\s*(고|실)?/,'fr']];
+ function fridgeVoice(t){t=String(t||'').trim();if(!/(냉장\s*고|냉장실|냉동\s*(실|고)|김치\s*냉장고|실온|찬장)/.test(t)||!/(넣|추가|담|보관|채워)/.test(t))return false;if(off())return false;
+  let pl=null;for(const [re,k] of VPL){if(re.test(t)){pl=k;break}}
+  let body=t.replace(/(김치\s*냉장고|냉장\s*고|냉장실|냉동\s*(실|고)|실온|찬장|팬트리)\s*(안에|에다가|에다|에|으로|로|칸에)?/g,' ').replace(/(좀|다|전부|모두)?\s*(추가|넣어|넣|담아|담|보관|채워)\S*/g,' ').replace(/(해\s*줘|줘|했어|할게|해)\s*$/,' ');
+  const UNIT=/^(\d+|한|두|세|네|다섯|여섯)?\s*(개|팩|봉지|봉|병|모|통|캔|줄|판|마리|근|g|kg|키로|그램|알|송이|단|포기)$/;
+  let names=body.split(/\s*[,，、]\s*|\s+(?:이랑|랑|하고|그리고|및)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+|\s+/).map(x=>x.trim().replace(/(을|를|이랑|랑|하고|도|은|는)$/,'')).filter(x=>x&&!UNIT.test(x)&&!/^(그리고|및|또|오늘|방금|지금|나|내가|우리)$/.test(x));
+  names=[...new Set(names)].slice(0,12);if(!names.length)return false;
+  const d=data(),added=[];names.forEach(n=>{const cat=catOf(n),k=pl||placeFor(cat,n)||'fr',kim=k==='kc'&&cat==='kimchi';const g=sugg(n,cat||'etc',k);
+   const it=kim?{id:uid(),name:n,cat,place:k,in:TD(),exp:'',memo:'',auto:false,kimchi:true}:{id:uid(),name:n,cat,place:k,in:TD(),exp:AD(TD(),g.days),memo:'',auto:true};d.items.push(it);added.push(it)});
+  put(d);homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}
+  const by={};added.forEach(x=>(by[x.place]=by[x.place]||[]).push(x.name));
+  bar(`<b>냉장고에 넣었어요</b><br>${Object.entries(by).map(([k,a])=>`${PN(k)}: ${E(a.join(', '))}`).join('<br>')}<br><small style="color:var(--muted)">기한은 분류에 맞춰 넣었어요</small>`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['되돌리기',0,()=>{const dd=data(),ids=added.map(x=>x.id);dd.items=dd.items.filter(x=>!ids.includes(x.id));put(dd);homeRender();try{render()}catch(e){}T('넣은 걸 취소했어요')}]]);
+  return true}
+ window.famFridgeVoice=fridgeVoice;
+ {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
+
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
  function mealRec(){const m=$('meals');if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
    box.addEventListener('click',e=>{const t=e.target;let b;
