@@ -8398,11 +8398,11 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15p',
+ const NEWS={ver:'2026-12-15q',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (통조림 분류도 있어요)','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이']],
    ['육아 기록',['이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
-   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
+   ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
   fix:['식단표에 어제 식단이 오늘로 넘어오던 문제','업데이트 창이 길면 스크롤이 안 되고 뒤 화면이 움직이던 문제','설정 › 가족 초대 칸이 세로로 깨지던 문제']};
 
@@ -8732,7 +8732,8 @@ window.ANNIV_ICONS=(function(){
   heart:{n:'하트',s:`<path d="M12 20.2s-7.8-4.6-7.8-10.2c0-2.7 2-4.6 4.4-4.6 1.5 0 2.7.8 3.4 2 .7-1.2 1.9-2 3.4-2 2.4 0 4.4 1.9 4.4 4.6 0 5.6-7.8 10.2-7.8 10.2z" fill="url(#agK)" ${L}/><path d="M7.2 8.6c.4-.9 1.1-1.3 1.9-1.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M19.6 2.6l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" fill="#F2B84B"/>`},
   balloon:{n:'풍선',s:`<path d="M12 15.4c-3.4 0-5.8-3-5.8-6.4A5.8 5.8 0 0 1 12 3.2 5.8 5.8 0 0 1 17.8 9c0 3.4-2.4 6.4-5.8 6.4z" fill="url(#agP)" ${L}/><path d="M11 15.4h2l-.5 1.4h-1z" fill="#B9A0EE" ${L}/><path d="M12 16.8c-1.2 1.4 1.2 2.2 0 3.6s.6 1.6.2 1.6" fill="none" stroke="#6B5A85" stroke-width="1" stroke-linecap="round"/><path d="M9.2 6.6c.5-.9 1.3-1.4 2.2-1.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="19.4" cy="15.6" r="1" fill="#F08AB8"/><circle cx="4.6" cy="13.8" r=".8" fill="#F2B84B"/>`},
   crown:{n:'왕관',s:`<path d="M4 17.6L3 7.6l4.8 3.8L12 4.6l4.2 6.8L21 7.6l-1 10z" fill="url(#agY)" ${L}/><rect x="4" y="17.6" width="16" height="2.8" rx="1" fill="url(#agP)" ${L}/><circle cx="12" cy="13.4" r="1.3" fill="#F08AB8"/><circle cx="7.6" cy="14.2" r=".9" fill="#A98BF0"/><circle cx="16.4" cy="14.2" r=".9" fill="#A98BF0"/><circle cx="3" cy="7.6" r="1" fill="#F2C46A" ${L}/><circle cx="21" cy="7.6" r="1" fill="#F2C46A" ${L}/><circle cx="12" cy="4.4" r="1" fill="#F2C46A" ${L}/>`},
-  flower:{n:'꽃',s:`<path d="M12 13v8" stroke="#8CC0A4" stroke-width="1.5" stroke-linecap="round"/><path d="M12 18c-2.6-.2-4-1.6-4.4-3.6 2.4 0 4 1.2 4.4 3.6zM12 19.4c2.4-.4 3.8-1.8 4-3.8-2.2.2-3.8 1.4-4 3.8z" fill="#A8D8C8" stroke="#6B9C86" stroke-width=".9" stroke-linejoin="round"/><circle cx="12" cy="5.4" r="2.6" fill="url(#agK)" ${L}/><circle cx="15.6" cy="8" r="2.6" fill="url(#agK)" ${L}/><circle cx="14.2" cy="12" r="2.6" fill="url(#agK)" ${L}/><circle cx="9.8" cy="12" r="2.6" fill="url(#agK)" ${L}/><circle cx="8.4" cy="8" r="2.6" fill="url(#agK)" ${L}/><circle cx="12" cy="8.9" r="2.2" fill="url(#agY)" ${L}/>`}
+  flower:{n:'꽃',s:`<path d="M12 13v8" stroke="#8CC0A4" stroke-width="1.5" stroke-linecap="round"/><path d="M12 18c-2.6-.2-4-1.6-4.4-3.6 2.4 0 4 1.2 4.4 3.6zM12 19.4c2.4-.4 3.8-1.8 4-3.8-2.2.2-3.8 1.4-4 3.8z" fill="#A8D8C8" stroke="#6B9C86" stroke-width=".9" stroke-linejoin="round"/><circle cx="12" cy="5.4" r="2.6" fill="url(#agK)" ${L}/><circle cx="15.6" cy="8" r="2.6" fill="url(#agK)" ${L}/><circle cx="14.2" cy="12" r="2.6" fill="url(#agK)" ${L}/><circle cx="9.8" cy="12" r="2.6" fill="url(#agK)" ${L}/><circle cx="8.4" cy="8" r="2.6" fill="url(#agK)" ${L}/><circle cx="12" cy="8.9" r="2.2" fill="url(#agY)" ${L}/>`},
+  mum:{n:'국화',s:`<path d="M12 14v7.5" stroke="#8CC0A4" stroke-width="1.5" stroke-linecap="round"/><path d="M12 19c-2.4-.1-3.8-1.4-4.2-3.3 2.3 0 3.8 1.1 4.2 3.3z" fill="#A8D8C8" stroke="#6B9C86" stroke-width=".9" stroke-linejoin="round"/>${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="12" cy="4.6" rx="1.25" ry="3.1" transform="rotate(${a} 12 8.3)" fill="#FFFDF7" stroke="#B9A7D8" stroke-width=".7"/>`).join('')}${[15,75,135,195,255,315].map(a=>`<ellipse cx="12" cy="5.9" rx="1" ry="2.2" transform="rotate(${a} 12 8.3)" fill="#FBE6A6" stroke="#D9B45A" stroke-width=".55"/>`).join('')}<circle cx="12" cy="8.3" r="1.9" fill="url(#agY)" ${L}/>`},
  };
  const defs=()=>{if(document.getElementById('anvDefs')||!document.body)return;const d=document.createElement('div');d.innerHTML=`<svg id="anvDefs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${D}</svg>`;document.body.prepend(d.firstChild)};
  const svg=(k,sz)=>{const x=I[k];if(!x)return '';defs();return `<svg class="anv-ic" viewBox="0 0 24 24" width="${sz||18}" height="${sz||18}" aria-hidden="true">${x.s}</svg>`};
@@ -8753,7 +8754,11 @@ window.ANNIV_ICONS=(function(){
 })();
 </script>
 <style id="anniv-icons-css">#calIconRow{margin-top:10px}.anv-h{font-size:12px;color:#8d849d;margin-bottom:6px}.anv-h small{font-size:11px;color:#b3abbf;margin-left:4px}
-.anv-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.anv-pick{display:flex;flex-wrap:nowrap;gap:3px}
+.anv-pick>button{flex:1 1 0;min-width:0!important;min-height:44px!important;padding:4px 0 3px!important;border-radius:10px!important;overflow:hidden}
+.anv-pick>button i{font-size:8.5px!important;letter-spacing:-.6px;white-space:nowrap}
+.anv-pick>button.anv-none{font-size:10px!important}
+.anv-pick svg{width:20px!important;height:20px!important}
 .anv-pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 0;border:1px solid #ece3f6;border-radius:12px;background:#f8f4fc;font:inherit;color:#8a7aa3}
 .anv-pick button i{font-style:normal;font-size:9.5px;line-height:1}.anv-pick .anv-none{font-size:11px}
 .anv-pick button.on{background:linear-gradient(135deg,#f4edfc,#fbe8f1);border-color:#cdb9ef;box-shadow:0 2px 8px rgba(169,139,240,.25);color:#6b5a85}
