@@ -13,6 +13,9 @@
 #tlTypes.sorting .cp-chip{animation:frWig .35s ease-in-out infinite alternate}
 #tlTypes .cp-chip.drag{transform:scale(1.1);box-shadow:0 6px 16px rgba(139,111,201,.3);z-index:2;animation:none;background:#fff;position:relative}
 #tlTypes .cp-chip{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+html,body{touch-action:pan-x pan-y}
+#growthChart .gr-sc{touch-action:pan-x pan-y}
 </style>
 <script id="fam-boot">(function(){var h=document.documentElement;h.classList.add('fam-boot');var done=function(){h.classList.remove('fam-boot')};document.addEventListener('DOMContentLoaded',done);setTimeout(done,6000);
 /* 브라우저 기본 알림창(woojun-family.web.app 내용:) 대신 앱 테마 알림 */
@@ -1595,15 +1598,14 @@ function renderGrowth(){
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
  /* 두 손가락으로 벌리면 확대(손 놓아도 그대로 유지)·오므리면 축소, 확대한 뒤엔 옆으로 밀어서 보기 — 예전 방식 */
- $('growthChart').querySelectorAll('.gr-sc').forEach(wrap=>{const svg=wrap.querySelector('svg');let d0=0,s0=1,sc=window.grZoom||1;
+ window.grZoomM=window.grZoomM||{};$('growthChart').querySelectorAll('.gr-sc').forEach((wrap,gi)=>{const svg=wrap.querySelector('svg'),zk=['height','weight','head'][gi];let d0=0,s0=1,sc=grZoomM[zk]||1;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   svg.style.width=(sc*100)+'%';svg.style.maxWidth='none';
   wrap.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);s0=sc}},{passive:true});
   wrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const r=wrap.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,ratio=(wrap.scrollLeft+mx)/wrap.scrollWidth;
-   sc=Math.max(1,Math.min(6,s0*dist(e.touches)/d0));svg.style.width=(sc*100)+'%';wrap.scrollLeft=ratio*wrap.scrollWidth-mx;window.grZoom=sc;
-   $('growthChart').querySelectorAll('.gr-sc svg').forEach(o=>{if(o!==svg)o.style.width=(sc*100)+'%'})}},{passive:false});
+   sc=Math.max(1,Math.min(6,s0*dist(e.touches)/d0));svg.style.width=(sc*100)+'%';wrap.scrollLeft=ratio*wrap.scrollWidth-mx;grZoomM[zk]=sc}},{passive:false});
   wrap.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});wrap.addEventListener('touchcancel',()=>{d0=0},{passive:true});
-  let lt=0;wrap.addEventListener('click',e=>{if(e.target.closest('[data-gp]'))return;const n=Date.now();if(n-lt<350){sc=1;window.grZoom=1;$('growthChart').querySelectorAll('.gr-sc svg').forEach(o=>o.style.width='100%')}lt=n});
+  let lt=0;wrap.addEventListener('click',e=>{if(e.target.closest('[data-gp]'))return;const n=Date.now();if(n-lt<350){sc=1;grZoomM[zk]=1;svg.style.width='100%'}lt=n});
  })
 }
 window.grSel=[];
@@ -3678,6 +3680,13 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
   document.addEventListener('click',e=>{if(Date.now()-justDragged<400&&e.target.closest&&e.target.closest('#tlTypes')){e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#tlTypes'))e.preventDefault()},true)})();
+
+ /* 육아 기록 화면이 새로 보일 때·앱을 잠시 껐다 다시 켰을 때: 맨 앞 칩(먹는 중이면 수유, 잠든 중이면 수면)으로 */
+ (function(){const el=$('timeline');if(!el)return;let wasHid=el.classList.contains('hidden'),awayAt=0;
+  const refresh=()=>{try{famTlFresh();renderTimeline()}catch(e){}};
+  new MutationObserver(()=>{const h=el.classList.contains('hidden');if(wasHid&&!h)refresh();wasHid=h}).observe(el,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();return}if(awayAt&&Date.now()-awayAt>20000&&!el.classList.contains('hidden')&&!document.querySelector('.fvc-wrap'))refresh();awayAt=0});
+  if(!wasHid)refresh()})();
  $('tlModeBtn').onclick=()=>{st.tlMode=st.tlMode==='view'?'write':'view';renderTimeline()};
  $('tlWPrev').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()-7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
  $('tlWNext').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()+7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
@@ -8418,10 +8427,10 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15z',
+ const NEWS={ver:'2026-12-15za',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·빵·통조림·밀키트·술, 떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
-   ['육아 기록',['기록 종류 칩을 꾹 눌러 순서 바꾸기, 들어가면 맨 앞 칩이 골라져 있어요 (먹는 중이면 수유, 잠든 중이면 수면)','이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
+   ['성장발달',['앱 화면은 확대되지 않고 성장 그래프만 두 손가락으로 확대','키·몸무게·머리둘레 그래프를 따로따로 확대 (두 번 톡톡 누르면 원래대로)']],['육아 기록',['기록 종류 칩을 꾹 눌러 순서 바꾸기, 들어가면 맨 앞 칩이 골라져 있어요 (먹는 중이면 수유, 잠든 중이면 수면)','이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
    ['홈 화면',['메뉴 버튼은 그룹마다 한 줄, 투약은 하나로 합쳤어요','기념일·일정 날짜 정리 (여러 날 일정은 두 줄)','기념일 그림을 한 줄로, 국화 그림 추가','반복·색 이름표 버튼을 취소·저장 버튼과 같은 모양으로','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','업데이트 소식은 분류별로, 이전 내역은 설정 › 업데이트 내역에서']]],
   add:[],
   fix:['식단표에 어제 식단이 오늘로 넘어오던 문제','업데이트 창이 길면 스크롤이 안 되고 뒤 화면이 움직이던 문제','설정 › 가족 초대 칸이 세로로 깨지던 문제']};
@@ -8493,6 +8502,7 @@ html.fam-lock,html.fam-lock body{overflow:hidden!important}
 /* ===== 앱 화면은 확대 안 되게 + 성장 그래프만 두 손가락 확대/축소 (문서 전체에서 한 번만 받음) ===== */
 (function(){
  /* iOS 사파리 확대 막기 */document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+ /* 두 손가락 확대는 성장 그래프에서만 */document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest('#growthChart .gr-sc')))e.preventDefault()},{passive:false});
 })();
 /* ===== 성장: 그래프 점을 누르면 그때 백분위(대략), 누적 기록 칩 ===== */
 (function(){
