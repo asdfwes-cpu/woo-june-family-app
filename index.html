@@ -8427,7 +8427,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-15za',
+ const NEWS={ver:'2026-12-15zb',
   groups:[
    ['냉장고가 새로 생겼어요',['냉장실·냉동실·김치냉장고·실온 칸별로 넣어 두기','첫 화면에서 곧 먹어야 할 것·먼저 먹기·추천 요리·버린 음식을 한눈에','추가할 때 고른 분류·칸으로 기한을 맞춰 줘요 (밥·면·빵·통조림·밀키트·술, 떡은 간식 · 꾹 눌러 순서 바꾸기)','음성: “냉장고에 계란, 우유, 두부 넣어 줘”처럼 말하면 한 번에 넣어요','넣은 날은 오늘이 기본, 어제·모름도 골라요','김치는 종류와 넣은 날만, 며칠째인지로 보여요','먼저 먹기 핀과 기한 색(지남·오늘·3일 안·7일 안)','장보기에서 산 것 → 냉장고, 다 먹으면 → 장보기','추천 요리에 내 레시피·식단 반응·알레르기 기록도 같이 (식단표에서도 보여요)']],
    ['성장발달',['앱 화면은 확대되지 않고 성장 그래프만 두 손가락으로 확대','키·몸무게·머리둘레 그래프를 따로따로 확대 (두 번 톡톡 누르면 원래대로)']],['육아 기록',['기록 종류 칩을 꾹 눌러 순서 바꾸기, 들어가면 맨 앞 칩이 골라져 있어요 (먹는 중이면 수유, 잠든 중이면 수면)','이유식·간식은 ‘냉장고에서’ 눌러 바로 고르기','병원·접종·간식 등은 몇 글자만 쳐도 예전에 적은 게 떠요']],
@@ -9058,6 +9058,14 @@ window.ANNIV_ICONS=(function(){
 .frp-c.u{border-color:#f6d4a8}
 .frp-c.on{background:linear-gradient(90deg,#e6dcfa,#f8d3e3)}
 .frp-e{font-size:12px;color:var(--muted)}
+
+.fr-bkgo{margin-left:auto;height:28px!important;font-size:12px!important;padding:0 10px!important}
+.fr-sheet h3{display:flex;align-items:center;gap:6px}
+.fr-bkpl{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.fr-bkpl .cp-chip{height:30px;font-size:12px;padding:0 10px}
+.fr-bkl{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.fr-bkr{display:grid;grid-template-columns:22px 1fr 24px 118px 22px;gap:4px;align-items:center}.fr-bkr svg{width:20px;height:20px}.fr-bkr .field{height:36px;min-height:0;padding:0 9px;font-size:14px;min-width:0}.fr-bkd{font-size:12px!important;padding:0 6px!important}
+.fr-bkm,.fr-bkx{border:0;background:#f4eefb;color:#8a76ad;border-radius:8px;height:26px;width:24px;padding:0;font-size:12px}.fr-bkx{background:#fbeef4;color:#c0507f;width:22px}
+.fr-bkadd{height:30px;font-size:12px;padding:0 12px;margin-bottom:6px}
 </style>
 <script id="fridge-module">
 (function(){
@@ -9138,7 +9146,7 @@ window.ANNIV_ICONS=(function(){
   [/딸기|블루베리|체리|산딸기/,3,60,3,1],[/사과|배$/,30,0,30,7],[/귤|오렌지|한라봉|레몬/,14,0,14,10],[/바나나/,0,30,0,5],[/수박|참외|멜론/,5,0,5,2],
   [/상추|깻잎|시금치|부추|청경채|쌈|샐러드|양상추/,4,0,4,0],[/버섯|브로콜리/,5,30,5,0],[/양배추|배추|무$/,14,0,21,3],[/당근|연근|우엉/,14,30,14,3],[/대파|쪽파|파$/,10,60,10,0],[/마늘|생강/,14,90,14,7],[/양파|감자|고구마/,30,0,30,21]];
  const PI={fr:0,fz:1,kc:2,rt:3};
- const catOf=n=>{n=(n||'').trim();if(/김치|깍두기|섞박지|동치미|소박이|묵은지/.test(n))return 'kimchi';const c=CATS.find(c=>c[3]&&c[3].test(n));return c?c[0]:''};
+ const catOf=n=>{n=(n||'').trim();if(/^(오뎅|어묵)/.test(n))return 'side';if(/김치|깍두기|섞박지|동치미|소박이|묵은지/.test(n)&&!/볶음밥|만두|전$/.test(n))return 'kimchi';if(/튀김|볶음밥|피자|돈가스|돈까스|너겟|해시\s*브라운|핫도그|만두|동그랑땡|떡갈비|크로켓|고로케|호떡|붕어빵|치킨|군고구마|아이스크림|칵테일\s*새우|꼬치/.test(n))return 'frozen';const c=CATS.find(c=>c[3]&&c[3].test(n));return c?c[0]:''};
  function sugg(name,cat,place){const n=(name||'').trim(),i=PI[place]||0;let d=0,src='';
   const r=n&&SHELF.find(x=>x[0].test(n));if(r&&r[i+1]){d=r[i+1];src='name'}
   if(!d){const c=CN(cat||catOf(n)||'etc');d=c[2][i];src=cat||catOf(n)?'cat':'etc'}
@@ -9281,15 +9289,15 @@ window.ANNIV_ICONS=(function(){
   if(t.closest('[data-fr="move"]')){mv=!mv;sel=[];openId=null;return render()}
   if(b=t.closest('[data-frmv]')){const d=data();let n=0;d.items.forEach(y=>{if(sel.includes(y.id)){y.place=b.dataset.frmv;if(y.auto&&y.exp)y.exp=AD(y.in||TD(),sugg(y.name,y.cat,y.place).days);n++}});put(d);T(`${n}개를 ${RO(PN(b.dataset.frmv))} 옮겼어요`);sel=[];mv=false;render();homeRender();return}
   if(b=t.closest('[data-frt]')){const id=b.dataset.frt;if(mv){sel=sel.includes(id)?sel.filter(x=>x!==id):sel.concat(id)}else openId=openId===id?null:id;return render()}
-  if(b=t.closest('[data-fra]')){const a=b.dataset.fra,id=b.dataset.id;if(a==='edit')return openForm(data().items.find(i=>i.id===id));return act(a,id)}
+  if(b=t.closest('[data-fra]')){const a=b.dataset.fra,id=b.dataset.id;if(a==='edit'){e.preventDefault();e.stopPropagation();const x=data().items.find(i=>i.id===id);if(x)setTimeout(()=>{try{openForm(x)}catch(er){console.error(er);T('수정 창을 못 열었어요')}},0);return}return act(a,id)}
  });
 
  /* ---------- 새 창 (추가·수정·상세) ---------- */
  let ov=null,F=null;
  function close(){if(ov){ov.remove();ov=null}F=null;document.documentElement.style.overflow=''}
  function sheet(html,onClick){if(ov){ov.remove();ov=null}ov=document.createElement('div');ov.className='fr-ov';ov.innerHTML=`<div class="fr-sheet" role="dialog"><div class="fr-grab"></div>${html}</div>`;
-  ov.addEventListener('click',e=>{if(e.target===ov)return close();onClick&&onClick(e)});document.body.append(ov);document.documentElement.style.overflow='hidden';return ov.querySelector('.fr-sheet')}
- window.addEventListener('popstate',()=>{if(ov)close()});
+  ov.__t=Date.now();ov.addEventListener('click',e=>{if(e.target===ov){if(Date.now()-ov.__t<450)return;return close()}onClick&&onClick(e)});document.body.append(ov);document.documentElement.style.overflow='hidden';return ov.querySelector('.fr-sheet')}
+ window.addEventListener('popstate',()=>{if(ov&&Date.now()-ov.__t>700)close()});
  const sugText=()=>{if(!F)return '';if(!F.cat&&!F.exp)return '분류를 고르면 기한을 맞춰 드려요';if(!F.auto||!F.exp)return '';const g=sugg('',F.cat,F.place);return `추천 기한 · ${CN(F.cat)[1]} ${PN(F.place)} 약 ${g.days}일 · 다르면 바꿔 주세요`};
  function autoExp(){if(!F||!F.auto)return;if(!F.cat){F.exp='';return}const g=sugg('',F.cat,F.place);F.exp=AD(F.in||TD(),g.days)}
  const KIMS=['배추김치','깍두기','총각김치','열무김치','갓김치','파김치','백김치','동치미','나박김치','섞박지','오이소박이','묵은지'];
@@ -9302,7 +9310,7 @@ window.ANNIV_ICONS=(function(){
   <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="" value="${E(f.memo)}">
 <label class="fr-fchk"><input type="checkbox" id="frFirst"${f.first?' checked':''}>${PIN}<span>먼저 먹기 <small>목록 맨 앞에 표시해요</small></span></label>
     <div class="fr-save"><button type="button" class="btn sub" data-fr="cancel">취소</button><button type="button" class="btn pri" data-fr="save">${f.id?'수정':'추가'}</button></div>`;
-  return `<h3>${IC[f.cat||'etc']}${f.id?'수정하기':'냉장고에 추가'}</h3>${f.place==='kc'?kimHTML():''}
+  return `<h3>${IC[f.cat||'etc']}${f.id?'수정하기':'냉장고에 추가'}${f.id?'':'<button type="button" class="cp-chip fr-bkgo" data-frbulk>여러 개 한 번에</button>'}</h3>${f.place==='kc'?kimHTML():''}
   <input id="frName" class="field" placeholder="무엇을 넣나요? 예: 계란, 배추" value="${E(f.name)}" autocomplete="off">
   <span class="k">분류 <small>고르면 기한을 맞춰 드려요 · 꾹 눌러 옮기면 순서가 바뀌어요</small></span>
   <div class="fr-cats" id="frCats">${catList().map(([k,n])=>`<button type="button" class="fr-cat${f.cat===k?' on':''}" data-frc="${k}">${IC[k]}<span>${n}</span></button>`).join('')}</div>
@@ -9329,7 +9337,7 @@ window.ANNIV_ICONS=(function(){
   if(id==='frInDate'){if(F.in!==e.target.value){F.in=e.target.value||'';autoExp();drawForm()}return}
   if(id==='frMemo')F.memo=e.target.value}
  function redrawKeepName(){const n=$('frName'),pos=n?n.selectionStart:null;drawForm();const m=$('frName');if(m){m.focus();try{m.setSelectionRange(pos,pos)}catch(e){}}}
- function formClick(e){const t=e.target;let b;
+ function formClick(e){if(e.target.closest('[data-frbulk]')){const pl=F&&F.place;close();return setTimeout(()=>bulkSheet(null,pl),0)}const t=e.target;let b;
   if(b=t.closest('[data-frkim]')){F.kim=b.dataset.frkim==='1';if(F.kim){F.place='kc';F.cat='kimchi';F.exp='';F.auto=false;if(F.name&&!/김치|깍두기|동치미|섞박지|소박이|묵은지/.test(F.name))F.name=''}else{if(KIMS.includes((F.name||'').trim()))F.name='';F.place='kc';F.placeSet=true;F.auto=true;F.catSet=false;F.cat=catOf(F.name);F.exp='';if(F.name)autoExp()}return drawForm()}
   if(b=t.closest('[data-frkn]')){F.name=b.dataset.frkn;return drawForm()}
   if(b=t.closest('[data-frc]')){F.cat=F.cat===b.dataset.frc&&F.catSet?'':b.dataset.frc;F.catSet=!!F.cat;if(!F.placeSet){const p=placeFor(F.cat,F.name);if(p)F.place=p}F.auto=true;autoExp();return drawForm()}
@@ -9410,12 +9418,14 @@ window.ANNIV_ICONS=(function(){
  window.famFridgeView=v=>{view=v;render()};
  /* ---------- 음성: “냉장고에 계란, 우유, 두부 넣어 줘” ---------- */
  const VPL=[[/김치\s*냉장고|김치통/,'kc'],[/냉동\s*(실|고)?/,'fz'],[/실온|찬장|팬트리/,'rt'],[/냉장\s*(고|실)?/,'fr']];
- function fridgeVoice(t){t=String(t||'').trim();if(!/(냉장\s*고|냉장실|냉동\s*(실|고)|김치\s*냉장고|실온|찬장)/.test(t)||!/(넣|추가|담|보관|채워)/.test(t))return false;if(off())return false;
+ function fridgeVoice(t){t=String(t||'').trim();if(!/(냉장\s*고|냉장실|냉동\s*(실|고)|김치\s*냉장고|실온|찬장)/.test(t)||!/(넣|추가|담|보관|채워|있어|있다|있음|있는|있고|샀|사\s*왔)/.test(t))return false;if(off())return false;
   let pl=null;for(const [re,k] of VPL){if(re.test(t)){pl=k;break}}
-  let body=t.replace(/(김치\s*냉장고|냉장\s*고|냉장실|냉동\s*(실|고)|실온|찬장|팬트리)\s*(안에|에다가|에다|에|으로|로|칸에)?/g,' ').replace(/(좀|다|전부|모두)?\s*(추가|넣어|넣|담아|담|보관|채워)\S*/g,' ').replace(/(해\s*줘|줘|했어|할게|해)\s*$/,' ');
+  let body=t.replace(/(김치\s*냉장고|냉장\s*고|냉장실|냉동\s*(실|고)|실온|찬장|팬트리)\s*(안에|에다가|에다|에|으로|로|칸에)?/g,' ').replace(/(좀|다|전부|모두)?\s*(추가|넣어|넣|담아|담|보관|채워|있어|있다|있음|있는|있고|샀|사\s*왔)\S*/g,' ').replace(/꽃이|꼬지/g,'꼬치').replace(/[.。]/g,' ').replace(/(해\s*줘|줘|했어|할게|해)\s*$/,' ');
   const UNIT=/^(\d+|한|두|세|네|다섯|여섯)?\s*(개|팩|봉지|봉|병|모|통|캔|줄|판|마리|근|g|kg|키로|그램|알|송이|단|포기)$/;
   let names=body.split(/\s*[,，、]\s*|\s+(?:이랑|랑|하고|그리고|및)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+|\s+/).map(x=>x.trim().replace(/(을|를|이랑|랑|하고|도|은|는)$/,'')).filter(x=>x&&!UNIT.test(x)&&!/^(그리고|및|또|오늘|방금|지금|나|내가|우리)$/.test(x));
-  names=[...new Set(names)].slice(0,12);if(!names.length)return false;
+  {const PRE=/^(냉동|칵테일|꼬마|미니|훈제|양념|크림|오징어|새우|감자|치즈|해시|고구마|김치|소고기|돼지|닭|떡|어묵)$/,SUF=/^(꼬치|튀김|볶음밥|피자|돈가스|돈까스|새우|만두|브라운|볶음|구이|너겟|어묵|오뎅|소시지|떡볶이|핫도그|볶음밥|맛탕)$/,o=[];names.forEach(w=>{const p=o[o.length-1];if(p&&PRE.test(p)&&SUF.test(w))o[o.length-1]=p+w;else o.push(w)});names=o.filter(x=>!/^(냉동|냉장|있|있어)$/.test(x))}
+  names=[...new Set(names)].slice(0,20);if(!names.length)return false;
+  if(names.length>1){window.show&&show('fridge');setTimeout(()=>bulkSheet(names,pl),120);return true}
   const d=data(),added=[];names.forEach(n=>{const cat=catOf(n),k=pl||placeFor(cat,n)||'fr',kim=k==='kc'&&cat==='kimchi';const g=sugg(n,cat||'etc',k);
    const it=kim?{id:uid(),name:n,cat,place:k,in:TD(),exp:'',memo:'',auto:false,kimchi:true}:{id:uid(),name:n,cat,place:k,in:TD(),exp:AD(TD(),g.days),memo:'',auto:true};d.items.push(it);added.push(it)});
   put(d);homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}
@@ -9423,6 +9433,34 @@ window.ANNIV_ICONS=(function(){
   bar(`<b>냉장고에 넣었어요</b><br>${Object.entries(by).map(([k,a])=>`${PN(k)}: ${E(a.join(', '))}`).join('<br>')}<br><small style="color:var(--muted)">기한은 분류에 맞춰 넣었어요</small>`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['되돌리기',0,()=>{const dd=data(),ids=added.map(x=>x.id);dd.items=dd.items.filter(x=>!ids.includes(x.id));put(dd);homeRender();try{render()}catch(e){}T('넣은 걸 취소했어요')}]]);
   return true}
  window.famFridgeVoice=fridgeVoice;
+ /* ---------- 여러 개 한 번에 넣기 (음성·직접) : 줄마다 이름·넣은 날 ---------- */
+ let BK=null;
+ function bulkHTML(){const rows=BK.rows;return `<h3>${IC.etc}여러 개 한 번에</h3>
+  <span class="k">칸</span><div class="fr-bkpl">${[['','알아서'],['fr','냉장실'],['fz','냉동실'],['kc','김치냉장고'],['rt','실온']].map(([k,n])=>`<button type="button" class="cp-chip${BK.pl===k?' on':''}" data-bkpl="${k}">${n}</button>`).join('')}</div>
+  <span class="k">넣은 날 <small>모두 같게</small></span><div class="fr-bkpl">${[['t','오늘'],['y','어제'],['u','모름']].map(([k,n])=>`<button type="button" class="cp-chip" data-bkall="${k}">${n}</button>`).join('')}</div>
+  <div class="fr-bkl">${rows.map((r,i)=>`<div class="fr-bkr" data-i="${i}">${icOf({cat:catOf(r.n),name:r.n})}<input class="field" data-bkn="${i}" value="${E(r.n)}" placeholder="이름">${i?`<button type="button" class="fr-bkm" data-bkm="${i}" title="위와 합치기">⤒</button>`:'<span class="fr-bkm0"></span>'}<input type="date" class="field fr-bkd" data-bkd="${i}" value="${r.d}"><button type="button" class="fr-bkx" data-bkx="${i}">✕</button></div>`).join('')}</div>
+  <button type="button" class="cp-chip fr-bkadd" data-bkadd>＋ 한 줄 더</button>
+  <div class="fr-hint" style="font-size:11px;color:#a79bb3;line-height:1.5;margin:2px 0 8px">⤒ 누르면 위 줄과 이름을 합쳐요 (예: 칵테일 + 새우). 날짜를 비우면 ‘넣은 날 모름’</div>
+  <div class="fr-save"><button type="button" class="btn sub" data-bk="cancel">취소</button><button type="button" class="btn pri" data-bk="save">${rows.filter(r=>r.n.trim()).length}개 넣기</button></div>`}
+ function bulkDraw(){const sh=ov&&ov.querySelector('.fr-sheet');if(!sh)return;const y=sh.scrollTop;sh.innerHTML='<div class="fr-grab"></div>'+bulkHTML();sh.scrollTop=y}
+ function bulkSheet(names,pl){BK={pl:pl||'',rows:(names&&names.length?names:['','','']).map(n=>({n,d:TD()}))};
+  sheet('',e=>{const t=e.target;let b;
+   if(b=t.closest('[data-bkpl]')){BK.pl=b.dataset.bkpl;return bulkDraw()}
+   if(b=t.closest('[data-bkall]')){const k=b.dataset.bkall,d=k==='t'?TD():k==='y'?AD(TD(),-1):'';BK.rows.forEach(r=>r.d=d);return bulkDraw()}
+   if(b=t.closest('[data-bkm]')){const i=+b.dataset.bkm,a=BK.rows[i-1],c=BK.rows[i];a.n=(a.n+c.n).replace(/\s+/g,'');BK.rows.splice(i,1);return bulkDraw()}
+   if(b=t.closest('[data-bkx]')){BK.rows.splice(+b.dataset.bkx,1);if(!BK.rows.length)BK.rows.push({n:'',d:TD()});return bulkDraw()}
+   if(t.closest('[data-bkadd]')){BK.rows.push({n:'',d:BK.rows.length?BK.rows[BK.rows.length-1].d:TD()});bulkDraw();setTimeout(()=>{const l=ov.querySelectorAll('[data-bkn]');l[l.length-1]&&l[l.length-1].focus()},50);return}
+   if(t.closest('[data-bk="cancel"]'))return close();
+   if(t.closest('[data-bk="save"]')){const rows=BK.rows.filter(r=>r.n.trim());if(!rows.length)return T('이름을 적어 주세요');const d=data(),added=[];
+    rows.forEach(r=>{const n=r.n.trim(),cat=catOf(n),k=BK.pl||placeFor(cat,n)||'fr',kim=k==='kc'&&cat==='kimchi',g=sugg(n,cat||'etc',k);
+     const it=kim?{id:uid(),name:n,cat,place:k,in:r.d||'',exp:'',memo:'',auto:false,kimchi:true}:{id:uid(),name:n,cat,place:k,in:r.d||'',exp:AD(r.d||TD(),g.days),memo:'',auto:true};d.items.push(it);added.push(it)});
+    put(d);close();homeRender();try{render()}catch(er){}
+    const by={};added.forEach(x=>(by[x.place]=by[x.place]||[]).push(x.name));T(Object.entries(by).map(([k,a])=>`${PN(k)} ${a.length}개`).join(' · ')+' 넣었어요');return}});
+  ov.addEventListener('input',e=>{const t=e.target;if(t.dataset.bkn!==undefined)BK.rows[+t.dataset.bkn].n=t.value;if(t.dataset.bkd!==undefined)BK.rows[+t.dataset.bkd].d=t.value});
+  ov.addEventListener('change',e=>{const t=e.target;if(t.dataset.bkd!==undefined){BK.rows[+t.dataset.bkd].d=t.value}if(t.dataset.bkn!==undefined){BK.rows[+t.dataset.bkn].n=t.value;bulkDraw()}});
+  bulkDraw()}
+ window.famFridgeBulk=bulkSheet;
+
  {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
