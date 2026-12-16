@@ -8467,8 +8467,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-16g',
+ const NEWS={ver:'2026-12-16h',
   groups:[
+  ['냉장고',['칸마다 들어 있는 분류만 그림 칩으로 · 누르면 그 분류만 보여요','기한 ‘없음’ 칩이 항상 보여요 · 누르면 기한이 지워져요']],
   ['캘린더',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 조절, 추천 색 누르면 그 색에서 다시 조절)','날짜 상세의 긴 메모는 두 줄까지 보이고 ▼를 누르면 다 보여요 (세모 위치는 항상 같은 자리)','일정 고치기 창의 메모도 ‘펼치기’로 전체 보기','여러 날 일정의 사진은 첫날에만','일정 글씨가 길어지면 사진이 글씨 아래로 내려가요 (글씨를 가리지 않게)']],['육아 기록',['아이를 바꾸면 기록 종류는 맨 앞 칩(1번)부터, 잠든 시각을 저장해 둔 아이만 수면으로','저장하면 “연준 분유 기록했어요”처럼 알려 줘요']]],
   add:[],
   fix:[]};
@@ -9299,11 +9300,14 @@ window.ANNIV_ICONS=(function(){
   if(view==='rec'){sec.innerHTML=`<div class="fr-head"><h2>${BACK}추천 요리</h2></div>${recHTML(d)}`;return}
   if(view==='stat'){sec.innerHTML=`<div class="fr-head"><h2>${BACK}버린 음식 통계</h2></div>${statHTML(d)}`;return}
   boxRender()}
+ let fcat='';
  function boxRender(){const d=data(),cnt=k=>d.items.filter(x=>x.place===k).length,urg=k=>d.items.filter(x=>x.place===k&&urgent(x)).length,t=TD();
-  const list=d.items.filter(x=>x.place===cur).sort(order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
+  const ckey=x=>x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc'),all=d.items.filter(x=>x.place===cur),cks=catList().map(c=>c[0]).filter(k=>all.some(x=>ckey(x)===k));if(fcat&&!cks.includes(fcat))fcat='';
+  const list=all.filter(x=>!fcat||ckey(x)===fcat).sort(order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
   let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%3===2||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%3),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
   sec.innerHTML=`<div class="fr-head"><h2>${BACK}냉장고</h2><div class="fr-hbtn">${list.length?`<button type="button" class="btn${mv?' on':''}" data-fr="move">${mv?'완료':'옮기기'}</button>`:''}<button type="button" class="btn" data-fr="add">+ 추가</button></div></div>
   <div class="fr-tabs">${PL.map(([k,n])=>`<button type="button" class="fr-tab${cur===k?' on':''}" data-frtab="${k}">${IC[k]}${n}<small>${cnt(k)}개${urg(k)?' · 곧 '+urg(k):''}</small></button>`).join('')}</div>
+  ${cks.length>1&&!mv?`<div class="fr-cf"><button type="button" class="fr-cfc all${fcat?'':' on'}" data-frcf="">전체</button>${cks.map(k=>`<button type="button" class="fr-cfc${fcat===k?' on':''}" data-frcf="${k}" aria-label="${E(CN(k)[1])}" title="${E(CN(k)[1])}">${IC[k]||IC.etc}<em>${all.filter(x=>ckey(x)===k).length}</em></button>`).join('')}</div>${fcat?`<div class="fr-cfn">${E(CN(fcat)[1])} ${list.length}개</div>`:''}`:''}
   <div class="fr-div"><i></i><span>✦</span><i></i></div>
   ${mv?'':askHTML(d)}
   ${list.length?`<div class="fr-grid">${cells.join('')}</div>`:`<div class="fr-empty">비어 있어요. + 추가로 넣거나, 장보기에서 산 걸 체크하면 바로 넣을 수 있어요.</div>`}
@@ -9317,7 +9321,8 @@ window.ANNIV_ICONS=(function(){
   if(b=t.closest('[data-frplace]')){cur=b.dataset.frplace;view='box';openId=null;mv=false;render();return}
   if(b=t.closest('[data-frview]')){view=b.dataset.frview;mv=false;openId=null;render();sec.scrollIntoView({block:'start'});return}
   if(b=t.closest('[data-frgo]')){const y=data().items.find(i=>i.id===b.dataset.frgo);if(y){cur=y.place;openId=y.id;view='box';mv=false;render()}return}
-  if(b=t.closest('[data-frtab]')){cur=b.dataset.frtab;openId=null;sel=[];return render()}
+  if(b=t.closest('[data-frtab]')){cur=b.dataset.frtab;fcat='';openId=null;sel=[];return render()}
+  if(b=t.closest('[data-frcf]')){fcat=fcat===b.dataset.frcf?'':b.dataset.frcf;openId=null;return render()}
   if(t.closest('[data-fr="add"]')){mv=false;return openForm()}
   if(b=t.closest('[data-frpanel]')){panel=panel===b.dataset.frpanel?null:b.dataset.frpanel;return render()}
   if(b=t.closest('[data-frper]')){stP=b.dataset.frper;return render()}
@@ -9354,7 +9359,7 @@ window.ANNIV_ICONS=(function(){
   <div class="fr-cats" id="frCats">${catList().map(([k,n])=>`<button type="button" class="fr-cat${f.cat===k?' on':''}" data-frc="${k}">${IC[k]}<span>${n}</span></button>`).join('')}</div>
   <span class="k">칸</span><div class="fr-places">${PL.map(([k,n])=>`<button type="button" class="fr-cat${f.place===k?' on':''}" data-frp="${k}">${IC[k]}<span>${n}</span></button>`).join('')}</div>
   <div class="fr-two"><div><span class="k">넣은 날</span><input id="frInDate" type="date" class="field" value="${E(f.in)}"></div><div><span class="k">기한</span><input id="frExp" type="date" class="field" value="${E(f.exp)}"></div></div>
-  <div class="fr-quick"><span class="k" style="display:inline;margin:0 2px 0 0;align-self:center">넣은 날</span><button type="button" class="cp-chip" data-frq="in1">어제</button><button type="button" class="cp-chip${f.in?'':' on'}" data-frq="inx">모름</button><span class="k" style="display:inline;margin:0 2px 0 8px;align-self:center">기한</span>${[['3','d','+3일'],['7','d','+1주'],['1','m','+1달']].map(([n,u,l])=>`<button type="button" class="cp-chip" data-frq="${n}${u}">${l}</button>`).join('')}${f.exp?'<button type="button" class="cp-chip" data-frq="clear">없음</button>':''}</div>
+  <div class="fr-quick"><span class="k" style="display:inline;margin:0 2px 0 0;align-self:center">넣은 날</span><button type="button" class="cp-chip" data-frq="in1">어제</button><button type="button" class="cp-chip${f.in?'':' on'}" data-frq="inx">모름</button><span class="k" style="display:inline;margin:0 2px 0 8px;align-self:center">기한</span>${[['3','d','+3일'],['7','d','+1주'],['1','m','+1달']].map(([n,u,l])=>`<button type="button" class="cp-chip" data-frq="${n}${u}">${l}</button>`).join('')}<button type="button" class="cp-chip${f.exp?'':' on'}" data-frq="clear">없음</button></div>
   <div class="fr-sug" id="frSug">${sugText()}</div>
   <span class="k">메모 <small>(선택)</small></span><input id="frMemo" class="field" placeholder="" value="${E(f.memo)}">
 <label class="fr-fchk"><input type="checkbox" id="frFirst"${f.first?' checked':''}>${PIN}<span>먼저 먹기 <small>목록 맨 앞에 표시해요</small></span></label>
@@ -9719,4 +9724,10 @@ html,body{overflow-x:hidden;max-width:100%}
 #dateDetailContent .calendar-record-side{flex:0 0 64px;width:64px;justify-content:flex-start}
 #dateDetailContent .cal-stk-d{max-width:60px;max-height:60px}
 #dateDetailContent .crm-tg{width:24px;padding:0;text-align:center}
+.fr-cf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:8px 0 0}.fr-cf::-webkit-scrollbar{display:none}
+.fr-cfc{flex:none;position:relative;width:40px;height:40px;border-radius:14px;border:1px solid #eadff2;background:linear-gradient(135deg,#fff,#f8f4fc);display:flex;align-items:center;justify-content:center;padding:0}
+.fr-cfc svg{width:22px;height:22px}.fr-cfc.all{width:auto;padding:0 12px;font-size:12px;color:var(--ink,#4a3d5c)}
+.fr-cfc.on{background:var(--pink,linear-gradient(135deg,#fbe3ee,#f6d6e6));border-color:transparent;box-shadow:0 1px 3px rgba(200,120,160,.18)}
+.fr-cfc em{position:absolute;right:-3px;top:-4px;min-width:15px;height:15px;border-radius:8px;background:#fff;border:1px solid #eadff2;font-style:normal;font-size:9px;line-height:13px;color:#8b6fc9;padding:0 3px;box-sizing:border-box}
+.fr-cfn{font-size:12px;color:#9a8fab;margin:4px 4px 0}
 </style>
