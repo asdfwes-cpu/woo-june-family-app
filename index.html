@@ -8467,9 +8467,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-16d',
+ const NEWS={ver:'2026-12-16e',
   groups:[
-  ['캘린더',['날짜 상세의 긴 메모는 한 줄로 접히고 ▼를 누르면 다 보여요','일정 고치기 창의 메모도 ‘펼치기’로 전체 보기','여러 날 일정의 사진은 첫날에만','일정 글씨가 길어지면 사진이 글씨 아래로 내려가요 (글씨를 가리지 않게)']],['육아 기록',['아이를 바꾸면 기록 종류는 맨 앞 칩(1번)부터, 잠든 시각을 저장해 둔 아이만 수면으로','저장하면 “연준 분유 기록했어요”처럼 알려 줘요']]],
+  ['캘린더',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 조절, 추천 색 누르면 그 색에서 다시 조절)','날짜 상세의 긴 메모는 한 줄로 접히고 ▼를 누르면 다 보여요','일정 고치기 창의 메모도 ‘펼치기’로 전체 보기','여러 날 일정의 사진은 첫날에만','일정 글씨가 길어지면 사진이 글씨 아래로 내려가요 (글씨를 가리지 않게)']],['육아 기록',['아이를 바꾸면 기록 종류는 맨 앞 칩(1번)부터, 잠든 시각을 저장해 둔 아이만 수면으로','저장하면 “연준 분유 기록했어요”처럼 알려 줘요']]],
   add:[],
   fix:[]};
 
@@ -9614,7 +9614,68 @@ html,body{overflow-x:hidden;max-width:100%}
  const kick=()=>{clearTimeout(t);t=setTimeout(run,60)};
  const boot=()=>{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});addEventListener('resize',kick);run()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();window.famFitText=run})();
-</script></body>
+</script><style id="cpk-css">
+.cpk-ov{position:fixed;inset:0;z-index:100000;background:rgba(70,50,90,.28);display:flex;align-items:flex-end;justify-content:center;animation:cpkf .18s ease}
+@keyframes cpkf{from{opacity:0}to{opacity:1}}
+.cpk{width:100%;max-width:480px;box-sizing:border-box;background:linear-gradient(180deg,#fffdfe,#faf5fd);border-radius:26px 26px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(140,110,180,.18);font-family:inherit;color:#4a3d5c;animation:cpku .22s ease}
+@keyframes cpku{from{transform:translateY(40px)}to{transform:none}}
+.cpk h4{margin:0 0 12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.cpk-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cpk-sw{width:54px;height:54px;border-radius:16px;border:3px solid #fff;box-shadow:0 2px 10px rgba(120,90,160,.22);flex:none}
+.cpk-hex{flex:1;height:40px;border-radius:14px;border:1px solid #eadff2;background:#fff;padding:0 12px;font-size:15px;color:#4a3d5c;font-family:inherit;letter-spacing:.5px;min-width:0;box-sizing:border-box}
+.cpk-r{margin:6px 0 12px}.cpk-r span{display:flex;justify-content:space-between;font-size:12px;color:#9a8fab;margin:0 2px 5px}
+.cpk input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:11px;margin:0;outline:none;border:1px solid rgba(0,0,0,.05)}
+.cpk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(90,60,130,.35),inset 0 0 0 2px var(--cpkc,#ccc)}
+.cpk input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(90,60,130,.35)}
+.cpk-rec{font-size:12px;color:#9a8fab;margin:4px 2px 6px}
+.cpk-sws{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:16px}
+.cpk-sws button{aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(120,90,160,.2);padding:0;cursor:pointer}
+.cpk-sws button.on{box-shadow:0 0 0 2px #c9a8e8,0 1px 4px rgba(120,90,160,.2)}
+.cpk-b{display:flex;gap:8px}.cpk-b button{flex:1;height:44px;border-radius:15px;border:0;font-size:15px;font-family:inherit;color:#4a3d5c;cursor:pointer}
+.cpk-b .x{background:linear-gradient(135deg,#f6f1fc,#efe6f9)}.cpk-b .ok{background:linear-gradient(135deg,#e6dcfa,#f6d6e6);font-weight:600}
+</style>
+<script id="cpk-js">
+/* 우리 테마 색 고르기: 기본(시스템) 색상 선택 창 대신 */
+(()=>{
+ const REC=['#F2A7B8','#F5B8A0','#F3D27A','#C8DE8C','#9FD8C2','#8FCDE0','#A7C4EE','#C3B2F0','#E59AC0','#F08F7F','#F5A35C','#E3C25A','#8FBF73','#4FB0AE','#7F95FF','#A989D8'];
+ const h2r=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+ const r2h=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+ const r2hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]};
+ const hsl2h=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return r2h(f(0)*255,f(8)*255,f(4)*255)};
+ const ok=v=>/^#[0-9a-fA-F]{6}$/.test(v);
+ function open(inp){
+  let v=(inp.value||'#829FB8').toUpperCase();if(!ok(v))v='#829FB8';let [H,S,L]=r2hsl(...h2r(v));
+  const ov=document.createElement('div');ov.className='cpk-ov';
+  ov.innerHTML=`<div class="cpk" role="dialog" aria-label="색 고르기"><h4>색 고르기</h4>
+   <div class="cpk-top"><div class="cpk-sw"></div><input class="cpk-hex" maxlength="7" inputmode="text" spellcheck="false"></div>
+   <div class="cpk-r"><span>색</span><input type="range" min="0" max="360" step="1" data-k="h"></div>
+   <div class="cpk-r"><span>선명하게</span><input type="range" min="0" max="100" step="1" data-k="s"></div>
+   <div class="cpk-r"><span>밝기</span><input type="range" min="5" max="97" step="1" data-k="l"></div>
+   <div class="cpk-rec">추천 색 · 누르면 그 색에서 다시 조절해요</div>
+   <div class="cpk-sws">${REC.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+   <div class="cpk-b"><button type="button" class="x">취소</button><button type="button" class="ok">설정</button></div></div>`;
+  document.body.appendChild(ov);
+  const q=s=>ov.querySelector(s),sw=q('.cpk-sw'),hx=q('.cpk-hex'),rh=q('[data-k=h]'),rs=q('[data-k=s]'),rl=q('[data-k=l]');
+  const paint=(fromHex)=>{const c=fromHex||hsl2h(H,S,L);v=c;sw.style.background=c;if(document.activeElement!==hx)hx.value=c;
+   rh.value=H;rs.value=S;rl.value=L;
+   rh.style.background='linear-gradient(90deg,'+[0,60,120,180,240,300,360].map(x=>hsl2h(x,Math.max(S,45),Math.min(Math.max(L,45),75))).join(',')+')';
+   rs.style.background=`linear-gradient(90deg,${hsl2h(H,0,L)},${hsl2h(H,100,L)})`;
+   rl.style.background=`linear-gradient(90deg,${hsl2h(H,S,8)},${hsl2h(H,S,50)},${hsl2h(H,S,96)})`;
+   ov.style.setProperty('--cpkc',c);ov.querySelectorAll('.cpk-sws button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
+  const setHex=c=>{c=c.toUpperCase();[H,S,L]=r2hsl(...h2r(c));paint(c)};
+  paint(v);
+  [rh,rs,rl].forEach(r=>r.addEventListener('input',()=>{H=+rh.value;S=+rs.value;L=+rl.value;paint()}));
+  hx.addEventListener('input',()=>{let t=hx.value.trim();if(t&&t[0]!=='#')t='#'+t;if(ok(t))setHex(t)});
+  sw.onclick=()=>setHex(v);
+  const close=()=>ov.remove();
+  ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.x'))return close();const b=t.closest('[data-c]');if(b)return setHex(b.dataset.c);
+   if(t.closest('.ok')){inp.value=v.toLowerCase();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));close()}});
+ }
+ window.famPickColor=open;
+ document.addEventListener('click',e=>{const i=e.target&&e.target.closest&&e.target.closest('input[type=color]');if(!i||i.closest('.cpk'))return;e.preventDefault();e.stopPropagation();open(i)},true);
+})();
+</script>
+</body>
 </html>
 
 <style id="final-requested-layout-fixes">
@@ -9650,8 +9711,8 @@ html,body{overflow-x:hidden;max-width:100%}
 #dateDetailContent .cr-line.cr-memo{grid-template-columns:15px minmax(0,1fr) auto!important}
 .cr-memo .crm-t{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .cr-memo.open .crm-t{display:block;-webkit-line-clamp:unset;overflow:visible}
-.crm-tg{height:22px;min-width:28px;padding:0 7px;margin-left:4px;border-radius:11px;font-size:10px;line-height:22px;color:#8b6fc9;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;align-self:start}
-.cr-memo.open .crm-tg{background:linear-gradient(135deg,#fbe3ee,#f6d6e6);border-color:transparent;color:#c0507f}
+.crm-tg{height:22px;min-width:24px;padding:0 4px;margin-left:4px;font-size:11px;line-height:22px;color:#a98bd8;background:none!important;border:0!important;box-shadow:none!important;align-self:start}
+.cr-memo.open .crm-tg{color:#e58bb4}
 .cr-memo.fit .crm-tg{display:none}
 .cmx-l{display:flex!important;align-items:center;justify-content:space-between}
 .cmx{height:24px;padding:0 10px;border-radius:12px;font-size:11px;color:#8b6fc9;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2}
