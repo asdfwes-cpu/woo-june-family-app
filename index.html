@@ -8486,13 +8486,14 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-19e',
+ const NEWS={ver:'2026-12-19f',
   groups:[
   ['육아 기록',['이유식 ‘＋ 메뉴 추가’로 메뉴마다 양을 따로 (합계는 자동)','간식 양 ⇄ 갯수 바꾸기 버튼','기록 종류를 바꾸면 전에 적던 양·메모가 비워져요','냉장고에서 고를 때 냉장·냉동·김치·실온 표시','1주일·한 달 통계 도넛을 하루 24시간 시계로 (3시간 눈금, 기록 없는 시간은 흰색) · 요일을 누르면 그날로','하루 평균은 기록이 있는 날로만 계산']],
   ['식재료',['기록 보기에 돋보기 칩 (이름·메모로 찾기)','수정 중에는 ‘수정’ 칩이 ‘저장’으로 · 누르면 저장되었습니다 알림','분류 고르기를 우리 테마로 · 버섯·육류·해산물·달걀·콩두부·양념 분류 추가','입력 창 분류는 한 줄에 3칸, 칸 크기 똑같이','냉장고 추천 요리는 식단표에서만 보여요']],
   ['캘린더',['일정 글씨 뒤 하얀 번짐을 없앴어요','공휴일이 있는 주는 모든 칸에 이름 줄 자리를 둬서 여러 날 막대가 끊기지 않아요','기념일 그림에 입체감 · 그림 밑 글씨는 빼고 그림만']],
   ['식단표·냉장고',['식단관리에 ‘기록 보기’ · ‘식단 추가’ 버튼 두 개 · 식단 추가는 아래에서 올라오는 새 창으로','여러 개 한 번에: 왼쪽 그림을 누르면 분류 그림 중에서 골라 바꿀 수 있어요']],
-  ['냉장고',['음식 이름이 길어도 줄을 바꿔 끝까지 보여요','다 먹음·버림·수정 칩을 같은 크기로, 테두리 색으로 구분']]],
+  ['냉장고',['음식 이름이 길어도 줄을 바꿔 끝까지 보여요','다 먹음·버림·수정 칩을 같은 크기로, 테두리 색으로 구분']],
+  ['냉장고 카드',['한 줄에 두 개씩, 높이는 얇게','남은 기간에 따라 색: 지남·오늘 분홍, 3일 안 노랑, 7일 안 연보라, 그 밖·기한 없음은 흰 카드','다 먹음·버림·수정 칩은 크기를 반으로 줄여 가운데에']]],
   add:[],
   fix:[]};
 
@@ -9806,4 +9807,17 @@ html.dv-lock,html.dv-lock body{overflow:hidden}
 #fridge .fr-seg button[data-fra=eat]{border-color:#cdb8f1!important;color:#6b4fa0!important}
 #fridge .fr-seg button[data-fra=toss]{border-color:#f2bfd2!important;color:#b04f7a!important}
 #fridge .fr-seg button[data-fra=edit]{border-color:#efd68f!important;color:#9a7416!important}
+/* 냉장고 카드: 한 줄에 두 개, 얇게, 남은 기간에 따라 색 (임박 아니거나 기한 없으면 흰 카드) */
+#fridge .fr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#fridge .fz-tile{background:#fff!important;border:1px solid #ece2f6!important;border-radius:14px!important;padding:7px 10px!important;box-shadow:0 2px 8px rgba(140,110,190,.07)!important}
+#fridge .fz-tile:has(.fr-d.week){background:linear-gradient(160deg,#faf6ff,#efe6fc)!important;border-color:#e2d4f6!important}
+#fridge .fz-tile:has(.fr-d.soon){background:linear-gradient(160deg,#fffcf1,#fcefc8)!important;border-color:#f1dd9c!important}
+#fridge .fz-tile:has(.fr-d.now),#fridge .fz-tile:has(.fr-d.over){background:linear-gradient(160deg,#fff7fa,#fcdfea)!important;border-color:#f3c4d6!important}
+#fridge .fz-tile.on{box-shadow:0 0 0 2px #b99be8!important}
+#fridge .fz-tile .n{gap:7px!important;align-items:center!important}
+#fridge .fz-tile .n svg{width:26px!important;height:26px!important;flex:none;background:#fff;border-radius:50%;padding:2px;box-shadow:0 1px 4px rgba(140,110,190,.15)}
+#fridge .fz-tile .n b{color:#4a3a63!important;font-weight:600;font-size:13px}
+#fridge .fz-tile .m{margin-top:3px!important}
+#fridge .fr-seg{width:50%!important;margin:6px auto 0!important;gap:5px!important}
+#fridge .fr-grid{align-items:start!important}#fridge .fz-tile{min-height:0!important;height:auto!important}#fridge .fr-seg>button{width:100%!important;min-width:0!important;min-height:0!important;max-height:22px!important;line-height:20px!important;flex:none!important}#fridge .fr-seg button{height:22px!important;font-size:11px!important;letter-spacing:-.3px;white-space:nowrap;border-radius:8px!important;padding:0!important;box-shadow:0 1px 3px rgba(120,90,160,.08)!important}
 </style>
