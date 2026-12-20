@@ -8472,6 +8472,12 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 ===== */
 (function(){
  const NEWS_HIST=[
+  {d:'12월 19일',t:'육아 기록·식재료·캘린더',g:[
+  ['육아 기록',['이유식 ‘＋ 메뉴 추가’로 메뉴마다 양을 따로 (합계는 자동)','간식 양 ⇄ 갯수 바꾸기 버튼','기록 종류를 바꾸면 전에 적던 양·메모가 비워져요','냉장고에서 고를 때 냉장·냉동·김치·실온 표시','1주일·한 달 통계 도넛을 하루 24시간 시계로 (3시간 눈금, 기록 없는 시간은 흰색) · 요일을 누르면 그날로','하루 평균은 기록이 있는 날로만 계산']],
+  ['식재료',['기록 보기에 돋보기 칩 (이름·메모로 찾기)','수정 중에는 ‘수정’ 칩이 ‘저장’으로 · 누르면 저장되었습니다 알림','분류 고르기를 우리 테마로 · 버섯·육류·해산물·달걀·콩두부·양념 분류 추가','입력 창 분류는 한 줄에 3칸, 칸 크기 똑같이','냉장고 추천 요리는 식단표에서만 보여요']],
+  ['캘린더',['일정 글씨 뒤 하얀 번짐을 없앴어요','공휴일이 있는 주는 모든 칸에 이름 줄 자리를 둬서 여러 날 막대가 끊기지 않아요','기념일 그림에 입체감 · 그림 밑 글씨는 빼고 그림만']],
+  ['식단표·냉장고',['식단관리에 ‘기록 보기’ · ‘식단 추가’ 버튼 두 개 · 식단 추가는 아래에서 올라오는 새 창으로','여러 개 한 번에: 왼쪽 그림을 누르면 분류 그림 중에서 골라 바꿀 수 있어요']],
+  ['냉장고',['음식 이름이 길어도 줄을 바꿔 끝까지 보여요','다 먹음·버림·수정 칩을 같은 크기로, 테두리 색으로 구분']]]},
   {d:'12월 16일',t:'냉장고·캘린더·육아 기록',g:[
   ['냉장고',['음식 그림에 그 음식다운 색을 살짝 (보라 선은 그대로)','칸 안의 분류 고르기는 칩 없이 그림만','넣기 창의 분류 칩은 한 줄에 7개','분류에 ‘간편식’ 추가 (컵밥·햇반·즉석·레토르트 등)','칸마다 들어 있는 분류만 그림 칩으로 · 누르면 그 분류만 보여요','기한 ‘없음’ 칩이 항상 보여요 · 누르면 기한이 지워져요']],
   ['캘린더',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 조절, 추천 색 누르면 그 색에서 다시 조절)','날짜 상세의 긴 메모는 두 줄까지 보이고 ▼를 누르면 다 보여요 (세모 위치는 항상 같은 자리)','일정 고치기 창의 메모도 ‘펼치기’로 전체 보기','여러 날 일정의 사진은 첫날에만','일정 글씨가 길어지면 사진이 글씨 아래로 내려가요 (글씨를 가리지 않게)']],['육아 기록',['아이를 바꾸면 기록 종류는 맨 앞 칩(1번)부터, 잠든 시각을 저장해 둔 아이만 수면으로','저장하면 “연준 분유 기록했어요”처럼 알려 줘요']]]},
@@ -8486,13 +8492,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-19e',
+ const NEWS={ver:'2026-12-20a',
   groups:[
-  ['육아 기록',['이유식 ‘＋ 메뉴 추가’로 메뉴마다 양을 따로 (합계는 자동)','간식 양 ⇄ 갯수 바꾸기 버튼','기록 종류를 바꾸면 전에 적던 양·메모가 비워져요','냉장고에서 고를 때 냉장·냉동·김치·실온 표시','1주일·한 달 통계 도넛을 하루 24시간 시계로 (3시간 눈금, 기록 없는 시간은 흰색) · 요일을 누르면 그날로','하루 평균은 기록이 있는 날로만 계산']],
-  ['식재료',['기록 보기에 돋보기 칩 (이름·메모로 찾기)','수정 중에는 ‘수정’ 칩이 ‘저장’으로 · 누르면 저장되었습니다 알림','분류 고르기를 우리 테마로 · 버섯·육류·해산물·달걀·콩두부·양념 분류 추가','입력 창 분류는 한 줄에 3칸, 칸 크기 똑같이','냉장고 추천 요리는 식단표에서만 보여요']],
-  ['캘린더',['일정 글씨 뒤 하얀 번짐을 없앴어요','공휴일이 있는 주는 모든 칸에 이름 줄 자리를 둬서 여러 날 막대가 끊기지 않아요','기념일 그림에 입체감 · 그림 밑 글씨는 빼고 그림만']],
-  ['식단표·냉장고',['식단관리에 ‘기록 보기’ · ‘식단 추가’ 버튼 두 개 · 식단 추가는 아래에서 올라오는 새 창으로','여러 개 한 번에: 왼쪽 그림을 누르면 분류 그림 중에서 골라 바꿀 수 있어요']],
-  ['냉장고',['음식 이름이 길어도 줄을 바꿔 끝까지 보여요','다 먹음·버림·수정 칩을 같은 크기로, 테두리 색으로 구분']]],
+  ['냉장고',['재료는 한 줄에 두 개, 박스 높이는 모두 같게','남은 기간은 D-day 앞 점 색으로 (지남·오늘 분홍, 3일 안 노랑, 7일 안 연보라)','재료를 누르면 그 줄 바로 밑에 상자가 나오고, 넣은 날 줄은 기한 색 그라데이션','다 먹음·버림·수정은 작은 칩으로']]],
   add:[],
   fix:[]};
 
@@ -9240,7 +9242,7 @@ window.ANNIV_ICONS=(function(){
  function askHTML(d){const t=TD(),q=d.items.filter(x=>stat(x,t).old&&(!x.asked||DD(x.asked,t)>=7)).sort(order).slice(0,2);
   return q.map(x=>`<div class="fr-ask"><b>${E(x.name)}</b> · ${PN(x.place)}에 들어간 지 ${stat(x,t).age}일 됐어요. 아직 있나요?<div class="fr-seg" style="margin-top:8px"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="keep" data-id="${x.id}">아직 있음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button></div></div>`).join('')}
  function tile(x,t){return `<div class="fz-tile${x.first?' first':''}${openId===x.id?' on':''}${mv&&sel.includes(x.id)?' sel':''}" data-frt="${x.id}">${mv?'<i class="ck"></i>':x.first?PIN:''}<div class="n">${icOf(x)}<b>${E(x.name)}</b></div><div class="m"><span>${x.in?MD(x.in):''}</span>${badge(x,t)}</div></div>`}
- function moreHTML(x,t){const s=stat(x,t);return `<div class="fr-more"><div class="i">${x.in?`<span>넣은 날</span>${MD(x.in)}${s.age?` (${s.age}일째)`:' (오늘)'}`:''}${x.kimchi||!x.exp?'':`<span>기한</span>${MD(x.exp)}${x.auto?' (추천)':''}`}${x.cat&&!x.kimchi?`<span>분류</span>${CN(x.cat)[1]}`:''}${x.memo?`<span>메모</span>${E(x.memo)}`:''}</div>
+ function moreHTML(x,t){const s=stat(x,t),bd=String(badge(x,t)||''),st=(bd.match(/fr-d ([a-z]+)/)||[])[1]||'none';return `<div class="fr-more st-${st}"><div class="i">${x.in?`<span>넣은 날</span>${MD(x.in)}${s.age?` (${s.age}일째)`:' (오늘)'}`:''}${x.kimchi||!x.exp?'':`<span>기한</span>${MD(x.exp)}${x.auto?' (추천)':''}`}${x.cat&&!x.kimchi?`<span>분류</span>${CN(x.cat)[1]}`:''}${x.memo?`<span>메모</span>${E(x.memo)}`:''}</div>
   <button type="button" class="fr-first${x.first?' on':''}" data-frfirst="${x.id}">${PIN}${x.first?'먼저 먹기 해제':'먼저 먹기로 표시'}</button><div class="fr-seg"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button><button type="button" data-fra="edit" data-id="${x.id}">수정</button></div></div>`}
  /* ---------- 추천 요리 ---------- */
  const ING={계란:/계란|달걀/,돼지고기:/돼지|삼겹|목살|앞다리|제육|대패/,소고기:/소고기|불고기|차돌|등심|안심|국거리|다짐육|간 ?고기/,닭:/닭/,두부:/두부/,애호박:/애호박/,감자:/감자/,양파:/양파/,대파:/대파|쪽파|^파$/,당근:/당근/,김치:/김치|깍두기|섞박지|묵은지/,햄:/햄|스팸|소시지/,어묵:/어묵/,콩나물:/콩나물/,시금치:/시금치/,버섯:/버섯/,우유:/우유/,치즈:/치즈/,떡:/떡(?!갈비)/,라면:/라면/,참치:/참치/,새우:/새우/,오징어:/오징어/,고등어:/고등어/,연어:/연어/,배추:/배추(?!김치)/,무:/^무$|무우|^무 /,양배추:/양배추/,브로콜리:/브로콜리/,토마토:/토마토/,사과:/사과/,바나나:/바나나/,딸기:/딸기/,요거트:/요거트|요구르트|요플레/,식빵:/식빵|빵$/,고구마:/고구마/,단호박:/단호박/,가지:/가지/,오이:/오이/,부추:/부추/,미역:/미역/};
@@ -9332,7 +9334,7 @@ window.ANNIV_ICONS=(function(){
  function boxRender(){const d=data(),cnt=k=>d.items.filter(x=>x.place===k).length,urg=k=>d.items.filter(x=>x.place===k&&urgent(x)).length,t=TD();
   const ckey=x=>x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc'),all=d.items.filter(x=>x.place===cur),cks=catList().map(c=>c[0]).filter(k=>all.some(x=>ckey(x)===k));if(fcat&&!cks.includes(fcat))fcat='';
   const list=all.filter(x=>!fcat||ckey(x)===fcat).sort(order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
-  let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%3===2||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%3),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
+  let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%2===1||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%2),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
   sec.innerHTML=`<div class="fr-head"><h2>${BACK}냉장고</h2><div class="fr-hbtn">${list.length?`<button type="button" class="btn${mv?' on':''}" data-fr="move">${mv?'완료':'옮기기'}</button>`:''}<button type="button" class="btn" data-fr="add">+ 추가</button></div></div>
   <div class="fr-tabs">${PL.map(([k,n])=>`<button type="button" class="fr-tab${cur===k?' on':''}" data-frtab="${k}">${IC[k]}${n}<small>${cnt(k)}개${urg(k)?' · 곧 '+urg(k):''}</small></button>`).join('')}</div>
   ${cks.length>1&&!mv?`<div class="fr-cf${fcat?' pick':''}"><button type="button" class="fr-cfc all${fcat?'':' on'}" data-frcf="">전체</button>${cks.map(k=>`<button type="button" class="fr-cfc${fcat===k?' on':''}" data-frcf="${k}" aria-label="${E(CN(k)[1])}" title="${E(CN(k)[1])}">${IC[k]||IC.etc}<em>${all.filter(x=>ckey(x)===k).length}</em></button>`).join('')}</div>${fcat?`<div class="fr-cfn">${E(CN(fcat)[1])} ${list.length}개</div>`:''}`:''}
@@ -9806,4 +9808,23 @@ html.dv-lock,html.dv-lock body{overflow:hidden}
 #fridge .fr-seg button[data-fra=eat]{border-color:#cdb8f1!important;color:#6b4fa0!important}
 #fridge .fr-seg button[data-fra=toss]{border-color:#f2bfd2!important;color:#b04f7a!important}
 #fridge .fr-seg button[data-fra=edit]{border-color:#efd68f!important;color:#9a7416!important}
+/* 냉장고 카드 (12번 디자인) */
+#fridge .fr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#fridge .fz-tile{height:58px!important;min-height:0!important;display:flex!important;flex-direction:column;justify-content:space-between;background:#fff!important;border:1px solid #efe8f6!important;border-radius:16px!important;padding:7px 11px!important;box-shadow:0 1px 0 #ece4f5,0 6px 14px rgba(120,100,160,.08)!important}
+#fridge .fz-tile .n{gap:7px!important;align-items:center!important}#fridge .fz-tile .n svg{width:22px!important;height:22px!important;flex:none}
+#fridge .fz-tile .n b{color:#3f3352!important;font-weight:600;font-size:12.5px;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden!important;line-height:1.25;word-break:break-all}
+#fridge .fz-tile .m{margin:0!important}#fridge .fz-tile .fr-d{background:none!important;padding:0!important;font-weight:700;font-size:11px}
+#fridge .fz-tile .fr-d::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#cbbde3;vertical-align:1px}
+#fridge .fz-tile .fr-d.soon{color:#c48a12!important}#fridge .fz-tile .fr-d.soon::before{background:#f2c35a}#fridge .fz-tile .fr-d.now,#fridge .fz-tile .fr-d.over{color:#d0577f!important}#fridge .fz-tile .fr-d.now::before,#fridge .fz-tile .fr-d.over::before{background:#ef7fa6}
+#fridge .fz-tile.on{background:#fbf8ff!important;border-color:#d9c9ef!important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(120,100,160,.16)!important}
+#fridge .fr-more{grid-column:1/-1;background:#f7f3fb!important;border:0!important;border-radius:16px!important;padding:8px 10px!important;margin:2px 0 4px!important;display:grid!important;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+#fridge .fr-more .i{font-size:11px!important;grid-column:1/-1;margin:0!important}#fridge .fr-more .fr-first{font-size:11px!important;padding:3px 8px!important;margin:0!important;width:max-content}
+#fridge .fr-seg{display:flex!important;gap:5px!important;width:auto!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#fridge .fr-seg>button{white-space:nowrap!important;height:26px!important;min-height:0!important;padding:0 10px!important;font-size:11.5px!important;border-radius:13px!important;width:auto!important}
+#fridge .fr-tabs .fr-tab{border-radius:16px!important}
+#fridge .fr-seg>button{white-space:nowrap!important;height:24px!important;max-height:24px!important;line-height:22px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:12px!important}
+#fridge .fr-more .i{padding:5px 10px!important;border-radius:11px;margin:0 0 2px!important;background:linear-gradient(90deg,#f3eefa,#faf7fd)}
+#fridge .fr-more.st-week .i{background:linear-gradient(90deg,#ece2fb,#faf6ff)}
+#fridge .fr-more.st-soon .i{background:linear-gradient(90deg,#fde9b0,#fffaf0)}
+#fridge .fr-more.st-now .i,#fridge .fr-more.st-over .i{background:linear-gradient(90deg,#fbd3e2,#fff6f9)}
 </style>
