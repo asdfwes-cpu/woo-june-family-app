@@ -44,4 +44,11 @@ def patch(inner):
     R("if(q.review)setTimeout(()=>{","if(q.review&&!q.auto)setTimeout(()=>{")
     R("if((q.speak||q.voicePrompt||q.kind==='math')&&q.kind!=='korean-gap'&&document.getElementById('hearWord'))document.getElementById('hearWord').onclick=","if(q.auto&&document.getElementById('hearWord'))document.getElementById('hearWord').onclick=()=>ywSay(q.auto);else if((q.speak||q.voicePrompt||q.kind==='math')&&q.kind!=='korean-gap'&&document.getElementById('hearWord'))document.getElementById('hearWord').onclick=")
     R(" // Return the full bank."," ;(window.YW_DAILY_MORE||[]).forEach((x,i)=>pool.push({id:'nature-more-'+i,q:x[0],opts:shuffle([...new Set(x.slice(1).filter(Boolean))]),answer:x[3],kind:'family-knowledge',voicePrompt:x[0]}));\n // Return the full bank.")
+    # 6) 수학 네모 밖 그림은 한 줄로, 사고력 조사·읽어주기
+    R("min-width:80px;max-width:115px;display:flex;flex-direction:column;align-items:center;gap:8px","width:100%;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px")
+    R("const add=(id,q,opts,ans,art)=>a.push(makeQuestion(id,q,opts,ans,{art}));","const add=(id,q,opts,ans,art)=>a.push(makeQuestion(id,q,opts,ans,{art,voicePrompt:String(q).replace(/(?:\\p{Extended_Pictographic}|[●▲■★])\\uFE0F?/gu,'').replace(/\\s+/g,' ').trim()}));")
+    R("${GN[k]}가 아닌 것 하나를 골라요.","${GN[k]}${['이','이','이','가'][k]} 아닌 것 하나를 골라요.")
+    R("if(q.auto)setTimeout(()=>ywSay(q.auto),200);","if(q.auto)setTimeout(()=>ywSay(q.auto),200);else if(session.id==='thinking'&&!q.review&&q.voicePrompt)setTimeout(()=>speak(q.voicePrompt),200);")
+    R("<div class=\"study-progress\"><i style=\"width:${Math.min(100,progress/3*100)}%\"></i></div>`:''}</button>`","<div class=\"study-progress\"><i style=\"width:${Math.min(100,progress/3*100)}%\"></i></div>${s.records[dateKey()]?.finished?`<div style=\"font-size:11px;color:${s.records[dateKey()].perfect?'#3f8a63':'#b04f7a'};margin-top:4px\">${s.records[dateKey()].perfect?'오늘 별 받았어요 · 내일 또 만나요':'오늘은 틀린 문제가 있어요'}</div>`:''}`:''}</button>`")
+    R("모든 문제를 맞히면 진행돼요.<br>레벨업은 같은 레벨에서 3일 연속 만점이면 진행되고,","하루에 한 번, 모두 맞히면 별 하나가 채워져요(같은 날 다시 풀어도 하나).<br>3일 연속 별을 모으면 레벨이 올라가고,")
     return inner
