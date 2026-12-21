@@ -301,6 +301,8 @@ function render(){paintStars();if(S.v==='game')$('v-game').innerHTML=`<div class
 document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#nav button'))return show(b.dataset.v);if(b=t.closest('[data-go]'))return show(b.dataset.go);if(b=t.closest('[data-mis]'))return toggleMis(b.dataset.mis);if(t.closest('[data-quiz]')){S.noGreet=true;show('study');setTimeout(()=>{if(window.YW_STUDY)window.YW_STUDY.quiz()},50);return}if(t.closest('#gear'))return openSet()});
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
+/* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
+(async()=>{try{const B='/*BUILD_V*/',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */

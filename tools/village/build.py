@@ -14,4 +14,8 @@ assert '오늘의 속담이에요' in inner
 inner="function renderStudyQuestionText(value){const safe=String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));return safe.replace(/&lt;b class=&quot;study-red&quot;&gt;/gi,'<b class=\"study-red\">').replace(/&lt;\\/b&gt;/gi,'</b>')}\n"+inner
 out=app.replace('/*PETS*/',pets).replace('/*ICONS*/',icons).replace('/*STUDYCSS*/',css).replace('/*STUDY*/',inner)
 import os;os.makedirs('/home/claude/woo-june-family-app/yeonwoo',exist_ok=True)
-open('/home/claude/woo-june-family-app/yeonwoo/index.html','w').write(out);print(len(out))
+import time
+V=str(int(time.time()))
+out=out.replace('/*BUILD_V*/',V)
+open('/home/claude/woo-june-family-app/yeonwoo/index.html','w').write(out)
+open('/home/claude/woo-june-family-app/yeonwoo/ver.json','w').write('{"v":"'+V+'"}');print(len(out))
