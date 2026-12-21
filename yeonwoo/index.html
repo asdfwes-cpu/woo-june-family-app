@@ -419,6 +419,19 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .hroom{position:relative;overflow:hidden;touch-action:none}.hworld{position:absolute;left:0;top:0;height:100%;will-change:transform}.hworld .rp{position:absolute;top:0;height:100%}.hworld .rp>.rbg{position:absolute;inset:0;width:100%;height:100%}
 .hroom.editing .fi.ed{outline:2px dashed #f2a7c3;outline-offset:2px;border-radius:8px;cursor:grab}
 .hs-edit{display:flex;align-items:center;gap:6px;margin:8px 2px 0}.hs-edit span{flex:1;font-size:12px;color:#8d849d}.hs-edit button{height:34px;padding:0 14px;border-radius:999px;border:1px solid #ece4f4;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-weight:800;font-size:13px}.hs-edit .ok{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}
+
+/* 한땀한땀 바느질 느낌 */
+:root{--felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .55 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.card,.study-card,.mo .box,.sh-it,.study-word,.hs-card{position:relative;background-image:var(--felt);background-color:#fffdfb}
+.card::after,.study-card::after,.mo .box::after,.study-word::after,.sh-it::after{content:'';position:absolute;inset:6px;border:1.6px dashed rgba(150,120,180,.36);border-radius:calc(var(--sr,18px) - 5px);pointer-events:none}
+.card{--sr:22px}.study-card{--sr:18px}.mo .box{--sr:26px}.study-word{--sr:15px}.sh-it{--sr:18px}
+.mo .box::after{inset:8px}
+.study-btn,.vtools button,.hs-edit button,.sh-acts button,.mo .acts button,.hs-back,.hs-shop{position:relative}
+.study-btn.primary::after,.vtools button::after,.sh-acts .ok::after,.mo .acts .ok::after{content:'';position:absolute;inset:3px;border:1.4px dashed rgba(255,255,255,.75);border-radius:inherit;pointer-events:none}
+.study-btn::after{content:'';position:absolute;inset:3px;border:1.4px dashed rgba(140,110,170,.25);border-radius:10px;pointer-events:none}
+#v-town .twrap .scene::after,.room::after{content:'';position:absolute;inset:6px;border:2px dashed rgba(255,255,255,.8);border-radius:18px;pointer-events:none;z-index:300}
+.study-subject{position:relative;background-image:var(--felt)!important}.study-subject::after{content:'';position:absolute;inset:6px;border:1.6px dashed rgba(150,120,180,.32);border-radius:14px;pointer-events:none}
+#nav button.on,#nav .on{position:relative}#nav .on::after{content:'';position:absolute;inset:4px;border:1.4px dashed rgba(176,79,122,.3);border-radius:16px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1498,6 +1511,8 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-21i',d:'12월 21일',g:[
+  ['새로 바뀐 것',['카드와 버튼에 한땀한땀 바느질 무늬와 펠트 느낌을 더했어요']]]},
  {v:'2026-12-21h',d:'12월 21일',g:[
   ['새로 바뀐 것',['집: 방 크기를 줄이고 가구를 더 잘 보이게 했어요. 벽 끝까지만 보이고 옆방은 문으로 넘어가요','상점 미리보기를 줄여서 물건이 더 잘 보여요','영어: 이름[에이]과 소리[애] 버튼을 따로 눌러 들어요','A로 시작하는 낱말 추가: alligator, airplane, ambulance, avocado, anchor, axe, arrow','작물은 하루하루 줄기가 더 길어져요']]]},
  {v:'2026-12-21g',d:'12월 21일',g:[
@@ -1544,7 +1559,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797857503',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797857764',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
