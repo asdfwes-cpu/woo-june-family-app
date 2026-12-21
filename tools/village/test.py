@@ -36,6 +36,7 @@ def main():
         # 물 친구는 물 안
         fresh("localStorage.setItem('yw_pets',JSON.stringify([{id:'a1',sp:'fish',lv:1,x:30,y:60},{id:'a2',sp:'crocodile',lv:1,x:60,y:50},{id:'a3',sp:'cow',lv:1,x:50,y:70}]))")
         ys=pg.evaluate("__ywv.pets().filter(p=>['fish','crocodile'].includes(p.sp)).map(p=>p.y)");ok('물 친구는 물 안에',all(y>=90 for y in ys),ys)
+        ok('동물 그림 나옴',pg.evaluate("[...document.querySelectorAll('.pet')].every(p=>/data:image|<image|<img/.test(p.innerHTML))"))
         cow=pg.evaluate("__ywv.pets().find(p=>p.sp==='cow')");ok('소는 목장 울타리 안',cow['x']<-5 and 44<cow['y']<73,cow)
         # 밭
         fresh("localStorage.setItem('yw_tpos',JSON.stringify({w:{x:150,y:70}}))")
