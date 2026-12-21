@@ -407,6 +407,7 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .seedg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.seedg button{border:1px solid #ece4f4;border-radius:14px;background:linear-gradient(180deg,#fff,#f8f5fc);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#5a4a7a}.gbar{height:10px;border-radius:99px;background:#efe8f6;overflow:hidden;margin:8px 0}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#9ed08a,#6cba7e)}
 .wvp{overflow:hidden}.world{position:absolute;left:0;top:0;width:200%;height:100%;will-change:transform}.world .tl{position:absolute;left:0;top:0;width:50%;height:100%}.world .fl{position:absolute;left:50%;top:0;width:50%;height:100%}.world .tl>.bg,.world .fl>.bg{position:absolute;inset:0;width:100%;height:100%}.world .tme{width:5.5%}.plot.lock{background:#cfe3c4;box-shadow:inset 0 -4px 0 #b4cfa6;opacity:.85}.plot.lock small{font-size:10px;font-weight:800;color:#6a8a5a;background:#fffc;border-radius:99px;padding:2px 6px}
 .room{aspect-ratio:300/260!important}.sh-prev .room{aspect-ratio:300/230!important}
+.plot .pl{position:absolute;left:50%;bottom:22%;width:78%;transform:translateX(-50%);pointer-events:none}.plot .pl svg{width:100%;height:auto;display:block}.plot.planted .pl svg{filter:drop-shadow(0 2px 1px rgba(60,40,20,.25))}.seedg button svg{width:44px;height:44px}.seedg small{font-size:10.5px;color:#8d849d}.sh-it .pic>svg{width:70px;height:70px}
 </style>
 </head>
 <body>
@@ -1167,32 +1168,66 @@ function bindTown(){const sc=$('scene');if(!sc)return;let dg=null;
  $('mergeBtn').onclick=()=>{S.skip.clear();mergeCheck(true)};bindWalk(sc)}
 
 /* ---------- 밭: 갈고 · 심고 · 물 주고 · 거두기 ---------- */
-const CROPS=[['carrot','당근','🥕',3],['tomato','토마토','🍅',3],['strawberry','딸기','🍓',3],['flower','꽃','🌸',2],['apple','사과나무','🍎',5,1],['orange','귤나무','🍊',5,1]];
-const CM=Object.fromEntries(CROPS.map(c=>[c[0],c]));
+const CROPS=[
+ {id:'carrot',n:'당근',p:2,rw:3,fc:'#f08a3a',st:[['sprout','싹',1],['leaf','잎',2],['root','당근',2]]},
+ {id:'tomato',n:'토마토',p:3,rw:4,fc:'#e8473e',flc:'#f6d35a',st:[['sprout','싹',1],['stem','줄기',2],['flower','꽃',2],['green','초록 열매',1],['fruit','토마토',2]]},
+ {id:'strawberry',n:'딸기',p:3,rw:4,fc:'#e83a52',flc:'#ffffff',st:[['sprout','싹',1],['leaf','잎',2],['flower','꽃',2],['berry','딸기',2]]},
+ {id:'sunflower',n:'해바라기',p:2,rw:3,fc:'#f6c23a',st:[['sprout','싹',1],['stem','줄기',2],['bud','꽃봉오리',1],['sun','해바라기',1]]},
+ {id:'apple',n:'사과나무',p:6,rw:2,fc:'#e2403a',flc:'#f9c7d6',tree:1,st:[['sprout','싹',1],['sapling','어린나무',3],['tree','나무',3],['tflower','꽃',2],['tfruit','사과',2]]},
+ {id:'orange',n:'귤나무',p:6,rw:2,fc:'#f59a2c',flc:'#ffffff',tree:1,st:[['sprout','싹',1],['sapling','어린나무',3],['tree','나무',3],['tflower','꽃',2],['tfruit','귤',2]]}];
+const CM=Object.fromEntries(CROPS.map(c=>[c.id,c]));
+const cropTotal=c=>c.st.reduce((t,x)=>t+x[2],0);
+const cropStage=(c,d)=>{let t=0;if(!d)return ['seed','씨앗',0];for(const x of c.st){t+=x[2];if(d<t)return [x[0],x[1],t]}return [...c.st[c.st.length-1].slice(0,2),t]};
+const isReady=(c,d)=>d>=cropTotal(c);
+let PSU=0;
+function plantSVG(c,k){const u='pl'+(++PSU),fc=c.fc,flc=c.flc||'#fff';const G=`<defs><radialGradient id="${u}f" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${shade(fc,.45)}"/><stop offset=".6" stop-color="${fc}"/><stop offset="1" stop-color="${shade(fc,-.25)}"/></radialGradient><linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9edb7a"/><stop offset="1" stop-color="#4f9a45"/></linearGradient><radialGradient id="${u}c" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#a6e07e"/><stop offset=".7" stop-color="#5fae52"/><stop offset="1" stop-color="#3f8a3a"/></radialGradient></defs>`;
+ const L=`url(#${u}l)`,F=`url(#${u}f)`,CN=`url(#${u}c)`;
+ const leaf=(x,y,a,l,w=.42)=>`<ellipse cx="${x}" cy="${y}" rx="${l/2}" ry="${l*w/2}" fill="${L}" stroke="#3f8a3a" stroke-width=".5" transform="rotate(${a} ${x} ${y})"/><path d="M${x-l*.4*Math.cos(a*Math.PI/180)} ${y-l*.4*Math.sin(a*Math.PI/180)}L${x+l*.4*Math.cos(a*Math.PI/180)} ${y+l*.4*Math.sin(a*Math.PI/180)}" stroke="#3f8a3a" stroke-width=".4" opacity=".6"/>`;
+ const stem=(h)=>`<path d="M20 38V${38-h}" stroke="#5a9a3a" stroke-width="1.8" stroke-linecap="round"/>`;
+ const fruit=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col||F}"/><ellipse cx="${x-r*.35}" cy="${y-r*.35}" rx="${r*.3}" ry="${r*.2}" fill="#fff" opacity=".6"/>`;
+ const flower=(x,y,r,pc,cc)=>Array.from({length:6},(_,i)=>{const a=i*60*Math.PI/180;return `<circle cx="${(x+Math.cos(a)*r*.62).toFixed(1)}" cy="${(y+Math.sin(a)*r*.62).toFixed(1)}" r="${r*.45}" fill="${pc}" stroke="#e0b8c8" stroke-width=".3"/>`}).join('')+`<circle cx="${x}" cy="${y}" r="${r*.38}" fill="${cc||'#f6c23a'}"/>`;
+ let b='';
+ switch(k){
+  case'seed':b=`<ellipse cx="20" cy="36" rx="9" ry="3.5" fill="#7a5232"/>${[14,20,26].map(x=>`<ellipse cx="${x}" cy="35" rx="1.3" ry=".9" fill="#f1d9a8"/>`).join('')}`;break;
+  case'sprout':b=stem(8)+leaf(16.5,30,-30,8)+leaf(23.5,30,30,8);break;
+  case'leaf':b=stem(14)+leaf(14,32,-25,11)+leaf(26,32,25,11)+leaf(15,25,-45,10)+leaf(25,25,45,10)+leaf(20,22,-90,9);break;
+  case'root':b=`<path d="M20 38l-4-4h8z" fill="${F}"/><ellipse cx="20" cy="36.5" rx="5" ry="2.6" fill="${F}"/>`+[-40,-20,0,20,40].map(a=>leaf(20+Math.sin(a*Math.PI/180)*8,26-Math.cos(a*Math.PI/180)*3,a-90,13,.3)).join('');break;
+  case'stem':b=stem(26)+leaf(15,32,-30,10)+leaf(25,27,30,10)+leaf(15,21,-35,9)+leaf(25,16,35,8);break;
+  case'bud':b=stem(28)+leaf(14,30,-30,11)+leaf(26,25,30,11)+`<ellipse cx="20" cy="9" rx="4" ry="5" fill="#7cc45a" stroke="#4f9a45" stroke-width=".5"/><path d="M17 7q3-5 6 0" fill="${fc}"/>`;break;
+  case'flower':b=stem(22)+leaf(14,32,-30,11)+leaf(26,28,30,11)+leaf(15,24,-40,9)+flower(20,13,7,flc,'#f6c23a');break;
+  case'green':b=stem(24)+leaf(14,32,-30,11)+leaf(26,28,30,11)+leaf(18,18,-60,9)+fruit(14,22,3.6,'#8fcf5a')+fruit(25,17,3.4,'#8fcf5a')+fruit(21,27,3.2,'#8fcf5a');break;
+  case'fruit':b=stem(24)+leaf(13,32,-30,11)+leaf(27,28,30,11)+leaf(18,16,-60,9)+fruit(14,22,4.4)+fruit(26,17,4.2)+fruit(21,28,4);break;
+  case'berry':b=stem(12)+leaf(12,31,-20,12)+leaf(28,31,20,12)+leaf(20,24,-90,10)+[[13,30],[27,29],[20,33]].map(([x,y])=>`<path d="M${x} ${y+5}c-4-1-5-6-3-8 1-1 2-1 3 0 1-1 2-1 3 0 2 2 1 7-3 8z" fill="${F}"/>${[[-1,1],[1,2],[0,3.5]].map(([a,bb])=>`<ellipse cx="${x+a}" cy="${y+bb}" rx=".4" ry=".6" fill="#ffe27a"/>`).join('')}<path d="M${x-2} ${y-2}l2 1.4 2-1.4" stroke="#4f9a45" stroke-width="1" fill="none"/>`).join('');break;
+  case'sun':b=stem(26)+leaf(14,31,-30,12)+leaf(26,26,30,12)+Array.from({length:12},(_,i)=>{const a=i*30;return `<ellipse cx="20" cy="4" rx="2.4" ry="4.6" fill="${F}" transform="rotate(${a} 20 10.5)"/>`}).join('')+`<circle cx="20" cy="10.5" r="4.6" fill="#8a5a2a"/><circle cx="18.6" cy="9.2" r="1.4" fill="#fff" opacity=".25"/>`;break;
+  case'sapling':b=`<path d="M20 38V22" stroke="#8a5a32" stroke-width="2.4" stroke-linecap="round"/>`+leaf(15,24,-30,10)+leaf(25,22,30,10)+leaf(20,18,-90,9);break;
+  case'tree':case'tflower':case'tfruit':{b=`<path d="M18 38h4l-.6-14h-2.8z" fill="#9a6a40"/><path d="M20 28l-5-4M20 26l5-5" stroke="#9a6a40" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="17" r="7" fill="${CN}"/><circle cx="27" cy="17" r="7" fill="${CN}"/><circle cx="20" cy="11" r="8.4" fill="${CN}"/><ellipse cx="16" cy="8" rx="3" ry="1.8" fill="#fff" opacity=".35"/>`;
+   if(k==='tflower')b+=[[12,15],[18,8],[25,12],[28,19],[15,21],[22,16]].map(([x,y])=>flower(x,y,2.4,flc,'#f6c23a')).join('');
+   if(k==='tfruit')b+=[[12,17],[19,9],[26,13],[27,20],[17,21],[22,17]].map(([x,y])=>fruit(x,y,2.6)).join('');break}
+ }
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${G}${b}</svg>`}
 const PLOTS=[[22,50],[41,50],[60,50],[79,50],[22,62],[41,62],[60,62],[79,62],[22,74],[41,74],[60,74],[79,74]];
-const farm=()=>{const f=R('farm',null);return Array.isArray(f)&&f.length===PLOTS.length?f:PLOTS.map(()=>({st:'grass'}))};
+const farm=()=>{const f=R('farm',null);const L=Array.isArray(f)&&f.length===PLOTS.length?f:PLOTS.map(()=>({st:'grass'}));L.forEach(p=>{if(p.st==='planted'&&p.d==null)p.d=p.g||0;if(p.st==='planted'&&!CM[p.crop]){p.st='tilled';delete p.crop}});return L};
 const IC2=(k,s)=>window.YW_ICON(k,String(s))||'';
+const seeds=()=>R('seeds',{});
 function meHTML(){const p=R('tpos',{}).w||{x:50,y:72};return `<div class="tme" id="tme" style="left:${p.x/2}%;top:${p.y}%">${avatarSVG(avt())}</div>`}
 const FARMBG=`<svg class="bg" viewBox="0 0 300 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6fb"/><stop offset=".55" stop-color="#f3e8fb"/><stop offset="1" stop-color="#fde8ef"/></linearGradient><linearGradient id="fgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6b4"/><stop offset="1" stop-color="#9fd59a"/></linearGradient><linearGradient id="fwt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe4f7"/><stop offset="1" stop-color="#7cc0e8"/></linearGradient></defs><rect width="300" height="500" fill="url(#fsky)"/><g fill="#fff" opacity=".9"><ellipse cx="150" cy="70" rx="26" ry="10"/><ellipse cx="168" cy="63" rx="16" ry="11"/></g><path d="M0 150Q70 128 150 150T300 158V500H0z" fill="#d8eecb"/><path d="M0 185Q80 168 160 190T300 192V500H0z" fill="url(#fgr)"/><rect x="34" y="210" width="232" height="196" rx="14" fill="#d9b27e" opacity=".55"/><g stroke="#c89a64" stroke-width="3" stroke-linecap="round"><path d="M28 204h244M28 214h244M28 412h244M28 422h244"/></g>${[28,60,92,124,156,188,220,252,272].map(x=>`<path d="M${x} 200v20M${x} 408v20" stroke="#b9874e" stroke-width="5" stroke-linecap="round"/>`).join('')}<g transform="translate(40 132)"><path d="M18 0v48" stroke="#a87a4a" stroke-width="4"/><path d="M4 18h28" stroke="#a87a4a" stroke-width="4"/><circle cx="18" cy="8" r="9" fill="#f6dcb0" stroke="#a87a4a"/><path d="M6 2l12-10 12 10z" fill="#e8c25a"/><path d="M8 18h20v16H8z" fill="#e98585"/></g><g transform="translate(222 132)"><rect x="0" y="0" width="52" height="26" rx="5" fill="#f4dcbc" stroke="#a87a4a" stroke-width="1.4"/><path d="M14 26v24M38 26v24" stroke="#a87a4a" stroke-width="3"/><text x="26" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#8a6038" font-family="sans-serif">우리 밭</text></g><g transform="translate(0 100)"><path d="M0 328Q60 336 120 330T220 332T300 334V400H0z" fill="#f3e3c3"/><path d="M0 337Q60 344 120 339T220 341T300 342V400H0z" fill="url(#fwt)"/><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M30 362q8-4 16 0M110 376q8-4 16 0M190 360q8-4 16 0M250 382q8-4 16 0M70 392q8-4 16 0"/></g></g></svg>`;
-function plotHTML(p,i){const [x,y]=PLOTS[i];let inner='';if(p.st!=='grass'){const c=CM[p.crop];if(p.st==='planted'&&c){const mx=c[3],g=p.g||0,ready=g>=mx;if(c[4]){inner=g===0?`<span class="sd"></span>`:g<=1?IC2('🌱',26):`<span class="tr" style="--z:${g>=3?1:.7}">${IC2('🌳',54)}${ready?`<i class="fr">${IC2(c[2],16)}${IC2(c[2],16)}${IC2(c[2],16)}</i>`:''}</span>`}else{inner=g===0?`<span class="sd"></span>`:ready?`<span class="rp">${IC2(c[2],34)}</span>`:IC2('🌱',g===1?22:32)}}}
- const ready=p.st==='planted'&&CM[p.crop]&&(p.g||0)>=CM[p.crop][3],dry=p.st==='planted'&&!ready&&p.wd!==today();
- const lock=i>=unlocked();return `<button class="plot ${lock?'lock':p.st}${ready?' ready':''}" data-plot="${i}" style="left:${x}%;top:${y}%">${lock?`<small>${MEDAL[Math.floor(i/3)]}</small>`:inner}${dry&&!lock?'<em class="drop"></em>':''}</button>`}
-function farmSheet(i){const F=farm(),p=F[i],node=document.createElement('div');node.className='mo';let body='',acts='';
- const done=msg=>{W('farm',F);node.remove();if(msg)toast(msg);render()};
- if(p.st==='tilled'){body=`<p>어떤 씨앗을 심을까요?</p><div class="seedg">${CROPS.map(c=>`<button data-seed="${c[0]}">${IC2(c[2],34)}<b>${c[1]}</b></button>`).join('')}</div>`;acts=`<button class="no" data-x>닫기</button>`}
- else{const c=CM[p.crop],mx=c[3],g=p.g||0;if(g>=mx){body=`<div style="text-align:center">${IC2(c[2],60)}</div><p>${c[1]}${c[4]?'에 열매가 열렸어요!':'가 다 자랐어요!'}</p>`;acts=`<button class="no" data-x>닫기</button><button class="ok" data-a="harvest">거두기</button>`}
-  else{const can=TEST()||p.wd!==today();body=`<p>${c[1]} · ${g}/${mx}단계</p><div class="gbar"><i style="width:${g/mx*100}%"></i></div><p class="hint">${can?'물을 주면 자라요.':'오늘은 물을 줬어요. 내일 또 줘요.'}</p>`;acts=`<button class="no" data-x>닫기</button>${can?'<button class="ok" data-a="water">물 주기</button>':''}`}}
- node.innerHTML=`<div class="box"><h3>밭 ${i+1}번</h3>${body}<div class="acts">${acts}</div></div>`;document.body.append(node);
- node.onclick=e=>{const t=e.target.closest('button');if(!t){if(e.target===node)node.remove();return}
-  if(t.dataset.x!=null)return node.remove();
-  if(t.dataset.seed){p.st='planted';p.crop=t.dataset.seed;p.g=0;p.wd='';return done(`${CM[p.crop][1]} 씨앗을 심었어요`)}
-  const a=t.dataset.a;if(a==='till'){p.st='tilled';return done('밭을 갈았어요')}
-  if(a==='water'){p.g=(p.g||0)+1;p.wd=today();return done('물을 줬어요. 쑥쑥!')}
-  if(a==='harvest'){const c=CM[p.crop];W('bonus',R('bonus',0)+1);if(c[4])p.g=c[3]-1;else{p.st='tilled';delete p.crop;p.g=0}W('farm',F);node.remove();say(`${c[1]} 거두기 성공! 별 하나를 받았어요`);paintStars&&paintStars();render()}}}
+function plotHTML(p,i){const [x,y]=PLOTS[i],lock=i>=unlocked();let inner='',ready=false,dry=false;
+ if(!lock&&p.st==='planted'){const c=CM[p.crop],sg=cropStage(c,p.d||0);ready=isReady(c,p.d||0);dry=!ready&&p.wd!==today();inner=`<span class="pl">${plantSVG(c,ready?c.st[c.st.length-1][0]:sg[0])}</span>`}
+ return `<button class="plot ${lock?'lock':p.st}${ready?' ready':''}" data-plot="${i}" style="left:${x}%;top:${y}%">${lock?`<small>${MEDAL[Math.floor(i/3)]}</small>`:inner}${dry?'<em class="drop"></em>':''}</button>`}
+function seedPick(i){const F=farm(),p=F[i],sd=seeds(),have=CROPS.filter(c=>(sd[c.id]||0)>0);
+ if(!have.length){ask({title:'씨앗이 없어요',msg:'상점에서 씨앗을 사 와요.',ok:'상점 가기',no:'나중에'}).then(y=>{if(y){HS.shop='seed';show('shop')}});return}
+ const node=document.createElement('div');node.className='mo';node.innerHTML=`<div class="box"><h3>어떤 씨앗을 심을까요?</h3><div class="seedg">${have.map(c=>`<button data-seed="${c.id}">${plantSVG(c,c.st[c.st.length-1][0])}<b>${c.n}</b><small>${sd[c.id]}개 · ${cropTotal(c)}일</small></button>`).join('')}</div><div class="acts"><button class="no" data-x>닫기</button></div></div>`;document.body.append(node);
+ node.onclick=e=>{const t=e.target.closest('button');if(!t){if(e.target===node)node.remove();return}if(t.dataset.x!=null)return node.remove();
+  const id=t.dataset.seed;if(id){const s2=seeds();s2[id]=(s2[id]||0)-1;W('seeds',s2);p.st='planted';p.crop=id;p.d=0;p.wd='';W('farm',F);node.remove();toast(`${CM[id].n} 씨앗을 심었어요`);render()}}}
 const unlocked=()=>{let t=0;try{t=window.ywTier?window.ywTier():0}catch(e){}return Math.min(12,3*(t+1))};
 const MEDAL=['로케트','동메달','은메달','금메달'];
 function tapPlot(i){const F=farm(),p=F[i];if(i>=unlocked()){const need=MEDAL[Math.floor(i/3)]||'금메달';toast(`${need}을 받으면 열려요 (공부 출석)`);return}
- if(p.st==='grass'){p.st='tilled';W('farm',F);say('밭을 갈았어요');render();return}farmSheet(i)}
+ if(p.st==='grass'){p.st='tilled';W('farm',F);toast('밭을 갈았어요');render();return}
+ if(p.st==='tilled')return seedPick(i);
+ const c=CM[p.crop],d=p.d||0;
+ if(isReady(c,d)){W('bonus',R('bonus',0)+c.rw);if(c.tree){p.d=cropTotal(c)-c.st[c.st.length-1][2]-c.st[c.st.length-2][2]}else{p.st='tilled';delete p.crop;p.d=0}W('farm',F);say(`${c.st[c.st.length-1][1]} 거두기! 별 ${c.rw}개`);try{paintStars()}catch(e){}render();return}
+ if(TEST()||p.wd!==today()){p.d=d+1;p.wd=today();W('farm',F);const sg=cropStage(c,p.d);toast(isReady(c,p.d)?`${c.n} 다 자랐어요! 눌러서 거둬요`:`물을 줬어요 · ${sg[1]} (${p.d}/${cropTotal(c)}일)`);render();return}
+ const sg=cropStage(c,d);toast(`${c.n} · ${sg[1]} (${d}/${cropTotal(c)}일) · 오늘은 물을 줬어요`)}
 function bindWalk(sc){const me=$('tme'),world=$('world');if(!me||!world)return;const p0=R('tpos',{}).w||{x:50,y:72};let pos={x:p0.x,y:p0.y},walk=null,raf=0;
  const cam=()=>{const c=Math.min(100,Math.max(0,pos.x-50));world.style.transform=`translateX(${-c/2}%)`};cam();
  const save=()=>{const t=R('tpos',{});t.w={x:+pos.x.toFixed(1),y:+pos.y.toFixed(1)};W('tpos',t)};
@@ -1335,9 +1370,9 @@ function shopPrevHTML(){const a={...avt(),...(HS.try||{})},pf=HS.pf||[],room=HS.
  return `<div class="sh-prev"><div class="pw-tabs"><button class="${pv==='town'?'on':''}" data-pv="town">마을</button>${ROOMS.map(r=>`<button class="${pv==='room'&&room===r[0]?'on':''}" data-pvr="${r[0]}">${r[1]}</button>`).join('')}</div>${pv==='town'?townV:roomV}
  <div class="sh-picks">${picks.length?picks.map(([id,x])=>`<button data-unpick="${id}">${esc(x[1])} ✕</button>`).join(''):'<span class="hint">그림을 누르면 바로 입혀 보고 놓아 봐요. 여러 개 함께 골라도 돼요.</span>'}</div>
  ${picks.length?`<div class="sh-acts"><button data-clear>비우기</button>${cost?`<button class="ok" data-buyall>고른 것 모두 사기 · 별 ${cost}</button>`:`<button class="ok" data-applyall>이대로 입기·놓기</button>`}</div>`:''}</div>`}
-function shopHTML(){const tabs=[['furn','가구'],['hair','머리'],['top','윗옷'],['bottom','아래옷'],['shoes','신발'],['acc','꾸미기']],t=HS.shop,a={...avt(),...(HS.try||{})};
+function shopHTML(){const tabs=[['furn','가구'],['seed','씨앗'],['hair','머리'],['top','윗옷'],['bottom','아래옷'],['shoes','신발'],['acc','꾸미기']],t=HS.shop,a={...avt(),...(HS.try||{})};
  let list='';
- if(t==='furn')list=ROOMS.map(r=>`<div class="sh-room">${r[1]}</div><div class="sh-grid">${FURN.filter(f=>f[2]===r[0]).map(f=>itemCard(f[0],f[1],f[3],SV(f[5]),false,true)).join('')}</div>`).join('');
+ if(t==='seed')list=`<div class="sh-grid">${CROPS.map(c=>`<div class="sh-it"><div class="pic">${plantSVG(c,c.st[c.st.length-1][0])}</div><b>${c.n} 씨앗</b><small style="color:#8d849d;font-size:11px">${c.st.map(x=>x[1]).join('→')}<br>${cropTotal(c)}일 · 가진 것 ${seeds()[c.id]||0}개</small><button data-seedbuy="${c.id}">${window.YW_ICON('⭐','16')} ${c.p}</button></div>`).join('')}</div>`;else if(t==='furn')list=ROOMS.map(r=>`<div class="sh-room">${r[1]}</div><div class="sh-grid">${FURN.filter(f=>f[2]===r[0]).map(f=>itemCard(f[0],f[1],f[3],SV(f[5]),false,true)).join('')}</div>`).join('');
  else{const cats=t==='hair'?['hair','hcol']:[t];list=`<div class="sh-grid">${WEAR.filter(w=>cats.includes(w[2])&&w[3]>0).map(w=>itemCard(w[0],w[1],w[3],w[2]==='hcol'?`<i class="sw" style="background:${w[4]}"></i>`:avatarSVG({...a,[w[2]]:w[0]},46),true)).join('')}</div>`}
  return `<div class="hs-top"><button class="hs-back" id="shBack">우리 집 가기</button><b>별 상점</b><span class="sh-st">${window.YW_ICON('⭐','16')} ${stars()}</span></div>
  ${shopPrevHTML()}
@@ -1381,6 +1416,7 @@ function bindShop(){$('shBack').onclick=()=>show('house');
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
  document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{HS.shop=b.dataset.stab;keep()});
  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=e=>{e.stopPropagation();buy(b.dataset.buy)});
+ document.querySelectorAll('[data-seedbuy]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=CM[b.dataset.seedbuy],st=stars();if(st<c.p&&!TEST()){await ask({title:'별이 조금 모자라요',msg:`${c.n} 씨앗은 별 ${c.p}개예요.`,ok:'알겠어요'});return}W('spent',R('spent',0)+c.p);const sd=seeds();sd[c.id]=(sd[c.id]||0)+1;W('seeds',sd);toast(`${c.n} 씨앗을 샀어요`);keep()});
  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick,f=FM[id],w=WM[id];
   if(f){HS.pf=HS.pf||[];const i=HS.pf.indexOf(id);if(i>=0)HS.pf.splice(i,1);else{HS.pf.push(id);HS.room=f[2];HS.pv='room'}}
   else if(w){HS.try=HS.try||{};if(HS.try[w[2]]===id)delete HS.try[w[2]];else HS.try[w[2]]=id;if(HS.pv!=='town'&&!(HS.pf||[]).length)HS.pv=HS.pv||'room'}
@@ -1406,7 +1442,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
  {v:'2026-12-21e',d:'12월 21일',g:[
-  ['새로 바뀐 것',['영어읽고쓰기: 배운 글자가 들어 있는 낱말 찾기·대소문자 짝·들리는 글자 (보기 2개)','마을과 밭이 이어져 있어요. 걸어가면 옆이 조금씩 보여요','부두(다리) 위도 걸을 수 있어요','밭: 누르면 바로 갈려요. 처음엔 3칸, 출석 메달을 받으면 3칸씩 더 열려요','방을 더 크게, 벽을 높게, 가구는 조금 작게','부엌·화장실·내 방에 기본 가구를 놓아 두었어요','거실 사진 액자를 누르면 내가 찍은 사진·작품을 걸 수 있어요','마을에 내 캐릭터가 나와요. 땅을 꾹 누르면 걸어가요','마을 오른쪽 끝으로 가면 밭: 갈고 · 씨앗 심고 · 물 주고 · 거두면 별 하나','사과나무·귤나무는 다 자라면 열매가 계속 열려요','집을 위에서 내려다본 모습으로 바꿨어요','바닥을 꾹 누르면 캐릭터가 걸어가고, 문으로 가면 옆 방으로 가요 (내 방·거실·부엌, 거실 위 문은 화장실)','가구는 바닥에만, 시계·액자·창문·거울·수건은 벽에만 놓여요','동물 테두리의 하얀 얼룩을 지웠어요','홀수·짝수는 O/X와 그림 고르기로','부등호는 크게 한 줄로(= 가운데), 네모·동그라미 크기 맞춤','영어듣기: 문장 듣기 → 따라하기(단어마다 빨갛게) → 단어 문제 → 바꿔 말하기','테스트 중에는 풀 때마다 별이 채워져요','집과 개집을 보라 지붕 그림으로 바꿨어요','마을 맨 앞 물가가 다시 보여요','잘려 있던 뿔·귀·볏·주둥이(염소·닭·악어·말·거북·코알라·곰 등)를 이어 그렸어요','아래 가운데 버튼이 마을, 네 번째 버튼이 상점이에요','상점에서 그림을 누르면 바로 위 화면에 입혀 보고 놓아 봐요 (여러 개 함께 가능)','동물 그림의 투명한 곳·잘린 조각을 고치고 크기를 고르게 맞췄어요','1단계·2단계·3단계 크기 차이를 더 크게 했어요']],
+  ['새로 바뀐 것',['밭: 누르면 바로 물 주기·거두기, 씨앗은 상점에서 사요','작물마다 자라는 단계와 날짜가 달라요 (당근 5일 · 토마토 8일 · 사과나무 11일 …)','밭 그림을 새로 그렸어요','영어읽고쓰기: 배운 글자가 들어 있는 낱말 찾기·대소문자 짝·들리는 글자 (보기 2개)','마을과 밭이 이어져 있어요. 걸어가면 옆이 조금씩 보여요','부두(다리) 위도 걸을 수 있어요','밭: 누르면 바로 갈려요. 처음엔 3칸, 출석 메달을 받으면 3칸씩 더 열려요','방을 더 크게, 벽을 높게, 가구는 조금 작게','부엌·화장실·내 방에 기본 가구를 놓아 두었어요','거실 사진 액자를 누르면 내가 찍은 사진·작품을 걸 수 있어요','마을에 내 캐릭터가 나와요. 땅을 꾹 누르면 걸어가요','마을 오른쪽 끝으로 가면 밭: 갈고 · 씨앗 심고 · 물 주고 · 거두면 별 하나','사과나무·귤나무는 다 자라면 열매가 계속 열려요','집을 위에서 내려다본 모습으로 바꿨어요','바닥을 꾹 누르면 캐릭터가 걸어가고, 문으로 가면 옆 방으로 가요 (내 방·거실·부엌, 거실 위 문은 화장실)','가구는 바닥에만, 시계·액자·창문·거울·수건은 벽에만 놓여요','동물 테두리의 하얀 얼룩을 지웠어요','홀수·짝수는 O/X와 그림 고르기로','부등호는 크게 한 줄로(= 가운데), 네모·동그라미 크기 맞춤','영어듣기: 문장 듣기 → 따라하기(단어마다 빨갛게) → 단어 문제 → 바꿔 말하기','테스트 중에는 풀 때마다 별이 채워져요','집과 개집을 보라 지붕 그림으로 바꿨어요','마을 맨 앞 물가가 다시 보여요','잘려 있던 뿔·귀·볏·주둥이(염소·닭·악어·말·거북·코알라·곰 등)를 이어 그렸어요','아래 가운데 버튼이 마을, 네 번째 버튼이 상점이에요','상점에서 그림을 누르면 바로 위 화면에 입혀 보고 놓아 봐요 (여러 개 함께 가능)','동물 그림의 투명한 곳·잘린 조각을 고치고 크기를 고르게 맞췄어요','1단계·2단계·3단계 크기 차이를 더 크게 했어요']],
   ['집·상점',['집 그림과 농장 풍경을 새로 다듬었어요','상점 가구를 구매 전에 우리 집 방에서 미리 볼 수 있어요','가구와 내 캐릭터는 꾹 눌러 끌어서 옮겨요']],
   ['마을',['새와 일부 곤충이 하늘을 날아요','작은 호숫가와 새로 다듬은 농장 울타리','동물 등장 순서를 다양하게 조정해 물가 동물 반복을 줄였어요','마을 화면을 줄여 아래 친구 목록까지 스크롤할 수 있어요']],
   ['동물',['동물을 모두 새로 그렸어요 (네 다리·정면 얼굴·곤충 다리 여섯 개)','같은 동물이 더 자주 와서 합치기가 쉬워졌어요']],
@@ -1445,7 +1481,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797852395',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797852518',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
