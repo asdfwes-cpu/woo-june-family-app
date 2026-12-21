@@ -1406,6 +1406,7 @@ const WEAR=[
 ];
 const WM=Object.fromEntries(WEAR.map(w=>[w[0],w])),FM=Object.fromEntries(FURN.map(f=>[f[0],f]));
 const ROOMS=[['living','거실','#fdf1e6','#e8c9a6'],['bed','내 방','#eef0fd','#d9c2a6'],['kitchen','부엌','#fdf7e2','#f0dcc0'],['bath','화장실','#e8f6fb','#cfe3ee']];
+const fcnt=id=>{const c=R('fcnt',{});return c[id]!=null?c[id]:(R('owned',[]).includes(id)?1:0)},newK=id=>id+'_'+Date.now().toString(36)+Math.floor(Math.random()*99);
 const owned=()=>R('owned',[]),isOwn=id=>{const w=WM[id];return (w&&w[3]===0)||owned().includes(id)};
 const AVD={hair:'h-short',hcol:'hc-brown',top:'t-pink',bottom:'b-blue',shoes:'s-white',acc:'a-none'};
 const avt=()=>({...AVD,...R('avatar',{})});
@@ -1458,12 +1459,13 @@ function roomBG(r){const [id,,wall,floor]=ROOMS.find(x=>x[0]===r)||ROOMS[0],lk=R
  const doors=(lk.l?sideDoor('l'):'')+(lk.r?sideDoor('r'):'')+(lk.u?`<rect x="130" y="${RW-70}" width="40" height="70" rx="3" fill="#c9986a" stroke="#9a7046" stroke-width="1.4"/><circle cx="164" cy="${RW-34}" r="2.2" fill="#f6cf52"/><rect x="137" y="${RW-63}" width="26" height="12" rx="2" fill="#fff" opacity=".35"/>`:'')+(lk.d?`<rect x="120" y="${RH-14}" width="60" height="12" rx="6" fill="#c9b6f2"/><path d="M150 ${RH-12}v8M145 ${RH-8}l5 4 5-4" stroke="#fff" stroke-width="2" fill="none"/>`:'');
  return `<svg class="rbg" viewBox="0 0 300 ${RH}" preserveAspectRatio="none"><rect width="300" height="${RH}" fill="${hsh(wall,-.08)}"/><rect x="${RS}" width="${300-2*RS}" height="${RW}" fill="${wall}"/>${pat}<path d="M0 0H${RS}V${RW}L0 ${RH}Z" fill="${hsh(wall,-.06)}"/><path d="M300 0H${300-RS}V${RW}L300 ${RH}Z" fill="${hsh(wall,-.06)}"/><path d="M${RS} ${RW}H${300-RS}L300 ${RH}H0Z" fill="${floor}"/>${fl}<path d="M${RS} ${RW}H${300-RS}" stroke="#fff" stroke-width="3" opacity=".9"/><path d="M${RS} ${RW}L0 ${RH}M${300-RS} ${RW}L300 ${RH}" stroke="${hsh(wall,-.2)}" stroke-width="1.4"/>${doors}</svg>`}
 /* 상태 */
-const roomsData=()=>{const d=R('rooms',{living:[],bed:[],kitchen:[],bath:[]});if(!R('baseFurn',false)){const add=(room,id,x,y)=>{d[room]=d[room]||[];if(!d[room].some(i=>i.id===id))d[room].push({id,x,y})};add('kitchen','fridge',18,62);add('kitchen','stove',44,52);add('kitchen','sink',72,52);add('kitchen','table',55,84);add('bath','bathtub',28,62);add('bath','toilet',78,60);add('bath','basin',58,50);add('bed','bed',30,70);W('owned',[...new Set([...R('owned',[]),'fridge','stove','sink','table','bathtub','toilet','basin','bed'])]);W('rooms',d);W('baseFurn',true)}if(!R('baseFrame',false)){d.living=d.living||[];if(!d.living.some(i=>i.id==='frame'))d.living.push({id:'frame',x:38,y:34});W('owned',[...new Set([...R('owned',[]),'frame'])]);W('rooms',d);W('baseFrame',true)}return d};
+const roomsData=()=>{const d=R('rooms',{living:[],bed:[],kitchen:[],bath:[]});if(!R('baseFurn',false)){const add=(room,id,x,y)=>{d[room]=d[room]||[];if(!d[room].some(i=>i.id===id))d[room].push({id,x,y})};add('kitchen','fridge',18,62);add('kitchen','stove',44,52);add('kitchen','sink',72,52);add('kitchen','table',55,84);add('bath','bathtub',28,62);add('bath','toilet',78,60);add('bath','basin',58,50);add('bed','bed',30,70);W('owned',[...new Set([...R('owned',[]),'fridge','stove','sink','table','bathtub','toilet','basin','bed'])]);W('rooms',d);W('baseFurn',true)}if(!R('baseFrame',false)){d.living=d.living||[];if(!d.living.some(i=>i.id==='frame'))d.living.push({id:'frame',x:38,y:34});W('owned',[...new Set([...R('owned',[]),'frame'])]);W('rooms',d);W('baseFrame',true)}return roomsK(d)};
+const roomsK=d=>{let ch=0;Object.values(d).forEach(L=>(L||[]).forEach((it,i)=>{if(!it.k){it.k=it.id+'_'+i;ch=1}}));if(ch)W('rooms',d);return d};
 let HS={room:'living',tab:'living',shop:'furn',try:null,edit:false};
 const frameArt=()=>{const p=R('framePic','');if(!p)return null;return `<svg viewBox="0 0 60 60"><rect x="4" y="6" width="52" height="44" rx="3" fill="#f0c97a" stroke="#c49a42"/><rect x="8" y="10" width="44" height="36" fill="#fff"/><image href="${p}" x="8" y="10" width="44" height="36" preserveAspectRatio="xMidYMid slice"/><rect x="8" y="10" width="44" height="36" fill="none" stroke="#c49a42" stroke-width=".6"/></svg>`};
 function pickFramePic(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,320/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{W('framePic',c.toDataURL('image/jpeg',.82));toast('액자에 걸었어요')}catch(e){toast('사진이 너무 커요')}render()};im.src=rd.result};rd.readAsDataURL(f)};inp.click()}
 const STRIP=['bed','living','kitchen'],ZW=1.12,FK=.58,MEW=10.5;
-function itemHTML(it,ed){const f=FM[it.id];if(!f)return '';const q=clampItem(it.id,it.x,it.y);return `<div class="fi${ed?' ed':''}" data-fi="${it.id}" style="left:${q.x}%;top:${q.y}%;width:${f[4]*FK}%;z-index:${Math.round(q.y)}">${it.id==='frame'&&frameArt()?frameArt():SV(f[5])}</div>`}
+function itemHTML(it,ed){const f=FM[it.id];if(!f)return '';const q=clampItem(it.id,it.x,it.y);return `<div class="fi${ed?' ed':''}" data-fi="${it.id}" data-k="${it.k||''}" style="left:${q.x}%;top:${q.y}%;width:${f[4]*FK}%;z-index:${Math.round(q.y)}">${it.id==='frame'&&frameArt()?frameArt():SV(f[5])}</div>`}
 function houseHTML(){const rd=HS.edit&&HS.draft?HS.draft:roomsData(),room=HS.room||'living',bath=room==='bath';
  const hp=R('hpos',null)||{x:150,y:80},bp=R('bpos',null)||{x:50,y:80};
  const panel=(id,left,w)=>`<div class="rp" data-rp="${id}" style="left:${left}%;width:${w}%">${roomBG(id)}${(rd[id]||[]).slice().sort((a,b)=>a.y-b.y).map(it=>itemHTML(it,HS.edit)).join('')}</div>`;
@@ -1473,7 +1475,7 @@ function houseHTML(){const rd=HS.edit&&HS.draft?HS.draft:roomsData(),room=HS.roo
  <div class="hs-tabs">${ROOMS.map(r=>`<button class="${r[0]===room?'on':''}" data-room="${r[0]}">${r[1]}</button>`).join('')}</div>
  <div class="room hroom${HS.edit?' editing':''}" id="room">${world}</div>
  <div class="hs-edit">${HS.edit?`<span>가구를 끌어서 옮겨요. 빈 곳을 끌면 둘러봐요.</span><button id="hsCancel">취소</button><button class="ok" id="hsSave">저장</button>`:`<span class="hint">바닥을 누르면 걸어가요. 걸어가면 집이 보여요. 옆방으로 이어져 있어요.${room==='living'?' 액자를 누르면 사진을 걸어요.':''}</span><button id="hsEdit">배치 수정</button>`}</div>
- <div class="card hs-card"><h2>${ROOMS.find(r=>r[0]===room)[1]} 가구<small>눌러서 놓기·치우기</small></h2>${own.length?`<div class="hs-tray">${own.map(f=>`<button class="${items.some(i=>i.id===f[0])?'on':''}" data-put="${f[0]}">${SV(f[5])}<span>${f[1]}</span></button>`).join('')}</div>`:`<div class="hint">아직 이 방 가구가 없어요. 상점에서 별로 사 보세요.</div>`}</div>
+ <div class="card hs-card"><h2>${ROOMS.find(r=>r[0]===room)[1]} 가구<small>눌러서 놓기·치우기</small></h2>${own.length?`<div class="hs-tray">${own.map(f=>{const pl=items.filter(i=>i.id===f[0]).length,n=Math.max(1,fcnt(f[0]));return `<button class="${pl?'on':''}" data-put="${f[0]}">${SV(f[5])}<span>${f[1]}${n>1?` ${pl}/${n}`:''}</span></button>`}).join('')}</div>`:`<div class="hint">아직 이 방 가구가 없어요. 상점에서 별로 사 보세요.</div>`}</div>
  <div class="card hs-card"><h2>옷장<small>눌러서 갈아입기</small></h2>${wardrobeHTML()}</div>`}
 function wardrobeHTML(){const a=avt(),cats=[['hair','머리'],['hcol','머리색'],['top','윗옷'],['bottom','아래옷'],['shoes','신발'],['acc','꾸미기']];
  return cats.map(([c,n])=>{const L=WEAR.filter(w=>w[2]===c&&isOwn(w[0]));return `<div class="wr"><b>${n}</b><div>${L.map(w=>`<button class="${a[c]===w[0]?'on':''}" data-wear="${w[0]}">${c==='hcol'?`<i style="background:${w[4]}"></i>`:''}${w[1]}</button>`).join('')}</div></div>`}).join('')+`<div class="hint">더 많은 옷은 상점에서 살 수 있어요.</div>`}
@@ -1494,18 +1496,18 @@ function shopHTML(){const tabs=[['furn','가구'],['seed','씨앗'],['hair','머
  return `<div class="hs-top"><button class="hs-back" id="shBack">우리 집 가기</button><b>별 상점</b><span class="sh-st">${window.YW_ICON('⭐','16')} ${stars()}</span></div>
  ${shopPrevHTML()}
  <div class="hs-tabs sh-tabs">${tabs.map(([k,n])=>`<button class="${k===t?'on':''}" data-stab="${k}">${n}</button>`).join('')}</div>${list}`}
-function itemCard(id,name,price,art,wear,furn){const own=owned().includes(id),sel=(HS.pf||[]).includes(id)||Object.values(HS.try||{}).includes(id);return `<div class="sh-it${own?' own':''}${sel?' sel':''}" data-pick="${id}"><div class="pic">${art}</div><b>${name}</b>${own?'<span class="got">가졌어요</span>':`<button data-buy="${id}">${window.YW_ICON('⭐','16')} ${price}</button>`}</div>`}
+function itemCard(id,name,price,art,wear,furn){const own=owned().includes(id),sel=(HS.pf||[]).includes(id)||Object.values(HS.try||{}).includes(id);return `<div class="sh-it${own?' own':''}${sel?' sel':''}" data-pick="${id}"><div class="pic">${art}</div><b>${name}</b>${own&&!furn?'<span class="got">가졌어요</span>':own?`<span class="got">${fcnt(id)}개 가졌어요</span><button data-buy="${id}">${window.YW_ICON('⭐','16')} ${price} 하나 더</button>`:`<button data-buy="${id}">${window.YW_ICON('⭐','16')} ${price}</button>`}</div>`}
 async function buy(id){const f=FM[id],w=WM[id],name=(f||w)[1],price=(f||w)[3],st=stars();
  if(st<price&&!TEST()){await ask({title:'별이 조금 모자라요',msg:`${name}${jo(name,'은','는').slice(-1)} 별 ${price}개예요.\n지금 별 ${st}개! 공부를 하면 별이 모여요.`,ok:'알겠어요'});return}
- const yes=await ask({title:`${name}${jo(name,'을','를').slice(-1)} 살까요?`,msg:`별 ${price}개를 써요.${st<price?'\n(테스트 모드라서 별이 모자라도 살 수 있어요)':''}`,art:f?SV(f[5]):avatarSVG({...avt(),[w[2]]:id},80),ok:'살래요',no:'안 살래요'});if(!yes)return;
- W('owned',[...owned(),id]);W('spent',R('spent',0)+price);say(`${jo(name,'을','를')} 샀어요!`);
- if(f){const rd=roomsData();(rd[f[2]]=rd[f[2]]||[]).push({id,x:30+Math.random()*40,y:62+Math.random()*20});W('rooms',rd);HS.room=f[2]}else{const a=R('avatar',{});a[w[2]]=id;W('avatar',a)}
+ const more=!!f&&owned().includes(id);const yes=await ask({title:more?`${name}${jo(name,'을','를').slice(-1)} 하나 더 살까요?`:`${name}${jo(name,'을','를').slice(-1)} 살까요?`,msg:`별 ${price}개를 써요.${st<price?'\n(테스트 모드라서 별이 모자라도 살 수 있어요)':''}`,art:f?SV(f[5]):avatarSVG({...avt(),[w[2]]:id},80),ok:'살래요',no:'안 살래요'});if(!yes)return;
+ if(f){const c=R('fcnt',{});c[id]=(more?fcnt(id):0)+1;W('fcnt',c)}W('owned',[...new Set([...owned(),id])]);W('spent',R('spent',0)+price);say(`${jo(name,'을','를')} 샀어요!`);
+ if(f){const rd=roomsData();const q=WALLF.has(id)?clampItem(id,25+Math.random()*50,30):clampItem(id,30+Math.random()*40,62+Math.random()*20);(rd[f[2]]=rd[f[2]]||[]).push({id,k:newK(id),x:+q.x.toFixed(1),y:+q.y.toFixed(1)});W('rooms',rd);HS.room=f[2]}else{const a=R('avatar',{});a[w[2]]=id;W('avatar',a)}
  render()}
 function bindHouse(){const rm=$('room'),world=$('hworld'),me=$('hme');const bath=HS.room==='bath';
  $('hsBack').onclick=()=>show('town');$('hsShop').onclick=()=>{HS.shop='furn';show('shop')};
  let cx=0,cy=0,lastN=-1;const cset=()=>{const vw=rm.clientWidth,vh=rm.clientHeight,Wd=world.clientWidth,Ht=world.clientHeight,n=bath?0:Math.min(2,Math.max(0,Math.floor((pos?pos.x:150)/100))),pw=bath?Wd:Wd/3;cx=Math.min(n*pw+pw-vw,Math.max(n*pw,cx));if(lastN>=0&&n!==lastN){try{rm.animate([{opacity:.35},{opacity:1}],{duration:320})}catch(e){}}lastN=n;cy=Math.min(Ht-vh,Math.max(0,cy));world.style.transform=`translate(${-cx}px,${-cy}px)`};const camTo=(x,y)=>{const Wd=world.clientWidth,Ht=world.clientHeight;cx=x/(bath?100:300)*Wd-rm.clientWidth/2;cy=(y==null?pos.y:y)/100*Ht-rm.clientHeight*.62;cset()};
  document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{const id=b.dataset.room;if(id==='bath'){HS.room='bath';render();return}const n=STRIP.indexOf(id);W('hpos',{x:n*100+50,y:80});HS.room=id;render()});
- document.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{const id=b.dataset.put,rd=roomsData(),L=rd[HS.room]=rd[HS.room]||[];const i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);else{const p=WALLF.has(id)?clampItem(id,25+Math.random()*50,34):clampItem(id,30+Math.random()*40,66+Math.random()*24);L.push({id,x:+p.x.toFixed(1),y:+p.y.toFixed(1)})}W('rooms',rd);render()});
+ document.querySelectorAll('[data-put]').forEach(b=>b.onclick=()=>{const id=b.dataset.put,rd=roomsData(),L=rd[HS.room]=rd[HS.room]||[];const pl=L.filter(x=>x.id===id).length,n=Math.max(1,fcnt(id));if(pl>=n){for(let i=L.length-1;i>=0;i--)if(L[i].id===id)L.splice(i,1)}else{const p=WALLF.has(id)?clampItem(id,25+Math.random()*50,34):clampItem(id,30+Math.random()*40,66+Math.random()*24);L.push({id,k:newK(id),x:+p.x.toFixed(1),y:+p.y.toFixed(1)})}W('rooms',rd);render()});
  document.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const w=WM[b.dataset.wear],a=R('avatar',{});a[w[2]]=w[0];W('avatar',a);render()});
  const ed=$('hsEdit');if(ed)ed.onclick=()=>{HS.edit=true;HS.draft=JSON.parse(JSON.stringify(roomsData()));render()};
  const cc=$('hsCancel');if(cc)cc.onclick=()=>{HS.edit=false;HS.draft=null;render()};
@@ -1526,11 +1528,11 @@ function bindHouse(){const rm=$('room'),world=$('hworld'),me=$('hme');const bath
   if(Math.abs(nx-pos.x)>.05)me.firstElementChild.style.transform=nx<pos.x?'scaleX(-1)':'';pos.x=nx;pos.y=ny;place();camTo(pos.x,pos.y);syncTabs();raf=requestAnimationFrame(step)};
  const tgt=e=>{const r=world.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100*W3,y:(e.clientY-r.top)/r.height*100+2}};
  rm.addEventListener('pointerdown',e=>{const el=e.target.closest('.fi');rm.setPointerCapture(e.pointerId);e.preventDefault();
-  if(HS.edit&&el&&el!==me){const pn=el.closest('.rp');dg={el,id:el.dataset.fi,room:pn.dataset.rp,r:pn.getBoundingClientRect()};return}
+  if(HS.edit&&el&&el!==me){const pn=el.closest('.rp');dg={el,id:el.dataset.fi,k:el.dataset.k,room:pn.dataset.rp,r:pn.getBoundingClientRect()};return}
   if(!HS.edit&&el&&el.dataset.fi==='frame'){ask({title:'액자에 무엇을 걸까요?',msg:'내가 찍은 사진이나 내가 만든 작품 사진을 골라 주세요.',ok:'사진 고르기',no:'닫기'}).then(y=>{if(y)pickFramePic()});return}
   if(el===me){say(['안녕! 우리 집에 온 걸 환영해','오늘 옷 예쁘죠?','같이 놀자!'][Math.floor(Math.random()*3)]);return}
   if(HS.edit){pan={x:e.clientX,y:e.clientY,cx,cy};return}walk=tgt(e);if(!raf)raf=requestAnimationFrame(step)});
- rm.addEventListener('pointermove',e=>{if(pan){cx=pan.cx-(e.clientX-pan.x);cy=pan.cy-(e.clientY-pan.y);cset();return}if(dg){const q=clampItem(dg.id,(e.clientX-dg.r.left)/dg.r.width*100,(e.clientY-dg.r.top)/dg.r.height*100+4);dg.el.style.left=q.x+'%';dg.el.style.top=q.y+'%';dg.el.style.zIndex=Math.round(q.y);const it=(HS.draft[dg.room]||[]).find(i=>i.id===dg.id);if(it){it.x=+q.x.toFixed(1);it.y=+q.y.toFixed(1)}return}if(walk&&e.buttons)walk=tgt(e)});
+ rm.addEventListener('pointermove',e=>{if(pan){cx=pan.cx-(e.clientX-pan.x);cy=pan.cy-(e.clientY-pan.y);cset();return}if(dg){const q=clampItem(dg.id,(e.clientX-dg.r.left)/dg.r.width*100,(e.clientY-dg.r.top)/dg.r.height*100+4);dg.el.style.left=q.x+'%';dg.el.style.top=q.y+'%';dg.el.style.zIndex=Math.round(q.y);const it=(HS.draft[dg.room]||[]).find(i=>dg.k?i.k===dg.k:i.id===dg.id);if(it){it.x=+q.x.toFixed(1);it.y=+q.y.toFixed(1)}return}if(walk&&e.buttons)walk=tgt(e)});
  const end=()=>{dg=null;pan=null};rm.addEventListener('pointerup',end);rm.addEventListener('pointercancel',end);HS.slide=''}
 
 function bindShop(){$('shBack').onclick=()=>show('house');
@@ -1566,6 +1568,8 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-21k',d:'12월 21일',g:[
+  ['새로 바뀐 것',['가구와 물건을 여러 개 살 수 있어요 (상점에서 [하나 더])','집 가구 칸에서 누르면 하나씩 더 놓고, 다 놓으면 한 번에 치워요']]]},
  {v:'2026-12-21j',d:'12월 21일',g:[
   ['새로 바뀐 것',['영어 알파벳마다 그 글자로 시작하는 낱말을 더 넣었어요 (그림도 새로 그렸어요)','집 가구와 캐릭터도 방 크기에 맞게 줄였어요']]]},
  {v:'2026-12-21i',d:'12월 21일',g:[
