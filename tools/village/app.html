@@ -149,6 +149,9 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .sbar button{display:inline-flex;align-items:center;gap:3px;border:1px solid #eadff3;background:#fff;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;color:#6b5a85}
 .sbar span{margin-left:auto;font-size:13px;font-weight:700;color:#a0703a;background:linear-gradient(135deg,#fff6dc,#fde8f1);padding:6px 11px;border-radius:12px;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}.hello>svg{width:130px}}
+.study-modal{position:fixed;inset:0;z-index:150;background:rgba(70,50,95,.34);display:grid;place-items:center;padding:16px}
+#studyApp .study-art .ywi,#studyApp .ywonly .ywi{width:64px!important;height:64px!important}
+#studyApp .study-art{line-height:1.2}
 /*STUDYCSS*/
 </style>
 </head>
@@ -178,7 +181,7 @@ const W=(k,v)=>{try{localStorage.setItem('yw_'+k,JSON.stringify(v))}catch(e){}};
 const IC=k=>window.YW_ICON(k,'100%')||'';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const say=t=>{try{if(!R('sound',true)||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+const say=(t,kid)=>{try{if(!R('sound',true)||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=kid?1.08:.95;if(kid)u.pitch=1.85;const vs=speechSynthesis.getVoices().filter(v=>/ko/i.test(v.lang));if(kid&&vs.length){const f=vs.find(v=>/child|kid|girl|여자|female/i.test(v.name))||vs[0];u.voice=f}speechSynthesis.speak(u)}catch(e){}};/* kid: 동물 목소리(높고 귀엽게) */
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2200)}
 function ask({title,msg='',art='',ok='확인',no=''}){return new Promise(res=>{const w=document.createElement('div');w.className='mo';w.innerHTML=`<div class="box">${art?`<div class="art">${art}</div>`:''}<h3>${title}</h3>${msg?`<p>${msg}</p>`:''}<div class="acts">${no?`<button class="no">${no}</button>`:''}<button class="ok">${ok}</button></div></div>`;document.body.append(w);w.onclick=e=>{if(e.target.closest('.ok')){w.remove();res(true)}else if(e.target.closest('.no')||e.target===w){w.remove();res(false)}}})}
 window.alert=m=>ask({title:String(m)});
@@ -209,7 +212,7 @@ const petHTML=p=>{const z=p.z||((SPM[p.sp]||[])[4]);return `<div class="pet lv${
 function newPet(){const L=pets(),last=R('lastSp','');const pool=SP.filter(s=>s[0]!==last);const own=new Set(L.map(p=>p.sp)),fresh=pool.filter(s=>!own.has(s[0]));const src=fresh.length&&Math.random()<.5?fresh:pool;const s=src[Math.floor(Math.random()*src.length)];
  const sp2=spot(s[0],L),p={id:'p'+Date.now().toString(36),sp:s[0],lv:1,x:+sp2.x.toFixed(1),y:+sp2.y.toFixed(1),z:sp2.z,t:today()};L.push(p);W('pets',L);W('lastSp',s[0]);return p}
 function petTalk(el,p){const s=SPM[p.sp]||SP[0],lines=[...s[5],`나는 ${s[1]}야!`,p.lv>=3?'다 컸어요! 반짝반짝':p.lv===2?'조금 더 컸어요':'아직 아기예요'],t=lines[Math.floor(Math.random()*lines.length)];
- document.querySelectorAll('.pbub').forEach(b=>b.remove());const b=document.createElement('div');b.className='pbub';b.textContent=t;el.append(b);say(t);setTimeout(()=>b.remove(),2400)}
+ document.querySelectorAll('.pbub').forEach(b=>b.remove());const b=document.createElement('div');b.className='pbub';b.textContent=t;el.append(b);say(t,1);setTimeout(()=>b.remove(),2400)}
 async function mergeCheck(force){const L=pets(),g={};L.forEach(p=>{if(p.lv<3){const k=p.sp+'|'+p.lv;(g[k]=g[k]||[]).push(p)}});
  for(const [k,arr] of Object.entries(g)){if(arr.length<3)continue;if(!force&&S.skip.has(k))continue;const [sp,lv]=k.split('|');
   const yes=await ask({title:`${spName(sp)} ${lv}단계 세 마리를\n${+lv+1}단계로 키울까요?`,msg:+lv+1===2?'2단계가 되면 그 자리에서 통통 뛰어요.':'3단계가 되면 통통 뛰면서 반짝반짝 빛나요.',art:petSVG(sp,+lv+1),ok:'키울래요',no:'나중에'});
@@ -217,6 +220,15 @@ async function mergeCheck(force){const L=pets(),g={};L.forEach(p=>{if(p.lv<3){co
   const use=arr.slice(0,3),ids=new Set(use.map(p=>p.id)),np={id:'p'+Date.now().toString(36),sp,lv:+lv+1,x:use[0].x,y:use[0].y,z:use[0].z,t:today()};
   W('pets',[...pets().filter(p=>!ids.has(p.id)),np]);say(`${jo(spName(sp),'이','가')} ${np.lv}단계로 자랐어요!`);await ask({title:`${jo(spName(sp),'이','가')} ${np.lv}단계로 자랐어요!`,art:petSVG(sp,np.lv),ok:'좋아요'});render();return mergeCheck(force)}}
 
+
+/* 영어듣기 그림: 동물은 펫 그림, 물건·몸·음식은 새 그림으로 */
+window.YW_LISTEN_ART=(w,g)=>{const AN={dog:'dog',cat:'cat',lion:'lion',rabbit:'rabbit',elephant:'elephant',monkey:'monkey',turtle:'turtle',frog:'frog','woof woof':'dog',meow:'cat',moo:'cow',quack:'duck',baa:'sheep',neigh:'horse',oink:'pig',roar:'lion','teddy bear':'bear'};
+ const EM={nose:'👃',mouth:'👄',eyes:'👀',ears:'👂',hands:'✋',feet:'🦶',head:'🙂',arms:'💪',slide:'🛝',train:'🚂',bicycle:'🚲',car:'🚗',bus:'🚌',airplane:'✈',sleep:'😴',run:'🏃',jump:'🤸',dance:'🤸',sunny:'☀',rainy:'🌧',cloudy:'☁',egg:'🥚',pizza:'🍕',noodles:'🍜',soup:'🍲',bread:'🍞',rice:'🍚',cheese:'🧀',milk:'🥛',juice:'🧃',fish:'🐟',apple:'🍎',banana:'🍌',grapes:'🍇',strawberry:'🍓',orange:'🍊',pear:'🍐',candy:'🍬',book:'📖',pencil:'✏',ruler:'📏',scissors:'✂',bag:'🎒',kite:'🪁',robot:'🤖',star:'⭐',heart:'❤',door:'🚪',bed:'🛏',ball:'⚽',blocks:'blocks',happy:'😊',sad:'😢'};
+ const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
+ const ic=(k,x,y,s)=>`<g transform="translate(${x} ${y})">${(window.YW_ICON(k,String(s))||'').replace('<svg ','<svg x="0" y="0" ')}</g>`;
+ if(AN[w])return `<g transform="translate(24 2)">${petSVG(AN[w],2).replace('<svg ','<svg width="72" height="72" ')}</g>`;
+ if(NUM[w]){const n=NUM[w],cols=n<=4?n:4,rows=Math.ceil(n/4),sz=n<=2?34:n<=4?24:22,gx=(120-cols*sz-(cols-1)*4)/2,gy=(96-rows*sz-(rows-1)*4)/2;let o='';for(let i=0;i<n;i++)o+=ic(['🍎','🍓','🍊','🍇'][Math.floor(i/4)%4],gx+(i%cols)*(sz+4),gy+Math.floor(i/cols)*(sz+4),sz);return o+`<text x="108" y="22" text-anchor="end" font-size="16" font-weight="900" fill="#e08a3a" font-family="sans-serif">${n}</text>`}
+ if(EM[w])return ic(EM[w],25,8,70);return null};
 /* ---------- 미션 ---------- */
 const DEF=[{id:'toy',label:'장난감 정리',ic:'blocks',days:[0,1,2,3,4,5,6]},{id:'brush',label:'양치하기',ic:'🪥',days:[0,1,2,3,4,5,6]},{id:'pajamas',label:'잠옷 입기',ic:'pj',days:[0,1,2,3,4,5,6]}];
 const mis=()=>R('missions',DEF).map(m=>m.id==='toy'&&m.ic==='🧸'?{...m,ic:'blocks'}:m.id==='pajamas'&&m.ic==='🌙'?{...m,ic:'pj'}:m);

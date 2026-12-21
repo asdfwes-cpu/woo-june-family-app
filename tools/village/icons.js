@@ -225,7 +225,7 @@ const RE=/(?:\p{Extended_Pictographic}|★|☆)(?:\uFE0F|\u200D\p{Extended_Picto
 const key=m=>m.replace(/\uFE0F/g,'');
 function swap(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|title)$/i.test(p.nodeName)||p.closest&&p.closest('svg'))return NodeFilter.FILTER_REJECT;RE.lastIndex=0;return RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
  const L=[];while(w.nextNode())L.push(w.currentNode);
- L.forEach(n=>{const s=n.nodeValue;let h='',last=0;RE.lastIndex=0;let m;while((m=RE.exec(s))){h+=esc(s.slice(last,m.index))+(svg(key(m[0]))||'');last=m.index+m[0].length}h+=esc(s.slice(last));const sp=document.createElement('span');sp.className='ywt';sp.innerHTML=h;n.parentNode.replaceChild(sp,n)})}
+ L.forEach(n=>{const s=n.nodeValue;let h='',last=0;RE.lastIndex=0;let m;while((m=RE.exec(s))){h+=esc(s.slice(last,m.index))+(svg(key(m[0]))||'');last=m.index+m[0].length}h+=esc(s.slice(last));const sp=document.createElement('span');sp.className='ywt';sp.innerHTML=h;const par=n.parentNode;par.replaceChild(sp,n);if(!s.replace(RE,'').trim()){const btn=par.closest&&par.closest('button');if(btn&&!btn.textContent.replace(RE,'').trim())btn.classList.add('ywonly')}})}
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 window.YW_SWAP=swap;
 })();

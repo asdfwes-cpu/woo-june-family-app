@@ -33,7 +33,10 @@ const SP=[
  ['bee','꿀벌','#fbd85a','#4c4560','flower',['윙윙~ 꿀 모으는 중','꽃이 좋아']],
  ['butterfly','나비','#f8b4d0','#bfe0f8','flower',['팔랑팔랑','꽃향기 맡아요']],
  ['ladybug','무당벌레','#f26f6f','#4c4560','flower',['점이 일곱 개!','잎사귀 위가 좋아']],
- ['snail','달팽이','#f0d6b0','#d79a6a','meadow',['느릿느릿','집을 등에 지고 다녀']]];
+ ['snail','달팽이','#f0d6b0','#d79a6a','meadow',['느릿느릿','집을 등에 지고 다녀']],
+ ['monkey','원숭이','#b9855a','#f3d6b4','tree',['우끼끼!','바나나 주세요']],
+ ['cow','젖소','#ffffff','#f7c6d2','fence',['음메~','우유 마실래?']],
+ ['horse','조랑말','#c98d5c','#7a4f32','fence',['히힝!','달리기 시합 하자']]];
 const SPM=Object.fromEntries(SP.map(s=>[s[0],s]));
 const INSECT=new Set(['bee','butterfly','ladybug','snail']);
 /* 색 밝게·어둡게 */
@@ -75,6 +78,9 @@ function petSVG(sp,lv){const s=SPM[sp]||SP[0],[k,,C,A]=s,o='#4a4058',u='p'+(++PU
   case'deer':ear=E(sx(15),sy(22),sr(7),sr(3.5),fB,ln)+E(sx(49),sy(22),sr(7),sr(3.5),fB,ln);if(L>=2)top=P(`M${sx(25)} ${sy(15)}q-2-${6+L*2} -6-${9+L*2}M${sx(23)} ${sy(9)}l-5 -1M${sx(39)} ${sy(15)}q2-${6+L*2} 6-${9+L*2}M${sx(41)} ${sy(9)}l5 -1`,0,'#a8784a',2.2);extra=Ci(hx-6,by-2,1.4,'#fff')+Ci(hx+5,by+3,1.2,'#fff')+Ci(hx+1,by-5,1.1,'#fff');break;
   case'otter':case'seal':ear=Ci(sx(16),sy(22),sr(3.6),fB,ln)+Ci(sx(48),sy(22),sr(3.6),fB,ln);if(k==='seal')back=P(`M${hx+bw-2} ${by+4}l9 -4v10z`,fB,ln);else back=P(`M${hx+bw-2} ${by+6}q12 2 13-10`,0,C,5);break;
   case'hedgehog':extra=[-14,-9,-4,1,6,11,15].map((dx,i)=>P(`M${hx+dx*hr/16-4} ${hy-hr*.2-Math.sin(i/6*Math.PI)*hr*.55}l4-${8+L*2} 4 ${8+L*2}z`,A)).join('');break;
+  case'monkey':ear=Ci(sx(13),sy(29),sr(6),fB,ln)+Ci(sx(51),sy(29),sr(6),fB,ln)+Ci(sx(13),sy(29),sr(3.4),fA)+Ci(sx(51),sy(29),sr(3.4),fA);feat=P(`M${hx+bw-2} ${by+4}q14 0 12-14q-2-6-6-3`,0,C,3.4);extra='';break;
+  case'cow':ear=E(sx(14),sy(24),sr(6),sr(3),fB,ln)+E(sx(50),sy(24),sr(6),sr(3),fB,ln);top=P(`M${sx(22)} ${sy(15)}q-3-6 1-8M${sx(42)} ${sy(15)}q3-6-1-8`,0,'#e8d8b8',2.6);break;
+  case'horse':ear=P(`M${sx(20)} ${sy(17)}l${sr(1)} ${-sr(11)} ${sr(6)} ${sr(8)}z`,fB,ln)+P(`M${sx(44)} ${sy(17)}l${-sr(1)} ${-sr(11)} ${-sr(6)} ${sr(8)}z`,fB,ln);top=P(`M${hx-6} ${hy-hr+1}q6-6 12 0q-2 6-6 8q-4-2-6-8z`,A);back=P(`M${hx+bw-2} ${by-4}q10 2 9 14`,0,A,4);break;
   case'chick':top=P(`M${hx-2} ${hy-hr+1}q2-6 4 0q2-5 3 1`,0,'#e0b830',2);break;
   case'frog':ear=Ci(sx(21),sy(16),sr(7.5),fB,ln)+Ci(sx(43),sy(16),sr(7.5),fB,ln);break;
   case'pig':ear=P(`M${sx(17)} ${sy(20)}l${sr(1)} ${-sr(9)} ${sr(8)} ${sr(5)}z`,fA,ln)+P(`M${sx(47)} ${sy(20)}l${-sr(1)} ${-sr(9)} ${-sr(8)} ${sr(5)}z`,fA,ln);back=P(`M${hx+bw-1} ${by}q6-2 4-6q-3 0-1 3`,0,A,1.6);break;
@@ -93,16 +99,22 @@ function petSVG(sp,lv){const s=SPM[sp]||SP[0],[k,,C,A]=s,o='#4a4058',u='p'+(++PU
  const pandaEye=k==='panda'?E(sx(25),sy(29),sr(4.6),sr(5.6),A)+E(sx(39),sy(29),sr(4.6),sr(5.6),A):'';
  const ey=k==='turtle'?hy+3:sy(29.5),er=L===1?2.9:L===2?2.4:2.1,eyeC=k==='panda'?'#fff':o;
  const eyes=k==='owl'?Ci(sx(25),sy(28),sr(6.5),'#fff',ln)+Ci(sx(39),sy(28),sr(6.5),'#fff',ln)+Ci(sx(25),sy(28),sr(3.4),o)+Ci(sx(39),sy(28),sr(3.4),o)+Ci(sx(26),sy(26.8),sr(1.2),'#fff')+Ci(sx(40),sy(26.8),sr(1.2),'#fff')
-  :Ci(sx(26),ey,er,eyeC)+Ci(sx(38),ey,er,eyeC)+Ci(sx(26)+er*.35,ey-er*.4,er*.38,'#fff')+Ci(sx(38)+er*.35,ey-er*.4,er*.38,'#fff');
+  :Ci(sx(26),ey,er,eyeC)+Ci(sx(38),ey,er,eyeC)+Ci(sx(26)+er*.35,ey-er*.4,er*.38,'#fff')+Ci(sx(38)+er*.35,ey-er*.4,er*.38,'#fff')+Ci(sx(26)-er*.35,ey+er*.4,er*.18,'#ffffffcc')+Ci(sx(38)-er*.35,ey+er*.4,er*.18,'#ffffffcc');
  const my=sy(34);
  const mouth=isBird?P(`M${hx-3} ${my-1}l3 ${k==='duck'?3:4} 3-${k==='duck'?3:4}z`,'#f4a24e',shade('#f4a24e',-.2),.8)+(k==='duck'?E(hx,my,4.5,2,'#f4a24e'):'')
   :k==='pig'?E(hx,my,sr(5),sr(3.6),fA,shade(A,-.25))+Ci(hx-1.6,my,.9,o)+Ci(hx+1.6,my,.9,o)
   :k==='elephant'?P(`M${hx} ${my-2}q0 ${8+L*2} ${5+L} ${10+L*2}`,0,shade(C,-.05),sr(5))
   :E(hx,my-1,1.9,1.3,o)+P(`M${hx-2.4} ${my+.6}q2.4 1.8 4.8 0`,0,o,1);
  const cheek=Ci(sx(20.5),sy(34),sr(2.6),'#f7a0bc88')+Ci(sx(43.5),sy(34),sr(2.6),'#f7a0bc88');
+ const mam=!isBird&&!['turtle','frog','dino','elephant','sheep','hedgehog','lion','panda'].includes(k);
+ const tuft=mam?P(`M${hx-3} ${hy-hr+1.5}q1.5-${3+L} 3 0q1.5-${2+L} 3 .5`,0,ln,1):'';
+ const paws=`${P(`M${hx-bw*.55-1.4} ${by+bh-.5}v1.6M${hx-bw*.55+1.4} ${by+bh-.5}v1.6M${hx+bw*.55-1.4} ${by+bh-.5}v1.6M${hx+bw*.55+1.4} ${by+bh-.5}v1.6`,0,ln,.7)}`;
+ const fur=mam?P(`M${hx-bw*.35} ${by-bh*.1}q2 1.5 4 0M${hx+bw*.05} ${by+bh*.15}q2 1.5 4 0M${hx-bw*.15} ${by+bh*.45}q2 1.5 4 0`,0,shade(C,-.12),.8):'';
+ const nose=!isBird&&k!=='pig'&&k!=='elephant'?Ci(hx-.6,my-1.5,.55,'#ffffffaa'):'';
+ const spots=k==='cow'?E(hx-hr*.45,hy-hr*.35,hr*.32,hr*.24,'#4c4560')+E(hx+bw*.4,by-2,bw*.3,bh*.25,'#4c4560')+E(hx,my+.5,sr(6),sr(4),fA):k==='monkey'?E(hx,hy+hr*.22,hr*.72,hr*.62,'#f3d6b4'):k==='horse'?E(hx,my+.5,sr(6.5),sr(4.6),shade(C,.3)):'';
  const stripes=k==='tiger'?P(`M${hx} ${hy-hr+2}v${sr(5)}M${hx-sr(8)} ${hy-hr+4}l2 4M${hx+sr(8)} ${hy-hr+4}l-2 4M${hx-hr} ${hy}h${sr(4)}M${hx+hr} ${hy}h-${sr(4)}M${hx-bw+2} ${by-3}h5M${hx+bw-2} ${by-3}h-5`,0,'#6a4a2a',1.8):'';
  /* 단계별 소품: 2단계 스카프, 3단계 망토·왕관 */
  let acc='';
  if(L===2)acc+=P(`M${hx-bw*.8} ${by-bh+2}q${bw*.8} ${5} ${bw*1.6} 0l-1 4q-${bw*.7} 4-${bw*1.4} 0z`,'#f48fb8',shade('#f48fb8',-.2),.8)+Ci(hx,by-bh+5,2,'#ffe27a');
  if(L>=3){back=P(`M${hx-bw*.7} ${by-bh+2}q-6 ${bh+6} -2 ${bh*2}h${bw*1.4+4}q4-${bh} -2-${bh*2}z`,'#b9d4f6',shade('#b9d4f6',-.25),.8)+back;acc+=P(`M${hx-bw*.8} ${by-bh+2}q${bw*.8} 4 ${bw*1.6} 0`,0,'#f6c232',2.6)+P(`M${hx-9} ${hy-hr+1}l2-8 4 4 3-7 3 7 4-4 2 8z`,`url(#${u}gd)`,'#d4a020',1)+Ci(hx,hy-hr-5,1.5,'#f48fb8')}
- return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}${shadow}${back}${feat}${ear}${body}${extra}${head}${hl}${stripes}${pandaEye}${eyes}${cheek}${mouth}${top}${acc}</svg>`}
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}${shadow}${back}${feat}${ear}${body}${extra}${fur}${paws}${head}${hl}${spots}${tuft}${stripes}${pandaEye}${eyes}${cheek}${mouth}${nose}${top}${acc}</svg>`}

@@ -7,11 +7,12 @@ inner=re.search(r'<script[^>]*>([\s\S]*)</script>',mod).group(1)
 assert inner.count("const KEY='family_todayStudyV1';")==1
 inner=inner.replace("const KEY='family_todayStudyV1';","const KEY='yw_study';")
 pets=open('/home/claude/woo-june-family-app/tools/village/pets.js').read()
-inner=inner.replace('\nrenderHome();\n})();','\nwindow.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz(\'daily\')};\nrenderHome();\n})();')
+inner=inner.replace('\nrenderHome();\n})();','\nwindow.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz(\'daily\'),art:listenIllustration,ls:listenStages};\nrenderHome();\n})();')
 assert 'YW_STUDY' in inner
 inner=inner.replace("const playProverb=()=>speak(pp[0]+'. '+pp[1]);","const playProverb=()=>speak('오늘의 속담이에요. '+pp[0]+'. '+pp[1]);")
 assert '오늘의 속담이에요' in inner
 inner="function renderStudyQuestionText(value){const safe=String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));return safe.replace(/&lt;b class=&quot;study-red&quot;&gt;/gi,'<b class=\"study-red\">').replace(/&lt;\\/b&gt;/gi,'</b>')}\n"+inner
+import sys;sys.path.insert(0,'/home/claude/woo-june-family-app/tools/village');import patch_study;inner=patch_study.patch(inner)
 out=app.replace('/*PETS*/',pets).replace('/*ICONS*/',icons).replace('/*STUDYCSS*/',css).replace('/*STUDY*/',inner)
 import os;os.makedirs('/home/claude/woo-june-family-app/yeonwoo',exist_ok=True)
 import time
