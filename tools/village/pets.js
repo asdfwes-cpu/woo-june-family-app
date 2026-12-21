@@ -85,7 +85,7 @@ function petSVG(sp,lv){const s=SPM[sp]||SP[0],[k,,C,A]=s,o='#4a4058',u='p'+(++PU
  };
  if(Q[k]){const c=Q[k];const legH=c.legH*(L===1?.78:L===2?.9:1),rx=c.rx*(L===1?.88:1),ry=c.ry,bx=37,by=58-legH-ry*.55,hr=c.hr*big,hx=bx-rx*.9,hy=by-ry-hr*.4-(c.mz==='long'?2.5:0);
   const legF=c.leg||null,lc=legF?legF:null;
-  const leg=(x,far)=>{const w=far?c.legW*.9:c.legW,f=lc?(far?shade(lc,-.25):lc):(far?fD:fB),yb=far?56.4:58,w2=w*.82;return P(`M${N(x-w/2)} ${N(by)}L${N(x-w2/2)} ${yb-2}q0 2 2 2h${N(w2-4)}q2 0 2-2L${N(x+w/2)} ${N(by)}z`,f,far?shade(C,-.45):ln,.9)+(c.hoof?P(`M${N(x-w2/2)} ${yb-3}h${N(w2)}v1q0 2-2 2h${N(-(w2-4))}q-2 0-2-2z`,c.hoof):P(`M${N(x-w*.18)} ${yb-.4}v-1.4M${N(x+w*.18)} ${yb-.4}v-1.4`,0,ln,.6))};
+  const leg=(x,far)=>{const w=far?c.legW*.9:c.legW,f=lc?(far?shade(lc,-.25):lc):(far?fD:fB),yb=far?56.4:58,w2=w*.82;return P(`M${N(x-w/2)} ${N(by-ry*.3)}L${N(x-w2/2)} ${yb-2}q0 2 2 2h${N(w2-4)}q2 0 2-2L${N(x+w/2)} ${N(by-ry*.3)}z`,f,far?shade(C,-.45):ln,.9)+(c.hoof?P(`M${N(x-w2/2)} ${yb-3}h${N(w2)}v1q0 2-2 2h${N(-(w2-4))}q-2 0-2-2z`,c.hoof):P(`M${N(x-w*.18)} ${yb-.4}v-1.4M${N(x+w*.18)} ${yb-.4}v-1.4`,0,ln,.6))};
   const tx=bx+rx-1.5,ty=by-ry*.35;let tail='';
   switch(c.tail){
    case'wag':tail=P(`M${tx} ${ty}q7-1 8-10`,0,ln,4.6)+P(`M${tx} ${ty}q7-1 8-10`,0,C,3.2);break;
@@ -163,7 +163,7 @@ function petSVG(sp,lv){const s=SPM[sp]||SP[0],[k,,C,A]=s,o='#4a4058',u='p'+(++PU
   const neckS=P(`M${N(hx+hr*.1)} ${N(hy+hr*.4)}L${N(bx-rx*.55)} ${N(by-ry*.1)}`,0,c.wool?'#fffdf7':fB,hr*1.05);
   const bellyS=c.belly?E(bx-1,by+ry*.42,rx*.7,ry*.42,shade(C,.42)):'';
   const fur=c.wool||c.spikes?'':P(`M${bx-4} ${N(by-ry*.2)}q1.8 1.4 3.6 0M${bx+3} ${N(by+ry*.05)}q1.8 1.4 3.6 0M${bx+8} ${N(by-ry*.45)}q1.8 1.4 3.6 0`,0,shade(C,-.16),.7);
-  out=tail+leg(bx+rx*.62+3.4,1)+leg(bx-rx*.5+3.4,1)+mane+neckS+(c.wool?wool:E(bx,by,rx,ry,fB,ln,1)+hiL(bx-rx*.2,by-ry*.55,rx*.55,ry*.22))+bellyS+mark+fur+spk+plates+leg(bx+rx*.6,0)+leg(bx-rx*.58,0)+earB+horn+face+earF;
+  out=tail+leg(bx+rx*.62+3.4,1)+leg(bx-rx*.5+3.4,1)+leg(bx+rx*.6,0)+leg(bx-rx*.58,0)+mane+neckS+(c.wool?wool:E(bx,by,rx,ry,fB,ln,1)+hiL(bx-rx*.2,by-ry*.55,rx*.55,ry*.22))+bellyS+mark+fur+spk+plates+earB+horn+face+earF;
   neck=[hx+hr*.35,hy+hry*.92];topP=[hx,hy-hry-(c.horn==='uni'?4:0)];
  }
  /* ---------- 앉은 동물 ---------- */

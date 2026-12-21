@@ -8494,10 +8494,12 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-21a',
+ const NEWS={ver:'2026-12-21b',
   groups:[
   ['냉장고',['재료를 누르면 나오는 상자에 기간 연장 (+1·3·7·14일)']],
-  ['등원복',['원복·체육복·자유복을 눌러 넣기, 직접입력을 누를 때만 글로 적기']]],
+  ['등원복',['원복·체육복·자유복을 눌러 넣기, 직접입력을 누를 때만 글로 적기']],
+  ['냉장고',['한 줄에 재료 3개, 이름은 7글자씩 줄바꿈해서 세로로 길게','다 먹음·버림·수정·기간 연장을 한 줄에, 먼저 먹기 버튼은 수정 안에서']],
+  ['등원복',['직접입력을 누르면 입력칸이 키보드 위로 보이게 올라가요']]],
   add:[],
   fix:[]};
 
@@ -9244,9 +9246,9 @@ window.ANNIV_ICONS=(function(){
  let cur='fr',openId=null,mv=false,sel=[],panel=null,view='home';
  function askHTML(d){const t=TD(),q=d.items.filter(x=>stat(x,t).old&&(!x.asked||DD(x.asked,t)>=7)).sort(order).slice(0,2);
   return q.map(x=>`<div class="fr-ask"><b>${E(x.name)}</b> · ${PN(x.place)}에 들어간 지 ${stat(x,t).age}일 됐어요. 아직 있나요?<div class="fr-seg" style="margin-top:8px"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="keep" data-id="${x.id}">아직 있음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button></div></div>`).join('')}
- function tile(x,t){return `<div class="fz-tile${x.first?' first':''}${openId===x.id?' on':''}${mv&&sel.includes(x.id)?' sel':''}" data-frt="${x.id}">${mv?'<i class="ck"></i>':x.first?PIN:''}<div class="n">${icOf(x)}<b>${E(x.name)}</b></div><div class="m"><span>${x.in?MD(x.in):''}</span>${badge(x,t)}</div></div>`}
+ function tile(x,t){return `<div class="fz-tile${x.first?' first':''}${openId===x.id?' on':''}${mv&&sel.includes(x.id)?' sel':''}" data-frt="${x.id}">${mv?'<i class="ck"></i>':x.first?PIN:''}<div class="n">${icOf(x)}<b>${E(x.name).length>7?(()=>{const n=String(x.name),a=n.slice(0,7),b=n.slice(7,14);return E(a)+'<br>'+E(b)+(n.length>14?'…':'')})():E(x.name)}</b></div><div class="m"><span>${x.in?MD(x.in):''}</span>${badge(x,t)}</div></div>`}
  function moreHTML(x,t){const s=stat(x,t),bd=String(badge(x,t)||''),st=(bd.match(/fr-d ([a-z]+)/)||[])[1]||'none';return `<div class="fr-more st-${st}"><div class="i">${x.in?`<span>넣은 날</span>${MD(x.in)}${s.age?` (${s.age}일째)`:' (오늘)'}`:''}${x.kimchi||!x.exp?'':`<span>기한</span>${MD(x.exp)}${x.auto?' (추천)':''}`}${x.cat&&!x.kimchi?`<span>분류</span>${CN(x.cat)[1]}`:''}${x.memo?`<span>메모</span>${E(x.memo)}`:''}</div>
-  <button type="button" class="fr-first${x.first?' on':''}" data-frfirst="${x.id}">${PIN}${x.first?'먼저 먹기 해제':'먼저 먹기로 표시'}</button><div class="fr-seg"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button><button type="button" data-fra="edit" data-id="${x.id}">수정</button></div><div class="fr-ext"><button type="button" data-frext="${x.id}" class="fr-extb${window.__frExt===x.id?' on':''}">기간 연장</button>${window.__frExt===x.id?[1,3,7,14].map(n=>`<button type="button" data-frextd="${n}" data-id="${x.id}">+${n}일</button>`).join(''):''}</div></div>`}
+  <div class="fr-seg fr-seg4"><button type="button" data-fra="eat" data-id="${x.id}">다 먹음</button><button type="button" data-fra="toss" data-id="${x.id}">버림</button><button type="button" data-fra="edit" data-id="${x.id}">수정</button><button type="button" data-frext="${x.id}" class="fr-extb${window.__frExt===x.id?' on':''}">기간 연장</button></div><div class="fr-ext">${window.__frExt===x.id?[1,3,7,14].map(n=>`<button type="button" data-frextd="${n}" data-id="${x.id}">+${n}일</button>`).join(''):''}</div></div>`}
  /* ---------- 추천 요리 ---------- */
  const ING={계란:/계란|달걀/,돼지고기:/돼지|삼겹|목살|앞다리|제육|대패/,소고기:/소고기|불고기|차돌|등심|안심|국거리|다짐육|간 ?고기/,닭:/닭/,두부:/두부/,애호박:/애호박/,감자:/감자/,양파:/양파/,대파:/대파|쪽파|^파$/,당근:/당근/,김치:/김치|깍두기|섞박지|묵은지/,햄:/햄|스팸|소시지/,어묵:/어묵/,콩나물:/콩나물/,시금치:/시금치/,버섯:/버섯/,우유:/우유/,치즈:/치즈/,떡:/떡(?!갈비)/,라면:/라면/,참치:/참치/,새우:/새우/,오징어:/오징어/,고등어:/고등어/,연어:/연어/,배추:/배추(?!김치)/,무:/^무$|무우|^무 /,양배추:/양배추/,브로콜리:/브로콜리/,토마토:/토마토/,사과:/사과/,바나나:/바나나/,딸기:/딸기/,요거트:/요거트|요구르트|요플레/,식빵:/식빵|빵$/,고구마:/고구마/,단호박:/단호박/,가지:/가지/,오이:/오이/,부추:/부추/,미역:/미역/};
  const RCP=[
@@ -9337,7 +9339,7 @@ window.ANNIV_ICONS=(function(){
  function boxRender(){const d=data(),cnt=k=>d.items.filter(x=>x.place===k).length,urg=k=>d.items.filter(x=>x.place===k&&urgent(x)).length,t=TD();
   const ckey=x=>x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc'),all=d.items.filter(x=>x.place===cur),cks=catList().map(c=>c[0]).filter(k=>all.some(x=>ckey(x)===k));if(fcat&&!cks.includes(fcat))fcat='';
   const list=all.filter(x=>!fcat||ckey(x)===fcat).sort(order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
-  let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%2===1||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%2),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
+  let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%3===2||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%3),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
   sec.innerHTML=`<div class="fr-head"><h2>${BACK}냉장고</h2><div class="fr-hbtn">${list.length?`<button type="button" class="btn${mv?' on':''}" data-fr="move">${mv?'완료':'옮기기'}</button>`:''}<button type="button" class="btn" data-fr="add">+ 추가</button></div></div>
   <div class="fr-tabs">${PL.map(([k,n])=>`<button type="button" class="fr-tab${cur===k?' on':''}" data-frtab="${k}">${IC[k]}${n}<small>${cnt(k)}개${urg(k)?' · 곧 '+urg(k):''}</small></button>`).join('')}</div>
   ${cks.length>1&&!mv?`<div class="fr-cf${fcat?' pick':''}"><button type="button" class="fr-cfc all${fcat?'':' on'}" data-frcf="">전체</button>${cks.map(k=>`<button type="button" class="fr-cfc${fcat===k?' on':''}" data-frcf="${k}" aria-label="${E(CN(k)[1])}" title="${E(CN(k)[1])}">${IC[k]||IC.etc}<em>${all.filter(x=>ckey(x)===k).length}</em></button>`).join('')}</div>${fcat?`<div class="fr-cfn">${E(CN(fcat)[1])} ${list.length}개</div>`:''}`:''}
@@ -9747,8 +9749,8 @@ html.dv-lock,html.dv-lock body{overflow:hidden}
 <script id="cloth-kinds">
 (()=>{const inp=document.getElementById('clothText');if(!inp)return;const row=inp.closest('.cloth-row');const K3=['원복','체육복','자유복'];const box=document.createElement('div');box.className='cloth-kinds';box.innerHTML=[...K3,'직접입력'].map(k=>`<button type="button" data-ck="${k}">${k}</button>`).join('');row.parentNode.insertBefore(box,row.nextSibling);
  let free=false;const paint=()=>{const v=inp.value.trim(),on=free?'직접입력':K3.includes(v)?v:v?'직접입력':'';if(on==='직접입력')free=true;box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ck===on));inp.readOnly=!free;inp.placeholder=free?'직접 적어 주세요':'아래에서 골라 주세요'};
- box.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck;if(k==='직접입력'){free=true;if(K3.includes(inp.value.trim()))inp.value='';paint();inp.focus()}else{free=false;inp.value=k;paint()}});
- const later=()=>setTimeout(()=>{free=false;paint()},60);document.addEventListener('click',e=>{if(e.target.closest('#week,#clothDayBtn,#clothChildTabs,#saveCloth,.cloth-daybtn'))later()},true);document.addEventListener('change',e=>{if(e.target.id==='clothDay')later()},true);paint();
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck;if(k==='직접입력'){free=true;if(K3.includes(inp.value.trim()))inp.value='';paint();inp.focus();[300,700].forEach(ms=>setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),ms))}else{free=false;inp.value=k;paint()}});
+ const later=()=>setTimeout(()=>{free=false;paint()},60);document.addEventListener('click',e=>{if(e.target.closest('#week,#clothDayBtn,#clothChildTabs,#saveCloth,.cloth-daybtn'))later()},true);document.addEventListener('change',e=>{if(e.target.id==='clothDay')later()},true);inp.addEventListener('focus',()=>{if(!inp.readOnly)[350,800].forEach(ms=>setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),ms))});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(document.activeElement===inp)inp.scrollIntoView({block:'center'})});paint();
 })();
 </script>
 </body>
@@ -9841,4 +9843,19 @@ html.dv-lock,html.dv-lock body{overflow:hidden}
 #fridge .fr-more.st-now .i,#fridge .fr-more.st-over .i{background:linear-gradient(90deg,#fbd3e2,#fff6f9)}
 .fr-ext{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;justify-content:flex-end}.fr-ext button{height:28px;padding:0 10px;border-radius:999px;border:1px solid #d6ecd9;background:linear-gradient(180deg,#fff,#f6f2fb);color:#3f8a63;font-size:12px;font-weight:600;cursor:pointer}.fr-ext .fr-extb.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}.fr-ext [data-frextd]{color:#5a4a7a;border-color:#e2d8f2}
 .cloth-kinds{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}.cloth-kinds button{flex:1 1 0;min-width:60px;height:32px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-size:13px;font-weight:600;cursor:pointer}.cloth-kinds button.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}#clothText[readonly]{background:#faf8fd;color:#6a5a7a}
+#fridge .fr-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#fridge .fr-grid>.fr-more{grid-column:1/-1}
+#fridge .fz-tile{height:auto!important;min-height:104px!important;padding:9px 5px 8px!important;align-items:center;text-align:center;justify-content:space-between!important;gap:4px!important}
+#fridge .fz-tile .n{flex-direction:column!important;gap:4px!important;align-items:center!important}
+#fridge .fz-tile .n svg{width:24px!important;height:24px!important}
+#fridge .fz-tile .n b{display:block!important;-webkit-line-clamp:unset!important;font-size:12.5px;line-height:1.25;word-break:keep-all;white-space:nowrap!important;overflow:visible!important}
+#fridge .fz-tile .m{display:flex!important;flex-direction:column!important;gap:2px!important;justify-content:center!important;align-items:center!important;font-size:10.5px}
+#fridge .fz-tile .m span:empty{display:none}
+#fridge .fr-seg.fr-seg4{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important;width:100%!important}
+#fridge .fr-seg4 button{height:34px!important;font-size:12.5px!important;padding:0!important;white-space:nowrap}
+#fridge .fr-seg4 .fr-extb{border-color:#bfe2cc!important;color:#3f8a63!important;background:#fff!important}
+#fridge .fr-seg4 .fr-extb.on{background:linear-gradient(135deg,#e8f6ec,#d9f0e1)!important}
+#fridge .fz-tile .m>*{display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap!important;flex-direction:row!important}
+.fr-ext:empty{display:none}
+.fr-more .fr-seg4,.fr-more .fr-ext,.fr-more>.i{grid-column:1/-1!important}
 </style>
