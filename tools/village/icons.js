@@ -13,12 +13,14 @@ const face=(col,ex)=>c(16,17,10,col,'#00000018')+(ex||'')+eyes(16)+smile(19.5)+c
 const fruit=(col,leaf)=>c(16,18,10,col,'#00000018')+p('M16 8q1-4 4-5',0,'#8a6a3a',1.5)+e(19.5,7.5,3.5,1.8,leaf||'#7cc47a')+e(12,14,2.5,3.5,'#ffffff55');
 const sq=(col)=>r(6,6,20,20,4,col,'#00000018');
 const ball=(col,s)=>c(16,16,11,col,'#00000020')+(s||'');
-const fish=(col)=>p('M5 16q8-9 17 0q-9 9-17 0z',col,'#00000020')+p('M22 16l6-5v10z',col,'#00000020')+c(10,14.5,1.3,O);
+const fish=(col)=>p('M21 16l8-7q-2 7 0 14z',col,'#00000030')+p('M3 16q7-10 19-5q2 5 0 10Q10 26 3 16z',col,'#00000030')+p('M11 9q3-4 7-2l-1 4z',col)+p('M12 23q3 3 6 1l-2-3z',col)+p('M14 11q-2 5 0 10',0,'#ffffff90',1.2)+p('M17 12q1 4 0 8',0,'#ffffff70',1)+c(8,14.5,2.2,'#ffffff')+c(8.4,14.6,1.2,O)+p('M4.5 17.5q1.5 1 3 0',0,O,.9);
 const bird=(col,beak)=>e(16,19,9,8,col,'#00000018')+c(16,11,6,col)+c(14,10,1.2,O)+c(18,10,1.2,O)+p('M14.5 12.5l1.5 2 1.5-2z',beak||'#f4a62a');
 const animal=(col,earL,earR,ex)=>(earL||'')+(earR||'')+c(16,17,10,col,'#00000018')+eyes(16)+e(16,20,2.4,1.6,'#00000030')+cheek(19.5)+(ex||'');
 const arrow=(d)=>p(d,0,'#8a76ad',3);
 const I={
-'🪥':r(4,14,18,4,2,'#9fc3e8','#5a8ab8')+r(20,9,8,6,2,'#fff','#9fc3e8')+p('M21 9v-3M23.5 9v-3M26 9v-3',0,'#c9b6f2',1.4),
+'🪥':p('M3 22l18-6',0,'#5a9ad8',4.2)+r(19,11,10,6,3,'#6aaee8','#3a7ab8')+[20.5,22.5,24.5,26.5].map(x=>r(x,5.5,1.6,6.5,.8,'#ffffff','#9fc8e8')).join('')+p('M20 11.5h8',0,'#bfe2f8',1.2),
+'pj':p('M10 4l-7 5 3 6 3-2v15h14V13l3 2 3-6-7-5q-3 3-6 3t-6-3z','#9fd0f0','#4a8ac0')+p('M16 7v21',0,'#4a8ac0',1)+c(18,13,1,'#ffffff')+c(18,18,1,'#ffffff')+c(18,23,1,'#ffffff')+p('M10 18a2.5 2.5 0 1 0 2.5-3 2 2 0 1 1-2.5 3z','#f6d35a')+p('M21 24l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z','#f6d35a'),
+'blocks':r(4,17,11,11,2,'#ef7b7b','#b04444')+r(17,17,11,11,2,'#6aaee8','#3a7ab8')+r(10.5,6,11,11,2,'#f6d35a','#c8a020')+t(9.5,26,'A','#ffffff',9)+t(22.5,26,'B','#ffffff',9)+t(16,15,'C','#ffffff',9),
 '🧮':r(5,6,22,20,3,'#f3e3c4','#b48a5a')+[10,16,22].map(y=>p(`M7 ${y}h18`,0,'#b48a5a',1))+[9,13,19,23,11,17,21,9,15].map((x,i)=>c(x,i<3?10:i<6?16:22,2,['#f4a7c6','#c9b6f2','#f6d98a'][i%3])).join(''),
 '🧩':p('M7 9h6q0-4 3-4t3 4h6v6q4 0 4 3t-4 3v6H7z','#c9b6f2','#8a76ad'),
 '🎧':p('M7 20v-4a9 9 0 0118 0v4',0,'#8a76ad',2.5)+r(5,18,6,9,3,'#f4a7c6')+r(21,18,6,9,3,'#f4a7c6'),
@@ -42,10 +44,10 @@ const I={
 '🦆':e(15,20,10,7,'#f6d35a','#c8a020')+c(21,11,5.5,'#f6d35a')+c(22,10,1.1,O)+p('M26 11l4 1-4 2z','#f4a050'),
 '🍳':c(14,17,10,'#9a8daf')+p('M23 22l7 6',0,'#9a8daf',3)+e(14,17,7,6,'#fff')+c(14,17,3,'#f6c23a'),
 '🪀':c(16,19,9,'#f4a7c6','#c46b9a')+p('M7 19h18',0,'#c46b9a',1.2)+p('M16 10V3',0,O,1),
-'🥛':p('M10 6h12l-2 21h-8z','#fff','#9fc3e8')+p('M10.6 11h10.8',0,'#9fc3e8',1),
+'🥛':p('M10 6h12l-2 21h-8z','#eef6fb','#9fc3e8')+p('M10.8 12h10.4l-1.6 15h-7.2z','#ffffff')+p('M10.6 11h10.8',0,'#9fc3e8',1),
 '👞':p('M3 22q0-6 6-7l6-2q3 5 10 5q4 1 4 5H3z','#a8784a','#7a5030'),
 '🪟':r(6,5,20,22,2,'#cfe8f8','#8a76ad')+p('M16 5v22M6 16h20',0,'#8a76ad',1.4),
-'🧻':e(13,16,8,10,'#fff','#c9b6f2')+e(13,16,3,4,'#e9e2f1')+p('M13 26h14V6H13',0,'#c9b6f2',1.2)+r(13,6,14,20,0,'#fff'),
+'🧻':r(10,6,18,20,2,'#ffffff','#b8c8d8')+e(10,16,6,10,'#f4f7fa','#b8c8d8')+e(10,16,2.4,4,'#c8d4e0')+p('M28 26v3H16',0,'#b8c8d8',1.2)+p('M14 11h10M14 21h10',0,'#e2eaf2',1),
 '☂':p('M4 16a12 12 0 0124 0z','#f4a7c6','#c46b9a')+p('M16 16v9q0 3-3 3',0,O,1.6),
 '🛝':p('M5 8h5v19M10 10l15 14h4',0,'#ef86b2',2.4)+p('M5 14h5M5 20h5',0,'#9fc3e8',1.6),
 '🖼':r(4,6,24,20,2,'#e3c49a','#a8824a')+r(7,9,18,14,1,'#cfe8f8')+p('M8 22l5-6 4 4 3-3 5 5z','#8ccf8a')+c(21,13,2,'#f6d35a'),
@@ -90,7 +92,7 @@ const I={
 '🍐':p('M16 6q-4 0-4 6q0 3-4 7q-2 8 8 9q10-1 8-9q-4-4-4-7q0-6-4-6z','#c8e07a','#8ab040')+p('M16 6v-3',0,'#8a6a3a',1.5),
 '🧼':r(5,12,22,13,5,'#f4c6dc','#c46b9a')+c(10,8,2.5,'#cfe8f8','#9fc3e8')+c(16,6,1.8,'#cfe8f8','#9fc3e8')+c(21,8,2.8,'#cfe8f8','#9fc3e8'),
 '🧥':p('M10 4l-6 6v18h24V10l-6-6-6 5z','#a8784a','#7a5030')+p('M16 9v19',0,'#7a5030',1.2)+c(18,15,1,'#f6d35a')+c(18,21,1,'#f6d35a'),
-'🗣':c(13,15,9,'#c9b6f2')+p('M23 11q3 4 0 8M26 8q5 7 0 14',0,'#8a76ad',1.6)+c(11,13,1.3,O),
+'🗣':c(13,15,9,'#ffd2b0','#d09a70')+p('M5 13q0-9 9-9t8 7q-3-2-8-2t-9 4z','#8a5a3a')+c(11,15,1.3,O)+p('M14 20q2 1 4 0',0,O,1.1)+p('M24 11q3 4 0 8M27 8q5 7 0 14',0,'#ef86b2',1.6),
 '👂':p('M10 12a7 7 0 0114 0q0 5-4 8q-2 2-2 5q0 3-4 3t-4-4',0,'#d09a70',2)+p('M10 12a7 7 0 0114 0q0 5-4 8q-2 2-2 5q0 3-4 3t-4-4z','#ffd2b0')+p('M14 13a3 3 0 016 0',0,'#d09a70',1.4),
 '↩':arrow('M24 8v7q0 5-5 5H8M13 14l-5 6 5 6'),
 '🍪':c(16,16,11,'#d8a868','#a8784a')+[[12,11],[20,13],[14,19],[21,20],[10,16]].map(([x,y])=>c(x,y,1.6,'#7a4a20')).join(''),
@@ -185,7 +187,7 @@ const I={
 '🐜':c(9,17,3.5,'#5a4a6a')+c(16,17,3,'#5a4a6a')+e(23,17,4.5,4,'#5a4a6a')+p('M13 15l-3-5M16 15v-6M18 15l3-5M13 19l-3 5M16 19v6M18 19l3 5M7 15l-3-4',0,'#5a4a6a',1),
 '🥚':e(16,17,9,11,'#fffaf0','#d8c8a8'),
 '🐐':animal('#f0ece4',p('M10 9q-3-5-6-4M22 9q3-5 6-4',0,'#a89070',1.8),'',p('M14 25l2 4 2-4z','#d8d0c0')),
-'🐔':bird('#fff').replace('#f4a62a','#f4a62a')+p('M14 5q1-3 2 0 1-3 2 0 1-2 1 1l-5 1z','#ef6b6b'),
+'🐔':e(16,20,9,8,'#ffffff','#d8c4a8')+c(16,11,6,'#ffffff','#d8c4a8')+c(14,10,1.2,O)+c(18,10,1.2,O)+p('M14.5 12.5l1.5 2 1.5-2z','#f4a62a')+p('M14 5q1-3 2 0 1-3 2 0 1-2 1 1l-5 1z','#ef6b6b')+p('M16 14q-1 3 1 3',0,'#ef6b6b',1.4)+p('M12 27v3M20 27v3',0,'#f4a62a',1.6),
 '🐞':e(16,18,10,9,'#ef6b6b','#b04444')+p('M16 9v18',0,O,1.4)+c(16,9,4,O)+[[11,15],[21,15],[12,22],[20,22]].map(([x,y])=>c(x,y,1.8,O)).join(''),
 '🪁':p('M16 3l10 10-10 12L6 13z','#f4a7c6','#c46b9a')+p('M16 3v22M6 13h20',0,'#c46b9a',1)+p('M16 25q-3 3 0 6',0,O,1),
 '🔑':c(10,12,6,'#f6d35a','#c8a020')+c(10,12,2,'#fff')+p('M14 16l12 12M22 24l3-3M19 21l3-3',0,'#c8a020',2.4),
@@ -213,10 +215,10 @@ const I={
 /* 보라를 줄이고, 면마다 빛이 위에서 비치는 그라데이션으로 입체감 */
 const REMAP={'#8a76ad':'#5f8fc4','#c9b6f2':'#8fd0bf','#5d4a78':'#4a4458','#e2d8ef':'#e2eef5','#f3edfb':'#eef6f2','#d0c0e0':'#d8ccc0','#9a8daf':'#8a9aab','#6a5a80':'#5a6a7c','#e9e2f1':'#eef0f2','#c8b8e0':'#c6d8ea','#e6dcf2':'#e2eef5','#b9a3e8':'#8fc4e8'};
 const lit=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);return '#'+((1<<24)|(Math.round((f-r)*t+r)<<16)|(Math.round((f-g)*t+g)<<8)|Math.round((f-b)*t+b)).toString(16).slice(1)};
-const CACHE={};
-const svg=(k,sz)=>{let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{if(c.toLowerCase()==='#ffffff')return m;cols.add(c.toLowerCase());return `fill="url(#yg${c.slice(1).toLowerCase()})"`});
- CACHE[k]=`<defs>${[...cols].map(c=>`<radialGradient id="yg${c.slice(1)}" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="${lit(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lit(c,-.18)}"/></radialGradient>`).join('')}</defs>${b}`}
- return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${CACHE[k]}</svg>`};
+const CACHE={};let UID=0;
+const svg=(k,sz)=>{let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{{const n=parseInt(c.slice(1),16),lum=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;if(c.toLowerCase()==='#ffffff'||lum<.42)return m}cols.add(c.toLowerCase());return `fill="url(#yg@@${c.slice(1).toLowerCase()})"`});
+ CACHE[k]=`<defs>${[...cols].map(c=>`<radialGradient id="yg@@${c.slice(1)}" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="${lit(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lit(c,-.18)}"/></radialGradient>`).join('')}</defs>${b}`}
+ const u='i'+(++UID);return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${CACHE[k].replace(/@@/g,u)}</svg>`};
 window.YW_ICON=svg;window.YW_ICONS=I;
 /* 화면 속 이모지를 그림으로 바꾸기 */
 const RE=/(?:\p{Extended_Pictographic}|★|☆)(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
