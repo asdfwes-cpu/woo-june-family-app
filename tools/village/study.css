@@ -188,3 +188,4 @@
 .listen-karaoke-word{padding:1px 2px;border-radius:6px;transition:background .12s,color .12s}
 .listen-karaoke-word.active{color:#fff;background:#e46b70;font-weight:900;box-shadow:0 2px 0 #d75a62}
 .listen-picture-options .study-option{min-width:0}
+#studyApp .ywb{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;max-width:100%}#studyApp .ywb .ywi{width:var(--s,40px)!important;height:var(--s,40px)!important}#studyApp .sil .ywi{filter:brightness(0) opacity(.6)!important}.daily-knowledge-options{flex-wrap:wrap}.daily-knowledge-options .study-option{flex:1 1 42%!important}#studyApp .study-question small{font-size:13px;color:#8d849d;font-weight:600}

@@ -222,10 +222,10 @@ async function mergeCheck(force){const L=pets(),g={};L.forEach(p=>{if(p.lv<3){co
 
 
 /* 영어듣기 그림: 동물은 펫 그림, 물건·몸·음식은 새 그림으로 */
-window.YW_LISTEN_ART=(w,g)=>{const AN={dog:'dog',cat:'cat',lion:'lion',rabbit:'rabbit',elephant:'elephant',monkey:'monkey',turtle:'turtle',frog:'frog','woof woof':'dog',meow:'cat',moo:'cow',quack:'duck',baa:'sheep',neigh:'horse',oink:'pig',roar:'lion','teddy bear':'bear'};
+window.YW_LISTEN_ART=(w,g)=>{if(window.YW_LISTEN_X){const r=window.YW_LISTEN_X(w,g);if(r)return r}const AN={dog:'dog',cat:'cat',lion:'lion',rabbit:'rabbit',elephant:'elephant',monkey:'monkey',turtle:'turtle',frog:'frog','woof woof':'dog',meow:'cat',moo:'cow',quack:'duck',baa:'sheep',neigh:'horse',oink:'pig',roar:'lion','teddy bear':'bear'};
  const EM={nose:'👃',mouth:'👄',eyes:'👀',ears:'👂',hands:'✋',feet:'🦶',head:'🙂',arms:'💪',slide:'🛝',train:'🚂',bicycle:'🚲',car:'🚗',bus:'🚌',airplane:'✈',sleep:'😴',run:'🏃',jump:'🤸',dance:'🤸',sunny:'☀',rainy:'🌧',cloudy:'☁',egg:'🥚',pizza:'🍕',noodles:'🍜',soup:'🍲',bread:'🍞',rice:'🍚',cheese:'🧀',milk:'🥛',juice:'🧃',fish:'🐟',apple:'🍎',banana:'🍌',grapes:'🍇',strawberry:'🍓',orange:'🍊',pear:'🍐',candy:'🍬',book:'📖',pencil:'✏',ruler:'📏',scissors:'✂',bag:'🎒',kite:'🪁',robot:'🤖',star:'⭐',heart:'❤',door:'🚪',bed:'🛏',ball:'⚽',blocks:'blocks',happy:'😊',sad:'😢'};
  const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8};
- const ic=(k,x,y,s)=>`<g transform="translate(${x} ${y})">${(window.YW_ICON(k,String(s))||'').replace('<svg ','<svg x="0" y="0" ')}</g>`;
+ const ic=(k,x,y,s)=>`<g transform="translate(${x} ${y})">${(window.YW_ICON(k,String(s))||'').replace('<svg ','<svg x="0" y="0" ').replace('class="ywi"','class="ywn"')}</g>`;
  if(AN[w])return `<g transform="translate(24 2)">${petSVG(AN[w],2).replace('<svg ','<svg width="72" height="72" ')}</g>`;
  if(NUM[w]){const n=NUM[w],cols=n<=4?n:4,rows=Math.ceil(n/4),sz=n<=2?34:n<=4?24:22,gx=(120-cols*sz-(cols-1)*4)/2,gy=(96-rows*sz-(rows-1)*4)/2;let o='';for(let i=0;i<n;i++)o+=ic(['🍎','🍓','🍊','🍇'][Math.floor(i/4)%4],gx+(i%cols)*(sz+4),gy+Math.floor(i/cols)*(sz+4),sz);return o+`<text x="108" y="22" text-anchor="end" font-size="16" font-weight="900" fill="#e08a3a" font-family="sans-serif">${n}</text>`}
  if(EM[w])return ic(EM[w],25,8,70);return null};

@@ -7,7 +7,7 @@ inner=re.search(r'<script[^>]*>([\s\S]*)</script>',mod).group(1)
 assert inner.count("const KEY='family_todayStudyV1';")==1
 inner=inner.replace("const KEY='family_todayStudyV1';","const KEY='yw_study';")
 pets=open('/home/claude/woo-june-family-app/tools/village/pets.js').read()
-inner=inner.replace('\nrenderHome();\n})();','\nwindow.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz(\'daily\'),art:listenIllustration,ls:listenStages};\nrenderHome();\n})();')
+inner=inner.replace('\nrenderHome();\n})();','\nwindow.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz(\'daily\'),art:listenIllustration,ls:listenStages,pool:poolFor,max:ywMax,start:startQuiz};\nrenderHome();\n})();')
 assert 'YW_STUDY' in inner
 inner=inner.replace("const playProverb=()=>speak(pp[0]+'. '+pp[1]);","const playProverb=()=>speak('오늘의 속담이에요. '+pp[0]+'. '+pp[1]);")
 assert '오늘의 속담이에요' in inner
