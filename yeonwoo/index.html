@@ -1379,6 +1379,8 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-21m',d:'12월 21일',g:[
+  ['새로 바뀐 것',['영어듣기 따라하기: 단어를 하나씩 끊지 않고 문장 하나로 자연스럽게 읽어요. 읽는 자리만 빨갛게 따라가요']]]},
  {v:'2026-12-21l',d:'12월 21일',g:[
   ['새로 생긴 것',['부모 모드: 설정 → 부모 모드 (오늘·이번 주 기록, 틀린 문제, 목소리 녹음, 목표·시간 제한)','엄마·아빠 목소리: 칭찬, 아침 인사, 알파벳 소리를 녹음하면 그 목소리로 나와요','오늘 할 일: 공부·밭·손님 세 가지를 하면 별 2개','날씨: 비 오는 날은 밭에 물이 저절로, 겨울엔 눈이 와요','오늘의 손님 동물: 공부하고 만나면 씨앗 선물','도감: 친구·작물·낱말을 모으면 별 선물']]]},
  {v:'2026-12-21k',d:'12월 21일',g:[
@@ -1501,7 +1503,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797859347',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797862279',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
@@ -2186,7 +2188,20 @@ const LVAR={'What can you see?':['What can you hear?','hear','무엇이 들리�
 const lsWords=t=>String(t).replace(/[()]/g,'').trim().split(/\s+/);
 const lsLine=t=>`<div class="ls-line">${lsWords(t).map((w,i)=>`<span class="ls-w" data-w="${i}">${esc(w)}</span>`).join(' ')}</div>`;
 function lsSay(t,lang,rate,cb){if(!('speechSynthesis'in window)){setTimeout(()=>cb&&cb(),600);return}const u=new SpeechSynthesisUtterance(lang==='en'?t:normalizeKoreanSpeech(t));u.lang=lang==='en'?'en-US':'ko-KR';u.rate=rate||(lang==='en'?.8:.92);let done=false;const fin=()=>{if(done)return;done=true;cb&&cb()};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(1800,t.length*260));speechSynthesis.speak(u)}
-function lsKaraoke(sentence,withVoice,cb){const ws=lsWords(sentence);let i=0;const paint=n=>host.querySelectorAll('.ls-w').forEach(x=>x.classList.toggle('on',Number(x.dataset.w)===n));const step=()=>{if(!document.querySelector('.ls-line'))return;if(i>=ws.length){paint(-1);cb&&cb();return}paint(i);const w=ws[i++].replace(/[?!.,]/g,'');if(withVoice)lsSay(w,'en',.8,()=>setTimeout(step,120));else setTimeout(step,700)};step()}
+function lsKaraoke(sentence,withVoice,cb){const ws=lsWords(sentence);const paint=n=>host.querySelectorAll('.ls-w').forEach(x=>x.classList.toggle('on',Number(x.dataset.w)===n));
+ /* 단어마다 끊지 않고 문장 하나로 자연스럽게 읽고, 읽는 자리만 빨갛게 따라가요 */
+ const starts=[];{let p=0;ws.forEach(w=>{const k=sentence.indexOf(w,p);starts.push(k<0?p:k);p=(k<0?p:k)+w.length})}
+ const wt=ws.map(w=>.55+w.replace(/[?!.,]/g,'').length*.16),tot=wt.reduce((a,b)=>a+b,0);
+ let timers=[],ended=false;const clear=()=>{timers.forEach(clearTimeout);timers=[]};
+ const timed=(ms)=>{clear();let t=0;ws.forEach((w,i)=>{timers.push(setTimeout(()=>{if(document.querySelector('.ls-line'))paint(i)},t));t+=ms*wt[i]/tot})};
+ const finish=()=>{if(ended)return;ended=true;clear();paint(-1);if(document.querySelector('.ls-line'))cb&&cb()};
+ if(!withVoice){const ms=Math.max(1600,tot*430);timed(ms);timers.push(setTimeout(finish,ms+250));return}
+ if(!('speechSynthesis'in window)){const ms=tot*380;timed(ms);setTimeout(finish,ms+200);return}
+ const u=new SpeechSynthesisUtterance(sentence);u.lang='en-US';u.rate=.78;let gotB=false;
+ u.onstart=()=>{timed(Math.max(1400,tot*360))};
+ u.onboundary=e=>{if(e.name&&e.name!=='word')return;if(!gotB){gotB=true;clear()}let i=0;starts.forEach((st,j)=>{if(e.charIndex>=st)i=j});paint(i)};
+ u.onend=()=>setTimeout(finish,150);u.onerror=finish;setTimeout(finish,Math.max(3500,sentence.length*170));
+ speechSynthesis.speak(u)}
 function openListenIntro(){
  const current=listenSelectedStage||Math.min(listenStages.length,Math.max(1,ensure('listen').level)),stage=listenStages[current-1],q=stage.question.replace(/[()]/g,''),ko=listenKoreanMeanings[current-1]||'';
  setLearningHeaderBack(renderHome);if('speechSynthesis'in window)speechSynthesis.cancel();
