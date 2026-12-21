@@ -493,11 +493,15 @@ const pick=pre=>{const L=[...keys].filter(k=>k.startsWith(pre));return L.length?
 let rec=null;
 const record=(k,max=6000)=>new Promise(async(res,rej)=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;if(ch.length)await put(k,new Blob(ch,{type:mr.mimeType||'audio/webm'}));res(true)};mr.start();rec={mr,stop:()=>{if(mr.state!=='inactive')mr.stop()}};setTimeout(()=>{if(rec&&rec.mr===mr)rec.stop()},max)}catch(e){rej(e)}});
 /* 영어 목소리: 또렷한 여자 목소리, 앞뒤 잘림 방지 */
-(function(){if(!('speechSynthesis'in window))return;const ss=window.speechSynthesis,os=ss.speak.bind(ss),oc=ss.cancel.bind(ss);let pick=null,lastC=0;
+(function(){if(!('speechSynthesis'in window))return;const ss=window.speechSynthesis,os=ss.speak.bind(ss),oc=ss.cancel.bind(ss);let pick=null,lastC=0,lastE=0;
  const choose=()=>{try{const vs=ss.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));pick=vs.find(v=>/Google US English/i.test(v.name))||vs.find(v=>/female|samantha|zira|aria|jenny|sara|ava|allison/i.test(v.name))||vs.find(v=>!/male/i.test(v.name))||vs[0]||null}catch(e){}};
  choose();try{ss.addEventListener('voiceschanged',choose)}catch(e){}
  ss.cancel=()=>{lastC=Date.now();oc()};
- ss.speak=u=>{try{if(u&&/^en/i.test(u.lang||'')){if(!pick)choose();if(pick)u.voice=pick;if(!u.rate||u.rate>.85)u.rate=.8;const t=String(u.text||'');if(!/^[,\s]/.test(t))u.text=', '+t+(/[.?!]$/.test(t)?'':' .')}}catch(e){}
+ ss.speak=u=>{try{if(u&&/^en/i.test(u.lang||'')){if(!pick)choose();if(pick)u.voice=pick;if(!u.rate||u.rate>.85)u.rate=.8;if(!u.pitch||u.pitch===1)u.pitch=1.25;else if(u.pitch>1)u.pitch=Math.min(1.6,u.pitch+.15);
+   const t=String(u.text||'');if(/^[a-z]/i.test(t)&&t.split(/\s+/).length<=2)u.text=t+'.';
+   const idle=Date.now()-lastE>1200&&!ss.speaking;if(idle){const pr=new SpeechSynthesisUtterance('.');pr.lang='en-US';pr.volume=0;pr.rate=2;if(pick)pr.voice=pick;const go=()=>{lastE=Date.now();os(u)};if(Date.now()-lastC<220)setTimeout(()=>{os(pr);go()},200);else{os(pr);go()}
+    const oe=u.onend;u.onend=e=>{lastE=Date.now();oe&&oe(e)};return}
+   const oe=u.onend;u.onend=e=>{lastE=Date.now();oe&&oe(e)}}}catch(e){}
   if(Date.now()-lastC<220)setTimeout(()=>os(u),200);else os(u)}})();
 window.YWV={play,has:k=>keys.has(k),pick,record,stop:()=>rec&&rec.stop(),recording:()=>!!rec,del,refresh,keys:()=>keys};
 const day=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -1403,6 +1407,8 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-22e',d:'12월 22일',g:[
+  ['고친 것',['연속 출석이 0일로 나오던 오류를 고쳤어요 (공부 화면에 들어오면 출석, 어제 공부 기록도 반영)','따라해보세요 빨간 글씨가 한 단어에 0.2초씩 더 빨리 넘어가요','영어 목소리 톤을 높이고, hands·head 첫소리(h)가 먹히던 문제를 고쳤어요']]]},
  {v:'2026-12-22d',d:'12월 22일',g:[
   ['새로 바뀐 것',['친구 그림 가장자리의 하얀 얼룩·다리 밑 하얀 부분을 정리하고 부드러운 테두리를 넣었어요','영어듣기 그림을 새로 그렸어요: 하는 일(뛰기·수영·노래 등), 기분 얼굴, 할머니 얼굴','영어듣기에서 아빠 그림이 동그라미로 나오던 오류를 고쳤어요','영어듣기에 남아 있던 예전 단계(21~30단계)를 정리했어요']]]},
  {v:'2026-12-22c',d:'12월 22일',g:[
@@ -1537,7 +1543,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797896838',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797897346',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
@@ -2207,7 +2213,10 @@ function openStageOverview(){
  const modal=document.createElement('div');modal.className='study-modal';modal.id='studyStageModal';modal.innerHTML=`<div class="study-modal-panel"><div class="study-modal-head"><b style="font-size:18px">📚 과목별 전체 단계</b><button class="study-back" id="closeStageModal">닫기 ✕</button></div><div id="studyStagePanel"></div></div>`;document.body.appendChild(modal);document.getElementById('closeStageModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});draw();
 }
 window.ywTier=()=>{const d=streak();return Math.min(5,Math.floor(Math.max(0,d-1)/7))};
-function renderHome(){session=null;const totalStars=typeof window.totalStars==='function'?window.totalStars():subjects.reduce((n,x)=>n+(ensure(x.id).stars||0),0),today=dateKey(),days=streak(),medals=['🚀','🥉','🥈','🥇','🎖️','🏆'],tier=Math.min(5,Math.floor(Math.max(0,days-1)/7)),within=days===0?0:(days<=7?days:(days-1)%7),missionDone=subjects.slice(0,4).filter(x=>ensure(x.id).records[today]?.finished).length;
+function markAttend(){try{let ch=false;const d=dateKey();if(!db.studyDays.includes(d)){db.studyDays.push(d);ch=true}
+ const L=window.ywLogRead?ywLogRead():{};Object.keys(L).forEach(k=>{if(Object.values(L[k]).some(x=>(x.ok+x.ng)>0)&&!db.studyDays.includes(k)){db.studyDays.push(k);ch=true}});
+ if(ch){db.studyDays.sort();save()}}catch(e){}}
+function renderHome(){session=null;markAttend();const totalStars=typeof window.totalStars==='function'?window.totalStars():subjects.reduce((n,x)=>n+(ensure(x.id).stars||0),0),today=dateKey(),days=streak(),medals=['🚀','🥉','🥈','🥇','🎖️','🏆'],tier=Math.min(5,Math.floor(Math.max(0,days-1)/7)),within=days===0?0:(days<=7?days:(days-1)%7),missionDone=subjects.slice(0,4).filter(x=>ensure(x.id).records[today]?.finished).length;
  host.innerHTML=`<div class="study-hero study-attendance"><div class="study-corner-stats"><button class="study-corner-pill" id="studyStreakSpeak" aria-label="연속 공부일 ${days}일">🔥 ${days}</button><button class="study-corner-pill" id="studyStarsSpeak" aria-label="모은 별 ${totalStars}개">⭐ ${totalStars}</button></div><button class="study-medal" id="studyMedal" aria-label="출석 메달 안내">${medals[tier]}</button><div class="study-attendance-title">${days}일 연속 출석 중이에요</div><div class="study-attendance-dots" aria-label="다음 메달까지 출석 진행 ${within}/7">${Array.from({length:7},(_,i)=>`<i class="${i<within?'filled':''}"></i>`).join('')}</div><small>${['로케트','동메달','은메달','금메달','별메달','트로피'][tier]}</small></div>
  <div class="study-card" id="todayProverbCard" role="button" tabindex="0" aria-label="오늘의 속담과 뜻 듣기" style="background:#fffaf0;border-color:#f0e4bd;margin-top:12px;cursor:pointer"><div style="font-weight:900;margin-bottom:6px">🌱 오늘의 속담</div><div id="todayProverbText" style="font-size:18px;font-weight:900"></div><div id="todayProverbMeaning" style="font-size:13px;color:#81778f;margin-top:5px"></div></div>
  <div class="study-subjects">${subjects.map(x=>{let s=ensure(x.id),lev=s.level,progress=perfectChain(s,lev),ready=true;return `<button class="study-subject ${x.quiz?'quiz':''}" data-study="${x.id}" ${ready?'':'aria-disabled="true"'}><span class="em">${x.icon}</span><b>${x.name}</b><small>${x.desc}</small>${ready?`<div class="mini-stars">레벨 ${lev}　${'★'.repeat(Math.min(3,progress))}${'☆'.repeat(3-Math.min(3,progress))}</div><div class="study-progress"><i style="width:${Math.min(100,progress/3*100)}%"></i></div>${s.records[dateKey()]?.finished?`<div style="font-size:11px;color:${s.records[dateKey()].perfect?'#3f8a63':'#b04f7a'};margin-top:4px">${s.records[dateKey()].perfect?(YTEST()?'테스트: 다시 풀면 별이 또 채워져요':'오늘 별 받았어요 · 내일 또 만나요'):'오늘은 틀린 문제가 있어요'}</div>`:''}`:''}</button>`}).join('')}</div>
@@ -2269,7 +2278,7 @@ function lsKaraoke(sentence,withVoice,cb){const ws=lsWords(sentence);const paint
  let timers=[],ended=false;const clear=()=>{timers.forEach(clearTimeout);timers=[]};
  const timed=(ms)=>{clear();let t=0;ws.forEach((w,i)=>{timers.push(setTimeout(()=>{if(document.querySelector('.ls-line'))paint(i)},t));t+=ms*wt[i]/tot})};
  const finish=()=>{if(ended)return;ended=true;clear();paint(-1);if(document.querySelector('.ls-line'))cb&&cb()};
- if(!withVoice){const ms=Math.max(1600,tot*430);timed(ms);timers.push(setTimeout(finish,ms+250));return}
+ if(!withVoice){const ms=Math.max(1200,tot*430-ws.length*200);timed(ms);timers.push(setTimeout(finish,ms+250));return}
  if(!('speechSynthesis'in window)){const ms=tot*380;timed(ms);setTimeout(finish,ms+200);return}
  /* 두세 단어씩 끊어 읽고, 읽는 묶음만 빨갛게 */
  const ch=ws.map((_,i)=>[i]);
