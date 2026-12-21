@@ -96,6 +96,27 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .upd{margin:0 0 10px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,#fff8de,#fde8f1);font-size:13px;display:flex;align-items:center;gap:8px}
 .upd a{margin-left:auto;font-weight:700;color:#7a5fa8;text-decoration:none;padding:5px 10px;border-radius:10px;background:#fff}
 #studyApp{min-height:200px}
+
+/* 패드(넓은 화면) */
+@media (min-width:760px){
+ main{max-width:1080px;padding-left:24px;padding-right:24px}
+ .top{padding-left:24px;padding-right:24px}
+ .top h1{font-size:24px}
+ .nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,92vw);bottom:12px;border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 24px rgba(120,90,160,.14);padding-bottom:8px}
+ #v-home.on{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
+ #v-home .bigbtn{position:sticky;top:80px;padding:22px;font-size:18px}
+ .mi{padding:16px 18px}.mi b{font-size:18px}.mi .ic{width:48px;height:48px}.mi .ic svg{width:34px;height:34px}
+ .twrap{display:grid;grid-template-columns:auto minmax(280px,1fr);gap:18px;align-items:start}
+ .twrap .scene{width:min(100%,calc((100vh - 190px) * .75));min-width:360px}
+ .petlist{grid-template-columns:repeat(4,1fr)}
+ #studyApp .study-subjects{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #studyApp{max-width:860px;margin:0 auto}
+ .mo .box{width:min(440px,100%)}
+}
+@media (min-width:760px) and (orientation:portrait){
+ .twrap{grid-template-columns:1fr}.twrap .scene{width:100%;min-width:0;max-width:640px;margin:0 auto}
+ #v-home.on{grid-template-columns:1fr}
+}
 .tile.selected{background:#f8edc4!important}
 .tab.active{background:var(--lav);border-color:var(--lav);font-weight:700}
 .cal-cell.selected{outline:none;background:transparent}
@@ -638,10 +659,10 @@ const BG=`<svg class="bg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid sl
 <g fill="#7cc47a">${[[180,250],[70,240],[240,250],[20,330],[285,300]].map(([x,y])=>`<path d="M${x} ${y}q2-6 4 0q2-5 3 1" stroke="#6dbb6a" stroke-width="1.4" fill="none"/>`).join('')}</g></svg>`;
 const HOUSE=`<svg viewBox="0 0 120 110"><path d="M14 52L60 14l46 38v52H14z" fill="#fff8f0" stroke="#e8d0c0" stroke-width="2"/><path d="M4 56L60 8l56 48" fill="none" stroke="#ef9ab8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="80" y="16" width="10" height="20" rx="2" fill="#c9b6f2"/><rect x="48" y="64" width="24" height="40" rx="10" fill="#c9a07a"/><circle cx="66" cy="86" r="2" fill="#f6d35a"/><rect x="22" y="62" width="18" height="16" rx="4" fill="#cfe8f8" stroke="#c9b6f2" stroke-width="2"/><rect x="80" y="62" width="18" height="16" rx="4" fill="#cfe8f8" stroke="#c9b6f2" stroke-width="2"/><path d="M60 30a6 6 0 016 6c0 4-6 8-6 8s-6-4-6-8a6 6 0 016-6z" fill="#f7a8c8"/></svg>`;
 function townHTML(){const L=pets();const grp={};L.forEach(p=>{const k=p.sp+'|'+p.lv;grp[k]=(grp[k]||0)+1});const can=Object.entries(grp).some(([k,v])=>v>=3&&!k.endsWith('|3'));
- return `<div class="scene" id="scene">${BG}<button class="house" id="house">${HOUSE}<span>${esc(nm())}네 집</span></button>${L.sort((a,b)=>a.y-b.y).map(petHTML).join('')}</div>
+ return `<div class="twrap"><div><div class="scene" id="scene">${BG}<button class="house" id="house">${HOUSE}<span>${esc(nm())}네 집</span></button>${L.sort((a,b)=>a.y-b.y).map(petHTML).join('')}</div>
  <div class="hint" style="margin:8px 4px 0">친구를 꾹 눌러 끌면 자리를 옮길 수 있어요.</div>
  <div class="vtools"><button id="mergeBtn"${can?'':' disabled style="opacity:.5"'}>${window.YW_ICON('✨','16')} 같은 친구 3마리 키우기</button><button id="shopBtn">${window.YW_ICON('⭐','16')} 상점</button></div>
- <div class="card"><h2>내 친구들<small>${L.length}마리</small></h2>${L.length?`<div class="petlist">${L.slice().sort((a,b)=>b.lv-a.lv||a.sp.localeCompare(b.sp)).map(p=>`<div class="pc">${petSVG(p.sp,p.lv)}<b>${spName(p.sp)}</b><span class="lvb l${p.lv}">${p.lv}단계</span></div>`).join('')}</div>`:'<div class="hint">오늘 미션을 다 하면 첫 친구가 와요.</div>'}</div>`}
+ </div><div><div class="card"><h2>내 친구들<small>${L.length}마리</small></h2>${L.length?`<div class="petlist">${L.slice().sort((a,b)=>b.lv-a.lv||a.sp.localeCompare(b.sp)).map(p=>`<div class="pc">${petSVG(p.sp,p.lv)}<b>${spName(p.sp)}</b><span class="lvb l${p.lv}">${p.lv}단계</span></div>`).join('')}</div>`:'<div class="hint">오늘 미션을 다 하면 첫 친구가 와요.</div>'}</div></div></div>`}
 function bindTown(){const sc=$('scene');if(!sc)return;let dg=null;
  sc.addEventListener('pointerdown',e=>{const el=e.target.closest('.pet');if(!el)return;e.preventDefault();const r=sc.getBoundingClientRect();dg={el,id:el.dataset.pid,r,moved:false};el.classList.add('drag');el.setPointerCapture(e.pointerId)});
  sc.addEventListener('pointermove',e=>{if(!dg)return;dg.moved=true;const x=Math.min(95,Math.max(5,(e.clientX-dg.r.left)/dg.r.width*100)),y=Math.min(98,Math.max(48,(e.clientY-dg.r.top)/dg.r.height*100+6));dg.el.style.left=x+'%';dg.el.style.top=y+'%';dg.x=x;dg.y=y});
