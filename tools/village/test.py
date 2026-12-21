@@ -68,6 +68,11 @@ def main():
             bb=fr.bounding_box();pg.mouse.click(bb['x']+bb['width']/2,bb['y']+bb['height']/2);pg.wait_for_timeout(300)
         ok('액자 누르면 사진 고르기',fr and pg.evaluate("!!document.querySelector('.mo')"));clean()
         pg.click('#hsEdit');pg.wait_for_timeout(200);pg.click('#hsSave');pg.wait_for_timeout(200);ok('배치 수정·저장',pg.query_selector('#hsEdit'))
+        # 러그는 가구 아래, 나는 가구 앞
+        fresh("localStorage.setItem('yw_owned',JSON.stringify(['sofa','rug','tv']));localStorage.setItem('yw_rooms',JSON.stringify({living:[{id:'sofa',x:70,y:62},{id:'rug',x:70,y:66},{id:'tv',x:30,y:56}]}));localStorage.setItem('yw_hpos',JSON.stringify({x:130,y:62}))")
+        pg.click('#house',force=True);pg.wait_for_timeout(700);clean()
+        z=pg.evaluate("Object.fromEntries([...document.querySelectorAll('#hworld .fi')].map(e=>[e.dataset.fi||e.id,+getComputedStyle(e).zIndex||0]))")
+        ok('러그는 맨 아래',z.get('rug',0)<z.get('sofa',0),z);ok('나는 뒤쪽 가구 앞',z.get('hme',0)>z.get('tv',0),z)
         # 상점: 여러 개 사기
         fresh("localStorage.setItem('yw_test',JSON.stringify(true));localStorage.setItem('yw_bonus','100')")
         pg.click('#nav [data-v="shop"]');pg.wait_for_timeout(400)
