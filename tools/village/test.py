@@ -75,6 +75,23 @@ def main():
             pg.evaluate("document.querySelector('[data-buy=\"sofa\"]').click()");pg.wait_for_timeout(250);pg.evaluate("document.querySelector('.mo .ok').click()");pg.wait_for_timeout(350)
         c=pg.evaluate("JSON.parse(localStorage.getItem('yw_fcnt')||'{}').sofa");ok('가구 여러 개 사기',c==2,c)
         pg.evaluate("document.querySelector('[data-stab=\"seed\"]').click()");pg.wait_for_timeout(200);ok('씨앗 탭',pg.query_selector('[data-seedbuy]'))
+
+        # 하루 흐름 · 도감 · 부모 모드
+        fresh()
+        ok('오늘 할 일 카드',pg.query_selector('.daycard'))
+        ok('손님 동물',pg.query_selector('#guest'))
+        pg.evaluate("document.querySelector('#guest').click()");pg.wait_for_timeout(200)
+        ok('공부 전 손님 선물 없음',pg.evaluate("!localStorage.getItem('yw_guestDay')"))
+        pg.evaluate("ywLog('math',true)");pg.evaluate("__ywv.render()");pg.wait_for_timeout(200)
+        pg.evaluate("document.querySelector('#guest').click()");pg.wait_for_timeout(200)
+        ok('공부 후 손님 씨앗 선물',pg.evaluate("Object.values(JSON.parse(localStorage.getItem('yw_seeds')||'{}')).reduce((a,b)=>a+b,0)")==1)
+        pg.screenshot(path='/tmp/yw_town.png')
+        pg.evaluate("document.querySelector('#dexBtn').click()");pg.wait_for_timeout(300)
+        ok('도감 열림',pg.query_selector('.dex .dexg'));pg.screenshot(path='/tmp/yw_dex.png')
+        pg.evaluate("document.querySelector('[data-dt=\"w\"]').click()");pg.wait_for_timeout(200);ok('도감 낱말',pg.query_selector('.dxw button'))
+        clean()
+        pg.evaluate("document.querySelector('#setb, [data-set], .setbtn')&&0")
+        ok('공부 기록',pg.evaluate("ywLogRead()[Object.keys(ywLogRead())[0]].math.ok")==1)
         # 문제은행 검사
         bad=pg.evaluate("""()=>{const out=[];const T=__ywt,B=T.YWB();for(const id of ['korean','readwrite','math','thinking','listen']){let max=B[id]?B[id].base()+(B[id].stages||[]).length:10;for(let l=1;l<=max;l++){let P=[];try{P=T.poolFor(id,l)}catch(e){out.push(id+l+' 오류 '+e.message);continue}
           if(!P.length)out.push(id+l+' 문제 없음');P.forEach(q=>{const o=(q.opts||[]).map(String);if(o.length&&!o.includes(String(q.answer)))out.push(id+l+' 정답이 보기에 없음: '+String(q.q).slice(0,40));if(o.some(v=>/^보기 [A-Z]$/.test(v)))out.push(id+l+' 빈 보기: '+String(q.q).slice(0,40));if(/undefined|NaN/.test(String(q.q)+o.join()))out.push(id+l+' undefined: '+String(q.q).slice(0,40))})}}return out}""")
