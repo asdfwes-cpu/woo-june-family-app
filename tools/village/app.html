@@ -163,6 +163,7 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .sh-av{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fff,#f8f2fd);border-radius:20px;padding:8px 16px;margin-bottom:10px;box-shadow:0 4px 12px rgba(120,90,160,.1)}.sh-av b{display:block;color:#4c4560}.sh-av small{color:#9a8fab;font-size:12px}
 .sh-room{font-weight:800;color:#7a6c8c;margin:12px 4px 6px;font-size:14px}.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
 .sh-it{background:#fff;border:1px solid #f0e8f6;border-radius:18px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 3px 10px rgba(120,90,160,.08);cursor:pointer}.sh-it .pic{height:76px;display:grid;place-items:center}.sh-it .pic>svg{width:70px;height:70px}.sh-it b{font-size:12.5px;color:#4c4560;text-align:center}.sh-it button{height:30px;padding:0 12px;border-radius:999px;border:1px solid #f2dc9a;background:linear-gradient(135deg,#fff6d6,#fde7b0);color:#8a6a10;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}.sh-it .got{font-size:12px;color:#3f8a63;background:#e8f6ec;border-radius:999px;padding:5px 10px}.sh-it .sw{width:46px;height:46px;border-radius:50%;display:block;box-shadow:inset -4px -6px 10px #0002,0 2px 4px #0002}
+.nw-d{margin-top:8px}.nw-d>b{display:inline-block;font-size:12.5px;color:#fff;background:linear-gradient(135deg,#c9b6f2,#f2a7c3);border-radius:999px;padding:3px 10px;margin-bottom:6px}.nw-d.old{opacity:.75;border-top:1px dashed #e6dcf0;padding-top:10px;margin-top:12px}.nw-g{margin:6px 0 8px}.nw-g>span{font-weight:800;color:#5a4a7a;font-size:14px}.nw-g ul{margin:4px 0 0;padding-left:18px;color:#6f6480;font-size:13px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -299,6 +300,19 @@ function bindTown(){const sc=$('scene');if(!sc)return;let dg=null;
  $('mergeBtn').onclick=()=>{S.skip.clear();mergeCheck(true)}}
 
 /*HOUSE*/
+/* ---------- 새로워진 점 ---------- */
+const NEWS=[
+ {v:'2026-12-21c',d:'12월 21일',g:[
+  ['집·상점',['마을의 집을 누르면 거실·내 방·부엌·화장실에 들어가요','별 상점에서 가구·머리·옷·신발·꾸미기를 사요','가구와 내 캐릭터는 꾹 눌러 끌어서 옮겨요']],
+  ['마을',['마을이 더 커졌어요','맨 앞은 물가: 오리·개구리·거북·물범·금붕어·꽃게','울타리 네 면, 나뭇가지에 앉은 새, 빈 개집']],
+  ['동물',['동물을 모두 새로 그렸어요 (네 다리·정면 얼굴·곤충 다리 여섯 개)','같은 동물이 더 자주 와서 합치기가 쉬워졌어요']],
+  ['공부',['문제가 아주 많아졌어요 (한글 34·영어 38·듣기 31·수학 26·사고력 25단계)','레벨이 오를 때마다 문제가 하나씩 늘어나요','과일·채소 그림을 진짜처럼 바꿨어요','사고력 문제를 소리로 읽어 줘요','오늘의 퀴즈: 곤충·바다·똥·내 몸·안전·감정·예절 문제']]
+ ]},
+ {v:'2026-12-20a',d:'12월 20일',g:[['처음 열었어요',['오늘 미션·오늘 공부·마을가기·게임','미션을 다 하면 새 친구가 와요','같은 친구 3마리를 모으면 키울 수 있어요']]]}
+];
+function newsBox(all){const L=all?NEWS:NEWS.slice(0,1);return `<div class="nw">${L.map((n,i)=>`<div class="nw-d${i?' old':''}"><b>${n.d}</b>${n.g.map(([t,a])=>`<div class="nw-g"><span>${t}</span><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('')}</div>`}
+function showNews(all){const w=document.createElement('div');w.className='mo';w.innerHTML=`<div class="box" style="text-align:left;max-height:84vh;overflow:auto"><h3 style="text-align:center">새로워진 점</h3>${newsBox(all)}<div class="acts" style="margin-top:12px">${all?'':'<button class="no">지난 소식</button>'}<button class="ok">확인</button></div></div>`;document.body.append(w);w.querySelector('.ok').onclick=()=>{W('newsSeen',NEWS[0].v);w.remove()};const no=w.querySelector('.no');if(no)no.onclick=()=>{w.remove();W('newsSeen',NEWS[0].v);showNews(true)}}
+setTimeout(()=>{if(R('newsSeen','')!==NEWS[0].v&&!document.querySelector('.mo'))showNews(false)},900);
 /* ---------- 설정 ---------- */
 function openSet(){const w=document.createElement('div');w.className='mo';let L=JSON.parse(JSON.stringify(mis())),pick=-1;const WD=['일','월','화','수','목','금','토'];
  const draw=()=>{w.innerHTML=`<div class="box set" style="text-align:left;max-height:86vh;overflow:auto"><h3 style="text-align:center">설정</h3>
@@ -306,10 +320,10 @@ function openSet(){const w=document.createElement('div');w.className='mo';let L=
  <label>미션 (요일을 눌러 켜고 끌 수 있어요)</label>${L.map((m,i)=>`<div class="mrow"><div class="r1"><button class="icpick" data-ip="${i}">${IC(m.ic||'⭐')}</button><input class="field" data-lb="${i}" value="${esc(m.label)}" maxlength="14"><button class="del" data-dl="${i}">삭제</button></div>${pick===i?`<div class="icgrid">${MIS_IC.map(k=>`<button data-ic="${k}">${IC(k)}</button>`).join('')}</div>`:''}<div class="days">${WD.map((d,j)=>`<button class="${(m.days||[]).includes(j)?'on':''}" data-dy="${i}|${j}">${d}</button>`).join('')}</div></div>`).join('')}
  <button class="bigbtn" id="sAdd" style="padding:10px;font-size:14px;margin-bottom:6px">＋ 미션 추가</button>
  <label><input type="checkbox" id="sSound" ${R('sound',true)?'checked':''}> 소리로 읽어 주기</label><label><input type="checkbox" id="sTest" ${TEST()?'checked':''}> 테스트 모드 (미션을 풀었다 다시 하면 또 펫)</label>
- <div class="acts" style="margin-top:12px"><button class="no">닫기</button><button class="ok">저장</button></div></div>`};
+ <button class="bigbtn" id="sNews" style="padding:10px;font-size:14px;margin:10px 0 0">새로워진 점 보기</button><div class="acts" style="margin-top:12px"><button class="no">닫기</button><button class="ok">저장</button></div></div>`};
  draw();document.body.append(w);
  w.addEventListener('input',e=>{const lb=e.target.dataset.lb;if(lb!=null)L[+lb].label=e.target.value});
- w.onclick=e=>{const t=e.target;let b;
+ w.onclick=e=>{const t=e.target;let b;if(t.id==='sNews'){showNews(true);return}
   if(b=t.closest('[data-ip]')){pick=pick===+b.dataset.ip?-1:+b.dataset.ip;return draw()}
   if(b=t.closest('[data-ic]')){L[pick].ic=b.dataset.ic;pick=-1;return draw()}
   if(b=t.closest('[data-dy]')){const [i,j]=b.dataset.dy.split('|').map(Number),d=L[i].days||[];L[i].days=d.includes(j)?d.filter(x=>x!==j):[...d,j].sort();return draw()}
