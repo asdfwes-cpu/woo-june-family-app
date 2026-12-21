@@ -216,6 +216,7 @@ const I={
 const REMAP={'#8a76ad':'#5f8fc4','#c9b6f2':'#8fd0bf','#5d4a78':'#4a4458','#e2d8ef':'#e2eef5','#f3edfb':'#eef6f2','#d0c0e0':'#d8ccc0','#9a8daf':'#8a9aab','#6a5a80':'#5a6a7c','#e9e2f1':'#eef0f2','#c8b8e0':'#c6d8ea','#e6dcf2':'#e2eef5','#b9a3e8':'#8fc4e8'};
 const lit=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);return '#'+((1<<24)|(Math.round((f-r)*t+r)<<16)|(Math.round((f-g)*t+g)<<8)|Math.round((f-b)*t+b)).toString(16).slice(1)};
 const CACHE={};let UID=0;
+/*FRUITS*/
 const svg=(k,sz)=>{let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{{const n=parseInt(c.slice(1),16),lum=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;if(c.toLowerCase()==='#ffffff'||lum<.42)return m}cols.add(c.toLowerCase());return `fill="url(#yg@@${c.slice(1).toLowerCase()})"`});
  CACHE[k]=`<defs>${[...cols].map(c=>`<radialGradient id="yg@@${c.slice(1)}" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="${lit(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lit(c,-.18)}"/></radialGradient>`).join('')}</defs>${b}`}
  const u='i'+(++UID);return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${CACHE[k].replace(/@@/g,u)}</svg>`};
