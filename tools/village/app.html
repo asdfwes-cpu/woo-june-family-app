@@ -153,6 +153,16 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 #studyApp .study-art .ywi,#studyApp .ywonly .ywi{width:64px!important;height:64px!important}
 #studyApp .study-art{line-height:1.2}
 /*STUDYCSS*/
+
+.hs-top{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}.hs-top b{flex:1;text-align:center;font-size:18px;color:#4c4560}.hs-top button,.sh-st{height:36px;padding:0 12px;border-radius:999px;border:1px solid #ece4f4;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}.sh-st{background:linear-gradient(135deg,#fff6d6,#fde7b0);border-color:#f2dc9a}
+.hs-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.hs-tabs button{flex:1 1 0;min-width:56px;height:36px;border-radius:999px;border:1px solid #ece4f4;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-weight:700;font-size:13.5px;cursor:pointer}.hs-tabs button.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}
+.room{position:relative;width:100%;aspect-ratio:300/220;border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(120,90,160,.14);touch-action:none;background:#fff}.room .rbg{position:absolute;inset:0;width:100%;height:100%}
+.fi{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;filter:drop-shadow(0 3px 3px rgba(80,60,110,.22))}.fi svg{width:100%;height:auto;display:block}.fi.me>svg{animation:bob 2.6s ease-in-out infinite}
+.hs-card{margin-top:12px}.hs-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.hs-tray button{border:1px solid #ece4f4;border-radius:14px;background:linear-gradient(180deg,#fff,#f8f5fc);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#5a4a7a;cursor:pointer}.hs-tray button svg{width:44px;height:44px}.hs-tray button.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2}
+.wr{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.wr>b{flex:0 0 50px;font-size:12.5px;color:#7a6c8c;padding-top:7px}.wr>div{display:flex;gap:5px;flex-wrap:wrap}.wr button{height:30px;padding:0 10px;border-radius:999px;border:1px solid #ece4f4;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer}.wr button.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}.wr i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #0001}
+.sh-av{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fff,#f8f2fd);border-radius:20px;padding:8px 16px;margin-bottom:10px;box-shadow:0 4px 12px rgba(120,90,160,.1)}.sh-av b{display:block;color:#4c4560}.sh-av small{color:#9a8fab;font-size:12px}
+.sh-room{font-weight:800;color:#7a6c8c;margin:12px 4px 6px;font-size:14px}.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.sh-it{background:#fff;border:1px solid #f0e8f6;border-radius:18px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 3px 10px rgba(120,90,160,.08);cursor:pointer}.sh-it .pic{height:76px;display:grid;place-items:center}.sh-it .pic>svg{width:70px;height:70px}.sh-it b{font-size:12.5px;color:#4c4560;text-align:center}.sh-it button{height:30px;padding:0 12px;border-radius:999px;border:1px solid #f2dc9a;background:linear-gradient(135deg,#fff6d6,#fde7b0);color:#8a6a10;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:3px;cursor:pointer}.sh-it .got{font-size:12px;color:#3f8a63;background:#e8f6ec;border-radius:999px;padding:5px 10px}.sh-it .sw{width:46px;height:46px;border-radius:50%;display:block;box-shadow:inset -4px -6px 10px #0002,0 2px 4px #0002}
 </style>
 </head>
 <body>
@@ -163,6 +173,8 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
  <section class="view" id="v-home"></section>
  <section class="view" id="v-study"><div class="sbar" id="sbar" hidden><button id="sBack"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>뒤로</button><button id="sHome"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="currentColor"/></svg>공부 처음</button><span id="sCur"></span></div><div id="studyApp"></div></section>
  <section class="view" id="v-town"></section>
+ <section class="view" id="v-house"></section>
+ <section class="view" id="v-shop"></section>
  <section class="view" id="v-game"></section>
 </main>
 <nav class="nav" id="nav">
@@ -282,10 +294,11 @@ function bindTown(){const sc=$('scene');if(!sc)return;let dg=null;
  sc.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.moved&&Math.hypot(e.clientX-dg.sx,e.clientY-dg.sy)<8)return;dg.moved=true;if(dg.nodrag)return;const x=Math.min(95,Math.max(5,(e.clientX-dg.r.left)/dg.r.width*100)),y=Math.min(98,Math.max(48,(e.clientY-dg.r.top)/dg.r.height*100+6));dg.el.style.left=x+'%';dg.el.style.top=y+'%';dg.x=x;dg.y=y});
  const end=()=>{if(!dg)return;dg.el.classList.remove('drag');if(dg.moved&&dg.x!=null){const L=pets(),p=L.find(q=>q.id===dg.id);if(p){p.x=+dg.x.toFixed(1);p.y=+dg.y.toFixed(1);if(p.z!=='sky')p.z='free';W('pets',L)}render()}else{const p=pets().find(q=>q.id===dg.id);if(p)petTalk(dg.el,p)}dg=null};
  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
- $('house').onclick=()=>ask({title:`${nm()}네 집`,msg:'거실·방·부엌·화장실 꾸미기는\n다음 업데이트에서 열려요!',art:HOUSE,ok:'기다릴게요'});
- $('shopBtn').onclick=()=>ask({title:'상점 준비 중',msg:`지금 모은 별 ${stars()}개는 그대로 모아 둘게요.\n가구·옷·소품 상점이 곧 열려요!`,ok:'좋아요'});
+ $('house').onclick=()=>show('house');
+ $('shopBtn').onclick=()=>{HS.shop='furn';show('shop')};
  $('mergeBtn').onclick=()=>{S.skip.clear();mergeCheck(true)}}
 
+/*HOUSE*/
 /* ---------- 설정 ---------- */
 function openSet(){const w=document.createElement('div');w.className='mo';let L=JSON.parse(JSON.stringify(mis())),pick=-1;const WD=['일','월','화','수','목','금','토'];
  const draw=()=>{w.innerHTML=`<div class="box set" style="text-align:left;max-height:86vh;overflow:auto"><h3 style="text-align:center">설정</h3>
@@ -309,7 +322,7 @@ function openSet(){const w=document.createElement('div');w.className='mo';let L=
 const S={v:'main',skip:new Set()};
 function show(v){S.v=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();window.scrollTo(0,0);if(v==='town')setTimeout(()=>mergeCheck(),350);if(v==='study'&&window.YW_STUDY&&!S.noGreet){window.YW_STUDY.home();setTimeout(()=>{const d=window.YW_STUDY.days();window.YW_STUDY.say(`${d}일 연속 출석 중이에요`)},300)}S.noGreet=false}
 window.ywShow=show;
-function render(){paintStars();if(S.v==='game')$('v-game').innerHTML=`<div class="card"><h2>게임</h2><div class="games"><button class="game g1" data-quiz><span class="ti">${IC('🌈')}</span><b>오늘의 퀴즈</b><small>자연·생활·사회 상식 퀴즈</small></button><div class="game soon"><span class="ti">${IC('🧩')}</span><b>새 게임</b><small>곧 생겨요</small></div></div></div>`;if(S.v==='main')$('v-main').innerHTML=mainHTML();if(S.v==='home')$('v-home').innerHTML=homeHTML();if(S.v==='town'){$('v-town').innerHTML=townHTML();bindTown()}}
+function render(){paintStars();if(S.v==='game')$('v-game').innerHTML=`<div class="card"><h2>게임</h2><div class="games"><button class="game g1" data-quiz><span class="ti">${IC('🌈')}</span><b>오늘의 퀴즈</b><small>자연·생활·사회 상식 퀴즈</small></button><div class="game soon"><span class="ti">${IC('🧩')}</span><b>새 게임</b><small>곧 생겨요</small></div></div></div>`;if(S.v==='main')$('v-main').innerHTML=mainHTML();if(S.v==='home')$('v-home').innerHTML=homeHTML();if(S.v==='house'){$('v-house').innerHTML=houseHTML();bindHouse()}if(S.v==='shop'){$('v-shop').innerHTML=shopHTML();bindShop()}if(S.v==='town'){$('v-town').innerHTML=townHTML();bindTown()}}
 document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#nav button'))return show(b.dataset.v);if(b=t.closest('[data-go]'))return show(b.dataset.go);if(b=t.closest('[data-mis]'))return toggleMis(b.dataset.mis);if(t.closest('[data-quiz]')){S.noGreet=true;show('study');setTimeout(()=>{if(window.YW_STUDY)window.YW_STUDY.quiz()},50);return}if(t.closest('#gear'))return openSet()});
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);

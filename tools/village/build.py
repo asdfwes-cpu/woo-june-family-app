@@ -13,7 +13,7 @@ inner=inner.replace("const playProverb=()=>speak(pp[0]+'. '+pp[1]);","const play
 assert '오늘의 속담이에요' in inner
 inner="function renderStudyQuestionText(value){const safe=String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));return safe.replace(/&lt;b class=&quot;study-red&quot;&gt;/gi,'<b class=\"study-red\">').replace(/&lt;\\/b&gt;/gi,'</b>')}\n"+inner
 import sys;sys.path.insert(0,'/home/claude/woo-june-family-app/tools/village');import patch_study;inner=patch_study.patch(inner)
-out=app.replace('/*PETS*/',pets).replace('/*ICONS*/',icons).replace('/*STUDYCSS*/',css).replace('/*STUDY*/',inner)
+out=app.replace('/*HOUSE*/',open('/home/claude/woo-june-family-app/tools/village/house.js').read()).replace('/*PETS*/',pets).replace('/*ICONS*/',icons).replace('/*STUDYCSS*/',css).replace('/*STUDY*/',inner)
 import os;os.makedirs('/home/claude/woo-june-family-app/yeonwoo',exist_ok=True)
 import time
 V=str(int(time.time()))
