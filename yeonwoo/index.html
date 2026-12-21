@@ -1067,9 +1067,9 @@ function petSVG(sp,lv){
 window.YW_PET={SP,petSVG};
 
 /* 사는 곳: 장면(300x400) 안의 자리(%) */
-const ZONE={meadow:()=>Math.random()<.35?{x:Math.random()<.5?102+Math.random()*7:191+Math.random()*6,y:46+Math.random()*38}:({x:8+Math.random()*84,y:54+Math.random()*30}),roof:()=>({x:41+Math.random()*18,y:24.8+Math.random()*1.6}),pond:()=>({x:6+Math.random()*88,y:91+Math.random()*6}),
+const ZONE={meadow:()=>Math.random()<.35?{x:Math.random()<.5?102+Math.random()*7:191+Math.random()*6,y:46+Math.random()*38}:({x:8+Math.random()*84,y:54+Math.random()*30}),roof:()=>({x:41+Math.random()*18,y:24.8+Math.random()*1.6}),pond:()=>({x:(Math.random()<.5?0:100)+6+Math.random()*88,y:91+Math.random()*6}),
  fence:()=>({x:71+Math.random()*22,y:56+Math.random()*7}),trunk:()=>({x:Math.random()<.5?11.3:88.7,y:39.6}),branch:()=>{const B=[[16,33.6],[21,33.8],[84,33.6],[79,33.8],[24,33.5],[76,33.5]][Math.floor(Math.random()*6)];return{x:B[0],y:B[1]}},tree:()=>({x:Math.random()<.5?8:92,y:36}),
- flower:()=>{const F=[[70,60],[76.7,64.4],[83.3,59.2],[31.7,53.6],[10,54],[66.7,63.6],[90,62.4],[36.7,64.4],[40,76],[63.3,74],[80,80]][Math.floor(Math.random()*11)];return{x:F[0]+(Math.random()*4-2),y:F[1]-4}},sky:()=>({x:10+Math.random()*80,y:8+Math.random()*10})};
+ flower:()=>{const F=[[70,60],[76.7,64.4],[83.3,59.2],[31.7,53.6],[10,54],[66.7,63.6],[90,62.4],[36.7,64.4],[40,76],[63.3,74],[80,80]][Math.floor(Math.random()*11)];return{x:F[0]+(Math.random()*4-2),y:F[1]-4}},sky:()=>({x:(Math.random()<.5?0:100)+10+Math.random()*80,y:8+Math.random()*10})};
 const ONE=new Set(['roof','trunk','tree']);
 const spName=k=>(SPM[k]||[,'친구'])[1];
 const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
@@ -1235,10 +1235,9 @@ function bindWalk(sc){const me=$('tme'),world=$('world');if(!me||!world)return;c
  const inField=(x,y)=>x>110&&x<190&&y>40&&y<86;
  const step=()=>{if(!walk){raf=0;return}const dx=walk.x-pos.x,dy=walk.y-pos.y,d=Math.hypot(dx,dy);if(d<0.8){walk=null;save();raf=0;return}const sp=Math.min(d,.9);let nx=pos.x+dx/d*sp,ny=pos.y+dy/d*sp;
   const dock=nx>=45&&nx<=55;ny=Math.min(dock?99:86,Math.max(40,ny));if(!dock&&pos.y>87.5&&ny>86){ny=pos.y;nx=Math.min(55,Math.max(45,nx))}nx=Math.min(197,Math.max(3,nx));
-  if(inField(nx,ny)){if(!inField(nx,pos.y))ny=pos.y;else if(!inField(pos.x,ny))nx=pos.x;else{nx=pos.x;ny=pos.y}}
   if(Math.abs(nx-pos.x)>0.05)me.firstElementChild.style.transform=nx<pos.x?'scaleX(-1)':'';pos.x=nx;pos.y=ny;me.style.left=pos.x/2+'%';me.style.top=pos.y+'%';me.style.zIndex=Math.round(pos.y)+2;cam();raf=requestAnimationFrame(step)};
  const tgt=e=>{const r=world.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*200,y:(e.clientY-r.top)/r.height*100+3}};
- sc.addEventListener('pointerdown',e=>{if(e.target.closest('.pet,.house'))return;const pl=e.target.closest('.plot');if(pl){const i=+pl.dataset.plot,[x,y]=PLOTS[i];walk={x:100+x,y:y>70?86:y};if(!raf)raf=requestAnimationFrame(step);tapPlot(i);return}
+ sc.addEventListener('pointerdown',e=>{if(e.target.closest('.pet,.house'))return;const pl=e.target.closest('.plot');if(pl){const i=+pl.dataset.plot,[x,y]=PLOTS[i];walk={x:100+x,y:y+4};if(!raf)raf=requestAnimationFrame(step);tapPlot(i);return}
   if(e.target.closest('.tme')){say(['밭에 가 볼까?','같이 놀자!','오늘도 신나!'][Math.floor(Math.random()*3)]);return}
   e.preventDefault();sc.setPointerCapture(e.pointerId);walk=tgt(e);if(!raf)raf=requestAnimationFrame(step)});
  sc.addEventListener('pointermove',e=>{if(walk&&e.buttons)walk=tgt(e)});
@@ -1447,7 +1446,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
  {v:'2026-12-21e',d:'12월 21일',g:[
-  ['새로 바뀐 것',['상점 미리보기에서 고른 가구를 끌어서 배치해 볼 수 있어요 (산 뒤에도 그 자리)','집 안 방 화면을 더 크게','밭: 누르면 바로 물 주기·거두기, 씨앗은 상점에서 사요','작물마다 자라는 단계와 날짜가 달라요 (당근 5일 · 토마토 8일 · 사과나무 11일 …)','밭 그림을 새로 그렸어요','영어읽고쓰기: 배운 글자가 들어 있는 낱말 찾기·대소문자 짝·들리는 글자 (보기 2개)','마을과 밭이 이어져 있어요. 걸어가면 옆이 조금씩 보여요','부두(다리) 위도 걸을 수 있어요','밭: 누르면 바로 갈려요. 처음엔 3칸, 출석 메달을 받으면 3칸씩 더 열려요','방을 더 크게, 벽을 높게, 가구는 조금 작게','부엌·화장실·내 방에 기본 가구를 놓아 두었어요','거실 사진 액자를 누르면 내가 찍은 사진·작품을 걸 수 있어요','마을에 내 캐릭터가 나와요. 땅을 꾹 누르면 걸어가요','마을 오른쪽 끝으로 가면 밭: 갈고 · 씨앗 심고 · 물 주고 · 거두면 별 하나','사과나무·귤나무는 다 자라면 열매가 계속 열려요','집을 위에서 내려다본 모습으로 바꿨어요','바닥을 꾹 누르면 캐릭터가 걸어가고, 문으로 가면 옆 방으로 가요 (내 방·거실·부엌, 거실 위 문은 화장실)','가구는 바닥에만, 시계·액자·창문·거울·수건은 벽에만 놓여요','동물 테두리의 하얀 얼룩을 지웠어요','홀수·짝수는 O/X와 그림 고르기로','부등호는 크게 한 줄로(= 가운데), 네모·동그라미 크기 맞춤','영어듣기: 문장 듣기 → 따라하기(단어마다 빨갛게) → 단어 문제 → 바꿔 말하기','테스트 중에는 풀 때마다 별이 채워져요','집과 개집을 보라 지붕 그림으로 바꿨어요','마을 맨 앞 물가가 다시 보여요','잘려 있던 뿔·귀·볏·주둥이(염소·닭·악어·말·거북·코알라·곰 등)를 이어 그렸어요','아래 가운데 버튼이 마을, 네 번째 버튼이 상점이에요','상점에서 그림을 누르면 바로 위 화면에 입혀 보고 놓아 봐요 (여러 개 함께 가능)','동물 그림의 투명한 곳·잘린 조각을 고치고 크기를 고르게 맞췄어요','1단계·2단계·3단계 크기 차이를 더 크게 했어요']],
+  ['새로 바뀐 것',['내 캐릭터는 밭 안에도 들어가요','물가 동물은 밭 아래 물에서도 헤엄치고, 하늘 동물은 밭 위로도 날아요','상점 미리보기에서 고른 가구를 끌어서 배치해 볼 수 있어요 (산 뒤에도 그 자리)','집 안 방 화면을 더 크게','밭: 누르면 바로 물 주기·거두기, 씨앗은 상점에서 사요','작물마다 자라는 단계와 날짜가 달라요 (당근 5일 · 토마토 8일 · 사과나무 11일 …)','밭 그림을 새로 그렸어요','영어읽고쓰기: 배운 글자가 들어 있는 낱말 찾기·대소문자 짝·들리는 글자 (보기 2개)','마을과 밭이 이어져 있어요. 걸어가면 옆이 조금씩 보여요','부두(다리) 위도 걸을 수 있어요','밭: 누르면 바로 갈려요. 처음엔 3칸, 출석 메달을 받으면 3칸씩 더 열려요','방을 더 크게, 벽을 높게, 가구는 조금 작게','부엌·화장실·내 방에 기본 가구를 놓아 두었어요','거실 사진 액자를 누르면 내가 찍은 사진·작품을 걸 수 있어요','마을에 내 캐릭터가 나와요. 땅을 꾹 누르면 걸어가요','마을 오른쪽 끝으로 가면 밭: 갈고 · 씨앗 심고 · 물 주고 · 거두면 별 하나','사과나무·귤나무는 다 자라면 열매가 계속 열려요','집을 위에서 내려다본 모습으로 바꿨어요','바닥을 꾹 누르면 캐릭터가 걸어가고, 문으로 가면 옆 방으로 가요 (내 방·거실·부엌, 거실 위 문은 화장실)','가구는 바닥에만, 시계·액자·창문·거울·수건은 벽에만 놓여요','동물 테두리의 하얀 얼룩을 지웠어요','홀수·짝수는 O/X와 그림 고르기로','부등호는 크게 한 줄로(= 가운데), 네모·동그라미 크기 맞춤','영어듣기: 문장 듣기 → 따라하기(단어마다 빨갛게) → 단어 문제 → 바꿔 말하기','테스트 중에는 풀 때마다 별이 채워져요','집과 개집을 보라 지붕 그림으로 바꿨어요','마을 맨 앞 물가가 다시 보여요','잘려 있던 뿔·귀·볏·주둥이(염소·닭·악어·말·거북·코알라·곰 등)를 이어 그렸어요','아래 가운데 버튼이 마을, 네 번째 버튼이 상점이에요','상점에서 그림을 누르면 바로 위 화면에 입혀 보고 놓아 봐요 (여러 개 함께 가능)','동물 그림의 투명한 곳·잘린 조각을 고치고 크기를 고르게 맞췄어요','1단계·2단계·3단계 크기 차이를 더 크게 했어요']],
   ['집·상점',['집 그림과 농장 풍경을 새로 다듬었어요','상점 가구를 구매 전에 우리 집 방에서 미리 볼 수 있어요','가구와 내 캐릭터는 꾹 눌러 끌어서 옮겨요']],
   ['마을',['새와 일부 곤충이 하늘을 날아요','작은 호숫가와 새로 다듬은 농장 울타리','동물 등장 순서를 다양하게 조정해 물가 동물 반복을 줄였어요','마을 화면을 줄여 아래 친구 목록까지 스크롤할 수 있어요']],
   ['동물',['동물을 모두 새로 그렸어요 (네 다리·정면 얼굴·곤충 다리 여섯 개)','같은 동물이 더 자주 와서 합치기가 쉬워졌어요']],
@@ -1486,12 +1485,14 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797854662',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797854802',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
 try{if(!localStorage.getItem(SKEY)&&localStorage.getItem('family_todayStudyV1'))localStorage.setItem(SKEY,localStorage.getItem('family_todayStudyV1'))}catch(e){}
-if(!R('farmfix',false)){const L=pets();L.forEach(p=>{if(p.x>100&&p.y>86){p.y=80;p.x=p.x<150?105:194}else if(p.x>109&&p.x<191&&p.y>39&&p.y<87){p.y=p.y<63?39:84;p.x=p.x<150?105:194}});W('pets',L);W('farmfix',true)}
+if(!R('farmfix2',false)){const L=pets();L.forEach(p=>{if((SPM[p.sp]||[])[4]==='pond'&&p.x>100&&p.y<88){p.y=+(91+Math.random()*5).toFixed(1);p.x=+(106+Math.random()*88).toFixed(1)}});W('pets',L);W('farmfix2',true)}
+if(!R('farmfly',false)){const L=pets();L.forEach((p,i)=>{const z=(SPM[p.sp]||[])[4];if((z==='pond'||z==='sky')&&i%2===0&&p.x<100){p.x=+(p.x+100).toFixed(1)}});W('pets',L);W('farmfly',true)}
+if(!R('farmfix',false)){const L=pets();L.forEach(p=>{const zz=(SPM[p.sp]||[])[4];if(zz==='pond'||zz==='sky')return;if(p.x>100&&p.y>86){p.y=80;p.x=p.x<150?105:194}else if(p.x>109&&p.x<191&&p.y>39&&p.y<87){p.y=p.y<63?39:84;p.x=p.x<150?105:194}});W('pets',L);W('farmfix',true)}
 if(!R('map5',false)){const L=pets();L.forEach(p=>{p.y=+(p.y*.8).toFixed(1);const z=(SPM[p.sp]||[])[4];if(z==='pond'||z==='branch'||p.sp==='bird'||z==='fence'){const q=spot(p.sp,[]);p.x=+q.x.toFixed(1);p.y=+q.y.toFixed(1);p.z=q.z}});W('pets',L);W('map5',true);W('wf1',true)}
 if(!R('wf1',false)){const L=pets();L.forEach(p=>{const z=(SPM[p.sp]||[])[4];if(z==='pond'||(z==='meadow'&&p.y>83)||z==='flower'){const q=spot(p.sp,[]);p.x=+q.x.toFixed(1);p.y=+q.y.toFixed(1);p.z=q.z}});W('pets',L);W('wf1',true)}
 if(TEST()&&!R('seeded',false)&&!pets().length){const L=[];['cat','cat','cat','rabbit','rabbit','rabbit','duck','duck','duck','squirrel'].forEach((sp,i)=>{const z=spot(sp,L);L.push({id:'s'+i+Date.now().toString(36),sp,lv:1,x:+z.x.toFixed(1),y:+z.y.toFixed(1),z:z.z,t:today()})});W('pets',L);W('seeded',true)}
