@@ -210,7 +210,13 @@ const I={
 '🎉':p('M4 28l6-16 10 10z','#f6d35a','#c8a020')+p('M14 10q2-5 6-4M20 14q5-2 7 1M18 4l1 2M26 8l-2 1',0,'#ef86b2',1.6)+c(24,4,1.4,'#9fc3e8')+c(28,18,1.4,'#8ccf8a')
 };
 /* 아이콘 하나를 SVG로 */
-const svg=(k,sz)=>{const b=I[k];if(!b)return null;return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${b}</svg>`};
+/* 보라를 줄이고, 면마다 빛이 위에서 비치는 그라데이션으로 입체감 */
+const REMAP={'#8a76ad':'#5f8fc4','#c9b6f2':'#8fd0bf','#5d4a78':'#4a4458','#e2d8ef':'#e2eef5','#f3edfb':'#eef6f2','#d0c0e0':'#d8ccc0','#9a8daf':'#8a9aab','#6a5a80':'#5a6a7c','#e9e2f1':'#eef0f2','#c8b8e0':'#c6d8ea','#e6dcf2':'#e2eef5','#b9a3e8':'#8fc4e8'};
+const lit=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);return '#'+((1<<24)|(Math.round((f-r)*t+r)<<16)|(Math.round((f-g)*t+g)<<8)|Math.round((f-b)*t+b)).toString(16).slice(1)};
+const CACHE={};
+const svg=(k,sz)=>{let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{if(c.toLowerCase()==='#ffffff')return m;cols.add(c.toLowerCase());return `fill="url(#yg${c.slice(1).toLowerCase()})"`});
+ CACHE[k]=`<defs>${[...cols].map(c=>`<radialGradient id="yg${c.slice(1)}" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="${lit(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lit(c,-.18)}"/></radialGradient>`).join('')}</defs>${b}`}
+ return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${CACHE[k]}</svg>`};
 window.YW_ICON=svg;window.YW_ICONS=I;
 /* 화면 속 이모지를 그림으로 바꾸기 */
 const RE=/(?:\p{Extended_Pictographic}|★|☆)(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
