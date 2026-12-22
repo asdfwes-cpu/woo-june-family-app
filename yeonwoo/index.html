@@ -388,6 +388,13 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 #v-town .petlist{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
 #v-town .card{margin-top:2px}
 #v-town .farm-fence-upgrade,#v-town .village-small-lake{pointer-events:none}
+@media(min-width:760px){
+ /* 아이패드: 목장·마을·밭 세 칸을 한 번에 펼쳐 보여 줌 */
+ html body #v-town .twrap .scene{--W:min(96vw,1180px);width:var(--W)!important;max-width:none!important;aspect-ratio:9/5!important;margin-left:calc((100% - var(--W))/2)!important;margin-right:0!important}
+ #v-town .twrap .scene .world{width:100%!important;transform:none!important}
+ /* 집 안: 가로는 조금 넓게, 세로는 줄여서 */
+ html body #room.room{--RW:min(92vw,720px);width:var(--RW)!important;max-width:none!important;aspect-ratio:300/230!important;margin-left:calc((100% - var(--RW))/2)!important;margin-right:0!important}
+}
 @media(max-width:430px){#v-town .twrap .scene{width:min(100%,380px);aspect-ratio:3/5}#v-town .twrap{gap:10px}#v-town .petlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .furniture-preview{z-index:1200}.furniture-preview .box{width:min(440px,94vw);max-height:88vh;overflow:auto}.furniture-preview .preview-room{width:100%;height:auto;aspect-ratio:300/220;touch-action:auto}.furniture-preview .preview-item{filter:drop-shadow(0 5px 4px #55445a40);outline:2px dashed #e6a8c6;outline-offset:4px;border-radius:10px}.sh-it .preview-furn{display:block;width:100%;margin:6px 0 2px;padding:7px 4px;border:1px solid #d9c8ed;border-radius:12px;background:#f6f0fc;color:#725c94;font-size:12px;font-weight:800}
@@ -1851,7 +1858,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797903051',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797929223',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
