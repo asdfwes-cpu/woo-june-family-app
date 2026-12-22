@@ -9935,7 +9935,7 @@ function mountDy(host,init){const st={html:init.html||(init.text?esc(init.text).
  w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mood=st.mood===b.dataset.m?'':b.dataset.m;draw()});
  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.weather=st.weather===b.dataset.w?'':b.dataset.w;draw()});
  w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{st.paper=b.dataset.p;draw()});
- const place=(t,k,z)=>{const nt=st.items.filter(x=>x.t===t).length;st.items.push({t,k,x:t==='p'?6+(nt%2)*46:t==='t'?[6,62,34,10,58][nt%5]:[80,4,70,40,12,60][nt%6],y:t==='p'?30+Math.floor(nt/2)*40:t==='t'?[-3,-3,-4,60,62][nt%5]:[4,48,30,-4,20,56][nt%6],r:t==='t'?(nt%2?6:-6):t==='p'?(nt%2?3:-3):(nt%2?10:-10),z});st.sel=st.items.length-1;st.multi=[];draw();pp.scrollIntoView({block:'nearest',behavior:'smooth'})};
+ const place=(t,k,z)=>{const nt=st.items.filter(x=>x.t===t).length;let yv=10;try{const r=pp.getBoundingClientRect(),tb=w.querySelector('.dy-tb'),tbb=tb?tb.getBoundingClientRect().bottom:0,vt=Math.max(r.top,tbb,0)+14,vb=Math.min(r.bottom,innerHeight)-40;yv=Math.max(4,Math.min((vt-r.top)/r.width*100,(Math.max(vt,vb)-r.top)/r.width*100-14))}catch(_){}st.items.push({t,k,x:t==='p'?6+(nt%2)*46:t==='t'?[8,52,30,14,56][nt%5]:[70,10,48,30,80,20][nt%6],y:t==='p'?yv+Math.floor(nt%2)*6:t==='t'?yv+[0,4,14,22,10][nt%5]:yv+[2,10,18,6,14,22][nt%6],r:t==='t'?(nt%2?6:-6):t==='p'?(nt%2?3:-3):(nt%2?10:-10),z});st.sel=st.items.length-1;st.multi=[];draw();pp.scrollIntoView({block:'nearest',behavior:'smooth'})};
  w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>place('s',b.dataset.s,SZ.s));
  w.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>place('t',b.dataset.tp,SZ.t));
  loadPhotos(pp,st.newP);loadCS(w);
