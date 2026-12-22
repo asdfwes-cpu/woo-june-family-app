@@ -10204,7 +10204,7 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
  window.famTaskLine=d=>{const L=forDate(d);if(!L.length)return '';return `<div class="cd-clothes cd-task" data-go-tasks>${CK('#9b84c8',0)} <b>할 일</b> ${L.map(o=>`<span class="cdt-i${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}${E(o.x.text)}${Array.isArray(o.x.items)&&o.x.items.length?` <small>${o.x.items.filter(y=>y.d).length}/${o.x.items.length}</small>`:''}</span>`).join('')}</div>`};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-go-tasks]')){try{show('tasks')}catch(_){}}});
  /* 월 달력 칸 */
- const paint=()=>{document.querySelectorAll('#monthCalendar [data-page-date]').forEach(c=>{c.querySelectorAll('.cal-task').forEach(x=>x.remove());const L=forDate(c.dataset.pageDate);if(!L.length)return;const h=L.map(o=>`<small class="cal-entry-label calendar-single-entry calendar-timed-entry cal-task${o.x.done?' dn':''}" style="--event-color:transparent"><span>${CK(col(o.x),!!o.x.done)}<span class="tkt">${E(o.x.text)}</span></span></small>`).join('');const labs=c.querySelectorAll('.cal-entry-label:not(.cal-task)');const last=labs[labs.length-1];if(last)last.insertAdjacentHTML('afterend',h);else{const anchor=c.querySelector('.cal-lunar')||c.querySelector('b');anchor.insertAdjacentHTML('afterend',h)}});try{famStkFit()}catch(_){}};
+ const paint=()=>{document.querySelectorAll('#monthCalendar [data-page-date]').forEach(c=>{c.querySelectorAll('.cal-task').forEach(x=>x.remove());const L=forDate(c.dataset.pageDate);if(!L.length)return;const h=L.map(o=>`<small class="cal-entry-label calendar-single-entry calendar-timed-entry cal-task${o.x.done?' dn':''}" style="--event-color:transparent"><i aria-hidden="true">${CK(col(o.x),!!o.x.done)}</i><span class="tkt">${E(o.x.text)}</span></small>`).join('');const labs=c.querySelectorAll('.cal-entry-label:not(.cal-task)');const last=labs[labs.length-1];if(last)last.insertAdjacentHTML('afterend',h);else{const anchor=c.querySelector('.cal-lunar')||c.querySelector('b');anchor.insertAdjacentHTML('afterend',h)}});try{famStkFit()}catch(_){}};
  const host=$('monthCalendar');if(host){let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;if(!host.classList.contains('cv-alt'))paint()})}).observe(host,{childList:true})}
  window.famTaskPaint=paint;
  /* 주·일 보기 */
@@ -10221,8 +10221,8 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 })();</script>
 <style id="cal-task-ck">
 #monthCalendar .calendar-timed-entry{padding-right:0!important;gap:2px!important;word-spacing:-.06em}
-#monthCalendar .cal-task .tkt{display:inline!important;font:inherit!important;color:inherit;margin:0;padding:0}#monthCalendar .cal-task.dn .tkt{opacity:.5}
-#monthCalendar .cal-task>span{margin-left:-4px;margin-right:0;flex:0 0 auto!important;width:calc(100% + 4px)!important;max-width:none!important;letter-spacing:-.3px}#monthCalendar .cal-task .tk-ck{display:inline-block;width:6.5px;height:10px;vertical-align:-1px;margin:0 .5px 0 0}
+#monthCalendar .cal-task.dn .tkt{opacity:.5}
+#monthCalendar .cal-task>i{position:relative;background:transparent!important;overflow:visible}#monthCalendar .cal-task .tk-ck{position:absolute;left:-5px;top:1px;width:6.5px;height:10px}
 .cd-task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer}.cd-task>.tk-ck{width:16px;height:16px}.cdt-i{display:inline-flex;align-items:center;gap:3px}.cdt-i .tk-ck{width:9px;height:13px}.cdt-i.dn{opacity:.5}
 .cv-tk>i{position:relative;background:transparent!important;overflow:visible}.cv-tk .tk-ck{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:11px;height:14px}.cv-tk.dn span{opacity:.5}
 </style>
