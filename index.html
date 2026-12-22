@@ -1993,6 +1993,7 @@ function showDateDetailsPage(date,withActions=true){
  const clothParts=clothKids().map(k=>({k,v:clothesForWeek(wkD,k.id)[wd]}));
  let htmlOut=familyProfile.showClothes===false?'':`<div class="cd-clothes">👕 <b>등원복</b> ${clothParts.map(x=>(x.k.name?escapeHtml(x.k.name)+' ':'')+escapeHtml(x.v||'기록 없음')).join(' · ')}</div>`;
  try{const GR=JSON.parse(localStorage.getItem('growthMeasurements')||'{}'),gl=[];Object.keys(GR).forEach(k=>{const r=(GR[k]||[]).filter(x=>x&&x.date===date).pop();if(!r)return;const p=[];if(r.height!==''&&r.height!=null)p.push('키 '+r.height+'cm');if(r.weight!==''&&r.weight!=null)p.push('몸무게 '+r.weight+'kg');if(r.head!==''&&r.head!=null)p.push('머리둘레 '+r.head+'cm');if(p.length)gl.push(((growthProfiles[k]&&growthProfiles[k].name&&k!=='family')?escapeHtml(growthProfiles[k].name)+' ':'')+p.join(' · '))});if(gl.length)htmlOut+=`<div class="cd-clothes cd-growth">🌱 <b>성장발달</b> ${gl.join(' / ')}</div>`}catch(_){}
+ try{if(window.famTaskLine)htmlOut+=window.famTaskLine(date)}catch(_){}
  let all=[...oldEntries,...dayEntries].sort((a,b)=>calendarTimeSort(a.time).localeCompare(calendarTimeSort(b.time))),labels={event:'일정',anniversary:'기념일',diary:'일기',task:'할 일'};
  htmlOut+=all.length?all.map(x=>{
   const color=/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8';
@@ -8506,7 +8507,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
  const NEWS={ver:'2026-12-22a',
   groups:[
-  ['캘린더 일기·꾸미기',['일정 추가 창에서 종류를 ‘일기’로 고르거나 ‘꾸미기 추가’를 누르면 기분·날씨·종이·글·사진·스티커를 한 번에 써요','이미 있는 일정은 상세보기에서 ‘수정’을 누르면 나오는 ‘꾸미기’로 꾸며요','글씨를 골라서 굵게·기울임·밑줄·크기·색을 바꿔요 (고른 부분만, 색은 캘린더 색과 같아요)','마스킹테이프 5가지·꾸미기 스티커 16가지·내 스티커·사진을 끌어서 붙이고, 두 손가락으로 키우고 돌려요','꾹 누르면 여러 개를 함께 골라서 한 번에 옮기고 키워요 · 빼기는 ✕ 하나로','사진은 자르기를 할 수 있고, 아래 흰 칸에 글을 쓸 수 있어요','할 일은 캘린더 일정 추가에서 종류를 ‘할 일’로 골라 넣어요(제목·색·위치·반복만). 홈 위젯에서 체크하면 24시간 동안 체크된 채로 보여요','일정 추가 창이 위쪽을 조금 남긴 시트로 열려요','기분에 즐거워요·놀랐어요 추가, 내 색 등록(＋·스포이드, 길게 눌러 지우기), 꾸미기를 접어도 일기장은 그대로 보여요','일기마다 아래에서 바로 댓글을 달 수 있어요(창이 따로 뜨지 않아요)','주 보기는 일정마다 ▼로 펼치고, 대표 스티커가 날짜 아래 크게 보여요','일기장 위 글씨 도구가 스크롤해도 따라와요. 펜 밑줄·형광펜·스포이드(색 담기)가 생겼고, 최근 쓴 색 두 개를 기억해요','일기를 쓴 날은 아래 상세보기에 일기장이 바로 보여요. 일기를 누르면 크게 보고 댓글을 달 수 있어요','주 보기에서 날짜를 누르면 그날 일기가 펼쳐지고, 주·일 보기에 시간·장소도 보여요','년 보기에서 날짜를 누르면 그날 일정이 아래에 나오고, 월 이름을 누르면 그 달로 가요']],['캘린더 보기',['달 옆 동그라미 버튼을 누를 때마다 년 → 월 → 주 → 일 보기로 바뀌어요','년 보기는 12달을 한 화면에 — 일정 색 막대, 사진·스티커 있는 날 표시','돋보기는 오늘·일정 추가 왼쪽으로 옮기고 한 덩어리 버튼으로']]],
+  ['캘린더 일기·꾸미기',['일정 추가 창에서 종류를 ‘일기’로 고르거나 ‘꾸미기 추가’를 누르면 기분·날씨·종이·글·사진·스티커를 한 번에 써요','이미 있는 일정은 상세보기에서 ‘수정’을 누르면 나오는 ‘꾸미기’로 꾸며요','글씨를 골라서 굵게·기울임·밑줄·크기·색을 바꿔요 (고른 부분만, 색은 캘린더 색과 같아요)','마스킹테이프 5가지·꾸미기 스티커 16가지·내 스티커·사진을 끌어서 붙이고, 두 손가락으로 키우고 돌려요','꾹 누르면 여러 개를 함께 골라서 한 번에 옮기고 키워요 · 빼기는 ✕ 하나로','사진은 자르기를 할 수 있고, 아래 흰 칸에 글을 쓸 수 있어요','할 일은 캘린더 일정 추가에서 종류를 ‘할 일’로 골라 넣을 수 있어요(제목·색·위치·반복만). 할 일 목록에 저장되고, 캘린더에는 그 색 체크 모양으로 보여요','홈 위젯에서 할 일을 체크하면 24시간 동안 체크된 채로 보여요','일정 추가 창이 위쪽을 조금 남긴 시트로 열려요','기분에 즐거워요·놀랐어요 추가, 내 색 등록(＋·스포이드, 길게 눌러 지우기), 꾸미기를 접어도 일기장은 그대로 보여요','일기마다 아래에서 바로 댓글을 달 수 있어요(창이 따로 뜨지 않아요)','주 보기는 일정마다 ▼로 펼치고, 대표 스티커가 날짜 아래 크게 보여요','일기장 위 글씨 도구가 스크롤해도 따라와요. 펜 밑줄·형광펜·스포이드(색 담기)가 생겼고, 최근 쓴 색 두 개를 기억해요','일기를 쓴 날은 아래 상세보기에 일기장이 바로 보여요. 일기를 누르면 크게 보고 댓글을 달 수 있어요','주 보기에서 날짜를 누르면 그날 일기가 펼쳐지고, 주·일 보기에 시간·장소도 보여요','년 보기에서 날짜를 누르면 그날 일정이 아래에 나오고, 월 이름을 누르면 그 달로 가요']],['캘린더 보기',['달 옆 동그라미 버튼을 누를 때마다 년 → 월 → 주 → 일 보기로 바뀌어요','년 보기는 12달을 한 화면에 — 일정 색 막대, 사진·스티커 있는 날 표시','돋보기는 오늘·일정 추가 왼쪽으로 옮기고 한 덩어리 버튼으로']]],
   add:[],
   fix:[]};
 
@@ -10163,7 +10164,6 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 #cdActs [data-cd="del"],#cdActs [data-cd="delsel"],#calendarEntryForm #saveCalendarEntry,.dy-cbtn,.dy-save{background:linear-gradient(135deg,#f8f3fe,#e3d6f6)!important;color:#5f4a86!important;border:1px solid #e6dbf5!important}
 </style>
 <style id="cal-task-sheet">
-.tile[data-open="tasks"]{display:none!important}
 #calendarEntryForm.calendar-entry-modal-form{top:max(64px,9vh)!important;height:calc(100vh - max(64px,9vh))!important;height:calc(100dvh - max(64px,9vh))!important;border-radius:22px 22px 0 0!important;box-shadow:0 -8px 30px rgba(60,40,80,.18)!important;padding-top:14px!important}
 #calendarEntryForm .calendar-entry-heading{border-radius:22px 22px 0 0}
 #calendarEntryForm.task-mode .tm-x{display:none!important}
@@ -10178,6 +10178,42 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
  setTimeout(()=>{try{window.renderHomeTasks&&window.renderHomeTasks()}catch(_){}},500);
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#saveCalendarEntry'))setTimeout(()=>{try{window.renderHomeTasks&&window.renderHomeTasks()}catch(_){}},300)});
 })();</script>
+<script>/* 할 일: 캘린더에서 넣고 보기 (저장은 할 일 목록에) */
+(()=>{const $=id=>document.getElementById(id),P=n=>String(n).padStart(2,'0'),DK=d=>`${d.getFullYear()}-${P(d.getMonth()+1)}-${P(d.getDate())}`,TD=()=>DK(new Date());
+ const RD=(k,d)=>{try{return JSON.parse(localStorage.getItem('family_'+k)||'null')??d}catch(_){return d}},SV=(k,v)=>{try{save(k,v)}catch(_){localStorage.setItem('family_'+k,JSON.stringify(v))}};
+ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const col=x=>/^#[0-9a-fA-F]{6}$/.test(x&&x.color||'')?x.color:'#9b84c8';
+ const CK=(c,on)=>`<svg class="tk-ck" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.4" y="1.4" width="13.2" height="13.2" rx="4" fill="${on?c:'#fff'}" stroke="${c}" stroke-width="1.8"/><path d="M4.4 8.3l2.4 2.4 4.8-5.1" fill="none" stroke="${on?'#fff':c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const due=x=>{if(x.repeat==='weekly'&&x.wd!=null&&x.wd!==''){const d=new Date(TD()+'T12:00');d.setDate(d.getDate()+((+x.wd-d.getDay()+7)%7));return DK(d)}return x.date||''};
+ const forDate=d=>RD('tasks',[]).map((x,i)=>({x,i})).filter(o=>o.x&&o.x.text&&due(o.x)===d);
+ window.famTaskCK=CK;window.famTasksOn=forDate;
+ /* 예전에 캘린더 일정으로 저장된 할 일 → 할 일 목록으로 옮기기 */
+ try{const L=RD('calendarEntries',[]);if(L.some(e=>e&&e.type==='task')){const T=RD('tasks',[]);const keep=L.filter(e=>{if(!e||e.type!=='task')return true;const rp=['daily','weekly','monthly'].includes(e.repeat)?e.repeat:'none';T.push({text:e.text||'',done:false,date:e.date||TD(),repeat:rp,...(rp==='weekly'?{wd:new Date((e.date||TD())+'T12:00').getDay()}:{}),color:e.color||'',location:e.location||''});return false});SV('tasks',T);SV('calendarEntries',keep)}}catch(_){}
+ /* 상세보기 줄 */
+ window.famTaskLine=d=>{const L=forDate(d);if(!L.length)return '';return `<div class="cd-clothes cd-task" data-go-tasks>${CK('#9b84c8',0)} <b>할 일</b> ${L.map(o=>`<span class="cdt-i${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}${E(o.x.text)}</span>`).join('')}</div>`};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-go-tasks]')){try{show('tasks')}catch(_){}}});
+ /* 월 달력 칸 */
+ const paint=()=>{document.querySelectorAll('#monthCalendar [data-page-date]').forEach(c=>{c.querySelectorAll('.cal-task').forEach(x=>x.remove());const L=forDate(c.dataset.pageDate);if(!L.length)return;const h=L.map(o=>`<small class="cal-entry-label cal-task${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}<span>${E(o.x.text)}</span></small>`).join('');const labs=c.querySelectorAll('.cal-entry-label:not(.cal-task)');const last=labs[labs.length-1];if(last)last.insertAdjacentHTML('afterend',h);else{const anchor=c.querySelector('.cal-lunar')||c.querySelector('b');anchor.insertAdjacentHTML('afterend',h)}});try{famStkFit()}catch(_){}};
+ const host=$('monthCalendar');if(host){let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;if(!host.classList.contains('cv-alt'))paint()})}).observe(host,{childList:true})}
+ window.famTaskPaint=paint;
+ /* 주·일 보기 */
+ const addViews=()=>{document.querySelectorAll('#monthCalendar [data-cv-day]').forEach(c=>{c.querySelectorAll('.cv-tk').forEach(x=>x.remove());const L=forDate(c.dataset.cvDay);if(!L.length)return;const es=c.querySelector('.cv-es');if(!es)return;es.querySelector(':scope>em')?.remove();es.insertAdjacentHTML('beforeend',L.map(o=>`<div class="cv-e cv-tk${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}<span>${E(o.x.text)}</span></div>`).join(''))});
+  const dv=document.querySelector('#monthCalendar .cv-dayv');if(dv){dv.querySelectorAll('.cv-tkc').forEach(x=>x.remove());let d='';try{d=selectedCalendarDate}catch(_){}const L=forDate(d);if(L.length){dv.querySelector('.cv-none')?.remove();dv.insertAdjacentHTML('afterbegin',`<div class="cv-card cv-tkc">${L.map(o=>`<div class="cv-e cv-tk${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}<span>${E(o.x.text)}</span></div>`).join('')}</div>`)}}};
+ if(host){let q2=0;new MutationObserver(()=>{if(q2)return;q2=1;requestAnimationFrame(()=>{q2=0;if(host.classList.contains('cv-alt'))addViews()})}).observe(host,{childList:true})}
+ /* 일정 추가 창에서 '할 일'로 저장 */
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#saveCalendarEntry');if(!b)return;const ty=$('calendarEntryType');if(!ty||ty.value!=='task')return;e.preventDefault();e.stopImmediatePropagation();
+  const text=($('calendarEntryText').value||'').trim();if(!text){try{toast('할 일을 입력해 주세요')}catch(_){}return}
+  let d='';try{d=$('calendarEntryStartDate').value||selectedCalendarDate||TD()}catch(_){d=TD()}const rp0=$('calendarRepeat').value,rp=['daily','weekly','monthly'].includes(rp0)?rp0:'none';
+  const T=RD('tasks',[]);T.push({text,done:false,date:d,repeat:rp,...(rp==='weekly'?{wd:new Date(d+'T12:00').getDay()}:{}),color:$('calendarEntryColor').value||'',location:($('calendarEntryLocation').value||'').trim()});SV('tasks',T);
+  try{editingCalendarEntry=null}catch(_){}try{window.closeEntryModal&&closeEntryModal()}catch(_){}ty.value='event';
+  try{renderMonthPage()}catch(_){}try{showDateDetailsPage(d)}catch(_){}try{window.renderHomeTasks&&renderHomeTasks()}catch(_){}try{window.renderTasks&&renderTasks()}catch(_){}try{toast('할 일에 넣었어요')}catch(_){}},true);
+})();</script>
+<style id="cal-task-ck">
+#monthCalendar .cal-task{display:flex!important;align-items:flex-start;gap:2px;background:none!important;padding:0!important;margin-top:1px;color:#4a3d5c;font-size:clamp(8.5px,2.3vw,10.5px);line-height:1.2;text-align:left}
+#monthCalendar .cal-task .tk-ck{flex:0 0 11px;width:11px;height:11px;margin-top:1px}#monthCalendar .cal-task.dn span{text-decoration:line-through;opacity:.55}
+.cd-task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer}.cd-task>.tk-ck{width:16px;height:16px}.cdt-i{display:inline-flex;align-items:center;gap:3px}.cdt-i .tk-ck{width:13px;height:13px}.cdt-i.dn{text-decoration:line-through;opacity:.55}
+.cv-tk .tk-ck{flex:0 0 15px;width:15px;height:15px}.cv-tk.dn span{text-decoration:line-through;opacity:.55}
+</style>
 </body>
 </html>
 
