@@ -559,6 +559,98 @@ window.ywTodayMs=()=>{const D=ywLogRead()[day()]||{};return Object.values(D).red
 document.addEventListener('pointerdown',function f(){try{const k='yw_helloDay',d=day();if(localStorage.getItem(k)!==JSON.stringify(d)&&keys.has('hello')){localStorage.setItem(k,JSON.stringify(d));play('hello')}}catch(e){}},{passive:true});
 })();
 </script>
+<script>/* ---------- 사실적인 낱말 그림 (120x100) ---------- */
+(function(){
+const L=(id,a,b,x2=0,y2=1)=>`<linearGradient id="@@${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const L3=(id,a,b,c,x2=0,y2=1)=>`<linearGradient id="@@${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+const RG=(id,a,b,cx='35%',cy='30%')=>`<radialGradient id="@@${id}" cx="${cx}" cy="${cy}" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const O='#4b3b4f';
+const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2f2b36"/><circle cx="${x}" cy="${y}" r="${r*.78}" fill="#3d3945"/><circle cx="${x}" cy="${y}" r="${r*.52}" fill="url(#@@hub)" stroke="#8d8a98" stroke-width=".8"/>${[0,72,144,216,288].map(a=>`<path d="M${x} ${y}L${(x+Math.cos(a*Math.PI/180)*r*.48).toFixed(1)} ${(y+Math.sin(a*Math.PI/180)*r*.48).toFixed(1)}" stroke="#9c99a8" stroke-width="1.6"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r*.16}" fill="#6f6b7a"/><path d="M${x-r*.7} ${y-r*.5}q${r*.4} -${r*.45} ${r*.9} -${r*.38}" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".35"/>`;
+const HUB=RG('hub','#ffffff','#b8b6c4','40%','35%');
+const ground=(c='#000')=>`<ellipse cx="60" cy="88" rx="46" ry="4.4" fill="${c}" opacity=".12"/>`;
+const A={};
+A.car=`<defs>${L3('cb','#ff8a7a','#e8483e','#b8302c')}${L('cw','#dff3ff','#8cc6ec')}${HUB}</defs>${ground()}
+<path d="M10 70q-1-10 8-12l14-3 12-14q5-5 13-5h22q8 0 13 6l11 12 9 2q8 2 8 10v8q0 4-4 4H14q-4 0-4-4z" fill="url(#@@cb)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M36 55l10-11q3-3 7-3h10v14z" fill="url(#@@cw)" stroke="${O}" stroke-width="1"/><path d="M67 41h12q5 0 8 4l8 10H67z" fill="url(#@@cw)" stroke="${O}" stroke-width="1"/>
+<path d="M40 52l8-8M70 50l6-7" stroke="#ffffff" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+<path d="M66 41v31M38 58h66" stroke="#9a2a28" stroke-width="1" opacity=".55"/><rect x="56" y="61" width="7" height="2.2" rx="1.1" fill="#7a1e1e"/><rect x="72" y="61" width="7" height="2.2" rx="1.1" fill="#7a1e1e"/>
+<path d="M104 62h7q2 0 2 3v2h-9z" fill="#fff6c8" stroke="${O}" stroke-width=".8"/><path d="M10 62h5v5h-6z" fill="#ff5a5a" stroke="${O}" stroke-width=".8"/>
+<path d="M14 60q20-4 44-6" stroke="#ffffff" stroke-width="2.2" opacity=".45" stroke-linecap="round" fill="none"/>
+${wheel(32,77,11)}${wheel(92,77,11)}`;
+A.taxi=A.car.replace(/#ff8a7a/,'#ffe680').replace(/#e8483e/,'#f6c22e').replace(/#b8302c/,'#d49a12').replace(/#9a2a28/,'#9a7010').replace(/#7a1e1e/g,'#6a4a10')+`<rect x="54" y="30" width="22" height="9" rx="2.5" fill="#fff8e0" stroke="${O}" stroke-width="1"/><text x="65" y="37.2" text-anchor="middle" font-size="7" font-weight="900" fill="#3a3040" font-family="sans-serif">TAXI</text><path d="M20 66h80" stroke="#3a3040" stroke-width="3" stroke-dasharray="4 4" opacity=".7"/>`;
+A.bus=`<defs>${L3('bb','#ffe27a','#f6c23a','#d49a1a')}${L('bw','#e6f6ff','#94cdee')}${HUB}</defs>${ground()}
+<path d="M8 30q0-8 8-8h86q8 0 10 8l4 36v10q0 4-4 4H12q-4 0-4-4z" fill="url(#@@bb)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>
+${[0,1,2,3].map(i=>`<rect x="${14+i*20}" y="29" width="16" height="17" rx="2.5" fill="url(#@@bw)" stroke="${O}" stroke-width=".9"/><path d="M${17+i*20} 42l7-9" stroke="#fff" stroke-width="1.6" opacity=".7"/>`).join('')}
+<rect x="95" y="29" width="14" height="38" rx="2" fill="url(#@@bw)" stroke="${O}" stroke-width=".9"/><path d="M102 29v38" stroke="${O}" stroke-width=".8"/>
+<path d="M8 52h87M8 57h87" stroke="#3a3040" stroke-width="2.2"/><circle cx="112" cy="70" r="2.6" fill="#fff6c8" stroke="${O}" stroke-width=".8"/><rect x="9" y="66" width="4" height="6" rx="1" fill="#ff5a5a"/>
+<path d="M14 26h80" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>${wheel(30,79,10)}${wheel(90,79,10)}`;
+A.train=`<defs>${L3('tb','#7cb6f0','#3f86d8','#2a5ea8')}${L3('tr','#ff8a7a','#e8483e','#b8302c')}${L('tw','#e6f6ff','#94cdee')}${HUB}</defs>${ground()}
+<circle cx="30" cy="14" r="5" fill="#eef0f6" opacity=".9"/><circle cx="22" cy="8" r="6.4" fill="#f4f5fa" opacity=".85"/><circle cx="12" cy="4" r="5" fill="#f8f8fc" opacity=".7"/>
+<rect x="26" y="22" width="9" height="16" rx="1.5" fill="#3a3040"/><rect x="24" y="19" width="13" height="5" rx="1.5" fill="#4a4050"/>
+<rect x="16" y="38" width="56" height="26" rx="12" fill="url(#@@tr)" stroke="${O}" stroke-width="1.3"/><path d="M28 38v26M44 38v26M60 38v26" stroke="#9a2a28" stroke-width="1.4" opacity=".6"/><circle cx="16" cy="51" r="6" fill="#ffe680" stroke="${O}" stroke-width="1"/>
+<path d="M72 24h34v42H72z" fill="url(#@@tb)" stroke="${O}" stroke-width="1.3"/><path d="M68 22h42v6H68z" fill="#2a3a5a"/><rect x="78" y="32" width="22" height="16" rx="2" fill="url(#@@tw)" stroke="${O}" stroke-width="1"/>
+<path d="M10 66h100v6H10z" fill="#4a4050"/><path d="M6 72l10-8v12z" fill="#e8483e" stroke="${O}" stroke-width="1"/>
+${wheel(30,78,9)}${wheel(52,78,9)}${wheel(92,76,12)}<path d="M30 78h62" stroke="#c8c6d4" stroke-width="2.6"/>`;
+A.airplane=`<defs>${L('sky','#dff0ff','#ffffff')}${L3('ab','#ffffff','#eef2f8','#c4ccda')}${L('at','#6aa8ec','#2f6cc0')}</defs>
+<ellipse cx="22" cy="20" rx="14" ry="5" fill="#ffffff"/><ellipse cx="96" cy="82" rx="16" ry="5" fill="#ffffff" opacity=".9"/>
+<path d="M54 52l-22 30h10l30-26z" fill="url(#@@at)" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M14 48q0-10 14-10h66q16 0 20 10-4 10-20 10H28q-14 0-14-10z" fill="url(#@@ab)" stroke="${O}" stroke-width="1.3"/>
+<path d="M14 46l-6-22h10l16 16z" fill="url(#@@at)" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M104 41q8 1 10 7h-12z" fill="#2a3a5a"/>
+${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${32+i*7.6}" cy="45" r="2.2" fill="#5a9ade" stroke="#2f6cc0" stroke-width=".5"/>`).join('')}
+<path d="M54 46l-14-22h10l26 20z" fill="#d8e2ee" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/><rect x="52" y="52" width="14" height="7" rx="3.5" fill="#9aa8bc" stroke="${O}" stroke-width=".9"/>
+<path d="M20 53h80" stroke="#6aa8ec" stroke-width="2.2"/><path d="M26 41h60" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`;
+A.helicopter=`<defs>${L3('hb','#ff9a6a','#f2682e','#c4461a')}${RG('hg','#f4fbff','#8cc6ec','35%','30%')}</defs>${ground()}
+<path d="M18 14h84" stroke="#3a3040" stroke-width="3.4" stroke-linecap="round"/><rect x="57" y="14" width="6" height="10" rx="1.4" fill="#4a4050"/>
+<path d="M66 44h40l6-6h4l-2 16H72z" fill="url(#@@hb)" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/><circle cx="112" cy="40" r="8" fill="none" stroke="#5a5060" stroke-width="1.6" opacity=".6"/><path d="M112 32v16M104 40h16" stroke="#3a3040" stroke-width="2"/>
+<path d="M18 52q0-26 30-26h12q20 0 22 22v10q0 10-12 10H34q-16 0-16-16z" fill="url(#@@hb)" stroke="${O}" stroke-width="1.3"/>
+<path d="M22 50q0-20 22-20h4v26H24q-2-2-2-6z" fill="url(#@@hg)" stroke="${O}" stroke-width="1"/><path d="M28 46q2-8 10-11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+<rect x="52" y="34" width="14" height="14" rx="2" fill="url(#@@hg)" stroke="${O}" stroke-width=".9"/><path d="M34 60h40" stroke="#ffffff" stroke-width="2.4" opacity=".6"/>
+<path d="M32 68v10M68 68v10" stroke="#4a4050" stroke-width="2.6"/><path d="M20 80q4 2 10 0h52q6 2 8-2" stroke="#4a4050" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+A.bicycle=`<defs>${L('bf','#7cc8f6','#2f86d0')}</defs>${ground()}
+${[30,90].map(x=>`<circle cx="${x}" cy="66" r="18" fill="none" stroke="#2f2b36" stroke-width="4"/><circle cx="${x}" cy="66" r="15" fill="none" stroke="#c8c6d4" stroke-width="1"/>${Array.from({length:12},(_,i)=>`<path d="M${x} 66L${(x+Math.cos(i*Math.PI/6)*15).toFixed(1)} ${(66+Math.sin(i*Math.PI/6)*15).toFixed(1)}" stroke="#b8b6c4" stroke-width=".8"/>`).join('')}<circle cx="${x}" cy="66" r="2.4" fill="#8d8a98"/>`).join('')}
+<path d="M30 66l18-26h30l12 26M48 40l12 26 18-26M60 66H30" fill="none" stroke="url(#@@bf)" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 40l-3-10h8" fill="none" stroke="#3a3040" stroke-width="3" stroke-linecap="round"/><path d="M80 30q5-2 8 1" stroke="#3a3040" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M46 40l-2-6" stroke="#3a3040" stroke-width="3"/><path d="M38 32q6-3 14 0q-2 3-7 3t-7-3z" fill="#3a3040"/>
+<circle cx="60" cy="66" r="4.4" fill="#e8e6ee" stroke="#6f6b7a" stroke-width="1.2"/><path d="M56 72h-4M64 60h4" stroke="#3a3040" stroke-width="2.6" stroke-linecap="round"/>`;
+A.boat=`<defs>${L('sea','#9fd6f6','#4a9ad8')}${L3('hull','#ff9a7a','#e8483e','#b8302c')}${L('sail','#ffffff','#e6ecf4',1,0)}</defs>
+<path d="M0 74q10-4 20 0t20 0 20 0 20 0 20 0 20 0v26H0z" fill="url(#@@sea)"/>
+<path d="M58 10v58" stroke="#8a5a3a" stroke-width="2.6"/><path d="M60 12q26 22 28 52H60z" fill="url(#@@sail)" stroke="${O}" stroke-width="1.1"/><path d="M56 16q-22 18-26 48h26z" fill="url(#@@sail)" stroke="${O}" stroke-width="1.1"/><path d="M60 38h22M56 40H38" stroke="#f26b6b" stroke-width="3"/>
+<path d="M58 8l10 3-10 3z" fill="#f26b6b"/>
+<path d="M20 66h82l-10 14H30z" fill="url(#@@hull)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 70h74" stroke="#ffffff" stroke-width="2"/>${[40,56,72].map(x=>`<circle cx="${x}" cy="74" r="2" fill="#fff6c8" stroke="${O}" stroke-width=".6"/>`).join('')}
+<path d="M6 84q8-3 16 0M78 88q8-3 16 0M44 92q6-2 12 0" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+A.truck=`<defs>${L3('tc','#7cb6f0','#3f86d8','#2a5ea8')}${L3('tbx','#fff4dc','#f2dcb0','#d8b880')}${L('tw','#e6f6ff','#94cdee')}${HUB}</defs>${ground()}
+<rect x="8" y="22" width="68" height="50" rx="3" fill="url(#@@tbx)" stroke="${O}" stroke-width="1.3"/><path d="M8 32h68M8 62h68" stroke="#c8a870" stroke-width="1"/><path d="M28 40l8 6 10-12 8 8" fill="none" stroke="#f26b6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="58" cy="44" r="5" fill="#f6c23a"/>
+<path d="M78 38h20q5 0 8 4l8 12v18H78z" fill="url(#@@tc)" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/><path d="M84 42h13q3 0 5 3l5 8H84z" fill="url(#@@tw)" stroke="${O}" stroke-width="1"/><rect x="108" y="60" width="6" height="4" rx="1" fill="#fff6c8"/>
+<rect x="6" y="70" width="110" height="5" rx="2" fill="#4a4050"/>${wheel(26,78,10)}${wheel(52,78,10)}${wheel(98,78,10)}`;
+A.rocket=`<defs>${L('rs','#3a3a6a','#6a5aa8')}${L3('rb','#ffffff','#eef0f6','#c4c8d8',1,0)}${L('fl','#fff3a0','#ff7a2a')}</defs>
+<rect x="3" y="3" width="114" height="94" rx="16" fill="url(#@@rs)" opacity=".18"/>${[[16,18],[98,22],[20,70],[104,64],[30,40],[92,46]].map(([x,y])=>`<path d="M${x} ${y-3}l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#f6d35a"/>`).join('')}
+<path d="M60 82q-6 8 0 16 6-8 0-16z" fill="url(#@@fl)"/><path d="M52 78q-4 8-2 14 6-5 8-12zM68 78q4 8 2 14-6-5-8-12z" fill="url(#@@fl)" opacity=".85"/>
+<path d="M60 6q16 14 16 44v24H44V50q0-30 16-44z" fill="url(#@@rb)" stroke="${O}" stroke-width="1.3"/><path d="M60 6q8 7 12 18H48q4-11 12-18z" fill="#f26b6b" stroke="${O}" stroke-width="1"/>
+<circle cx="60" cy="40" r="8" fill="#7cc8f6" stroke="${O}" stroke-width="2.4"/><path d="M56 37q3-3 6-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M44 56l-12 16v8l12-6zM76 56l12 16v8l-12-6z" fill="#f26b6b" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/><path d="M56 60h8v20h-8z" fill="#f26b6b" stroke="${O}" stroke-width="1"/><rect x="44" y="74" width="32" height="5" rx="2" fill="#9aa0b4"/>`;
+A.motorcycle=`<defs>${L3('mb','#ff8a7a','#e8483e','#b8302c')}${HUB}</defs>${ground()}
+${[24,96].map(x=>`<circle cx="${x}" cy="70" r="15" fill="#2f2b36"/><circle cx="${x}" cy="70" r="10" fill="url(#@@hub)" stroke="#8d8a98"/>${Array.from({length:8},(_,i)=>`<path d="M${x} 70L${(x+Math.cos(i*Math.PI/4)*9).toFixed(1)} ${(70+Math.sin(i*Math.PI/4)*9).toFixed(1)}" stroke="#8d8a98" stroke-width="1"/>`).join('')}<circle cx="${x}" cy="70" r="2.4" fill="#6f6b7a"/>`).join('')}
+<path d="M24 70l16-18h30l26 18" fill="none" stroke="#5a5060" stroke-width="4" stroke-linejoin="round"/><path d="M96 70L82 34" stroke="#8d8a98" stroke-width="4" stroke-linecap="round"/>
+<rect x="44" y="54" width="22" height="16" rx="4" fill="#8d8a98" stroke="${O}" stroke-width="1"/><path d="M47 58h16M47 62h16M47 66h16" stroke="#c8c6d4" stroke-width="1.2"/>
+<path d="M40 52q2-14 20-14h14q8 0 8 8v4q-10 4-22 4z" fill="url(#@@mb)" stroke="${O}" stroke-width="1.3"/><path d="M28 42q6-6 18-4l4 8q-12 2-22-2z" fill="#3a3040"/>
+<path d="M78 30l8-4M84 28q4 0 6 3" stroke="#3a3040" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="92" cy="40" r="4.4" fill="#fff6c8" stroke="${O}" stroke-width="1"/>
+<path d="M20 64q-6-2-12 2h14z" fill="#9aa0b4" stroke="${O}" stroke-width=".8"/><path d="M50 44q8-3 18-2" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round" fill="none"/>`;
+A.watermelon=`<defs>${L('wr','#7cc87a','#2f7a3a')}${L('wf','#ff8a8a','#e84050')}${RG('wg','#8ad88a','#2f7a3a')}</defs>${ground()}
+<ellipse cx="38" cy="58" rx="30" ry="26" fill="url(#@@wg)" stroke="${O}" stroke-width="1.2"/>${[-18,-8,2,12,22].map(d=>`<path d="M${38+d} 33q${d*.4} 25 0 50" stroke="#1f5a2a" stroke-width="3" fill="none" opacity=".8"/>`).join('')}<path d="M24 42q6-6 14-6" stroke="#fff" stroke-width="2.6" opacity=".45" fill="none" stroke-linecap="round"/><path d="M38 32q0-4 4-6" stroke="#6a4428" stroke-width="2" fill="none"/>
+<path d="M58 60h56q0 26-28 26T58 60z" fill="url(#@@wr)" stroke="${O}" stroke-width="1.2"/><path d="M61 60h50q0 22-25 22T61 60z" fill="#f2f8d8"/><path d="M64 60h44q0 19-22 19T64 60z" fill="url(#@@wf)"/>
+${[[74,65],[86,68],[98,65],[80,72],[92,72],[86,62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.3" ry="2" fill="#3a2a2a"/>`).join('')}`;
+A.peach=`<defs>${RG('pc','#ffe4cc','#f08070','35%','30%')}</defs>${ground()}
+<path d="M60 30c-10-8-34-4-34 22 0 18 14 32 34 32s34-14 34-32c0-26-24-30-34-22z" fill="url(#@@pc)" stroke="${O}" stroke-width="1.2"/>
+<path d="M60 31c-6 12-6 32 2 52" stroke="#d0605a" stroke-width="1.4" fill="none" opacity=".6"/><ellipse cx="78" cy="58" rx="12" ry="14" fill="#e8505a" opacity=".25"/><ellipse cx="42" cy="46" rx="6" ry="9" fill="#fff" opacity=".45" transform="rotate(20 42 46)"/>
+<path d="M60 30q0-8 4-12" stroke="#6a4428" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M63 22q12-12 26-6-10 12-26 6z" fill="#6ab86a" stroke="#3a7a4a" stroke-width="1"/><path d="M66 21q9-3 18-4" stroke="#3a7a4a" stroke-width=".8"/>`;
+window.YW_RA=A;
+const EM={'🚗':'car','🚕':'taxi','🚌':'bus','🚂':'train','✈':'airplane','🚁':'helicopter','🚲':'bicycle','⛵':'boat','🚚':'truck','🚀':'rocket','🏍':'motorcycle','🍉':'watermelon','🍑':'peach'};
+window.YW_RA_EM=EM;
+let U=0;window.YW_RA_SVG=(w,label)=>{const b=A[w];if(!b)return null;const u='ra'+(++U);return `<svg class="listen-illustration" viewBox="0 0 120 100" role="img" aria-label="${String(label||w).replace(/[<>&"]/g,'')}"><defs><linearGradient id="${u}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f6ff"/></linearGradient></defs><rect x="3" y="3" width="114" height="94" rx="18" fill="url(#${u}bg)"/>${b.replace(/@@/g,u)}</svg>`};
+window.YW_RA_ICON=(w,sz)=>{const b=A[w];if(!b)return null;const u='ri'+(++U);return `<svg class="ywi" viewBox="4 2 112 92" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${b.replace(/@@/g,u)}</svg>`};
+})();
+</script>
 <script>/* 오늘 공부 그림: 이모지 대신 직접 그린 그림 (32x32) */
 (function(){
 const O='#5d4a78';
@@ -923,7 +1015,7 @@ Object.assign(I,{
 });
 
 const PETMAP={'🐱':'cat','🐶':'dog','🐰':'rabbit','🐻':'bear','🦊':'fox','🐘':'elephant','🦁':'lion','🐯':'tiger','🐷':'pig','🐸':'frog','🐟':'fish','🐠':'fish','🦆':'duck','🐥':'chick','🐔':'chicken','🐢':'turtle','🐒':'monkey','🦒':'giraffe','🐭':'mouse','🦉':'owl','🐐':'goat','🐦':'bird','🦋':'butterfly','🐝':'bee','🐞':'ladybug','🐄':'cow','🐴':'horse','🐑':'sheep','🐙':'octopus','🐨':'koala','🐼':'panda','🐧':'penguin','🦅':'eagle','🐊':'crocodile','🦄':'unicorn','🦕':'dino','🦌':'deer'};
-const svg=(k,sz)=>{const pa=window.PET_ART&&PETMAP[k]&&window.PET_ART[PETMAP[k]];if(pa)return `<img class="ywi ywpet" src="${pa}" width="${sz||'1.15em'}" height="${sz||'1.15em'}" alt="" style="object-fit:contain">`;let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{{const n=parseInt(c.slice(1),16),lum=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;if(c.toLowerCase()==='#ffffff'||lum<.42)return m}cols.add(c.toLowerCase());return `fill="url(#yg@@${c.slice(1).toLowerCase()})"`});
+const svg=(k,sz)=>{{const rk=window.YW_RA_EM&&window.YW_RA_EM[String(k).replace(/\uFE0F/g,'')];if(rk&&window.YW_RA_ICON)return window.YW_RA_ICON(rk,sz)}const pa=window.PET_ART&&PETMAP[k]&&window.PET_ART[PETMAP[k]];if(pa)return `<img class="ywi ywpet" src="${pa}" width="${sz||'1.15em'}" height="${sz||'1.15em'}" alt="" style="object-fit:contain">`;let b=I[k];if(!b)return null;if(!CACHE[k]){b=b.replace(/#[0-9a-fA-F]{6}\b(?![0-9a-fA-F])/g,m=>REMAP[m.toLowerCase()]||m);const cols=new Set();b=b.replace(/fill="(#[0-9a-fA-F]{6})"/g,(m,c)=>{{const n=parseInt(c.slice(1),16),lum=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255;if(c.toLowerCase()==='#ffffff'||lum<.42)return m}cols.add(c.toLowerCase());return `fill="url(#yg@@${c.slice(1).toLowerCase()})"`});
  CACHE[k]=`<defs>${[...cols].map(c=>`<radialGradient id="yg@@${c.slice(1)}" cx="32%" cy="26%" r="80%"><stop offset="0" stop-color="${lit(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lit(c,-.18)}"/></radialGradient>`).join('')}</defs>${b}`}
  const u='i'+(++UID);return `<svg class="ywi" viewBox="0 0 32 32" width="${sz||'1.15em'}" height="${sz||'1.15em'}" aria-hidden="true">${CACHE[k].replace(/@@/g,u)}</svg>`};
 window.YW_ICON=svg;window.YW_ICONS=I;
@@ -1589,7 +1681,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
  {v:'2026-12-22i',d:'12월 22일',g:[
-  ['새로 바뀐 것',['마을: 오늘 할 일 상자가 스티커판으로 바뀌었어요 (도장을 찍으면 별 2개)','스티커판 버튼은 대표 친구 정하기로 바뀌었어요','눈사람은 집 오른쪽으로','영어읽고쓰기: 잘 듣고 대문자 고르기 1문제, 소문자 고르기 1문제로 (겹치지 않게)','복습 문제: 처음 단어 소리 없이 지난 문제를 풀어볼까요? 다음 바로 문제 단어','이렇게도 말할 수 있어요: 문장을 같은 속도로 한 번에 읽고, 바뀐 낱말만 읽는 때에 맞춰 빨갛게','복습 문제 그림·네모 상자가 예전 모양으로 나오던 것 고침 (모든 과목)','영어듣기: a car처럼 a·an·the는 뒤 낱말과 묶어 읽어요','수학: 크기 비교 보기 3개 한 줄로, 더하기 그림 나란히','수학: 더하기·빼기 이야기를 여러 가지로 (줬어요·주웠어요·샀어요 / 잃어버렸어요·먹었어요·나눠 주었어요)','단계 골라 풀기에서도 수학 숫자 살펴보기·새 단계 소개가 먼저 나와요','영어 음성 앞뒤에 여유 시간을 둬서 끝이 잘리지 않게','이렇게도 말할 수 있어요: this/that처럼 작은 낱말만 바뀌던 단계는 대답 문장으로 (This is red. → This is green.)','따라하기 순서: 잘 듣고 따라해보세요 → 한 단어씩 읽기 → 따라해볼까요? → 빨간 강조 → 이제 문제를 풀어보세요']]
+  ['새로 바뀐 것',['마을: 오늘 할 일 상자가 스티커판으로 바뀌었어요 (도장을 찍으면 별 2개)','스티커판 버튼은 대표 친구 정하기로 바뀌었어요','눈사람은 집 오른쪽으로','영어읽고쓰기: 잘 듣고 대문자 고르기 1문제, 소문자 고르기 1문제로 (겹치지 않게)','복습 문제: 처음 단어 소리 없이 지난 문제를 풀어볼까요? 다음 바로 문제 단어','이렇게도 말할 수 있어요: 문장을 같은 속도로 한 번에 읽고, 바뀐 낱말만 읽는 때에 맞춰 빨갛게','복습 문제 그림·네모 상자가 예전 모양으로 나오던 것 고침 (모든 과목)','영어듣기: a car처럼 a·an·the는 뒤 낱말과 묶어 읽어요','탈것·수박·복숭아 그림을 사실적으로 새로 그렸어요 (자동차, 택시, 버스, 기차, 비행기, 헬리콥터, 자전거, 배, 트럭, 로켓, 오토바이)','수학: 크기 비교 보기 3개 한 줄로, 더하기 그림 나란히','수학: 더하기·빼기 이야기를 여러 가지로 (줬어요·주웠어요·샀어요 / 잃어버렸어요·먹었어요·나눠 주었어요)','단계 골라 풀기에서도 수학 숫자 살펴보기·새 단계 소개가 먼저 나와요','영어 음성 앞뒤에 여유 시간을 둬서 끝이 잘리지 않게','이렇게도 말할 수 있어요: this/that처럼 작은 낱말만 바뀌던 단계는 대답 문장으로 (This is red. → This is green.)','따라하기 순서: 잘 듣고 따라해보세요 → 한 단어씩 읽기 → 따라해볼까요? → 빨간 강조 → 이제 문제를 풀어보세요']]
  ]},
  {v:'2026-12-22h',d:'12월 22일',g:[
   ['새로 생긴 것',['영어듣기 새 단계 9개: 무엇을 하고 있니(jumping, catching…), 무엇을 입고 있니, 몇 개 보이니(one~ten), 시몬 가라사대(stand up, sit down…), 놀이터, 농장 동물, 이것은 무엇이니, 피자를 좋아하니, 장난감','영어듣기 기존 단계에 낱말 추가: 동물(hamster, goat…), 색(orange, brown, gold), 과일(mango, pineapple, melon, lemon), 탈것(rocket, motorcycle, taxi), 가구(drawer, television, closet), 기분(thirsty, sick), 날씨(foggy, hot, cold), 음식(hamburger, steak, cereal…), 장난감(chess, marbles, board game…)','영어읽고쓰기 낱말·사이트 워드 추가 (please, what, how, want, have, yummy…)']]
@@ -1738,7 +1830,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1797902752',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1797902914',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 앱 새 버전 알림 (APK) */
 (async()=>{try{const q=new URLSearchParams(location.search).get('apkv');if(q)sessionStorage.setItem('apkv',q);const cur=+(q||sessionStorage.getItem('apkv')||0);if(!cur)return;const j=await (await fetch('apk.json',{cache:'no-store'})).json();if(+j.v>cur)$('upd').innerHTML=`<div class="upd">${window.YW_ICON('🎉','20')}<span>새 버전이 나왔어요</span><a href="https://github.com/asdfwes-cpu/woo-june-family-app/raw/main/village.apk">받기</a></div>`}catch(e){}})();
 /* 공부 기록: 처음 한 번 우준앱 공부 기록을 가져옴 */
@@ -2035,7 +2127,7 @@ const listenStages=[
 {question:'Do you like pizza?',answers:[['Yes, I like ','pizza','.'],['I like ','cheese','.']],items:[['pizza','e:🍕'],['hamburger','e:🍔'],['cheese','e:🧀'],['chocolate','e:🍫'],['chicken','e:🍗'],['ice cream','e:🍦'],['steak','e:🥩'],['noodles','e:🍜'],['sandwich','e:🥪'],['soup','e:🍲'],['cereal','e:🥣'],['juice','e:🧃']]},
 {question:'Do you like this toy?',answers:[['I like ','blocks','.'],['I like the ','kite','.']],items:[['blocks','e:🧱'],['ball','e:⚽'],['dinosaur','e:🦕'],['doll','e:🪆'],['robot','e:🤖'],['kite','e:🪁'],['chess','e:♟'],['marbles','e:🔮'],['board game','e:🎲'],['mobile game','e:📱']]}
 ];
-function listenIllustration(word,group){if(group==='feeling'||group==='verb'){const BW=b=>`<svg class="listen-illustration" viewBox="0 0 120 100" role="img" aria-label="${String(word).replace(/[<>&]/g,'')}"><rect x="6" y="4" width="108" height="92" rx="18" fill="${group==='feeling'?'#fff6e6':'#eef6ff'}"/>${b}</svg>`;
+function listenIllustration(word,group){{const g=String(group),rw=window.YW_RA_EM&&g.startsWith('e:')?window.YW_RA_EM[g.slice(2).replace(/\uFE0F/g,'')]:null,k=window.YW_RA&&(window.YW_RA[word]?word:rw);if(k&&!['body','feeling','verb','num','count2','color','balloon','shape','family'].includes(g)){const o=window.YW_RA_SVG(k,word);if(o)return o}}if(group==='feeling'||group==='verb'){const BW=b=>`<svg class="listen-illustration" viewBox="0 0 120 100" role="img" aria-label="${String(word).replace(/[<>&]/g,'')}"><rect x="6" y="4" width="108" height="92" rx="18" fill="${group==='feeling'?'#fff6e6':'#eef6ff'}"/>${b}</svg>`;
  if(group==='feeling'){const F={
   happy:{e:'<path d="M45 46q5-6 10 0M65 46q5-6 10 0" stroke="#3c3348" stroke-width="3" fill="none" stroke-linecap="round"/>',m:'<path d="M46 60q14 16 28 0z" fill="#e8506e"/><path d="M52 64q8 5 16 0" fill="#ff9fb4"/>',x:''},
   sleepy:{e:'<path d="M44 47h11M65 47h11" stroke="#3c3348" stroke-width="3" stroke-linecap="round"/>',m:'<ellipse cx="60" cy="63" rx="4" ry="5" fill="#c0466e"/>',x:'<text x="86" y="30" font-size="13" font-weight="900" fill="#8a7ad8" font-family="sans-serif">z</text><text x="94" y="20" font-size="10" font-weight="900" fill="#8a7ad8" font-family="sans-serif">z</text>'},
