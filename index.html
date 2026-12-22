@@ -8134,8 +8134,7 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #monthCalendar .cal-cell { min-height: 112px; }
 #monthCalendar .calendar-holiday-label { display: block; position: relative; z-index: 2; height: 13px; margin: 0; padding: 0; text-align: left; overflow: visible; white-space: nowrap; }
 /* 공휴일 이름: 날짜 숫자(26px 상자) 바로 아래, 숫자 기준 가운데. 아래 빈 줄(calendar-holiday-label)이 자리만 차지 */
-#monthCalendar .calendar-holiday-label{display:none!important}
-#monthCalendar .cal-cell b .cal-hol-name{top:auto!important;bottom:calc(100% - 1px)!important;line-height:10px!important;font-size:8px!important}
+#monthCalendar .cal-cell.hol-nosp .calendar-holiday-label{display:none!important}
 #monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
 #monthCalendar .cal-stk { top: 76px; bottom: auto; right: 0; width: 40px; height: 36px; max-width: none; max-height: none; object-fit: contain; object-position: right top; z-index: 2; }
 #monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
@@ -9825,7 +9824,8 @@ const loadCS=root=>root.querySelectorAll('[data-cs]').forEach(async m=>{if(m.dat
 const forDay=d=>{try{return calendarEntriesForDate(d)}catch(e){return []}};
 /* 예전 '오늘의 일기'로 쓴 것은 일정으로 옮겨요 */
 (()=>{try{const old=JSON.parse(localStorage.getItem('family_diary')||'[]');if(!Array.isArray(old)||!old.length)return;const a=rdE();old.forEach(x=>{a.push({date:x.date,endDate:x.date,type:'event',text:(x.text||'').split('\n')[0].slice(0,16)||'일기',memo:'',location:'',visibility:x.visibility||'shared',allDay:true,time:'',color:'#E8A0B8',repeat:'none',dy:{[x.date]:{author:x.author,text:x.text||'',mood:x.mood||'',weather:x.weather||'',paper:x.paper==='tape'?'line':(x.paper||'line'),items:toItems(x),photos:x.photos||[],comments:x.comments||[],at:x.at||Date.now()}}})});wrE(a);localStorage.removeItem('family_diary')}catch(e){}})();
-function markCells(){document.querySelectorAll('#monthCalendar [data-page-date]').forEach(c=>{c.querySelector('.dy-mk')?.remove();const d=c.dataset.pageDate,L=forDay(d).map(e=>dyOf(e,d)).filter(Boolean);if(!L.length)return;const x=L.find(y=>y.mood)||L[0],s=document.createElement('i');s.className='dy-mk';s.innerHTML=x.mood?mood(x.mood):'<svg viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="28" rx="3" fill="#fff4f8" stroke="#e8a0b8" stroke-width="2"/><path d="M13 14h14M13 20h14M13 26h9" stroke="#e8a0b8" stroke-width="2"/></svg>';c.append(s)})}
+function holSpacing(){const cells=[...document.querySelectorAll('#monthCalendar [data-page-date]')];const wk={};cells.forEach(c=>{c.classList.remove('hol-nosp');const t=new Date(c.dataset.pageDate+'T12:00:00');t.setDate(t.getDate()-t.getDay());(wk[KD(t)]=wk[KD(t)]||[]).push(c)});Object.values(wk).forEach(L=>{const hc=L.filter(c=>c.querySelector('.cal-hol-name'));if(!hc.length)return;const bar=hc.some(c=>c.querySelector('.calendar-multiday-segment'));if(bar)return;L.forEach(c=>{if(!hc.includes(c))c.classList.add('hol-nosp')})})}
+function markCells(){try{holSpacing()}catch(e){}document.querySelectorAll('#monthCalendar [data-page-date]').forEach(c=>{c.querySelector('.dy-mk')?.remove();const d=c.dataset.pageDate,L=forDay(d).map(e=>dyOf(e,d)).filter(Boolean);if(!L.length)return;const x=L.find(y=>y.mood)||L[0],s=document.createElement('i');s.className='dy-mk';s.innerHTML=x.mood?mood(x.mood):'<svg viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="28" rx="3" fill="#fff4f8" stroke="#e8a0b8" stroke-width="2"/><path d="M13 14h14M13 20h14M13 26h9" stroke="#e8a0b8" stroke-width="2"/></svg>';c.append(s)})}
 /* 날짜 상세: 꾸민 일정은 '일기 보기', 수정 모드에서는 '꾸미기' */
 function decorateRows(dd){const d=dd||selD(),A=rdE();document.querySelectorAll('#dateDetailContent .calendar-record-row[data-ci], #calendarModalContent .calendar-record-row[data-ci]').forEach(r=>{r.querySelectorAll('.dy-rb,.dy-fx').forEach(x=>x.remove());const i=+r.dataset.ci,e=A[i];if(!e)return;const x=dyOf(e,d),edit=!!r.closest('.cd-edit');
  if(edit){const b=r.querySelector('[data-cd-ed]');if(b)b.insertAdjacentHTML('beforebegin',`<button type="button" class="btn dy-fx" data-dy-f="${i}" data-dy-d="${d}">꾸미기</button>`);return}
@@ -9947,7 +9947,7 @@ const wrap=()=>{if(typeof renderMonthPage==='function'&&!renderMonthPage.__dy){c
  if(typeof openCalendarDayPopup==='function'&&!openCalendarDayPopup.__dy){const h=openCalendarDayPopup;openCalendarDayPopup=function(){const r=h.apply(this,arguments);try{decorateRows()}catch(e){}return r};openCalendarDayPopup.__dy=1}
  formEls();hookSave();watchForm()};
 wrap();setTimeout(()=>{wrap();refresh()},600);
-window.famDiary={openView,editWithDy,mountDy};
+window.famDiary={openView,editWithDy,mountDy,hol:()=>holSpacing()};
 })();
 </script>
 
