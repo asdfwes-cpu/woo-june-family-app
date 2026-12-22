@@ -9853,9 +9853,10 @@ function decorateRows(dd){const d=dd||selD(),A=rdE();document.querySelectorAll('
  if(edit){const b=r.querySelector('[data-cd-ed]');if(b)b.insertAdjacentHTML('beforebegin',`<button type="button" class="btn dy-fx" data-dy-f="${i}" data-dy-d="${d}">꾸미기</button>`)}
  const mm=r.querySelector('.cr-memo');if(mm)mm.style.display='';
  if(x&&r.closest('#dateDetailContent')&&(VM()==='m'||VM()==='y')){if(mm)mm.style.display='none';r.insertAdjacentHTML('afterend',`<div class="dy-inl" data-for="${i}">${dyBlock(x,i,d,1)}</div>`);const z=r.nextElementSibling;z.querySelectorAll('.dy-paper').forEach(pp=>requestAnimationFrame(()=>fitPaper(pp)));loadPhotos(z)}})}
+function pxEm(h){return String(h||'').replace(/font-size:\s*([\d.]+)px/g,(m,n)=>'font-size: '+(n/15).toFixed(3)+'em')}
 function drawSVG(D){D=Array.isArray(D)?D:[];return `<svg class="dy-draw" viewBox="0 0 100 100" preserveAspectRatio="xMinYMin meet" aria-hidden="true">${D.map(drawPath).join('')}</svg>`}
 function drawPath(o){const P=o.p||[];if(!P.length)return '';let d='M'+P[0][0]+' '+P[0][1];for(let k=1;k<P.length;k++)d+='L'+P[k][0]+' '+P[k][1];if(P.length===1)d+='l.01 0';const hl=o.m==='hl';return `<path d="${d}" fill="none" stroke="${/^#[0-9a-fA-F]{6}$/.test(o.c||'')?o.c:'#3a2d4a'}" stroke-width="${hl?4.2:.9}" stroke-linecap="round" stroke-linejoin="round"${hl?' opacity=".38" style="mix-blend-mode:multiply"':''}/>`}
-function paperHTML(x){return `<div class="dy-paper dy-p-${x.paper||'line'}"><div class="dy-txt">${txtHTML(x)}</div>${drawSVG(x.draw)}${(x.items||[]).map((it,i)=>itemHTML(it,i,0)).join('')}</div>`}
+function paperHTML(x){return `<div class="dy-paper dy-p-${x.paper||'line'}"><div class="dy-txt">${pxEm(txtHTML(x))}</div>${drawSVG(x.draw)}${(x.items||[]).map((it,i)=>itemHTML(it,i,0)).join('')}</div>`}
 const loadPhotos=(root,cache)=>{loadCS(root);root.querySelectorAll('figure[data-ph]').forEach(async f=>{const d=(cache&&cache[f.dataset.ph])||await pGet(f.dataset.ph);(f.querySelector('.dy-pim')||f).innerHTML=d?`<img src="${d}" alt="일기 사진">`:'<span class="dy-load">사진이 없어요</span>';const pp=f.closest('.dy-paper');if(pp)fitPaper(pp)})};
 function askBox(msg,yes){return new Promise(r=>{const c=document.createElement('div');c.className='dy-mo';c.innerHTML=`<div class="dy-box dy-ask"><p>${msg}</p><div class="dy-acts"><button type="button" class="btn dy-ab" data-n>취소</button><button type="button" class="btn dy-ab dy-ay" data-y>${yes}</button></div></div>`;document.body.append(c);c.querySelector('[data-n]').onclick=()=>{c.remove();r(false)};c.querySelector('[data-y]').onclick=()=>{c.remove();r(true)}})}
 /* 크게 보기 · 댓글 */
@@ -9903,7 +9904,7 @@ function mountDy(host,init){const st={html:init.html||(init.text?esc(init.text).
  <label class="dy-l">일기</label>
  <div class="dy-ed"><div class="dy-tb"><div class="dy-fmt"><button type="button" data-f="bold"><b>B</b></button><button type="button" data-f="italic"><i>I</i></button><button type="button" data-f="sm">가<small>−</small></button><button type="button" data-f="lg">가<small>+</small></button><button type="button" data-f="pen" class="${st.mode==='pen'?'on':''}" aria-label="펜으로 그리기">${IC_PEN}</button><button type="button" data-f="hl" class="${st.mode==='hl'?'on':''}" aria-label="형광펜으로 칠하기">${IC_HL}</button>${st.draw.length?'<button type="button" data-f="undo" aria-label="그린 것 하나 지우기">↶</button>':''}</div>${st.mode?'<div class="dy-dhint">손가락으로 그려요 · 색은 아래 동그라미 · 다시 누르면 글쓰기</div>':''}
  <div class="dy-cols"><small class="dy-cl">색</small></div></div>
- <div class="dy-paper dy-p-${st.paper} dy-prev${(st.sel>=0||st.multi.length)?' hs':''}${st.mode?' drawing':''}"><div class="dy-ta" contenteditable="${st.mode?'false':'true'}">${SAFE(st.html)}</div>${drawSVG(st.draw)}${st.items.map((it,k)=>itemHTML(it,k,1)).join('')}${toolHTML()}</div>
+ <div class="dy-paper dy-p-${st.paper} dy-prev${(st.sel>=0||st.multi.length)?' hs':''}${st.mode?' drawing':''}"><div class="dy-ta" contenteditable="${st.mode?'false':'true'}">${pxEm(SAFE(st.html))}</div>${drawSVG(st.draw)}${st.items.map((it,k)=>itemHTML(it,k,1)).join('')}${toolHTML()}</div>
  </div>
  <label class="dy-l">마스킹테이프</label><div class="dy-chips dy-tapes">${Object.entries(TAPES).map(([k,[n,s]])=>`<button type="button" class="dy-tape" data-tp="${k}">${s}<span>${n}</span></button>`).join('')}</div>
  <label class="dy-l">꾸미기 스티커 <small>＋로 사진을 고르거나 일기장에 키보드 스티커를 붙여 넣으면 여기 모여요. 내가 넣은 스티커는 길게 누르면 지워요</small></label><div class="dy-chips g8 dy-st">${Object.keys(ST).map(k=>`<button type="button" class="dy-chip sm" data-s="${k}">${ST[k]}</button>`).join('')}${lib().map(c=>`<button type="button" class="dy-chip sm" data-cst="${c.id}"><img data-cs="${c.id}" alt=""></button>`).join('')}<label class="dy-chip sm dy-cadd">＋<input type="file" accept="image/*" multiple hidden></label></div>
@@ -9913,7 +9914,7 @@ function mountDy(host,init){const st={html:init.html||(init.text?esc(init.text).
  let SR=null;const keepSel=()=>{const s2=getSelection();if(s2.rangeCount&&ta.contains(s2.anchorNode))SR=s2.getRangeAt(0).cloneRange()};if(w._ks)document.removeEventListener('selectionchange',w._ks);w._ks=keepSel;document.addEventListener('selectionchange',keepSel);
  const restore=()=>{if(!SR)return false;const s2=getSelection();s2.removeAllRanges();s2.addRange(SR);return !SR.collapsed};
  const need=()=>{toast('바꿀 글씨를 먼저 손가락으로 골라 주세요')};
- const sizeSel=f=>{if(!restore())return need();const r=getSelection().getRangeAt(0),base=parseFloat(getComputedStyle(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement).fontSize)||15,sp=document.createElement('span');sp.style.fontSize=Math.max(10,Math.min(40,Math.round(base*f)))+'px';sp.appendChild(r.extractContents());sp.querySelectorAll('span').forEach(x=>x.style.fontSize='');r.insertNode(sp);const nr=document.createRange();nr.selectNodeContents(sp);getSelection().removeAllRanges();getSelection().addRange(nr);SR=nr.cloneRange();sync()};
+ const sizeSel=f=>{if(!restore())return need();const r=getSelection().getRangeAt(0),base=parseFloat(getComputedStyle(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement).fontSize)||15,sp=document.createElement('span');sp.style.fontSize=(Math.max(10,Math.min(40,base*f))/base).toFixed(3)+'em';sp.appendChild(r.extractContents());sp.querySelectorAll('span').forEach(x=>x.style.fontSize='');r.insertNode(sp);const nr=document.createRange();nr.selectNodeContents(sp);getSelection().removeAllRanges();getSelection().addRange(nr);SR=nr.cloneRange();sync()};
  const curC=()=>CUR();
  const wrapSel=fn=>{if(!restore())return need();const r=getSelection().getRangeAt(0),sp=document.createElement('span');fn(sp.style);sp.appendChild(r.extractContents());r.insertNode(sp);const nr=document.createRange();nr.selectNodeContents(sp);getSelection().removeAllRanges();getSelection().addRange(nr);SR=nr.cloneRange();sync()};
  const pen=()=>{const c=curC();wrapSel(x=>{x.textDecorationLine='underline';x.textDecorationColor=c;x.textDecorationThickness='2px';x.textUnderlineOffset='3px'})};
@@ -10303,6 +10304,14 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 .dy-tb .dy-fmt button.on{background:linear-gradient(135deg,#efe4fb,#e2d3f6)!important;border-color:#b9a3dc!important;box-shadow:0 0 0 2px #fff inset}
 .dy-dhint{font-size:11px;color:#8a76ad;margin:0 2px 5px}.dy-cl{font-size:11px;color:#8a76ad;margin-right:1px}</style>
 <script>document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cancelCalendarEntry,#calFormX')){try{localStorage.removeItem('famDyDraft')}catch(_){}}},true)</script>
+<style id="dy-scale">/* 일기장 글씨·여백을 종이 너비에 비례 → 쓸 때와 볼 때 줄바꿈이 같게 */
+.dy-paper{padding:calc(var(--pw) * .061) calc(var(--pw) * .044) calc(var(--pw) * .044)!important}
+.dy-paper .dy-txt,.dy-paper .dy-ta{font-size:calc(var(--pw) * .0417)!important;line-height:calc(var(--pw) * .0778)!important;white-space:pre-wrap!important;word-break:keep-all!important;overflow-wrap:anywhere}
+.dy-paper .dy-ta{min-height:calc(var(--pw) * .39)!important}
+.dy-paper.dy-p-line{background:#fffefa repeating-linear-gradient(#fffefa 0 calc(var(--pw) * .0778 - 1px),#d8e6f4 calc(var(--pw) * .0778 - 1px) calc(var(--pw) * .0778)) 0 calc(var(--pw) * .061)!important}
+.dy-paper.dy-p-mint{background:#f4fcf8 repeating-linear-gradient(#f4fcf8 0 calc(var(--pw) * .0778 - 1px),#bfe6d4 calc(var(--pw) * .0778 - 1px) calc(var(--pw) * .0778)) 0 calc(var(--pw) * .061)!important}
+.dy-paper.dy-p-ms{background-size:calc(var(--pw) * .061) calc(var(--pw) * .0778),calc(var(--pw) * .061) calc(var(--pw) * .0778),100% calc(var(--pw) * .0778)!important;background-position:0 calc(var(--pw) * .061)!important}
+</style>
 </body>
 </html>
 
