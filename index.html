@@ -10216,9 +10216,9 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 })();</script>
 <style id="cal-task-ck">
 #monthCalendar .cal-task>i{position:relative;background:transparent!important;overflow:visible}
-#monthCalendar .cal-task .tk-ck{position:absolute;left:-5px;top:0;width:9px;height:11px}#monthCalendar .cal-task.dn span{opacity:.5}
+#monthCalendar .cal-task .tk-ck{position:absolute;left:-7px;top:0;width:9px;height:11px}#monthCalendar .cal-task.dn span{opacity:.5}
 .cd-task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer}.cd-task>.tk-ck{width:16px;height:16px}.cdt-i{display:inline-flex;align-items:center;gap:3px}.cdt-i .tk-ck{width:9px;height:13px}.cdt-i.dn{opacity:.5}
-.cv-tk>i{position:relative;background:transparent!important;overflow:visible}.cv-tk .tk-ck{position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:11px;height:14px}.cv-tk.dn span{opacity:.5}
+.cv-tk>i{position:relative;background:transparent!important;overflow:visible}.cv-tk .tk-ck{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:11px;height:14px}.cv-tk.dn span{opacity:.5}
 </style>
 <script>/* 할 일 화면: 체크 색 고르기 */
 (()=>{const $=id=>document.getElementById(id);const P=()=>{const L=[...document.querySelectorAll('#calendarColorSwatches button')].map(b=>getComputedStyle(b).backgroundColor).filter(c=>c&&c!=='rgba(0, 0, 0, 0)').map(c=>{const m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''):c});return [...new Set(L.length?L:['#c3b4ec','#e8a6c4','#f2d88e','#aed8c8','#a8c2e8','#e8b6a0'])]};
@@ -10234,7 +10234,8 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
   new MutationObserver(()=>deco()).observe(list,{childList:true});deco();
   list.addEventListener('click',e=>{const b=e.target.closest('[data-tkcyc]');if(!b)return;e.preventDefault();e.stopPropagation();const a=JSON.parse(localStorage.getItem('family_tasks')||'[]'),x=a[+b.dataset.tkcyc];if(!x)return;const L=P(),k=L.indexOf((x.color||'').toLowerCase());x.color=L[(k+1)%L.length];save_(a);try{renderTasks()}catch(_){}try{renderMonthPage()}catch(_){}},true)}
 })();</script>
-<style>.tkc-row{display:flex;align-items:center;gap:8px;margin-top:8px}.tkc-row small{color:#8a7aa0;font-size:12px}.tkc-sw{display:flex;gap:6px;flex-wrap:wrap}.tkc-sw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 0 0 1px #e0d4ea;padding:0}.tkc-sw button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b79ad8}.tkc-dot{border:0;background:none;padding:0 2px 0 0;width:16px;height:18px;display:inline-grid;place-items:center;vertical-align:middle}.tkc-dot svg{width:11px;height:14px}</style>
+<style>.task-row{display:grid!important;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center}.task-row>.family-date-trigger{width:100%!important;min-width:0!important;font-size:13px!important;padding:0 10px!important}.task-row>#taskInput{width:100%!important;min-width:0!important;flex:none!important}
+.tkc-row{display:flex;align-items:center;gap:8px;margin-top:8px}.tkc-row small{color:#8a7aa0;font-size:12px}.tkc-sw{display:flex;gap:6px;flex-wrap:wrap}.tkc-sw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 0 0 1px #e0d4ea;padding:0}.tkc-sw button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #b79ad8}.tkc-dot{border:0;background:none;padding:0 2px 0 0;width:16px;height:18px;display:inline-grid;place-items:center;vertical-align:middle}.tkc-dot svg{width:11px;height:14px}</style>
 </body>
 </html>
 
