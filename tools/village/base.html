@@ -1588,7 +1588,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
  {v:'2026-12-22i',d:'12월 22일',g:[
-  ['새로 바뀐 것',['마을: 오늘 할 일 상자가 스티커판으로 바뀌었어요 (도장을 찍으면 별 2개)','스티커판 버튼은 대표 친구 정하기로 바뀌었어요','눈사람은 집 오른쪽으로','영어읽고쓰기: 잘 듣고 대문자 고르기 1문제, 소문자 고르기 1문제로 (겹치지 않게)','복습 문제: 처음 단어 소리 없이 지난 문제를 풀어볼까요? 다음 바로 문제 단어','이렇게도 말할 수 있어요: 문장을 같은 속도로 한 번에 읽고, 바뀐 낱말만 읽는 때에 맞춰 빨갛게','복습 문제 그림이 예전 그림으로 나오던 것 고침','영어 음성 앞뒤에 여유 시간을 둬서 끝이 잘리지 않게','이렇게도 말할 수 있어요: this/that처럼 작은 낱말만 바뀌던 단계는 대답 문장으로 (This is red. → This is green.)','따라하기 순서: 잘 듣고 따라해보세요 → 한 단어씩 읽기 → 따라해볼까요? → 빨간 강조 → 이제 문제를 풀어보세요']]
+  ['새로 바뀐 것',['마을: 오늘 할 일 상자가 스티커판으로 바뀌었어요 (도장을 찍으면 별 2개)','스티커판 버튼은 대표 친구 정하기로 바뀌었어요','눈사람은 집 오른쪽으로','영어읽고쓰기: 잘 듣고 대문자 고르기 1문제, 소문자 고르기 1문제로 (겹치지 않게)','복습 문제: 처음 단어 소리 없이 지난 문제를 풀어볼까요? 다음 바로 문제 단어','이렇게도 말할 수 있어요: 문장을 같은 속도로 한 번에 읽고, 바뀐 낱말만 읽는 때에 맞춰 빨갛게','복습 문제 그림·네모 상자가 예전 모양으로 나오던 것 고침 (모든 과목)','영어듣기: a car처럼 a·an·the는 뒤 낱말과 묶어 읽어요','영어 음성 앞뒤에 여유 시간을 둬서 끝이 잘리지 않게','이렇게도 말할 수 있어요: this/that처럼 작은 낱말만 바뀌던 단계는 대답 문장으로 (This is red. → This is green.)','따라하기 순서: 잘 듣고 따라해보세요 → 한 단어씩 읽기 → 따라해볼까요? → 빨간 강조 → 이제 문제를 풀어보세요']]
  ]},
  {v:'2026-12-22h',d:'12월 22일',g:[
   ['새로 생긴 것',['영어듣기 새 단계 9개: 무엇을 하고 있니(jumping, catching…), 무엇을 입고 있니, 몇 개 보이니(one~ten), 시몬 가라사대(stand up, sit down…), 놀이터, 농장 동물, 이것은 무엇이니, 피자를 좋아하니, 장난감','영어듣기 기존 단계에 낱말 추가: 동물(hamster, goat…), 색(orange, brown, gold), 과일(mango, pineapple, melon, lemon), 탈것(rocket, motorcycle, taxi), 가구(drawer, television, closet), 기분(thirsty, sick), 날씨(foggy, hot, cold), 음식(hamburger, steak, cereal…), 장난감(chess, marbles, board game…)','영어읽고쓰기 낱말·사이트 워드 추가 (please, what, how, want, have, yummy…)']]
@@ -2451,7 +2451,11 @@ function openReviewPicker(){const pending=subjects.filter(x=>ensure(x.id).wrong.
  host.innerHTML=`<div class="study-topline"><button class="study-back study-arrow-back" id="reviewBack" aria-label="오늘 공부로 돌아가기">←</button><b>📝 복습하기</b></div><div class="study-card"><p class="study-review-note">틀렸던 문제를 다시 풀어봐요. 맞힌 문제는 복습 목록에서 빠져요.</p><div class="study-subjects">${pending.map(x=>`<button class="study-subject" data-review="${x.id}"><span class="em">${x.icon}</span><b>${x.name}</b><small>복습할 문제 ${ensure(x.id).wrong.length}개</small></button>`).join('')}</div></div>`;
  document.getElementById('reviewBack').onclick=renderHome;host.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>startReview(b.dataset.review));
 }
-function freshQ(id,q){if(!/^listen-q/.test(String(q.id)))return q;try{const lv=ensure(id).level||1;for(let l=lv;l>=1;l--){const f=poolFor(id,l).find(x=>x.id===q.id||x.id.replace(/-L\d+$/,'')===String(q.id).replace(/-L\d+$/,''));if(f)return {...q,...f,id:q.id}}}catch(e){}return q}
+function freshQ(id,q){try{const qid=String(q.reviewOf||q.id).replace(/-L\d+$/,''),m=qid.match(/(\d+)/),lv=m?+m[1]:(ensure(id).level||1),P=poolFor(id,Math.max(1,lv)),plain=t=>String(t||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(),noNum=t=>plain(t).replace(/\d+/g,'#'),keep={id:q.id,reviewOf:q.reviewOf,review:q.review};
+ let f=/^listen-q/.test(qid)&&P.find(x=>String(x.id).replace(/-L\d+$/,'')===qid);
+ if(!f)f=P.find(x=>plain(x.q)===plain(q.q)&&String(x.answer)===String(q.answer));
+ if(!f){const stem=qid.replace(/\d+$/,'');const C=P.filter(x=>String(x.id).replace(/-L\d+$/,'').replace(/\d+$/,'')===stem&&(!/^bk-/.test(stem)||noNum(x.q)===noNum(q.q)));if(C.length)f=C[Math.floor(Math.random()*C.length)]}
+ if(f){const o={...f,...keep};Object.keys(keep).forEach(k=>{if(keep[k]===undefined)delete o[k]});return o}}catch(e){}return q}
 function startReview(id){const s=ensure(id),questions=s.wrong.slice().map(q=>({...freshQ(id,q),review:true,reviewOf:q.id}));if(!questions.length){renderHome();return}session={id,level:s.level,questions,index:0,wrong:[],stars:0,perfect:true,answered:false,reviewOnly:true};renderQuestion()}
 const letterWordBank={A:[['apple','🍎'],['alligator','🐊']],B:[['ball','⚽'],['bear','🐻']],C:[['cat','🐱'],['cake','🎂']],D:[['dog','🐶'],['duck','🦆']],E:[['egg','🥚'],['elephant','🐘']],F:[['fish','🐟'],['frog','🐸']],G:[['goat','🐐'],['grapes','🍇']],H:[['hat','🧢'],['hen','🐔']],I:[['igloo','🧊'],['insect','🐞']],J:[['jam','🍓'],['juice','🧃']],K:[['kite','🪁'],['key','🔑']],L:[['lion','🦁'],['leaf','🍃']],M:[['moon','🌙'],['milk','🥛']],N:[['nose','👃'],['nest','🪺']],O:[['orange','🍊'],['owl','🦉']],P:[['pig','🐷'],['pizza','🍕']],Q:[['queen','👑'],['quilt','🧵']],R:[['rabbit','🐰'],['rain','🌧️']],S:[['sun','☀️'],['sock','🧦']],T:[['tree','🌳'],['tiger','🐯']],U:[['umbrella','☂️'],['up','⬆️']],V:[['van','🚐'],['violin','🎻']],W:[['watch','⌚'],['whale','🐳']],X:[['x-ray','🩻'],['xylophone','🎼']],Y:[['yo-yo','🪀'],['yogurt','🥣']],Z:[['zebra','🦓'],['zoo','🦒']]};
 const ENM={A:'에이',B:'비',C:'씨',D:'디',E:'이',F:'에프',G:'쥐',H:'에이치',I:'아이',J:'제이',K:'케이',L:'엘',M:'엠',N:'엔',O:'오',P:'피',Q:'큐',R:'알',S:'에스',T:'티',U:'유',V:'브이',W:'더블유',X:'엑스',Y:'와이',Z:'지'};
@@ -2494,12 +2498,13 @@ function lsKaraoke(sentence,withVoice,cb){const ws=lsWords(sentence);const paint
  const starts=[];{let p=0;ws.forEach(w=>{const k=sentence.indexOf(w,p);starts.push(k<0?p:k);p=(k<0?p:k)+w.length})}
  const wt=ws.map(w=>.55+w.replace(/[?!.,]/g,'').length*.16),tot=wt.reduce((a,b)=>a+b,0);
  let timers=[],ended=false;const clear=()=>{timers.forEach(clearTimeout);timers=[]};
- const timed=(ms)=>{clear();let t=0;ws.forEach((w,i)=>{timers.push(setTimeout(()=>{if(document.querySelector('.ls-line'))paint(i)},t));t+=ms*wt[i]/tot})};
+ const G=[];ws.forEach((w,i)=>{const pv=G[G.length-1];if(pv&&pv.length===1&&/^(a|an|the)$/i.test(ws[pv[0]]))pv.push(i);else G.push([i])});const paintG=c=>host.querySelectorAll('.ls-w').forEach(x=>x.classList.toggle('on',c.includes(Number(x.dataset.w))));
+ const timed=(ms)=>{clear();let t=0;G.forEach(g=>{timers.push(setTimeout(()=>{if(document.querySelector('.ls-line'))paintG(g)},t));t+=ms*g.reduce((a,i)=>a+wt[i],0)/tot})};
  const finish=()=>{if(ended)return;ended=true;clear();paint(-1);if(document.querySelector('.ls-line'))cb&&cb()};
  if(!withVoice){const ms=Math.max(1600,tot*430);timed(ms);timers.push(setTimeout(finish,ms+250));return}
  if(!('speechSynthesis'in window)){const ms=tot*380;timed(ms);setTimeout(finish,ms+200);return}
  /* 두세 단어씩 끊어 읽고, 읽는 묶음만 빨갛게 */
- const ch=ws.map((_,i)=>[i]);
+ const ch=G;
  const paintC=c=>host.querySelectorAll('.ls-w').forEach(x=>x.classList.toggle('on',c.includes(Number(x.dataset.w))));
  let ci=0;const next=()=>{if(!document.querySelector('.ls-line')){return}if(ci>=ch.length){setTimeout(finish,120);return}const c=ch[ci++];paintC(c);const raw=c.map(i=>ws[i]).join(' '),q=/\?$/.test(raw)&&ci===ch.length,t=q?raw:raw.replace(/[?!.,]/g,'');const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;if(q)u.pitch=1.3;let d=0;const go=()=>{if(d)return;d=1;setTimeout(next,0)};u.onend=go;u.onerror=go;let tr=0;const ck=()=>{if(d)return;if(speechSynthesis.speaking&&tr++<10){setTimeout(ck,300);return}go()};setTimeout(ck,2200+t.length*160);speechSynthesis.speak(u)};next()}
 function openListenIntro(){
