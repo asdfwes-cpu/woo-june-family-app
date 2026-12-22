@@ -16,7 +16,6 @@ import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
 import android.text.StaticLayout;
 import android.text.TextPaint;
@@ -364,7 +363,7 @@ public class CalendarWidget extends AppWidgetProvider {
                 for (Seg g : overflow) if (i >= g.s && i <= g.e) items.add(new JSONArray().put(g.t).put(String.format("#%06X", g.col & 0xFFFFFF)).put(1));
                 JSONArray list = cal.optJSONArray(ds);
                 if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
-                // 할 일: 색 체크 표시 (끝낸 건 줄 긋기)
+                // 할 일: 색 체크 표시 (끝낸 건 글씨만 옅게)
                 JSONArray tl = tk == null || other[i] ? null : tk.optJSONArray(ds);
                 if (tl != null) for (int k = 0; k < tl.length(); k++) { JSONArray e = tl.optJSONArray(k); if (e != null) items.add(new JSONArray().put(e.optString(0)).put(e.optString(1)).put(0).put("t").put(e.optInt(2, 0))); }
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
@@ -407,7 +406,7 @@ public class CalendarWidget extends AppWidgetProvider {
                         SpannableStringBuilder sb = new SpannableStringBuilder("✓").append(body);
                         sb.setSpan(new ForegroundColorSpan(col), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         sb.setSpan(new StyleSpan(Typeface.BOLD), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        if (done) { sb.setSpan(new StrikethroughSpan(), 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); sb.setSpan(new ForegroundColorSpan((INK & 0x00FFFFFF) | 0x80000000), 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }
+                        if (done) { sb.setSpan(new ForegroundColorSpan((INK & 0x00FFFFFF) | 0x80000000), 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }
                         cell.setTextViewText(R_TXT[k], sb);
                     } else {
                         paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
