@@ -13,6 +13,11 @@ import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.Paint;
 import android.text.Layout;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StrikethroughSpan;
+import android.text.style.StyleSpan;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.os.Build;
@@ -227,6 +232,10 @@ public class CalendarWidget extends AppWidgetProvider {
         JSONArray mb = all.optJSONArray("mb");
         JSONObject sd = all.optJSONObject("sd");
         JSONArray stk = all.optJSONArray("stk");
+        JSONObject md = all.optJSONObject("md");   // 날짜 → 기분 그림 번호 (일기에서 고른 표정)
+        JSONArray mi = all.optJSONArray("mi");
+        Bitmap[] moodBmp = new Bitmap[mi == null ? 0 : mi.length()];
+        JSONObject tk = all.optJSONObject("tk");   // 날짜 → 할 일 [글, 색, 끝냄]
         Bitmap[] stkBmp = new Bitmap[stk == null ? 0 : stk.length()];
         int stkUsed = 0;
         measure(c);
@@ -296,8 +305,14 @@ public class CalendarWidget extends AppWidgetProvider {
 
             RemoteViews week = new RemoteViews(c.getPackageName(), R.layout.widget_calendar_week);
             // 이 주에 공휴일이 있으면 모든 칸에 이름 줄(10dp)을 두고, 여러 날 막대도 그만큼 아래로 — 막대가 공휴일 이름을 가리지 않게
-            boolean weekHol = false;
-            if (hol != null) for (int i = 0; i < 7; i++) if (!other[i] && hol.optString(wd[i], "").length() > 0) weekHol = true;
+            // 공휴일 이름 줄: 공휴일 칸만 한 줄을 쓰고, 다른 날은 첫 줄부터 씀.
+            // 단, 여러 날 막대가 공휴일 칸을 지나가면 막대가 이름을 가리지 않게 그 주 전체를 한 줄 내림
+            boolean[] isHol = new boolean[7];
+            boolean anyHol = false;
+            if (hol != null) for (int i = 0; i < 7; i++) if (!other[i] && hol.optString(wd[i], "").length() > 0) { isHol[i] = true; anyHol = true; }
+            boolean barOverHol = false;
+            if (anyHol) for (List<Seg> ln : lanes) for (Seg g : ln) for (int i = g.s; i <= g.e; i++) if (isHol[i]) barOverHol = true;
+            boolean weekHol = anyHol && barOverHol;
             if (weekHol) week.setViewPadding(R.id.lanes, 0, Math.round(34 * dens), 0, 0);
             for (int i = 0; i < 7; i++) {
                 String ds = wd[i];
@@ -305,10 +320,19 @@ public class CalendarWidget extends AppWidgetProvider {
                 cell.setTextViewText(R.id.day, String.valueOf(dnum[i]));
                 String hn = hol == null ? "" : hol.optString(ds, "");
                 int dayCol = (i == 0 || !hn.isEmpty()) ? SUN : i == 6 ? SAT : INK; // 일요일·공휴일은 빨간 숫자
-                if (weekHol) {
-                    boolean hShow = !hn.isEmpty() && !other[i];
+                boolean holLine = weekHol || isHol[i];
+                if (holLine) {
+                    boolean hShow = isHol[i];
                     cell.setViewVisibility(R.id.hol, hShow ? View.VISIBLE : View.INVISIBLE);
                     if (hShow) cell.setTextViewText(R.id.hol, hn);
+                }
+                // 일기 기분 표정 (날짜 옆)
+                if (md != null && md.has(ds) && !other[i]) {
+                    int mk = md.optInt(ds, -1);
+                    if (mk >= 0 && mk < moodBmp.length) {
+                        if (moodBmp[mk] == null) try { byte[] b = Base64.decode(mi.optString(mk), Base64.DEFAULT); moodBmp[mk] = BitmapFactory.decodeByteArray(b, 0, b.length); } catch (Exception ignored) {}
+                        if (moodBmp[mk] != null) { cell.setViewVisibility(R.id.mood, View.VISIBLE); cell.setImageViewBitmap(R.id.mood, moodBmp[mk]); }
+                    }
                 }
                 // 지난달·다음 달 날짜는 옅게 (setAlpha는 위젯에서 쓸 수 없어서 글자색을 옅게 함 — 쓰면 위젯 전체가 안 보임)
                 cell.setTextColor(R.id.day, other[i] ? ((dayCol & 0x00FFFFFF) | 0x61000000) : dayCol);
@@ -340,8 +364,11 @@ public class CalendarWidget extends AppWidgetProvider {
                 for (Seg g : overflow) if (i >= g.s && i <= g.e) items.add(new JSONArray().put(g.t).put(String.format("#%06X", g.col & 0xFFFFFF)).put(1));
                 JSONArray list = cal.optJSONArray(ds);
                 if (list != null) for (int k = 0; k < list.length(); k++) { JSONArray e = list.optJSONArray(k); if (e != null) items.add(e); }
+                // 할 일: 색 체크 표시 (끝낸 건 줄 긋기)
+                JSONArray tl = tk == null || other[i] ? null : tk.optJSONArray(ds);
+                if (tl != null) for (int k = 0; k < tl.length(); k++) { JSONArray e = tl.optJSONArray(k); if (e != null) items.add(new JSONArray().put(e.optString(0)).put(e.optString(1)).put(0).put("t").put(e.optInt(2, 0))); }
                 // 칸에 남은 높이 안에서 일정마다 줄 수를 정함: 먼저 1줄씩 최대한 많이, 남는 높이로 위에서부터 2줄로 늘림
-                float avail = rowDp - 21f - (weekHol ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
+                float avail = rowDp - 21f - (holLine ? 10f : 0f) - 12f; // 날짜 줄, 공휴일 이름 줄, 맨 아래 가임기 막대 자리
                 for (int ln = 0; ln < depth; ln++) avail -= laneH[ln] == 2 ? (2 * LINE_DP + 14f) : (LINE_DP + 8f);
                 final boolean hasStk = sd != null && sd.has(ds) && !other[i]; // 스티커 있는 날은 하루종일 상자 사이를 더 띄움
                 final float LINE = LINE_DP * 0.83f, BAR_OH = 3f, PILL_OH = hasStk ? 7f : 4f, MORE = 12f; // 실제 화면에서 잰 값: 글줄은 잰 값의 83%, 막대 일정 간격 3dp, 상자 위아래 4dp
@@ -373,6 +400,15 @@ public class CalendarWidget extends AppWidgetProvider {
                         cell.setViewPadding(R_TXT[k], 0, 0, 0, Math.round(1.5f * dens));
                         if (k > 0 && Build.VERSION.SDK_INT >= 31) cell.setViewLayoutMargin(R_ROW[k], RemoteViews.MARGIN_TOP, hasStk ? 9f : 6f, android.util.TypedValue.COMPLEX_UNIT_DIP); // 위 일정과 간격 조금 더
                         cell.setTextColor(R_TXT[k], dark(col) ? Color.WHITE : INK);
+                    } else if ("t".equals(e.optString(3))) { // 할 일: 막대 대신 그 색 체크
+                        cell.setViewVisibility(R_BAR[k], View.GONE);
+                        boolean done = e.optInt(4, 0) == 1;
+                        String body = join(chunk(e.optString(0), BAR_CPL, lines[k]));
+                        SpannableStringBuilder sb = new SpannableStringBuilder("✓").append(body);
+                        sb.setSpan(new ForegroundColorSpan(col), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        sb.setSpan(new StyleSpan(Typeface.BOLD), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        if (done) { sb.setSpan(new StrikethroughSpan(), 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); sb.setSpan(new ForegroundColorSpan((INK & 0x00FFFFFF) | 0x80000000), 1, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE); }
+                        cell.setTextViewText(R_TXT[k], sb);
                     } else {
                         paint(cell, R_BAR[k], R.drawable.bar_tick, col); // 앱과 같은 둥근 세로 막대
                         if (other[i]) cell.setTextColor(R_TXT[k], (INK & 0x00FFFFFF) | 0x61000000);

@@ -2381,13 +2381,13 @@ window.famMedOffSync=off=>{if(!user||!familyId||!(localStorage.getItem('famPushT
 /* ===== 홈 화면 위젯 =====
    앱이 캘린더·등원복 요약을 families/{id}/shared/widget 에 적어 두면, APK 위젯이 알람 서버(/widget)를 통해 읽어 감 */
 const WIDGET_SERVER='https://woojun-alarm.asdfwes.workers.dev';
-const WKEYS=new Set(['family_medPlans','family_dawn','family_tvRun','family_tvLimit','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
+const WKEYS=new Set(['family_tasks','family_medPlans','family_dawn','family_tvRun','family_tvLimit','family_calendarEntries','family_clothesByWeek','family_clothes','family_clothesPrepByWeek','family_profileSettings','family_special','family_menstrualRecords']);
 const wPad=n=>String(n).padStart(2,'0'),wDK=d=>`${d.getFullYear()}-${wPad(d.getMonth()+1)}-${wPad(d.getDate())}`;
 function widgetBuild(){
  const now=new Date(),from=new Date(now.getFullYear(),now.getMonth()-6,1),to=new Date(now.getFullYear(),now.getMonth()+13,0); /* 위젯에서 6달 전~12달 뒤까지 넘겨 볼 수 있게 */
  const prof=(()=>{try{return JSON.parse(localStorage.getItem('family_profileSettings')||'{}')||{}}catch(e){return {}}})();
  const special=(()=>{try{return JSON.parse(localStorage.getItem('family_special')||'[]')||[]}catch(e){return []}})();
- const cal={},clothes={},cw={},lun={},hol={},pd={},mb=[],mbSeen=new Set(),stkDay={},WD=['일','월','화','수','목','금','토'];
+ const cal={},clothes={},cw={},lun={},hol={},pd={},mb=[],mbSeen=new Set(),stkDay={},mdDay={},tk={},WD=['일','월','화','수','목','금','토'];
  for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1)){const ds=wDK(d);
   try{
    const es=(typeof calendarEntriesForDate==='function'?calendarEntriesForDate(ds):[]).filter(x=>x&&x.visibility!=='private')
@@ -2396,6 +2396,8 @@ function widgetBuild(){
    const list=[];es.forEach(x=>{const s0=x.date||x.startDate||'',e0=x.endDate||s0;
     if(s0&&e0>s0){const k=s0+'|'+e0+'|'+txt(x);if(!mbSeen.has(k)){mbSeen.add(k);mb.push([s0,e0,txt(x),col(x)])}return}
     list.push([txt(x),col(x),x.allDay?1:0]);if(x.sticker&&!stkDay[ds])stkDay[ds]=x.sticker});
+   if(!mdDay[ds]){const m=es.map(x=>x.dy&&x.dy[ds]&&x.dy[ds].mood).find(Boolean);if(m)mdDay[ds]=m}
+   try{const T=window.famTasksOn?famTasksOn(ds):[];if(T.length)tk[ds]=T.slice(0,4).map(o=>[String(o.x.text||'').trim().slice(0,16),/^#[0-9a-fA-F]{6}$/.test(o.x.color||'')?o.x.color:'#9B84C8',o.x.done?1:0])}catch(e){}
    special.filter(x=>x&&x.date===ds).forEach(x=>list.push([String(x.text||'').trim().slice(0,16),'#E8B4C8',1]));
    for(let i=list.length-1;i>=0;i--)if(!list[i][0])list.splice(i,1);
    if(list.length)cal[ds]=list.slice(0,6);
@@ -2427,14 +2429,17 @@ function widgetBuild(){
     if(ft>nowMs)al.push({id:'tv_'+k+'_'+x.start,t:ft,ti:`📺 ${KN(k)}, TV 끌 시간이야`,b:x.target&&x.target<=lt?'타이머가 끝났어요':'오늘 볼 수 있는 TV 시간을 다 봤어요',q:'tab=timeline'})})}
   al.sort((a,b)=>a.t-b.t);al.splice(40)}catch(e){}
  window.__wStkDay=stkDay;const NK={calendarEntries:1,shopping:1,tasks:1},ac=(typeof cloudActs!=='undefined'?cloudActs:[]).filter(a=>a&&a.at>Date.now()-864e5&&(a.items||[]).some(it=>it&&it.v==='add'&&NK[it.k])).slice(0,12).map(a=>({d:a.dev||'',r:a.role||'',at:a.at,it:(a.items||[]).filter(it=>it&&it.v==='add'&&NK[it.k]).map(it=>({k:it.k,t:String(it.t||'').slice(0,20)}))}));
- window.__wStkDay=stkDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,hol,pd,mb,al,ac});
+ window.__wStkDay=stkDay;window.__wMdDay=mdDay;return JSON.stringify({v:2,at:Date.now(),title:`${fam}캘린더`,cal,clothes,cw,lun,hol,pd,mb,al,ac,tk});
 }
 /* 위젯용 스티커: 64px로 줄여 같은 그림은 한 번만 보냄 (stk 표 + sd 날짜→번호) */
 const wStkCache=new Map();
 function wShrink(u){if(wStkCache.has(u))return wStkCache.get(u);const pr=new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,96/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u});wStkCache.set(u,pr);return pr}
 async function widgetStickers(json){const o=JSON.parse(json),days=window.__wStkDay||{},ids=new Map(),stk=[],sd={};
  for(const [ds,u] of Object.entries(days)){if(!ids.has(u)){if(stk.length>=14)continue;const small=await wShrink(u);if(!small)continue;ids.set(u,stk.length);stk.push(small.replace(/^data:image\/png;base64,/,''))}sd[ds]=ids.get(u)}
- if(stk.length){o.stk=stk;o.sd=sd}return JSON.stringify(o)}
+ if(stk.length){o.stk=stk;o.sd=sd}
+ try{const md=window.__wMdDay||{},mk=[...new Set(Object.values(md))],mi=[],mx={};for(const k of mk){const svg=window.famDiary&&famDiary.mood?famDiary.mood(k):'';if(!svg)continue;const png=await new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=48;c.getContext('2d').drawImage(im,0,0,48,48);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});if(png){mx[k]=mi.length;mi.push(png.replace(/^data:image\/png;base64,/,''))}}
+  if(mi.length){o.mi=mi;o.md={};for(const [d,k] of Object.entries(md))if(k in mx)o.md[d]=mx[k]}}catch(e){}
+ return JSON.stringify(o)}
 async function widgetPush(){
  if(!user||!familyId)return false;const k=localStorage.getItem('famWidgetKey');if(!k)return false;
  try{let data=widgetBuild();try{data=await widgetStickers(data)}catch(e){}await setDoc(doc(db,'families',familyId,'shared','widget'),{key:k,data,at:Date.now()});localStorage.setItem('famWidgetBuilt',wDK(new Date())+'|'+familyId+'|10');return true}catch(e){console.error(e);return false}}
@@ -10010,7 +10015,7 @@ const wrap=()=>{if(typeof renderMonthPage==='function'&&!renderMonthPage.__dy){c
  if(typeof openCalendarDayPopup==='function'&&!openCalendarDayPopup.__dy){const h=openCalendarDayPopup;openCalendarDayPopup=function(){const r=h.apply(this,arguments);try{decorateRows()}catch(e){}return r};openCalendarDayPopup.__dy=1}
  formEls();hookSave();watchForm()};
 wrap();setTimeout(()=>{wrap();refresh()},600);
-window.famDiary={openView,editWithDy,mountDy,hol:()=>holSpacing()};
+window.famDiary={openView,editWithDy,mountDy,hol:()=>holSpacing(),mood};
 })();
 </script>
 
