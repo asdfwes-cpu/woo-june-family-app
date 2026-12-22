@@ -9857,7 +9857,7 @@ function pxEm(h){return String(h||'').replace(/font-size:\s*([\d.]+)px/g,(m,n)=>
 function drawSVG(D){D=Array.isArray(D)?D:[];return `<svg class="dy-draw" viewBox="0 0 100 100" preserveAspectRatio="xMinYMin meet" aria-hidden="true">${D.map(drawPath).join('')}</svg>`}
 function drawPath(o){const P=o.p||[];if(!P.length)return '';let d='M'+P[0][0]+' '+P[0][1];for(let k=1;k<P.length;k++)d+='L'+P[k][0]+' '+P[k][1];if(P.length===1)d+='l.01 0';const hl=o.m==='hl';return `<path d="${d}" fill="none" stroke="${/^#[0-9a-fA-F]{6}$/.test(o.c||'')?o.c:'#3a2d4a'}" stroke-width="${hl?4.2:.9}" stroke-linecap="round" stroke-linejoin="round"${hl?' opacity=".38" style="mix-blend-mode:multiply"':''}/>`}
 function paperHTML(x){return `<div class="dy-paper dy-p-${x.paper||'line'}"><div class="dy-txt">${pxEm(txtHTML(x))}</div>${drawSVG(x.draw)}${(x.items||[]).map((it,i)=>itemHTML(it,i,0)).join('')}</div>`}
-const loadPhotos=(root,cache)=>{loadCS(root);root.querySelectorAll('figure[data-ph]').forEach(async f=>{const d=(cache&&cache[f.dataset.ph])||await pGet(f.dataset.ph);(f.querySelector('.dy-pim')||f).innerHTML=d?`<img src="${d}" alt="일기 사진">`:'<span class="dy-load">사진이 없어요</span>';const pp=f.closest('.dy-paper');if(pp)fitPaper(pp)})};
+const loadPhotos=(root,cache)=>{loadCS(root);root.querySelectorAll('figure[data-ph]').forEach(async f=>{const d=(cache&&cache[f.dataset.ph])||await pGet(f.dataset.ph);(f.querySelector('.dy-pim')||f).innerHTML=d?`<img src="${d}" alt="일기 사진">`:'<span class="dy-load">사진이 없어요</span>';const pp=f.closest('.dy-paper');if(pp){fitPaper(pp);const im=f.querySelector('img');if(im&&!im.complete)im.addEventListener('load',()=>fitPaper(pp),{once:true})}})};
 function askBox(msg,yes){return new Promise(r=>{const c=document.createElement('div');c.className='dy-mo';c.innerHTML=`<div class="dy-box dy-ask"><p>${msg}</p><div class="dy-acts"><button type="button" class="btn dy-ab" data-n>취소</button><button type="button" class="btn dy-ab dy-ay" data-y>${yes}</button></div></div>`;document.body.append(c);c.querySelector('[data-n]').onclick=()=>{c.remove();r(false)};c.querySelector('[data-y]').onclick=()=>{c.remove();r(true)}})}
 /* 크게 보기 · 댓글 */
 function openView(i,d){const A=rdE(),e=A[i],x=dyOf(e,d);if(!x)return;markSeen(e,d);setTimeout(refresh,0);const w=document.createElement('div');w.className='dy-mo';const priv=e.visibility==='private';
@@ -10305,13 +10305,14 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 .dy-dhint{font-size:11px;color:#8a76ad;margin:0 2px 5px}.dy-cl{font-size:11px;color:#8a76ad;margin-right:1px}</style>
 <script>document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cancelCalendarEntry,#calFormX')){try{localStorage.removeItem('famDyDraft')}catch(_){}}},true)</script>
 <style id="dy-scale">/* 일기장 글씨·여백을 종이 너비에 비례 → 쓸 때와 볼 때 줄바꿈이 같게 */
-.dy-paper{padding:calc(var(--pw) * .061) calc(var(--pw) * .044) calc(var(--pw) * .044)!important}
-.dy-paper .dy-txt,.dy-paper .dy-ta{font-size:calc(var(--pw) * .0417)!important;line-height:calc(var(--pw) * .0778)!important;white-space:pre-wrap!important;word-break:keep-all!important;overflow-wrap:anywhere}
-.dy-paper .dy-ta{min-height:calc(var(--pw) * .39)!important}
-.dy-paper.dy-p-line{background:#fffefa repeating-linear-gradient(#fffefa 0 calc(var(--pw) * .0778 - 1px),#d8e6f4 calc(var(--pw) * .0778 - 1px) calc(var(--pw) * .0778)) 0 calc(var(--pw) * .061)!important}
-.dy-paper.dy-p-mint{background:#f4fcf8 repeating-linear-gradient(#f4fcf8 0 calc(var(--pw) * .0778 - 1px),#bfe6d4 calc(var(--pw) * .0778 - 1px) calc(var(--pw) * .0778)) 0 calc(var(--pw) * .061)!important}
-.dy-paper.dy-p-ms{background-size:calc(var(--pw) * .061) calc(var(--pw) * .0778),calc(var(--pw) * .061) calc(var(--pw) * .0778),100% calc(var(--pw) * .0778)!important;background-position:0 calc(var(--pw) * .061)!important}
+.dy-paper{padding:calc(var(--pw) * .0593) calc(var(--pw) * .0431) calc(var(--pw) * .0431)!important}
+.dy-paper .dy-txt,.dy-paper .dy-ta{font-size:calc(var(--pw) * .04043)!important;line-height:calc(var(--pw) * .07547)!important;white-space:pre-wrap!important;word-break:keep-all!important;overflow-wrap:anywhere}
+.dy-paper .dy-ta{min-height:calc(var(--pw) * .377)!important}
+.dy-paper.dy-p-line{background:#fffefa repeating-linear-gradient(#fffefa 0 calc(var(--pw) * .07547 - 1px),#d8e6f4 calc(var(--pw) * .07547 - 1px) calc(var(--pw) * .07547)) 0 calc(var(--pw) * .0593)!important}
+.dy-paper.dy-p-mint{background:#f4fcf8 repeating-linear-gradient(#f4fcf8 0 calc(var(--pw) * .07547 - 1px),#bfe6d4 calc(var(--pw) * .07547 - 1px) calc(var(--pw) * .07547)) 0 calc(var(--pw) * .0593)!important}
+.dy-paper.dy-p-ms{background-size:calc(var(--pw) * .0593) calc(var(--pw) * .07547),calc(var(--pw) * .0593) calc(var(--pw) * .07547),100% calc(var(--pw) * .07547)!important;background-position:0 calc(var(--pw) * .0593)!important}
 </style>
+<script>window.addEventListener('resize',()=>document.querySelectorAll('.dy-paper').forEach(pp=>{try{famDiary&&0}catch(_){}}));document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest&&im.closest('.dy-paper')){const pp=im.closest('.dy-paper');const w=pp.offsetWidth;pp.style.setProperty('--pw',w+'px');let mb=0;pp.querySelectorAll('.dy-it').forEach(x=>{mb=Math.max(mb,x.offsetTop+x.offsetHeight)});pp.style.minHeight=Math.max(150,mb+14)+'px'}},true)</script>
 </body>
 </html>
 
