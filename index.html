@@ -10193,7 +10193,8 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
  const forDate=d=>RD('tasks',[]).map((x,i)=>({x,i})).filter(o=>o.x&&o.x.text&&due(o.x)===d);
  window.famTaskCK=CK;window.famTasksOn=forDate;
  /* 예전에 캘린더 일정으로 저장된 할 일 → 할 일 목록으로 옮기기 */
- try{const L=RD('calendarEntries',[]);if(L.some(e=>e&&e.type==='task')){const T=RD('tasks',[]);const keep=L.filter(e=>{if(!e||e.type!=='task')return true;const rp=['daily','weekly','monthly'].includes(e.repeat)?e.repeat:'none';T.push({text:e.text||'',done:false,date:e.date||TD(),repeat:rp,...(rp==='weekly'?{wd:new Date((e.date||TD())+'T12:00').getDay()}:{}),color:e.color||'',location:e.location||''});return false});SV('tasks',T);SV('calendarEntries',keep)}}catch(_){}
+ const migrate=()=>{try{const L=RD('calendarEntries',[]);if(L.some(e=>e&&e.type==='task')){const T=RD('tasks',[]);const keep=L.filter(e=>{if(!e||e.type!=='task')return true;const rp=['daily','weekly','monthly'].includes(e.repeat)?e.repeat:'none';T.push({text:e.text||'',done:false,date:e.date||TD(),repeat:rp,...(rp==='weekly'?{wd:new Date((e.date||TD())+'T12:00').getDay()}:{}),color:e.color||'',location:e.location||''});return false});SV('tasks',T);SV('calendarEntries',keep);try{renderMonthPage()}catch(_){}try{window.renderHomeTasks&&renderHomeTasks()}catch(_){}try{window.renderTasks&&renderTasks()}catch(_){}}}catch(_){}};
+ migrate();window.addEventListener('family-data-changed',e=>{if(e.detail&&e.detail.key==='family_calendarEntries')setTimeout(migrate,300)});setInterval(migrate,20000);
  /* 상세보기 줄 */
  window.famTaskLine=d=>{const L=forDate(d);if(!L.length)return '';return `<div class="cd-clothes cd-task" data-go-tasks>${CK('#9b84c8',0)} <b>할 일</b> ${L.map(o=>`<span class="cdt-i${o.x.done?' dn':''}">${CK(col(o.x),!!o.x.done)}${E(o.x.text)}</span>`).join('')}</div>`};
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-go-tasks]')){try{show('tasks')}catch(_){}}});
