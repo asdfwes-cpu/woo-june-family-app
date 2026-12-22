@@ -8134,6 +8134,8 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
 #monthCalendar .cal-cell { min-height: 112px; }
 #monthCalendar .calendar-holiday-label { display: block; position: relative; z-index: 2; height: 13px; margin: 0; padding: 0; text-align: left; overflow: visible; white-space: nowrap; }
 /* 공휴일 이름: 날짜 숫자(26px 상자) 바로 아래, 숫자 기준 가운데. 아래 빈 줄(calendar-holiday-label)이 자리만 차지 */
+#monthCalendar .calendar-holiday-label{display:none!important}
+#monthCalendar .cal-cell b .cal-hol-name{top:auto!important;bottom:calc(100% - 1px)!important;line-height:10px!important;font-size:8px!important}
 #monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
 #monthCalendar .cal-stk { top: 76px; bottom: auto; right: 0; width: 40px; height: 36px; max-width: none; max-height: none; object-fit: contain; object-position: right top; z-index: 2; }
 #monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
@@ -9894,13 +9896,17 @@ function mountDy(host,init){const st={html:init.html||(init.text?esc(init.text).
  return w._dy}
 /* 일정 추가·수정 창에 꾸미기 넣기 */
 let FD={open:false,date:'',idx:null};
-function formEls(){const f=$('calendarEntryForm');if(!f)return null;let wrap=$('dyFormWrap');const memo=$('calendarEntryMemo');if(!wrap&&memo){const lab=memo.previousElementSibling;(lab&&lab.tagName==='LABEL'?lab:memo).insertAdjacentHTML('beforebegin',`<div id="dyFormWrap"><button type="button" class="btn dy-tg" id="dyToggle">꾸미기 추가 · 기분·날씨·사진·스티커</button><div id="dyFormHost" class="dy-fhost" hidden></div></div>`);wrap=$('dyFormWrap');$('dyToggle').onclick=()=>FD.open?closeForm():openForm(null)}
+function formEls(){const f=$('calendarEntryForm');if(!f)return null;const memo=$('calendarEntryMemo');if(!memo)return null;const box=memo.parentElement&&memo.parentElement.id!=='calendarEntryForm'&&!memo.parentElement.classList.contains('calendar-extra-fields')?memo.parentElement:memo;const lab=f.querySelector('.cmx-l')||(box.previousElementSibling&&box.previousElementSibling.tagName==='LABEL'?box.previousElementSibling:null);
+ let tg=$('dyToggle');const cmx=lab&&lab.querySelector('.cmx');
+ if(tg&&cmx&&tg.nextElementSibling!==cmx){tg.remove();tg=null}
+ if(!tg){const html=`<button type="button" class="dy-tgs" id="dyToggle">꾸미기</button>`;if(cmx)cmx.insertAdjacentHTML('beforebegin',html);else if(lab)lab.insertAdjacentHTML('beforeend',html);else box.insertAdjacentHTML('beforebegin',html);tg=$('dyToggle');tg.onclick=e=>{e.preventDefault();e.stopPropagation();FD.open?closeForm():openForm(null)};const old=$('dyFormWrap');if(old)old.remove()}
+ let host=$('dyFormHost');if(!host){box.insertAdjacentHTML('beforebegin','<div id="dyFormHost" class="dy-fhost" hidden></div>');host=$('dyFormHost')}else if(host.nextElementSibling!==box)box.before(host);
  const ty=$('calendarEntryType');if(ty&&!ty.querySelector('option[value="diary"]')){ty.insertAdjacentHTML('beforeend','<option value="diary">일기</option>');ty.addEventListener('change',()=>{if(ty.value==='diary'&&!FD.open)openForm(null)})}
- return {f,wrap,host:$('dyFormHost'),tg:$('dyToggle'),memo}}
-function memoShow(on){const E=formEls();if(!E||!E.memo)return;const lab=E.memo.previousElementSibling;[E.memo,lab&&lab.tagName==='LABEL'?lab:null].forEach(x=>{if(x)x.style.display=on?'':'none'});const mt=E.memo.parentElement&&E.memo.parentElement.querySelector('.cfm-tg,[data-memo-toggle]');if(mt)mt.style.display=on?'':'none'}
+ return {f,wrap:host,host,tg,memo,box,cmx}}
+function memoShow(on){const E=formEls();if(!E)return;E.box.style.display=on?'':'none';if(E.cmx)E.cmx.style.display=on?'':'none'}
 function openForm(data){const E=formEls();if(!E)return;FD.open=true;E.host.hidden=false;E.tg.textContent='꾸미기 접기';E.tg.classList.add('on');const init=data||{text:E.memo?E.memo.value:''};mountDy(E.host,init);memoShow(false)}
-function closeForm(){const E=formEls();if(!E)return;if(E.host._dy){const g=E.host._dy.get();if(E.memo&&g.text)E.memo.value=g.text}FD.open=false;E.host.hidden=true;E.host.innerHTML='';E.host._dy=null;E.tg.textContent='꾸미기 추가 · 기분·날씨·사진·스티커';E.tg.classList.remove('on');memoShow(true)}
-function editWithDy(i,d){try{editCalendarEntry('calendarEntries',i,d)}catch(e){}setTimeout(()=>{FD.idx=i;FD.date=d;const e=rdE()[i];if(!e)return;const x=dyOf(e,d);closeForm();if(x)openForm(x);else openForm({text:e.memo||''});const E=formEls();E&&E.wrap.scrollIntoView({block:'start',behavior:'smooth'})},60)}
+function closeForm(){const E=formEls();if(!E)return;if(E.host._dy){const g=E.host._dy.get();if(E.memo&&g.text)E.memo.value=g.text}FD.open=false;E.host.hidden=true;E.host.innerHTML='';E.host._dy=null;E.tg.textContent='꾸미기';E.tg.classList.remove('on');memoShow(true)}
+function editWithDy(i,d){try{editCalendarEntry('calendarEntries',i,d)}catch(e){}setTimeout(()=>{FD.idx=i;FD.date=d;const e=rdE()[i];if(!e)return;const x=dyOf(e,d);closeForm();if(x)openForm(x);else openForm({text:e.memo||''});const E=formEls();E&&(E.tg||E.host).scrollIntoView({block:'center',behavior:'smooth'})},60)}
 const hasDy=g=>g&&(g.text||g.mood||g.weather||g.items.length);
 function hookSave(){const b=$('saveCalendarEntry');if(!b||b.__dy)return;b.__dy=1;let pend=null;
  b.addEventListener('click',()=>{const E=formEls();let editIdx=null;try{editIdx=editingCalendarEntry}catch(_){}const before=localStorage.getItem(CK),prev=editIdx!==null&&rdE()[editIdx]?rdE()[editIdx]:null,g=FD.open&&E&&E.host._dy?E.host._dy.get():null;
@@ -9910,7 +9916,7 @@ function hookSave(){const b=$('saveCalendarEntry');if(!b||b.__dy)return;b.__dy=1
    if(P.prevDy&&P.date&&P.date!==key&&dy[P.date]&&(tg.repeat||'none')==='none'){dy[key]=dy[P.date];delete dy[P.date]}
    if(P.g){if(hasDy(P.g)){for(const [pid,dd] of Object.entries(P.g.newP))if(P.g.photos.includes(pid))await pPut(pid,dd);if(tg.visibility!=='private'&&window.famDiaryPhotoPut)for(const pid of P.g.photos){const dd=P.g.newP[pid]||await pGet(pid);if(dd)window.famDiaryPhotoPut(pid,dd).catch(()=>{})}const old=dy[key];(old&&old.photos||[]).filter(p=>!P.g.photos.includes(p)).forEach(p=>window.famDiaryPhotoDel&&window.famDiaryPhotoDel(p));const {newP,...data}=P.g;dy[key]=old?{...old,...data,editedBy:me(),editedAt:Date.now()}:{author:me(),...data,comments:[],at:Date.now()}}else if(dy[key])delete dy[key]}
    const L2=rdE(),t2=P.editIdx!==null?L2[P.editIdx]:L2[L2.length-1];if(!t2)return;if(Object.keys(dy).length)t2.dy=dy;else delete t2.dy;wrE(L2);closeForm();FD={open:false,date:'',idx:null};refresh();try{showDateDetailsPage(selD())}catch(_){}},0)},true)}
-function watchForm(){const f=$('calendarEntryForm');if(!f||f.__dyw)return;f.__dyw=1;let vis=!f.classList.contains('hidden');new MutationObserver(()=>{const v=!f.classList.contains('hidden');if(v&&!vis){let ed=null;try{ed=editingCalendarEntry}catch(_){}if(ed===null){closeForm();FD={open:false,date:'',idx:null};if($('calendarEntryType').value==='diary')openForm(null)}}if(!v&&vis){closeForm()}vis=v}).observe(f,{attributes:true,attributeFilter:['class']})}
+function watchForm(){const f=$('calendarEntryForm');if(!f||f.__dyw)return;f.__dyw=1;let vis=!f.classList.contains('hidden');new MutationObserver(()=>{const v=!f.classList.contains('hidden');if(v&&!vis){formEls();let ed=null;try{ed=editingCalendarEntry}catch(_){}if(ed===null){closeForm();FD={open:false,date:'',idx:null};if($('calendarEntryType').value==='diary')openForm(null)}}if(!v&&vis){closeForm()}vis=v}).observe(f,{attributes:true,attributeFilter:['class']})}
 /* 예전에 일정 스티커(누끼 사진)를 내 스티커로 가져온 것은 빼요 */
 (async()=>{if(!localStorage.getItem('famDyStkSeen'))return;try{const S=new Set(rdE().map(e=>e.sticker).filter(Boolean));const keep=[];for(const c of lib()){const d=await pGet(c.id);if(!S.has(d))keep.push(c)}localStorage.setItem(LIBK,JSON.stringify(keep));localStorage.removeItem('famDyStkSeen')}catch(e){}})();
 /* ---------- 월 · 주 · 일 보기 ---------- */
@@ -10050,6 +10056,7 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 </style><style>
 .dy-fx{height:30px!important;min-height:30px!important;padding:0 11px!important;font-size:12px!important;border-radius:11px!important;margin-right:4px}
 .cr-body .dy-rb{margin:6px 0 0;align-self:flex-start}
+.dy-tgs{height:24px;padding:0 10px;border-radius:12px;font:inherit;font-size:11px;color:#c0608c;background:linear-gradient(135deg,#fff,#fdeef4);border:1px solid #f2d6e4;margin-left:auto;margin-right:6px}.dy-tgs.on{background:linear-gradient(135deg,#fff0f6,#f6cfe0)}.cmx-l{display:flex!important;align-items:center}.cmx-l .dy-tgs+.cmx{margin-left:0!important}
 .dy-tg{width:100%;margin-top:12px;font-size:13px!important}.dy-tg.on{background:linear-gradient(135deg,#fff0f6,#fbdcea)!important;color:#b8608a!important}
 .dy-fhost{margin-top:6px;padding:4px 2px 8px}
 .dy-cols{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}
