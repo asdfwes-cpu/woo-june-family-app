@@ -2122,7 +2122,7 @@ function renderHomeAnniversaries(){
  const today=dayKey(),todayDate=new Date(today+'T00:00:00'),year=todayDate.getFullYear(),month=todayDate.getMonth();
  const monthEnd=new Date(year,month+1,0);
  const title=$('homeAnniversariesTitle');if(title)title.textContent=`🗓️ ${month+1}월 기념일 및 일정`;
- const all=read('calendarEntries',[]).map((x,i)=>({...x,_index:i})).filter(x=>x.type==='anniversary'||x.type==='event');
+ const all=read('calendarEntries',[]).map((x,i)=>({...x,_index:i})).filter(x=>(x.type==='anniversary'||x.type==='event')&&!(x.dy&&Object.keys(x.dy).length)); /* 일기를 쓴 기록은 홈 일정 목록에서 뺌 */
  const items=all.filter(x=>{
   const start=x.date||today,end=x.endDate||start;
   const overlaps=end>=today&&start<=`${year}-${String(month+1).padStart(2,'0')}-${String(monthEnd.getDate()).padStart(2,'0')}`;
