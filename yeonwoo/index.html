@@ -578,6 +578,7 @@ button,.chip,.cp-chip{background-image:var(--felt),linear-gradient(transparent,t
 body{background-color:#fbf6ff!important}
 #scene::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:250;background-image:var(--felt);background-size:160px 160px,90px 90px;opacity:.24;mix-blend-mode:multiply;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -6px 14px rgba(150,120,190,.12)}
 </style>
+<style>.sh-it .pic .wpic{width:78%;height:72px;object-fit:contain;display:block;margin:auto}</style>
 </head>
 <body>
 <header class="top"><h1 id="ttl"><em>연우</em>빌리지</h1><span class="starp" id="starp"></span><button class="gear" id="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#8a76ad" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="#8a76ad" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
@@ -1594,48 +1595,48 @@ const WEAR=[
  ['s-white','흰 운동화','shoes',0,'#ffffff'],['s-red','빨간 구두','shoes',3,'#e96a6a'],['s-boots','노란 장화','shoes',5,'#f6d35a'],['s-star','반짝 별 신발','shoes',8,'#c9b6f2'],
  ['a-none','없음','acc',0,''],['a-ribbon','리본','acc',3,'ribbon'],['a-cap','모자','acc',4,'cap'],['a-glasses','안경','acc',5,'glasses'],['a-flower','꽃 머리띠','acc',3,'flower'],['a-crown','왕관','acc',10,'crown'],['a-bag','가방','acc',6,'bag'],['a-mitten','벙어리장갑','acc',4,'mitten'],['a-scarf','목도리','acc',4,'scarf'],
  ['hat-none','없음','hat',0,''],
- ["h-i1", "동글 단발", "hair", 3, {"img": "hair/h1", "x": 2.6, "y": -7.3, "w": 54.8, "h": 44.2}],
- ["h-i2", "핑크 리본 머리띠", "hair", 5, {"img": "hair/h2", "x": 2.6, "y": -10.6, "w": 54.8, "h": 47.2}],
- ["h-i3", "똥머리", "hair", 4, {"img": "hair/h3", "x": 6.2, "y": -17.0, "w": 47.6, "h": 56.2}],
- ["h-i4", "양쪽 똥머리", "hair", 5, {"img": "hair/h4", "x": 2.2, "y": -9.5, "w": 55.6, "h": 44.1}],
- ["h-i5", "양갈래 묶음", "hair", 4, {"img": "hair/h5", "x": 0.0, "y": -7.0, "w": 60, "h": 52.8}],
- ["h-i6", "웨이브 긴 머리", "hair", 5, {"img": "hair/h6", "x": 6.0, "y": 4, "w": 48, "h": 42.6}],
- ["h-i7", "머리핀 단발", "hair", 5, {"img": "hair/h7", "x": 2.2, "y": -6.6, "w": 55.6, "h": 48.1}],
- ["h-i8", "포니테일", "hair", 4, {"img": "hair/h8", "x": 0.0, "y": -11.4, "w": 60, "h": 50.8}],
- ["h-i9", "왕관 공주 머리", "hair", 8, {"img": "hair/h9", "x": 5.0, "y": -15.2, "w": 50.0, "h": 57.7}],
- ["h-i10", "꽃 화관 머리", "hair", 6, {"img": "hair/h10", "x": 0.0, "y": -14.6, "w": 60, "h": 59.6}],
- ["h-i11", "베레모 머리", "hair", 6, {"img": "hair/h11", "x": 1.0, "y": -12.6, "w": 58.0, "h": 60.0}],
- ["h-i12", "리본 양갈래", "hair", 6, {"img": "hair/h12", "x": 0.0, "y": -12.2, "w": 60, "h": 52.4}],
- ["w-t1", "별 후드티", "top", 6, {"img": "wear/t1", "x": 10, "y": 39, "w": 40, "h": 33.9}],
- ["w-t2", "세일러 티", "top", 5, {"img": "wear/t2", "x": 10, "y": 39, "w": 40, "h": 32.3}],
- ["w-t3", "체크 멜빵옷", "top", 6, {"img": "wear/t3", "x": 10, "y": 39, "w": 40, "h": 36.7}],
- ["w-t4", "곰돌이 후드티", "top", 7, {"img": "wear/t4", "x": 10, "y": 39, "w": 40, "h": 36.7}],
- ["w-t5", "꽈배기 니트", "top", 5, {"img": "wear/t5", "x": 10, "y": 39, "w": 40, "h": 34.8}],
- ["w-t6", "빨간 망토 옷", "top", 9, {"img": "wear/t6", "x": 10, "y": 39, "w": 40, "h": 38.5}],
- ["w-t7", "공주 블라우스", "top", 10, {"img": "wear/t7", "x": 10, "y": 39, "w": 40, "h": 35.7}],
- ["w-t8", "기사 제복", "top", 9, {"img": "wear/t8", "x": 10, "y": 39, "w": 40, "h": 36.7}],
- ["w-t9", "나비넥타이 조끼", "top", 8, {"img": "wear/t9", "x": 10, "y": 39, "w": 40, "h": 42.1}],
- ["w-t10", "우주 후드티", "top", 8, {"img": "wear/t10", "x": 10, "y": 39, "w": 40, "h": 34.8}],
- ["w-b1", "청 반바지", "bottom", 4, {"img": "wear/b1", "x": 16.0, "y": 59, "w": 28, "h": 20.7}],
- ["w-b2", "베이지 카고 반바지", "bottom", 4, {"img": "wear/b2", "x": 16.0, "y": 59, "w": 28, "h": 23.3}],
- ["w-b3", "남색 트레이닝 바지", "bottom", 4, {"img": "wear/b3", "x": 18.0, "y": 59, "w": 24, "h": 27.0}],
- ["w-b4", "갈색 멜빵 반바지", "bottom", 5, {"img": "wear/b4", "x": 18.0, "y": 59, "w": 24, "h": 27.6}],
- ["w-b5", "파랑 주름치마", "bottom", 4, {"img": "wear/b5", "x": 16.0, "y": 59, "w": 28, "h": 21.5}],
- ["w-b6", "분홍 프릴 치마", "bottom", 6, {"img": "wear/b6", "x": 16.0, "y": 59, "w": 28, "h": 21.5}],
- ["w-b7", "노랑 반짝 치마", "bottom", 6, {"img": "wear/b7", "x": 16.0, "y": 59, "w": 28, "h": 21.2}],
- ["w-b8", "별 치마", "bottom", 7, {"img": "wear/b8", "x": 16.0, "y": 59, "w": 28, "h": 21.5}],
- ["w-b9", "흰 반바지", "bottom", 4, {"img": "wear/b9", "x": 18.0, "y": 59, "w": 24, "h": 25.8}],
- ["w-b10", "검정 카고 바지", "bottom", 5, {"img": "wear/b10", "x": 18.0, "y": 59, "w": 24, "h": 25.3}],
- ["w-s1", "파랑 운동화", "shoes", 3, {"img": "wear/s1", "x": 15, "y": 73.5, "w": 30, "h": 20.5}],
- ["w-s2", "노랑 장화", "shoes", 4, {"img": "wear/s2", "x": 15, "y": 67.5, "w": 30, "h": 26.5}],
- ["w-s3", "갈색 부츠", "shoes", 5, {"img": "wear/s3", "x": 15, "y": 68.8, "w": 30, "h": 25.2}],
- ["w-s4", "검정 운동화", "shoes", 4, {"img": "wear/s4", "x": 15, "y": 72.4, "w": 30, "h": 21.6}],
- ["w-s5", "아이보리 구두", "shoes", 4, {"img": "wear/s5", "x": 15, "y": 71.8, "w": 30, "h": 22.2}],
- ["w-s6", "분홍 리본 구두", "shoes", 5, {"img": "wear/s6", "x": 15, "y": 72.4, "w": 30, "h": 21.6}],
- ["w-s7", "금색 구두", "shoes", 8, {"img": "wear/s7", "x": 15, "y": 72.6, "w": 30, "h": 21.4}],
- ["w-s8", "별 장화", "shoes", 6, {"img": "wear/s8", "x": 15, "y": 68.8, "w": 30, "h": 25.2}],
- ["w-s9", "검정 부츠", "shoes", 5, {"img": "wear/s9", "x": 15, "y": 68.8, "w": 30, "h": 25.2}],
- ["w-s10", "유리 구두", "shoes", 10, {"img": "wear/s10", "x": 15, "y": 72.7, "w": 30, "h": 21.3}],
+ ["h-i1", "동글 단발", "hair", 3, {"img": "hair/h1", "x": 5.3, "y": -2.2, "w": 49.4, "h": 39.8}],
+ ["h-i2", "핑크 리본 머리띠", "hair", 5, {"img": "hair/h2", "x": 5.3, "y": -5.2, "w": 49.4, "h": 42.4}],
+ ["h-i3", "똥머리", "hair", 4, {"img": "hair/h3", "x": 8.6, "y": -10.9, "w": 42.9, "h": 50.6}],
+ ["h-i4", "양쪽 똥머리", "hair", 5, {"img": "hair/h4", "x": 5.0, "y": -4.2, "w": 50.0, "h": 39.7}],
+ ["h-i5", "양갈래 묶음", "hair", 4, {"img": "hair/h5", "x": 3.0, "y": -1.9, "w": 54.0, "h": 47.5}],
+ ["h-i6", "웨이브 긴 머리", "hair", 5, {"img": "hair/h6", "x": 8.0, "y": 7, "w": 44, "h": 39.0}],
+ ["h-i7", "머리핀 단발", "hair", 5, {"img": "hair/h7", "x": 5.0, "y": -1.5, "w": 50.0, "h": 43.3}],
+ ["h-i8", "포니테일", "hair", 4, {"img": "hair/h8", "x": 3.0, "y": -5.8, "w": 54.0, "h": 45.7}],
+ ["h-i9", "왕관 공주 머리", "hair", 8, {"img": "hair/h9", "x": 7.5, "y": -9.3, "w": 45.0, "h": 51.9}],
+ ["h-i10", "꽃 화관 머리", "hair", 6, {"img": "hair/h10", "x": 3.0, "y": -8.7, "w": 54.0, "h": 53.6}],
+ ["h-i11", "베레모 머리", "hair", 6, {"img": "hair/h11", "x": 3.9, "y": -7.0, "w": 52.2, "h": 54.0}],
+ ["h-i12", "리본 양갈래", "hair", 6, {"img": "hair/h12", "x": 3.0, "y": -6.6, "w": 54.0, "h": 47.2}],
+ ["w-t1", "별 후드티", "top", 6, {"img": "wear/t1", "x": 13, "y": 43, "w": 34, "h": 28.8, "hy": 67.2, "hx": [16.4, 43.6]}],
+ ["w-t2", "세일러 티", "top", 5, {"img": "wear/t2", "x": 13, "y": 43, "w": 34, "h": 27.4, "hy": 66.0, "hx": [16.4, 43.6]}],
+ ["w-t3", "체크 멜빵옷", "top", 6, {"img": "wear/t3", "x": 13, "y": 43, "w": 34, "h": 31.2, "hy": 69.2, "hx": [16.4, 43.6]}],
+ ["w-t4", "곰돌이 후드티", "top", 7, {"img": "wear/t4", "x": 13, "y": 43, "w": 34, "h": 31.2, "hy": 69.2, "hx": [16.4, 43.6]}],
+ ["w-t5", "꽈배기 니트", "top", 5, {"img": "wear/t5", "x": 13, "y": 43, "w": 34, "h": 29.6, "hy": 67.8, "hx": [16.4, 43.6]}],
+ ["w-t6", "빨간 망토 옷", "top", 9, {"img": "wear/t6", "x": 13, "y": 43, "w": 34, "h": 32.7, "hy": 70.5, "hx": [16.4, 43.6]}],
+ ["w-t7", "공주 블라우스", "top", 10, {"img": "wear/t7", "x": 13, "y": 43, "w": 34, "h": 30.4, "hy": 68.5, "hx": [16.4, 43.6]}],
+ ["w-t8", "기사 제복", "top", 9, {"img": "wear/t8", "x": 13, "y": 43, "w": 34, "h": 31.2, "hy": 69.2, "hx": [16.4, 43.6]}],
+ ["w-t9", "나비넥타이 조끼", "top", 8, {"img": "wear/t9", "x": 13, "y": 43, "w": 34, "h": 35.8, "hy": 73.1, "hx": [16.4, 43.6]}],
+ ["w-t10", "우주 후드티", "top", 8, {"img": "wear/t10", "x": 13, "y": 43, "w": 34, "h": 29.6, "hy": 67.8, "hx": [16.4, 43.6]}],
+ ["w-b1", "청 반바지", "bottom", 4, {"img": "wear/b1", "x": 17.0, "y": 67, "w": 26, "h": 19.3}],
+ ["w-b2", "베이지 카고 반바지", "bottom", 4, {"img": "wear/b2", "x": 17.0, "y": 67, "w": 26, "h": 21.7}],
+ ["w-b3", "남색 트레이닝 바지", "bottom", 4, {"img": "wear/b3", "x": 19.0, "y": 67, "w": 22, "h": 24.7}],
+ ["w-b4", "갈색 멜빵 반바지", "bottom", 5, {"img": "wear/b4", "x": 19.0, "y": 67, "w": 22, "h": 25.3}],
+ ["w-b5", "파랑 주름치마", "bottom", 4, {"img": "wear/b5", "x": 17.0, "y": 67, "w": 26, "h": 20.0}],
+ ["w-b6", "분홍 프릴 치마", "bottom", 6, {"img": "wear/b6", "x": 17.0, "y": 67, "w": 26, "h": 20.0}],
+ ["w-b7", "노랑 반짝 치마", "bottom", 6, {"img": "wear/b7", "x": 17.0, "y": 67, "w": 26, "h": 19.7}],
+ ["w-b8", "별 치마", "bottom", 7, {"img": "wear/b8", "x": 17.0, "y": 67, "w": 26, "h": 20.0}],
+ ["w-b9", "흰 반바지", "bottom", 4, {"img": "wear/b9", "x": 19.0, "y": 67, "w": 22, "h": 23.7}],
+ ["w-b10", "검정 카고 바지", "bottom", 5, {"img": "wear/b10", "x": 19.0, "y": 67, "w": 22, "h": 23.2}],
+ ["w-s1", "파랑 운동화", "shoes", 3, {"img": "wear/s1", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s2", "노랑 장화", "shoes", 4, {"img": "wear/s2", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s3", "갈색 부츠", "shoes", 5, {"img": "wear/s3", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s4", "검정 운동화", "shoes", 4, {"img": "wear/s4", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s5", "아이보리 구두", "shoes", 4, {"img": "wear/s5", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s6", "분홍 리본 구두", "shoes", 5, {"img": "wear/s6", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s7", "금색 구두", "shoes", 8, {"img": "wear/s7", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s8", "별 장화", "shoes", 6, {"img": "wear/s8", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s9", "검정 부츠", "shoes", 5, {"img": "wear/s9", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
+ ["w-s10", "유리 구두", "shoes", 10, {"img": "wear/s10", "x": 18.5, "y": 94, "w": 23, "h": 15, "fit": 1}],
  ["w-h1", "밀짚모자", "hat", 4, {"img": "wear/h1", "x": 12.0, "y": -2.1, "w": 36, "h": 21.1}],
  ["w-h2", "별 야구모자", "hat", 4, {"img": "wear/h2", "x": 12.0, "y": -9.6, "w": 36, "h": 28.6}],
  ["w-h3", "비행사 모자", "hat", 6, {"img": "wear/h3", "x": 12.0, "y": -7.7, "w": 36, "h": 26.7}],
@@ -1649,13 +1650,13 @@ const WEAR=[
  ["w-a1", "동그란 안경", "acc", 4, {"img": "wear/a1", "x": 16.0, "y": 20.9, "w": 28, "h": 12.2}],
  ["w-a2", "픽셀 선글라스", "acc", 5, {"img": "wear/a2", "x": 15.0, "y": 21.6, "w": 30, "h": 8.8}],
  ["w-a3", "해적 안대", "acc", 4, {"img": "wear/a3", "x": 16.0, "y": 17.4, "w": 28, "h": 15.1}],
- ["w-a4", "고양이 수염", "acc", 5, {"img": "wear/a4", "x": 12.0, "y": 19.3, "w": 36, "h": 21.4}],
+ ["w-a4", "고양이 수염", "acc", 5, {"img": "wear/a4", "x": 10, "y": 13.5, "w": 40, "h": 23.8}],
  ["w-a5", "토끼 귀 머리띠", "acc", 5, {"img": "wear/a5", "x": 14.0, "y": -7.0, "w": 32, "h": 23.0}],
  ["w-a6", "별 머리띠", "acc", 5, {"img": "wear/a6", "x": 14.0, "y": -10.1, "w": 32, "h": 27.1}],
  ["w-a7", "꽃 화관", "acc", 6, {"img": "wear/a7", "x": 13.0, "y": 5.8, "w": 34, "h": 14.3}],
- ["w-a8", "천사 날개", "acc", 10, {"img": "wear/a8", "x": 1.0, "y": 34.2, "w": 58, "h": 35.6, "back": 1}],
- ["w-a9", "박쥐 날개", "acc", 8, {"img": "wear/a9", "x": 3.0, "y": 37.3, "w": 54, "h": 25.5, "back": 1}],
- ["w-a10", "빨간 망토", "acc", 9, {"img": "wear/a10", "x": 4, "y": 38, "w": 52, "h": 40, "back": 1}]
+ ["w-a8", "천사 날개", "acc", 10, {"img": "wear/a8", "x": 6.0, "y": 39.3, "w": 48, "h": 29.4, "back": 1}],
+ ["w-a9", "박쥐 날개", "acc", 8, {"img": "wear/a9", "x": 7.0, "y": 41.2, "w": 46, "h": 21.7, "back": 1}],
+ ["w-a10", "빨간 망토", "acc", 9, {"img": "wear/a10", "x": 8.0, "y": 42, "w": 44, "h": 33.8, "back": 1}]
 ];
 const WM=Object.fromEntries(WEAR.map(w=>[w[0],w])),FM=Object.fromEntries(FURN.map(f=>[f[0],f]));
 /* 옆으로 돌렸을 때 보이는 입체 그림 (왼쪽 벽 기준, 오른쪽 벽은 거울) */
@@ -1668,7 +1669,7 @@ const owned=()=>R('owned',[]),isOwn=id=>{const w=WM[id];return (w&&w[3]===0)||ow
 const AVD={hair:'h-short',hcol:'hc-brown',top:'t-pink',bottom:'b-blue',shoes:'s-white',acc:'a-none',hat:''};
 const avt=()=>({...AVD,...R('avatar',{})});
 /* 내 캐릭터 그리기 (60x100) */
-function avatarSVG(a,size){const au='avd'+(++HU);a={...AVD,...a};const IW=k=>{const v=WM[a[k]]?.[4];return v&&typeof v==='object'&&v.img?v:null},V4=k=>{const v=WM[a[k]]?.[4];return v&&typeof v==='object'&&v.img?null:v},IMG=o=>o?`<image href="art/${o.img}.webp?v=1" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid meet"/>`:'';
+function avatarSVG(a,size){const au='avd'+(++HU);a={...AVD,...a};const IW=k=>{const v=WM[a[k]]?.[4];return v&&typeof v==='object'&&v.img?v:null},V4=k=>{const v=WM[a[k]]?.[4];return v&&typeof v==='object'&&v.img?null:v},IMG=o=>o?`<image href="art/${o.img}.webp?v=1" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="${o.fit?'none':'xMidYMid meet'}"/>`:'';
  const iHair=IW('hair'),iTop=IW('top'),iBot=IW('bottom'),iShoe=IW('shoes'),iHat=IW('hat'),iAcc=IW('acc'),HCN={'hc-gold':'gold','hc-pink':'pink','hc-brown':'brown','hc-black':'black','hc-purple':'purple'}[a.hcol]||'brown';
  const hc=WM[a.hcol]?.[4]||'#96623a',[tk,tc]=iTop?['tee','#ffffff']:(V4('top')||['tee','#f7a8c8']),[bk,bc]=iBot?['none','#ffffff']:(V4('bottom')||['pants','#6f9fd8']),sc=iShoe?'#fff':(V4('shoes')||'#fff'),hs=iHair?'img':(V4('hair')||'short'),ac=iAcc?'':(V4('acc')||'');
  const dress=['dress','princess'].includes(tk);let back='',front='',body='',legs='',acc='';
@@ -1703,10 +1704,10 @@ function avatarSVG(a,size){const au='avd'+(++HU);a={...AVD,...a};const IW=k=>{co
  const face=`<circle cx="30" cy="26" r="14" fill="{{${skin}}}" stroke="${ln}" stroke-width=".8"/><circle cx="16.5" cy="27" r="2.6" fill="${skin}" stroke="${ln}" stroke-width=".6"/><circle cx="43.5" cy="27" r="2.6" fill="${skin}" stroke="${ln}" stroke-width=".6"/><circle cx="24.5" cy="27" r="2" fill="#4a4058"/><circle cx="35.5" cy="27" r="2" fill="#4a4058"/><circle cx="25.2" cy="26.2" r=".7" fill="#fff"/><circle cx="36.2" cy="26.2" r=".7" fill="#fff"/><ellipse cx="21.5" cy="31" rx="2.6" ry="1.6" fill="#f59ab880"/><ellipse cx="38.5" cy="31" rx="2.6" ry="1.6" fill="#f59ab880"/><path d="M27 32q3 3 6 0" stroke="#c46a7a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
  const neck=`<rect x="27" y="38" width="6" height="6" fill="${skin}"/>`;
  if(iTop){body='';}
- const arms2=iTop?`<circle cx="11" cy="61" r="3" fill="${skin}"/><circle cx="49" cy="61" r="3" fill="${skin}"/>`:'';
- if(iHair){back='';front=`<image href="art/${iHair.img}_${HCN}.webp?v=1" x="${iHair.x}" y="${iHair.y}" width="${iHair.w}" height="${iHair.h}" preserveAspectRatio="xMidYMid meet"/>`}
+ const arms2=iTop?`<circle cx="${iTop.hx?iTop.hx[0]:13}" cy="${iTop.hy||68}" r="2.7" fill="${skin}" stroke="${ln}" stroke-width=".5"/><circle cx="${iTop.hx?iTop.hx[1]:47}" cy="${iTop.hy||68}" r="2.7" fill="${skin}" stroke="${ln}" stroke-width=".5"/>`:'';
+ if(iHair){back='';front=`<path d="M16.06 22A14.5 14.5 0 0 1 43.94 22Z" fill="${hc}"/><image href="art/${iHair.img}_${HCN}.webp?v=1" x="${iHair.x}" y="${iHair.y}" width="${iHair.w}" height="${iHair.h}" preserveAspectRatio="xMidYMid meet"/>`}
  const accBack=iAcc&&iAcc.back?IMG(iAcc):'',accFront=iAcc&&!iAcc.back?IMG(iAcc):'';
- return SV(`<defs><linearGradient id="${au}Gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="${au}FaceLight"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${au}Shadow" x="-35%" y="-25%" width="170%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="b"/><feOffset in="b" dy="1.3" result="o"/><feComponentTransfer in="o"><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="30" cy="94" rx="16" ry="3.2" fill="#5a4a7a30"/><g filter="url(#${au}Shadow)">${accBack}${back}${legs}${shoe(21)}${shoe(32)}${IMG(iShoe)}${IMG(iBot)}${neck}${body}${iTop?'':arms}${IMG(iTop)}${arms2}${bag}${face}${front}${acc}${accFront}${IMG(iHat)}<ellipse cx="25" cy="22" rx="7" ry="9" fill="url(#${au}FaceLight)"/>${iHair?'':`<path d="M17 17q4-9 13-9" fill="none" stroke="url(#${au}Gloss)" stroke-width="3.2" stroke-linecap="round"/>`}${iTop?'':`<path d="M20 48q10 4 20 0M21 55q9 3 18 0" fill="none" stroke="#fff" stroke-width=".9" opacity=".28" stroke-linecap="round"/>`}<path d="M21 66l5 2M39 66l-5 2" fill="none" stroke="#fff" stroke-width="1" opacity=".28" stroke-linecap="round"/></g>`,'0 -12 60 112').replace('<svg ',`<svg width="${size||60}" height="${(size||60)*112/60}" `)}
+ return SV(`<defs><linearGradient id="${au}Gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="${au}FaceLight"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${au}Shadow" x="-35%" y="-25%" width="170%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="b"/><feOffset in="b" dy="1.3" result="o"/><feComponentTransfer in="o"><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="30" cy="109" rx="15" ry="3" fill="#5a4a7a30"/><g filter="url(#${au}Shadow)">${accBack}${back}<g transform="translate(0 62) scale(1 1.57) translate(0 -62)">${legs}</g><g transform="translate(0 16)">${shoe(21)}${shoe(32)}</g>${IMG(iShoe)}${IMG(iBot)}${neck}${body}${iTop?'':arms}${IMG(iTop)}${arms2}${bag}${face}${front}${acc}${accFront}${IMG(iHat)}<ellipse cx="25" cy="22" rx="7" ry="9" fill="url(#${au}FaceLight)"/>${iHair?'':`<path d="M17 17q4-9 13-9" fill="none" stroke="url(#${au}Gloss)" stroke-width="3.2" stroke-linecap="round"/>`}${iTop?'':`<path d="M20 48q10 4 20 0M21 55q9 3 18 0" fill="none" stroke="#fff" stroke-width=".9" opacity=".28" stroke-linecap="round"/>`}<path d="M21 66l5 2M39 66l-5 2" fill="none" stroke="#fff" stroke-width="1" opacity=".28" stroke-linecap="round"/></g>`,'0 -12 60 124').replace('<svg ',`<svg width="${size||60}" height="${(size||60)*124/60}" `)}
 window.YW_AV=(a,s)=>avatarSVG(a,s);
 /* 방 그림 */
 const WALLF=new Set(['clock','frame','window','mirror','towel']),FLAT=new Set(['rug','cloudrug']);
@@ -1761,7 +1762,7 @@ function shopPrevHTML(){const a={...avt(),...(HS.try||{})},pf=HS.pf||[],room=HS.
 function shopHTML(){const tabs=[['furn','가구'],['seed','씨앗'],['hair','머리'],['hat','모자'],['top','윗옷'],['bottom','아래옷'],['shoes','신발'],['acc','악세사리']],t=HS.shop,a={...avt(),...(HS.try||{})};
  let list='';
  if(t==='seed')list=`<div class="sh-grid">${CROPS.map(c=>`<div class="sh-it"><div class="pic">${plantSVG(c,c.st[c.st.length-1][0])}</div><b>${c.n} 씨앗</b><small style="color:#8d849d;font-size:11px">${c.st.map(x=>x[1]).join('→')}<br>${cropTotal(c)}일 · 가진 것 ${seeds()[c.id]||0}개</small><button data-seedbuy="${c.id}">${window.YW_ICON('⭐','16')} ${c.p}</button></div>`).join('')}</div>`;else if(t==='furn')list=ROOMS.map(r=>`<div class="sh-room">${r[1]}</div><div class="sh-grid">${FURN.filter(f=>f[2]===r[0]).map(f=>itemCard(f[0],f[1],f[3],SV(f[5]),false,true)).join('')}</div>`).join('');
- else{const cats=t==='hair'?['hair','hcol']:[t];list=`<div class="sh-grid">${WEAR.filter(w=>cats.includes(w[2])&&w[3]>0).map(w=>itemCard(w[0],w[1],w[3],w[2]==='hcol'?`<i class="sw" style="background:${w[4]}"></i>`:avatarSVG({...a,[w[2]]:w[0]},46),true)).join('')}</div>`}
+ else{const cats=t==='hair'?['hair','hcol']:[t];list=`<div class="sh-grid">${WEAR.filter(w=>cats.includes(w[2])&&w[3]>0).map(w=>itemCard(w[0],w[1],w[3],w[2]==='hcol'?`<i class="sw" style="background:${w[4]}"></i>`:(w[4]&&w[4].img?`<img class="wpic" alt="" src="art/${w[4].img}${w[2]==='hair'?'_'+({'hc-gold':'gold','hc-pink':'pink','hc-brown':'brown','hc-black':'black','hc-purple':'purple'}[a.hcol]||'brown'):''}.webp?v=1">`:avatarSVG({...a,[w[2]]:w[0]},46)),true)).join('')}</div>`}
  return `<div class="hs-top"><button class="hs-back" id="shBack">우리 집 가기</button><b>별 상점</b><span class="sh-st">${window.YW_ICON('⭐','16')} ${stars()}</span></div>
  ${shopPrevHTML()}
  <div class="hs-tabs sh-tabs">${tabs.map(([k,n])=>`<button class="${k===t?'on':''}" data-stab="${k}">${chipI(k)}${n}</button>`).join('')}</div>${list}`}
@@ -1844,6 +1845,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-25e',d:'12월 25일',g:[['옷·머리',['머리를 살짝 줄이고 이마를 더 덮어요 (머리 뒤 맨살이 안 보여요)','상점 머리·옷·신발·악세사리 칸은 물건 그림만 보여요','날개·망토를 살짝 작게, 신발도 작게','다리를 길게 해서 다리가 보여요','윗옷을 입어도 목이 보이고 손이 소매 끝에 붙어요']]]},
  {v:'2026-12-25d',d:'12월 25일',g:[['마을 다듬기',['목장 울타리 사이 하얀 부분을 지웠어요','고양이 같은 친구가 목장 울타리 위에 서지 않아요','토끼 귀 끝이 잘려 보이던 걸 동그랗게 고쳤어요','길 양옆 울타리를 더 크게, 길과 나란하게, 길에서 조금 떨어뜨렸어요','개집이 나무를 가리지 않게 집 바로 옆으로','허수아비는 밭과 살짝 떨어진 왼쪽 위에','다리가 길 끝까지 이어져요','강가 땅과 물이 이어지는 이음새를 매끄럽게']]]},
  {v:'2026-12-25c',d:'12월 25일',g:[['새 옷·머리',['상점에 새 머리 12가지, 모자 10가지, 윗옷 10가지, 아래옷 10가지, 신발 10가지, 악세사리 10가지가 생겼어요','머리색은 금색·분홍·갈색·검은색·보라 5가지, 머리 장식 색도 머리색에 맞게 바뀌어요']],['마을',['목장을 들판 위쪽으로, 울타리 두 개는 길 양옆에 나란히','연못이 커지고 두 개가 됐어요','다리가 땅에서부터 길게 이어져요','개집은 집 왼쪽, 허수아비는 밭 옆으로','동물이 울타리에 걸쳐 서지 않아요','마을 전체에 펠트 느낌을 더하고 색을 더 밝게 했어요']]]},
  {v:'2026-12-25b',d:'12월 25일',g:[['밭',['밭 울타리도 새 나무 울타리 그림으로 바뀌었어요 (계절마다 꽃 색이 바뀌어요)']]]},
@@ -2077,9 +2079,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798133063',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798133316',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798133063';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798133316';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */
