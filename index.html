@@ -8515,9 +8515,10 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-22a',
+ const NEWS={ver:'2026-12-24a',
   groups:[
-  ['캘린더 일기',['쓰던 일기는 자동으로 임시 저장돼요. 앱을 나갔다 와도 ‘이어 쓰기’로 다시 불러와요','일정 추가·수정 화면에서 메모 옆 ‘꾸미기’를 누르면 기분(14가지)·날씨·종이(12가지)·글·사진·스티커로 일기를 꾸며요','글씨를 골라 굵게·기울임·크기·색을 바꾸고, 펜·형광펜을 켜면 손가락으로 직접 그리고 칠해요. 그리다가 꾹 멈추면 직선이 돼요','지우개로 그린 선을 문질러 지우고, ↶로 하나씩 되돌려요','붙인 스티커·마스킹테이프를 누르면 ‘복사’로 똑같이 하나 더 붙여요','색은 일기장 위 ‘색’ 줄의 동그라미를 눌러 바꿔요. ＋나 스포이드로 내 색을 등록하고, 꾹 누르면 지워요','스티커는 귀여운 이모지에서 고르거나 키보드 이모지를 넣어 붙여요. 끌어서 옮기고 두 손가락으로 키우고 돌려요','일기를 쓴 날은 상세보기에 일기장이 바로 보이고, 일기마다 아래에서 댓글을 달아요. 새 댓글은 빨간 점으로 알려요']],
+  ['작은부엌',['홈의 식단표·장보기·냉장고 버튼을 ‘작은부엌’ 하나로 묶었어요','작은부엌 안 위쪽 탭으로 식단표·장보기·냉장고를 오가요. 마지막에 본 곳이 먼저 열려요']],
+  ['캘린더 일기',['쓰던 일기는 자동으로 임시 저장돼요. 앱을 나갔다 와도 ‘이어 쓰기’로 다시 불러와요','일정 추가·수정 화면에서 메모 옆 ‘꾸미기’를 누르면 기분(15가지)·날씨·종이(12가지)·글·사진·스티커로 일기를 꾸며요','글씨를 골라 굵게·기울임·크기·색을 바꾸고, 펜·형광펜을 켜면 손가락으로 직접 그리고 칠해요. 그리다가 꾹 멈추면 직선이 돼요','지우개로 그린 선을 문질러 지우고, ↶로 하나씩 되돌려요','붙인 스티커·마스킹테이프를 누르면 ‘복사’로 똑같이 하나 더 붙여요','색은 일기장 위 ‘색’ 줄의 동그라미를 눌러 바꿔요. ＋나 스포이드로 내 색을 등록하고, 꾹 누르면 지워요','스티커는 귀여운 이모지에서 고르거나 키보드 이모지를 넣어 붙여요. 끌어서 옮기고 두 손가락으로 키우고 돌려요','일기를 쓴 날은 상세보기에 일기장이 바로 보이고, 일기마다 아래에서 댓글을 달아요. 새 댓글은 빨간 점으로 알려요']],
  ['할 일',['캘린더에서 종류를 ‘할 일’로 골라 넣을 수 있고, 할 일 목록에 저장돼요. 캘린더에는 고른 색 체크로 보여요','여행 짐 챙기기처럼 체크리스트를 달 수 있어요. 홈 위젯에서도 하나씩 체크해요','홈 위젯에서 체크한 할 일은 24시간 동안 체크된 채로 보여요']],['캘린더 보기',['달 옆 동그라미 버튼을 누를 때마다 년 → 월 → 주 → 일 보기로 바뀌어요','년 보기는 12달을 한 화면에 — 일정 색 막대, 사진·스티커 있는 날 표시','돋보기는 오늘·일정 추가 왼쪽으로 옮기고 한 덩어리 버튼으로']]],
   add:[],
   fix:[]};
@@ -10318,6 +10319,39 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 </style>
 <script>window.addEventListener('resize',()=>document.querySelectorAll('.dy-paper').forEach(pp=>{try{famDiary&&0}catch(_){}}));document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest&&im.closest('.dy-paper')){const pp=im.closest('.dy-paper');const w=pp.offsetWidth;pp.style.setProperty('--pw',w+'px');let mb=0;pp.querySelectorAll('.dy-it').forEach(x=>{mb=Math.max(mb,x.offsetTop+x.offsetHeight)});pp.style.minHeight=Math.max(150,mb+14)+'px'}},true)</script>
 <style>.dy-st .dy-chip{height:44px!important;min-height:44px!important;min-width:0!important}.dy-emb{font-size:24px!important;line-height:1;display:grid;place-items:center;padding:0!important}.dy-emo{width:100%;height:auto;display:block;overflow:visible}.dy-emo text{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.dy-emrow{display:flex;gap:6px;margin-top:6px}.dy-emrow .field{flex:1;min-width:0;height:36px;min-height:36px;margin:0;font-size:14px}.dy-emrow .btn{height:36px;min-height:36px;padding:0 12px;font-size:12px}</style>
+<style id="kitchen-css">
+#homeAppGrid [data-open="meals"],#homeAppGrid [data-open="shopping"],#homeAppGrid [data-open="fridge"]{display:none!important}
+.kit-tabs{display:flex;gap:6px;margin:0 0 10px;padding:5px;border-radius:999px;background:#fff;border:1px solid #eee3f6;box-shadow:0 2px 8px rgba(170,140,210,.12)}
+.kit-tabs[hidden]{display:none}
+.kit-tabs button{flex:1;height:34px;border-radius:999px;border:0;background:transparent;color:#8a7aa6;font-size:13.5px;font-weight:600;letter-spacing:-.3px;padding:0;box-shadow:none}
+.kit-tabs button.on{background:linear-gradient(135deg,#f3eaff,#fde9f3);color:#6c4fa3}
+.kit-tabs .kt-h{flex:0 0 auto;align-self:center;padding:0 6px 0 8px;font-size:12px;color:#b19ccc;font-weight:600;white-space:nowrap}
+</style>
+<script id="kitchen-js">
+(()=>{
+ const K=[['meals','식단표','t_meals'],['shopping','장보기','t_shopping'],['fridge','냉장고','t_fridge']];
+ const KEY='famKitTab';
+ const hid=()=>{try{return (window.familyProfile&&familyProfile.hidden)||{}}catch(e){return {}}};
+ const on=()=>K.filter(k=>!hid()[k[2]]);
+ const grid=document.getElementById('homeAppGrid');if(!grid)return;
+ const tile=document.createElement('button');tile.type='button';tile.id='kitchenTile';tile.className='tile lav';
+ tile.innerHTML='<div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M10 22 h28 v12 q0 7 -7 7 H17 q-7 0 -7 -7Z"/><path class="s" d="M10 22 h28 M6 25 h4 M38 25 h4"/><path class="f2" d="M19 22 q0 -5 5 -5 q5 0 5 5Z"/><path class="s" d="M17 13 q-2 -3 0 -6 M24 12 q-2 -3 0 -6 M31 13 q-2 -3 0 -6"/><circle class="f1" cx="19" cy="31" r="1.8"/><circle class="f1" cx="29" cy="31" r="1.8"/><path class="s" d="M22 34 q2 1.5 4 0"/></svg></div><strong>작은부엌</strong>';
+ const ref=grid.querySelector('[data-open="meals"]');grid.insertBefore(tile,ref||null);
+ const bar=document.createElement('div');bar.className='kit-tabs';bar.hidden=true;bar.setAttribute('role','tablist');
+ const paint=(cur)=>{const L=on();bar.innerHTML=L.map(k=>'<button type="button" role="tab" data-kit="'+k[0]+'" class="'+(k[0]===cur?'on':'')+'" aria-selected="'+(k[0]===cur)+'">'+k[1]+'</button>').join('')};
+ const place=(tab,ing)=>{const sec=document.getElementById(tab);const isK=K.some(k=>k[0]===tab)&&!ing&&on().length>1&&sec;
+  tile.classList.toggle('selected',K.some(k=>k[0]===tab));
+  if(!isK){bar.hidden=true;return}
+  paint(tab);if(sec.previousElementSibling!==bar)sec.before(bar);bar.hidden=false;try{localStorage.setItem(KEY,tab)}catch(e){}};
+ const wrap=()=>{const o=window.show;if(typeof o!=='function'||o.__kit)return;const w=function(tab){const r=o.apply(this,arguments);try{place(tab,tab==='ingredients')}catch(e){}return r};w.__kit=1;window.show=w};
+ wrap();setTimeout(wrap,0);window.addEventListener('load',()=>setTimeout(wrap,50));
+ tile.addEventListener('click',()=>{wrap();const L=on();if(!L.length)return;let t='';try{t=localStorage.getItem(KEY)||''}catch(e){}if(!L.some(k=>k[0]===t))t=L[0][0];window.show(t)});
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(!b)return;wrap();window.show(b.dataset.kit);window.scrollTo({top:Math.max(0,bar.getBoundingClientRect().top+scrollY-70)})});
+ const vis=()=>{const n=on().length;const off=!n;if(off){tile.style.display='none';tile.dataset.famOff='1'}else{tile.style.display='';delete tile.dataset.famOff}};
+ const wa=()=>{const o=window.applyFamilyFeatures;if(typeof o!=='function'||o.__kit)return;const w=function(){const r=o.apply(this,arguments);try{vis();window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}return r};w.__kit=1;window.applyFamilyFeatures=w};
+ wa();setTimeout(()=>{wa();vis();try{window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}},0);
+})();
+</script>
 </body>
 </html>
 

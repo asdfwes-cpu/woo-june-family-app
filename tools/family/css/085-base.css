@@ -1,0 +1,8 @@
+
+#mealReactScreen .mr-food-group{
+  margin:0 0 12px;padding:0 12px 8px;border:1px solid rgba(224,214,234,.9);
+  border-radius:16px;background:rgba(255,255,255,.46);overflow:hidden;
+}
+#mealReactScreen .mr-food-head{border-bottom:0 !important;padding:12px 2px 8px;}
+#mealReactScreen .mr-food-detail{border-bottom:0 !important;padding:8px 2px;}
+#mealReactScreen .mr-food-detail:last-child{border-bottom:0 !important;}

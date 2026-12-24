@@ -1,0 +1,16 @@
+
+.ci-card .fvc-title { font-weight: 700; }
+.ci-card .ci-p { font-size: 13px; color: #81778e; line-height: 1.6; text-align: center; margin: 6px 0 4px; }
+.ci-card .ci-opts { display: grid; gap: 8px; margin-top: 10px; }
+.ci-card .ci-opt { min-height: 46px; border-radius: 14px; font-size: 14px; }
+.ci-card .ci-txt { margin-top: 10px; }
+.ci-card .ci-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ci-card .ci-row .btn { height: 34px; min-height: 34px; padding: 0 13px; border-radius: 11px; font-size: 13px; }
+.ci-card .ci-msg:empty { display: none; }
+.ci-card .ci-msg, .ci-card .ci-warn { margin-top: 8px; }
+.ci-card .ci-warn { color: #d48aa9; }
+.ci-card label.muted { display: block; margin-top: 9px; }
+.ci-formrow { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.ci-formrow .btn { display: inline-flex; align-items: center; height: 34px; min-height: 34px; min-width: 0; padding: 0 10px; border-radius: 12px; font-size: 12px; white-space: nowrap; }
+#calCiMsg:empty { display: none; }
+#calCiMsg { margin-top: 6px; text-align: right; }

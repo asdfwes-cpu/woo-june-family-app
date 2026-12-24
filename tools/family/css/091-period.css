@@ -1,0 +1,13 @@
+
+/* 날짜 칸 줄 배치: 날짜(24px) 다음 1번째 줄=공휴일 이름, 5번째 줄=스티커, 7번째(마지막) 줄=생리·가임기 띠. 한 줄=13px */
+#monthCalendar .cal-cell { min-height: 112px; }
+#monthCalendar .calendar-holiday-label { display: block; position: relative; z-index: 2; height: 13px; margin: 0; padding: 0; text-align: left; overflow: visible; white-space: nowrap; }
+/* 공휴일 이름: 날짜 숫자(26px 상자) 바로 아래, 숫자 기준 가운데. 아래 빈 줄(calendar-holiday-label)이 자리만 차지 */
+#monthCalendar .cal-cell.hol-nosp .calendar-holiday-label{display:none!important}
+#monthCalendar .cal-cell b .cal-hol-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; font-size: clamp(8px, 2.05vw, 9px); line-height: 13px; font-weight: 400; color: #d65a5a; letter-spacing: -0.3px; pointer-events: none; }
+#monthCalendar .cal-stk { top: 76px; bottom: auto; right: 0; width: 40px; height: 36px; max-width: none; max-height: none; object-fit: contain; object-position: right top; z-index: 2; }
+#monthCalendar .cal-cell.period-day::after, #monthCalendar .cal-cell.fert-day::after, #monthCalendar .cal-cell.ovu-day::before { top: auto; bottom: 0px; height: 8px; }
+/* 생리·가임기 띠 밑 빈 줄 없애기: 주 사이 간격과 날짜 위 여백을 줄임 */
+#monthCalendar{row-gap:0!important}#monthCalendar .cal-cell:not(.cal-weekday){padding-top:3px!important}
+/* 여러 날 하루종일 상자 글자 줄 간격을 하루짜리 상자(9일)와 똑같이 */
+#monthCalendar .calendar-multiday-segment,#monthCalendar .calendar-multiday-segment .wrap{line-height:1.12!important}

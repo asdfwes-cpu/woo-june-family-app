@@ -1,0 +1,6 @@
+
+#monthCalendar .calendar-timed-entry{padding-right:0!important;gap:2px!important;word-spacing:-.06em}
+#monthCalendar .cal-task.dn .tkt{opacity:.5}
+#monthCalendar .cal-task>i{position:relative;background:transparent!important;overflow:visible}#monthCalendar .cal-task .tk-ck{position:absolute;left:-5px;top:1px;width:6.5px;height:10px}
+.cd-task{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;cursor:pointer}.cd-task>.tk-ck{width:16px;height:16px}.cdt-i{display:inline-flex;align-items:center;gap:3px}.cdt-i .tk-ck{width:9px;height:13px}.cdt-i.dn{opacity:.5}
+.cv-tk>i{position:relative;background:transparent!important;overflow:visible}.cv-tk .tk-ck{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:11px;height:14px}.cv-tk.dn span{opacity:.5}

@@ -1,0 +1,7 @@
+.fh-no-clothes #familyClothesShortcut, .fh-no-clothes #homeClothesPanel, .fh-no-clothes [data-open="clothes"] { display: none; }
+.fh-no-ingredients [data-meal-dest="ingredient"], .fh-no-ingredients [data-ingredient-nav], .fh-no-ingredients #ingredientHistoryScreen, .fh-no-ingredients [data-ingredient-history-open] { display: none; }
+.fs-toggles { margin-top: 12px; }
+.fs-toggle { display: flex; align-items: center; border-radius: 12px; border: 1px solid rgb(234, 223, 237); color: rgb(93, 74, 120); font-size: 14px; }
+.cloth-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0px; }
+.cloth-tabs button { border-radius: 12px; color: rgb(93, 74, 120); }
+#saveCloth { margin: 10px 0px 0px auto; }

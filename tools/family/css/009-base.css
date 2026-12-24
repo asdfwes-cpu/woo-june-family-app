@@ -1,0 +1,10 @@
+
+.cloth-subtitle{display:block;margin:12px 2px 7px;font-size:14px;font-weight:700;color:var(--ink)}
+.cloth-prep-title{margin-top:14px}
+#clothes .week{grid-template-columns:repeat(5,minmax(0,1fr));width:100%;min-width:0;box-sizing:border-box;overflow:visible}
+#clothes .week .day{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;padding:9px 2px}
+.cloth-supplies-row{display:flex;align-items:center;gap:8px;min-width:0;margin-top:8px}
+.cloth-supplies-row #clothSupplies{flex:1;min-width:0}
+
+
+.lg-history-date-trigger{flex:0 0 142px;width:142px;max-width:142px;min-width:0;height:var(--fld-h);min-height:var(--fld-h);box-sizing:border-box;padding:0 8px;font-family:inherit;font-size:13px;font-weight:400;line-height:normal;text-align:left}

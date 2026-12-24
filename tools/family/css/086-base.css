@@ -1,0 +1,16 @@
+
+/* A: 단독 버튼은 기존 삭제 버튼과 같은 연보라 단색 */
+#mealRecipeSearchPopup .rc-book-head-actions [data-recipe-mode],
+#mealRecipeSearchPopup .rc-book-head-actions [data-x]{
+  color:var(--ink) !important;
+  background:#e5dcf5 !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+/* 검색 결과 화면의 '목록으로'는 O: 더 옅은 색 */
+#mealRecipeSearchPopup .rc-book-head-actions [data-recipe-mode][data-pal="o"]{
+  background:#fbf2f8 !important;
+  border:1px solid #eee3ef !important;
+  color:var(--ink) !important;
+}

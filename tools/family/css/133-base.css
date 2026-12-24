@@ -1,0 +1,3 @@
+
+#cdActs .btn,#dateDetailContent .cd-ed,#dateDetailContent .dy-fx,.dy-cbtn,.dy-ab{height:30px!important;min-height:30px!important;min-width:58px!important;width:auto!important;padding:0 11px!important;font-size:12px!important;border-radius:11px!important;flex:0 0 auto!important;line-height:1!important}
+#cdActs [data-cd="del"],#cdActs [data-cd="delsel"],#calendarEntryForm #saveCalendarEntry,.dy-cbtn,.dy-save{background:linear-gradient(135deg,#f8f3fe,#e3d6f6)!important;color:#5f4a86!important;border:1px solid #e6dbf5!important}

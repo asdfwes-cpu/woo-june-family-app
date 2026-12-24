@@ -1,0 +1,4 @@
+.dy-paper{position:relative}.dy-paper .dy-draw{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1;overflow:visible;pointer-events:none;z-index:2}
+.dy-prev.drawing{touch-action:none;cursor:crosshair;outline:2px dashed #c9b2ee;outline-offset:2px}.dy-prev.drawing .dy-ta{user-select:none;-webkit-user-select:none}
+.dy-tb .dy-fmt button.on{background:linear-gradient(135deg,#efe4fb,#e2d3f6)!important;border-color:#b9a3dc!important;box-shadow:0 0 0 2px #fff inset}
+.dy-dhint{font-size:11px;color:#8a76ad;margin:0 2px 5px}.dy-cl{font-size:11px;color:#8a76ad;margin-right:1px}

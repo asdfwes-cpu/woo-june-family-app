@@ -1,0 +1,7 @@
+
+#ingredientHistoryScreen .ing-ntot{margin:4px 2px 6px;color:#7c6a99;font-size:14px}#ingredientHistoryScreen .ing-ntot b{color:#5d4a78}
+#ingredientHistoryScreen .ing-names{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+#ingredientHistoryScreen .ing-name{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;background:#fff;border:1px solid #ece3f3;font-size:14px;color:#5d4a78;box-shadow:0 2px 6px rgba(150,120,200,.08)}
+#ingredientHistoryScreen .ing-name i{font-style:normal;font-size:10.5px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:#f3ecfc;color:#8a76ad;padding:0 4px}
+#ingredientHistoryScreen .ing-name.alg{border-color:#f1b8cf;background:#fff7fa}
+#ingredientHistoryScreen .ing-nhint{font-size:11.5px;margin-top:4px}

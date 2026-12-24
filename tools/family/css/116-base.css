@@ -1,0 +1,10 @@
+
+/* 나란히 있는 버튼: 취소·저장처럼 옅은 보라 → 진한 보라 */
+.ccm-btns .ccm-e,.ccm-btns .ccm-e.on{height:26px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:10px!important;font-size:11.5px!important;font-weight:700!important;color:#514765!important;box-shadow:none!important;line-height:26px!important;width:auto!important}
+.ccm-btns .ccm-e{flex:0 0 auto!important;min-width:46px!important;max-width:none!important;text-align:center;letter-spacing:0!important}
+.ccm-btns .ccm-e:first-child{background:linear-gradient(135deg,#f9f5fe,#ece2f9)!important}
+.ccm-btns .ccm-e:last-child{background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
+.crp-chip{border:0!important;font-weight:700;color:#514765!important;box-shadow:none}
+.crp-chip:first-child{background:linear-gradient(135deg,#f9f5fe,#ece2f9)!important}
+.crp-chip:last-child{background:linear-gradient(135deg,#ece2f9,#e0d2f5)!important}
+.crp-chip.on{background:linear-gradient(90deg,#e6dcfa,#f8d3e3)!important;color:#5c4a86!important;box-shadow:0 2px 8px rgba(177,150,238,.3)!important}

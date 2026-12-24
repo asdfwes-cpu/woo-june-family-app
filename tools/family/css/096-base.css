@@ -1,0 +1,12 @@
+
+#clothes #week .day > b,
+#clothes #weekSupplies .day > b{
+  font-family:"Gowun Dodum",sans-serif;
+  font-weight:700;
+  font-synthesis:weight;
+}
+#homeClothes .home-clothes-day.hc-blank { visibility: hidden; background: none; }
+#homeClothes .hc-prep-row { align-items: flex-start; white-space: normal; }
+#homeClothes .hc-prep-row .home-clothes-name { padding-top: 4px; }
+#homeClothes .hc-prep-row .home-clothes-day { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.3; padding-left: 2px; padding-right: 2px; }
+#homeClothes .home-clothes-child + .home-clothes-child { margin-top: 9px; } /* 준비물 줄과 다음 아이 칩 사이 여백 */

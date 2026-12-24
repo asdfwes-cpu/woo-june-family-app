@@ -1,0 +1,7 @@
+
+#mealRecipeSearchPopup [data-recipe-search]{background:linear-gradient(135deg, rgb(236, 226, 249), rgb(224, 210, 245));color:#5d4a78;border:0;box-shadow:none;}
+#mealRecipeSearchPopup .rc-search-results{display:grid;gap:8px;margin-top:12px;max-height:42vh;overflow:auto;}
+#mealRecipeSearchPopup .rc-result-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:15px;background:var(--grad-sombora);color:var(--ink);text-align:left;}
+#mealRecipeSearchPopup .rc-result-item span{display:grid;gap:3px;min-width:0;}
+#mealRecipeSearchPopup .rc-result-item small{font-size:11px;color:var(--muted);}
+#mealRecipeSearchPopup .rc-result-item em{font-style:normal;font-size:11px;white-space:nowrap;padding:7px 9px;border-radius:10px;background:var(--grad-lav);}

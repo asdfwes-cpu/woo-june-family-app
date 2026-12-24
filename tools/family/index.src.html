@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style id="fam-boot-css"><!--@inc css/001-base.css--></style>
+<script id="fam-boot"><!--@inc js/002-base.js--></script>
+<script>window.famReg=function(k){var p=(typeof familyProfile!=='undefined'&&familyProfile)||{};return k==='first'?!!(p.firstDob||(p.firstName&&p.firstName!=='첫째')):!!(p.secondDob||(p.secondName&&p.secondName!=='둘째'))};</script>
+<style id="family-font-gowun"><!--@inc css/003-tv.css--></style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f6f1fc">
+<meta name="color-scheme" content="only light">
+<style>:root{color-scheme:only light}.btn{background:linear-gradient(135deg,#ece2f9,#e0d2f5);border:0;color:#514765}</style><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js');</script>
+<title>우리가족AI비서 · 가족관리</title>
+<style><!--@inc css/004-calendar.css--></style>
+<script id="family-mnav"><!--@inc js/005-base.js--></script>
+<script>window.STICKER_THEME_IMAGES={};</script>
+
+
+<style id="family-food-growth-redesign"><!--@inc css/006-base.css--></style>
+
+<style id="family-main-header-single-source"><!--@inc css/007-base.css--></style>
+<script id="family-main-voice-recognition-single-source"><!--@inc js/008-voice.js--></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+
+<style id="calendar-holiday-center-and-memo-align">
+
+</style>
+<style id="clothes-optional-supplies-style"><!--@inc css/009-base.css--></style>
+<style id="timeline-sleep-kind-size">.tl-sleep-meta{font-size:12px;line-height:inherit;color:inherit;font-weight:400}</style>
+<style id="ledger-calculator-and-edit-layout"><!--@inc css/010-base.css--></style>
+<style id="lg-home"><!--@inc css/011-base.css--></style>
+<style id="ledger-removed"><!--@inc css/012-base.css--></style>
+<style id="cal-allday-fix"><!--@inc css/013-base.css--></style>
+<style id="ing-names-css"><!--@inc css/014-base.css--></style>
+</head>
+<body>
+<header id="familyMainHeader"><div class="wrap family-header-layout">
+  <div class="fh-widget fh-title"><div class="brand" id="familyMainTitle">🌷 우리가족AI비서 🌷</div></div>
+  <div class="fh-widget fh-settings"><button id="openFamilyProfile" class="btn" type="button">설정</button></div>
+  <div class="fh-widget fh-tagline"><div class="sub" id="familyTagline" role="button" tabindex="0" title="눌러서 오늘의 대표 한마디 수정">〈오늘의 대표 한마디〉</div></div>
+  <div class="fh-widget fh-voice"><span id="familyVoiceStatus" aria-live="polite"></span><button type="button" id="familyVoiceInputBtn" class="tab" aria-label="음성 인식 시작" title="음성 인식">🎙️</button></div>
+  <div class="fh-widget fh-dt"><div id="today" role="button" tabindex="0" aria-label="오늘 날짜 듣기"></div><div id="currentClock" role="button" tabindex="0" aria-label="현재 시각 듣기"></div></div>
+  <div class="fh-widget fh-daycount"><div id="familyDayCounts" aria-live="polite"></div></div>
+</div></header>
+<div class="wrap"><main>
+
+<div class="panel" id="familyWeather"><div id="familyWeatherBody" class="muted">날씨를 불러오는 중…</div></div>
+<div class="panel" id="homeClothesPanel" style="margin-top:10px"><b>👕 이번 주 등원복</b><div id="homeClothes" style="margin-top:8px;font-size:13px"></div></div>
+<div class="panel" id="homeTasksPanel" style="margin-top:10px"><b id="homeTaskTitle">💗 우리가족 할 일 한눈에 보기</b><div class="home-family-columns"><div class="home-family-box" id="homeTaskBox"><b>📝 할 일</b><div id="homeTaskList" style="margin-top:7px"></div></div><div class="home-family-box" id="homeShopBox"><b>🛒 사야 할 것</b><div id="homeShoppingList" style="margin-top:7px"></div></div></div></div>
+<div class="panel" id="homeAnnivPanel" style="margin-top:10px"><b id="homeAnniversariesTitle">🗓️ 11월 기념일 및 일정</b><div id="homeAnniversaries" style="margin-top:7px"></div></div>
+
+<div class="panel" id="homeFridgePanel" style="margin-top:10px"><b>🧊 냉장고 · 곧 먹어야 할 것</b><div id="homeFridgeList" style="margin-top:7px"></div></div>
+<div class="panel" id="homeMedPanel" style="margin-top:10px" hidden><b>💊 오늘 투약</b><div id="homeMedList" style="margin-top:7px"></div></div>
+<div class="panel meal-summary" id="homeMealsPanel" style="margin-top:10px"><h2><span id="homeMealTitleText">🍚 우리가족식단표</span> <span id="homeMealDate" class="muted" style="font-size:13px"></span></h2><div id="homeMeals"></div></div>
+<div class="home-group-label" id="hgFam">가족 관리</div>
+<div id="homeAppGrid" class="grid" style="margin-top:6px">
+<button data-open="calendar" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f3" x="8" y="11" width="32" height="28" rx="4" transform="rotate(-1.5 24 25)"/><path class="s" d="M9 19.5 q15 1.2 30 -.3"/><path class="s" d="M16 8v6M32 8.5v5.5"/><circle class="f2" cx="19" cy="28" r="2.4"/><circle class="f1" cx="29" cy="30" r="2.4"/></svg></div><strong>캘린더</strong></button>
+<button data-open="tasks" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f2" d="M24 40 C8 29 7 17 15 14.5 C20 13 23 16 24 19 C26 15 30 12.5 34 14.5 C41 18 40 29 24 40Z"/><path class="s" d="M16 20 q2-3 5-2"/></svg></div><strong id="tileTaskTitle">할 일</strong></button>
+<button data-open="meals" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M7 24 q.5 14 17 14.5 q16.5 -.6 17 -14.5 Z"/><path class="s" d="M14 42h20"/><path class="s" d="M17 9 q-3 4 0 7 M25 7 q-3 4 0 8 M32 10 q-2.5 3 0 6"/></svg></div><strong>식단표</strong></button>
+<button data-open="shopping" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="s" d="M6 10 h6 l4 20 h20 l4 -14 H14"/><circle class="f2" cx="19" cy="37" r="3.2"/><circle class="f1" cx="33" cy="37.5" r="3.2"/><path class="f3" d="M18 18 h20 l-2.5 9 H19.5Z"/></svg></div><strong>장보기</strong></button>
+<button data-open="fridge" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f3" x="12" y="5" width="24" height="38" rx="5"/><path class="s" d="M12 19h24"/><path class="s" d="M17 11v4M17 24v7"/><circle class="f2" cx="29" cy="31" r="3.2"/><path class="f1" d="M27 11.5c1.8-.9 3.6-.9 5 0"/></svg></div><strong>냉장고</strong></button>
+<button data-open="pmeds" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-38 22 26)"><path class="f2" d="M22 18 H14 a8 8 0 0 0 0 16 H22Z"/><path class="f3" d="M22 18 H30 a8 8 0 0 1 0 16 H22Z"/></g><path class="f1 s" d="M34 9.5c1.6-2.6 6-2 6 1.6 0 2.7-3.3 4.8-6 6.9-2.7-2.1-6-4.2-6-6.9 0-3.6 4.4-4.2 6-1.6z"/></svg></div><strong>투약</strong></button>
+</div>
+<div class="home-group-label" id="hgKid">자녀관리</div>
+<div id="homeChildGrid" class="grid" style="margin-top:6px">
+<button data-open="growth" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="s" d="M24 41 V22"/><path class="f3" d="M24 24 C14 24 9 18 9 11 C18 10 24 15 24 24Z"/><path class="f1" d="M24 28 C33 28 39 22 39 15 C30 14 24 19 24 28Z"/><path class="s" d="M14 41h20"/></svg></div><strong>성장발달</strong></button>
+<button data-open="ingredients" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M32 17 C37 22 24 40 12 42 C13 30 25 14 32 17Z" transform="rotate(8 24 28)"/><path class="s" d="M22 27l4 1.5M19 34l4 1"/><path class="f3" d="M33 15 C32 9 36 6 40 6 C40 10 38 14 33 15Z"/><path class="f3" d="M33 15 C28 10 29 6 32 4 C35 7 35 11 33 15Z"/></svg></div><strong>식재료</strong></button>
+<button data-open="timeline" class="tile pink"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f1" d="M17 18 q-3 3 -3 8 v12 q0 4 4 4 h12 q4 0 4 -4 V26 q0 -5 -3 -8Z"/><path class="f2" d="M20 18 v-5 q0 -3 4 -3 q4 0 4 3 v5Z"/><path class="s" d="M14 29h6M14 34h6"/></svg></div><strong>육아 기록</strong></button>
+<button type="button" id="familyClothesShortcut" class="tile lav"><div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M17 8 q7 5 14 0 l10 6 -5 8 -4 -2 v21 H16 V20 l-4 2 -5 -8Z"/><path class="s" d="M21 18 q3 2 6 0"/><circle class="f1" cx="24" cy="30" r="2"/></svg></div><strong>등원복</strong></button>
+</div>
+<section id="home" class="panel">
+<div class="row" style="justify-content:space-between;align-items:center"><h2 id="familyCalendarTitle" style="margin:0">📅 우리캘린더</h2><div class="cal-tr"><button class="btn" id="todayMonth">오늘</button><button type="button" class="btn" id="calendarAddFromDetail">일정 추가</button></div></div>
+<div class="cal-head" id="calendarNavigation"><button type="button" id="openMenstrualPage" aria-label="생리 주기 관리" title="생리 주기 관리" style="font-size:19px;line-height:1;flex:0 0 44px;width:44px;height:34px;min-width:44px;padding:0;border:1px solid transparent;background:transparent;box-shadow:none;border-radius:10px">🌸</button><div class="cal-navmid"><button class="btn" id="prevMonth" aria-label="저번 달">‹</button><b id="monthLabel"></b><button class="btn" id="nextMonth" aria-label="다음 달">›</button></div><button class="tab" id="calendarSearchToggle" type="button" aria-label="일정 검색">🔍</button></div><div class="row" id="calendarSearchRow" style="margin:6px 0;gap:6px"><input id="calendarSearchInput" class="field hidden" placeholder="일정·기념일·이모티콘 검색" style="flex:1"><button class="tab hidden" id="calendarSearchClear" type="button">✕</button></div><div class="home-calendar" id="monthCalendar"></div>
+<div class="meal-card" style="margin-top:12px"><div class="row" style="align-items:center;gap:8px"><b id="detailDate">날짜를 선택해 주세요</b><span class="cd-acts" id="cdActs"></span></div><div id="dateDetailContent" style="margin-top:8px;font-size:13px"></div>
+<div id="calendarEntryForm" class="hidden" style="margin-top:12px;padding:12px;background:#faf7fd;border-radius:14px"><div class="calendar-entry-heading"><b>새 기록 추가</b><select id="calendarEntryType" class="field" style="margin-top:0;max-width:112px;padding:6px 8px;font-size:12px"><option value="event">일정</option><option value="anniversary">기념일</option><option value="task">할 일</option></select></div><label class="muted" style="display:block;margin-top:9px">일정 공유 설정</label><select id="calendarVisibility" class="field" style="margin-top:5px"><option value="shared" selected>👨‍👩‍👧‍👦 일정 공유</option><option value="private">🔒 나만 보기</option></select><input id="calendarEntryText" class="field" style="margin-top:8px" placeholder="제목 입력"><div id="calendarRangeHidden" style="display:none"><input id="calendarEntryStartDate" type="date" class="field"><input id="calendarEntryEndDate" type="date" class="field"></div><label class="muted" style="display:block;margin-top:9px">시간</label><div class="row" style="margin-top:5px;align-items:center;gap:7px"><input id="calendarEntryStartTime" type="text" inputmode="numeric" maxlength="4" class="field" placeholder="숫자4자리" style="flex:1;min-width:0"><span>~</span><input id="calendarEntryEndTime" type="text" inputmode="numeric" maxlength="4" class="field" placeholder="숫자4자리" style="flex:1;min-width:0"><button class="tab" id="calendarAllDay" type="button" aria-pressed="false">하루종일</button></div><input id="calendarEntryTime" type="hidden"><div style="margin-top:10px"><label class="muted">막대바 색상</label><div class="row" id="calendarColorSwatches" style="gap:9px;margin-top:7px;flex-wrap:wrap"></div><div class="row" style="gap:8px;margin-top:8px;align-items:center"><input id="calendarEntryColor" type="text" class="field" value="#829FB8" placeholder="#RRGGBB" maxlength="7" style="max-width:130px"><button id="calendarAddButterColor" type="button" class="btn" style="background:#F5E5A9;color:#66552D;border:0;min-width:48px;height:42px">＋</button><input id="calendarEntryColorPicker" type="color" value="#829FB8" aria-label="색상 선택" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div><div id="calColorMine" class="ccm"></div></div><div class="calendar-extra-fields"><label class="muted" style="display:block;margin-top:10px">메모</label><textarea id="calendarEntryMemo" class="field" style="margin-top:5px;min-height:104px" placeholder=""></textarea><div id="calStickerPad" class="field cal-stk-pad" contenteditable="true" role="textbox" aria-label="스티커 붙여넣기"></div><label class="muted" style="display:block;margin-top:10px">위치</label><input id="calendarEntryLocation" class="field" style="margin-top:5px" placeholder="장소 또는 위치를 입력해 주세요"></div><label class="muted" style="display:block;margin-top:10px">반복</label><select id="calendarRepeat" class="field" style="margin-top:5px"><option value="none">반복 안 함</option><option value="daily">매일</option><option value="weekly">매주</option><option value="monthly">매달</option><option value="yearly">매년</option><option value="lunar">매년 (음력)</option></select><div id="calRepBox" class="crp-box" hidden><div id="calRepHint" class="crp-hint"></div><div class="crp-chips"><button type="button" class="crp-chip" data-rp="forever">계속 반복</button><button type="button" class="crp-chip" data-rp="until">종료일까지</button></div><div id="calRepEndWrap" hidden><input id="calendarRepeatEnd" type="date" class="field" style="margin-top:7px"></div></div><div class="row" style="margin-top:8px"><button class="btn" id="saveCalendarEntry">저장</button><button class="tab" id="cancelCalendarEntry">취소</button></div></div></div>
+
+
+</section>
+<section id="menstrual" class="panel hidden">
+ <div class="row" style="justify-content:space-between;align-items:center">
+  <button type="button" id="backFromMenstrual" class="tab fa-fix">‹ 캘린더</button>
+  <h2 style="margin:0;white-space:nowrap">🌸 생리 주기 관리</h2>
+ </div>
+ <div class="meal-card menstrual-entry-card" style="margin-top:12px;background:#fffafd;border:1px solid #f0d7e2">
+  <div class="menstrual-start-row"><b>생리 시작일</b><input id="menstrualStartText" class="field menstrual-date-text" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="YYYYMMDD"><button type="button" id="menstrualSaveStart" class="btn fa-fix">저장</button><button type="button" id="menstrualStartToday" class="btn menstrual-today fa-fix">오늘 시작</button></div>
+  <input type="date" id="menstrualDateInput" class="hidden" aria-hidden="true"><button type="button" id="menstrualStartSelected" class="hidden">시작일</button><button type="button" id="menstrualEndSelected" class="hidden">종료일</button>
+  <div class="menstrual-end-row"><label for="menstrualEndText">생리 종료일</label><input id="menstrualEndText" class="field menstrual-date-text" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="선택 입력"><button type="button" id="menstrualSaveEnd" class="btn fa-fix">저장</button></div>
+ </div>
+ <div class="meal-card" style="margin-top:12px;background:#fffafd;border:1px solid #f0d7e2">
+  <div class="ovu-head"><b>나의 생리 주기</b><label class="ovu-tg"><input type="checkbox" id="ovuOn"> 배란일·가임기 예상</label></div>
+  <div class="ovu-leg"><span><i class="lg-p"></i>생리</span><span><i class="lg-f"></i>가임기 예상</span><span><i class="lg-o"></i>배란 예상일</span></div>
+  <div id="menstrualSummary" class="muted" style="margin-top:8px;line-height:1.9">생리 시작일을 기록하면 주기와 다음 예정일을 계산해요.</div>
+ </div>
+ <div class="meal-card" style="margin-top:12px">
+  <b>기록 내역</b><div id="menstrualHistory" style="margin-top:8px"></div>
+ </div>
+</section>
+
+
+<section id="clothes" class="panel hidden"><h2>👕 등원복 기록</h2><p class="muted">일요일마다 새 주 기록을 시작해요.<br>지난주 기록은 캘린더에서 날짜를 눌러 확인할 수 있어요.</p><div id="clothChildTabs" class="cloth-tabs"></div><b class="cloth-subtitle">등원복</b><div class="week" id="week"></div><div class="row cloth-row"><select id="clothDay" class="field" hidden><option value="월">월요일</option><option value="화">화요일</option><option value="수">수요일</option><option value="목">목요일</option><option value="금">금요일</option></select><button type="button" id="clothDayBtn" class="cloth-daybtn">요일</button><input id="clothText" class="field" placeholder="예: 원복 / 사복 / 체육복"><button class="btn yellowbtn" id="saveCloth" type="button">저장</button></div><b class="cloth-subtitle cloth-prep-title">준비물</b><div class="week" id="weekSupplies"></div><div class="row cloth-row cloth-supplies-row"><select id="clothPrepDay" class="field" hidden><option value="월">월요일</option><option value="화">화요일</option><option value="수">수요일</option><option value="목">목요일</option><option value="금">금요일</option></select><button type="button" id="clothPrepDayBtn" class="cloth-daybtn">요일</button><input id="clothSupplies" class="field" placeholder="예: 색종이, 물통"><button class="btn yellowbtn" id="saveClothSupplies" type="button">저장</button></div><div id="clothesWeekLabel" class="muted"></div></section>
+<section id="tasks" class="panel hidden"><h2 id="tasksPageTitle">🧸 우리가족 할 일</h2>
+
+<div class="meal-card" style="margin-top:14px"><b>새 할 일 등록</b><div class="row task-row" style="margin-top:8px"><input id="taskDate" type="date" class="field"><input id="taskInput" class="field" placeholder="예: 아이 책 읽기"></div><div class="task-save"><select id="taskRepeat" class="field"><option value="none">반복 안 함</option><option value="daily">매일 반복</option><option value="weekly">매주 반복</option><option value="monthly">매월 반복</option></select><button class="btn" id="addTask" type="button">저장</button></div></div>
+<b class="tk-list-h" style="display:block;margin:16px 2px 0;font-size:15px">지난 기록</b><div id="taskList" style="margin-top:8px"></div></section>
+<section id="shopping" class="panel hidden"><h2>🛒 장보기 목록</h2><div class="row"><input id="shopInput" class="field" placeholder="예: 우유, 기저귀, 애호박"><button class="btn" id="addShop">저장</button></div><div class="dawn-bar"><button type="button" class="cp-chip" id="dawnBtn">🚚 새벽배송</button><span class="md-hint">주문했으면 눌러 두세요. 도착 날 아침에 물어볼게요.</span></div><div id="dawnList"></div><div id="shopList" style="margin-top:10px"></div></section>
+<section id="meals" class="panel hidden"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px"><h2 id="mealsPageTitle" style="margin:0;min-width:0">🍚 우리가족식단표</h2><button class="btn" id="mealsRecBtn" type="button" style="flex:0 0 auto;white-space:nowrap">기록 보기</button><button class="btn" id="mealsAddBtn" type="button" style="flex:0 0 auto;white-space:nowrap">식단 추가</button></div><p class="muted">엄마·아빠가 다른 메뉴를 먹은 날은 [따로 입력]을 눌러 주세요.</p><label class="muted">식단 날짜</label><input id="mealDate" type="text" class="field" readonly style="margin:6px 0 10px"><div class="mo-row"><button type="button" class="btn" id="mealOcrBtn">식단표 사진으로 입력</button><span class="md-hint">어린이집·회사 식단표를 찍어 올려 두면 저녁 메뉴 정할 때 참고하기 좋아요.</span></div><div id="mealEditor"></div><button class="btn yellowbtn" id="saveMeals" type="button">저장</button><div class="meal-card"><div class="row" style="justify-content:space-between;align-items:center"><b>🗓️ 이전 식단 기록</b><button class="btn" id="toggleMealHistory" type="button">기록 보기</button></div><div id="mealHistoryList" class="hidden" style="margin-top:8px"></div></div><div class="meal-card ingredient-manager" id="ingredientManager"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>식재료 입력</b><div class="muted" style="font-size:12px;margin-top:3px">처음 먹여본 날짜와 반응을 기록해요.</div></div></div>
+<div class="ingredient-form"><div class="ingredient-field"><label for="newIngredient">식재료명</label><input id="newIngredient" class="field" placeholder="예: 애호박"></div><div class="ingredient-field"><label for="newIngredientDate">첫 도입일</label><input id="newIngredientDate" type="text" class="field" readonly></div><div class="ingredient-field"><label for="newIngredientAge">도입 당시 일수</label><input id="newIngredientAge" type="number" min="1" class="field" placeholder="예: 170"></div><div id="ingredientBirthAgeBadge" class="growth-age-pill">태어난 지 —일</div><div class="ingredient-field ingredient-category-field"><label for="newIngredientCategory">분류</label><select id="newIngredientCategory" class="field ingredient-category-native" aria-hidden="true" tabindex="-1"><option value="">분류 선택</option><option>곡류</option><option>채소</option><option>과일</option><option>버섯</option><option>육류</option><option>해산물</option><option>달걀</option><option>콩·두부</option><option>유제품</option><option>견과·씨앗</option><option>양념</option><option>기타</option></select><button type="button" id="ingredientCategoryTrigger" class="field ingredient-category-trigger" aria-haspopup="listbox" aria-expanded="false">분류 선택 <span aria-hidden="true">⌄</span></button><div id="ingredientCategoryMenu" class="ingredient-category-menu" role="listbox" aria-label="식재료 분류" hidden></div></div><div class="ingredient-field"><label>선호도</label><div class="ingredient-stars" id="newIngredientStars" role="group" aria-label="선호도 선택">★★★★★</div></div><label class="ingredient-allergy"><input id="newIngredientAllergy" type="checkbox"> 알레르기 반응 유무</label><div class="ing-alg" id="newIngAlgBox" hidden></div><div class="ingredient-field ingredient-memo"><label for="newIngredientMemo">메모</label><textarea id="newIngredientMemo" class="field" rows="2" placeholder="먹은 양, 조리법, 피부·소화 반응 등"></textarea></div><button class="btn fb-primary ingredient-add" id="addIngredient" type="button">저장</button></div>
+<div class="ingredient-list-head"><b>기록한 식재료</b><span id="ingredientCount" class="muted"></span></div><div id="ingredientFilters" class="ingredient-filters"><button type="button" class="active" data-ingredient-filter="전체">전체</button><button type="button" data-ingredient-filter="곡류">곡류</button><button type="button" data-ingredient-filter="채소">채소</button><button type="button" data-ingredient-filter="과일">과일</button><button type="button" data-ingredient-filter="버섯">버섯</button><button type="button" data-ingredient-filter="육류">육류</button><button type="button" data-ingredient-filter="해산물">해산물</button><button type="button" data-ingredient-filter="달걀">달걀</button><button type="button" data-ingredient-filter="콩·두부">콩·두부</button><button type="button" data-ingredient-filter="유제품">유제품</button><button type="button" data-ingredient-filter="견과·씨앗">견과·씨앗</button><button type="button" data-ingredient-filter="양념">양념</button><button type="button" data-ingredient-filter="기타">기타</button></div><div id="ingredientList" class="ingredient-list"></div></div></section>
+<section id="growth" class="panel hidden">
+<div class="row cp-head"><h2>🌱 성장·발달</h2><div class="md-acts" id="growthNav"><button type="button" class="btn" data-growth-view="chart">성장 그래프</button><button type="button" class="btn" data-growth-view="records">타임라인</button></div></div>
+<div id="growthManagementPane">
+<div class="cp-chips" id="growthKids"><button class="btn lav" data-growth-child="yeonwoo" id="growthFirstButton">첫째</button><button class="btn pink" data-growth-child="yeonjun" id="growthSecondButton">둘째</button><button class="btn lav" data-growth-child="third" id="growthThirdButton" hidden>셋째</button><button class="btn pink" data-growth-child="fourth" id="growthFourthButton" hidden>넷째</button><button class="btn lav" data-growth-child="family" id="growthFamilyButton">가족 공통</button></div>
+<div id="growthChildTitle" style="font-weight:400;font-size:15px;margin:8px 0"></div>
+<div class="meal-card growth-entry-card growth-view active"><b class="dev-date-title">기록 날짜</b><input id="growthDate" type="date" class="field"><div id="growthEntryAge" class="growth-age-pill">태어난 지 —일</div>
+<div id="growthMeasureWrap"><div class="growth-measure-grid"><div><label class="muted">키 (cm)</label><input id="growthHeight" type="number" step="0.1" class="field"><small id="growthHeightPreview" class="muted"></small></div><div><label class="muted" for="growthWeight">몸무게 (kg)</label><input id="growthWeight" type="number" step="0.01" class="field"><small id="growthWeightPreview" class="muted"></small></div><div id="growthHeadField" class="growth-head-field"><label class="muted">머리둘레 (cm)</label><input id="growthHead" type="number" step="0.1" class="field"><small id="growthHeadPreview" class="muted"></small></div><div class="gw-cell"><button type="button" class="btn gw-hold" id="gwHoldBtn" hidden>안고 쟀어요</button></div></div><div id="gwHoldBox" class="gw-hold-box" hidden><div class="cp-two"><div><label class="muted" for="gwHug">안고 잰 무게 (kg)</label><input id="gwHug" class="field" inputmode="decimal" placeholder="예: 63.4"></div><div><label class="muted" for="gwMe">내 무게 (kg)</label><input id="gwMe" class="field" inputmode="decimal" placeholder="예: 55.0"></div></div><div class="md-hint" id="gwHoldRes">두 무게를 넣으면 아기 몸무게를 계산해서 넣어 드려요.</div></div>
+</div>
+<div id="devCheck" class="dev-ck" hidden></div><div id="teethCheck" class="dev-ck th-ck" hidden></div><label class="muted" style="display:block;margin-top:10px">메모</label><textarea id="growthNote" class="field" rows="3" placeholder="성장·발달 변화나 기억하고 싶은 순간을 자유롭게 적어주세요."></textarea>
+<input id="growthPhoto" type="file" accept="image/*" class="field"><div id="growthPhotoPreview"></div>
+<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn yellowbtn" id="growthSave">저장</button></div></div>
+<div class="meal-card growth-view" id="growthChartPane"><b id="growthChartTitle">성장 그래프</b><div id="growthChartNav"></div><div id="growthMonthSum" class="cp-note"></div><div id="growthAgeInfo" class="muted" style="font-size:12px;margin:5px 0"></div><div id="growthChart" style="width:100%;overflow-x:auto"></div><div class="muted" style="font-size:11px;margin-top:7px">성별·연령별 성장도표 기준선과 실제 측정값을 비교해요.<br>〃 표시는 줄인 기간 · 그래프와 백분위는 참고용입니다.</div></div>
+<div id="growthRecords" class="growth-view"></div></div>
+</section>
+<div id="calendarEntryFormHost" class="hidden"></div><div id="calendarDayModal" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;touch-action:pan-y"><div style="position:relative;z-index:1;background:#fffdf9;border-radius:20px;padding:18px;width:min(440px,100%);max-height:80vh;overflow:auto;box-shadow:0 12px 40px #0003;pointer-events:auto"><div class="row" style="justify-content:space-between;align-items:center"><b id="calendarModalTitle">날짜 기록</b><button class="tab" id="calendarModalClose" type="button">닫기 ✕</button></div><div id="calendarModalContent" style="margin-top:12px"></div></div></div>
+
+<section id="timeline" class="panel hidden">
+<div class="row cp-head"><h2>🍼 육아 기록</h2><button class="btn" type="button" id="tlModeBtn">타임라인</button></div>
+<div id="tlKids" class="cp-chips"></div>
+<div id="tlViews" class="cp-chips"></div>
+<div id="tlMonthNav"></div>
+<div id="tlDayView">
+<div class="cp-two"><div><label class="muted">날짜</label><input id="tlDate" type="date" class="field"></div><div><label class="muted">시간</label><input id="tlTime" type="text" class="field"></div></div>
+<label class="muted">기록 종류</label><div id="tlTypes" class="cp-chips"></div>
+<div id="tlSleepWrap" hidden><div class="cp-two"><div><label class="muted">잠든 시각</label><input id="tlSleepFrom" class="field"></div><div><label class="muted">일어난 시각</label><input id="tlSleepTo" class="field"></div></div><div class="tl-sleep-btns"><button type="button" class="btn" id="tlSleepStart">지금부터 자요</button><button type="button" class="btn" id="tlSleepWake">일어났어요</button><span class="tl-sleep-total" id="tlSleepTotal">총 -</span></div></div>
+<div id="tlRangeWrap" hidden><div class="cp-two"><div><label class="muted">시작 시각</label><input id="tlStart" class="field"></div><div><label class="muted">종료 시각</label><input id="tlEnd" class="field"></div></div><div class="tl-sleep-btns"><button type="button" class="btn" id="tlNowStart" hidden>지금 먹기 시작</button><button type="button" class="btn" id="tlNowEnd" hidden>지금 다 먹었어요</button><button type="button" class="btn" id="tlStudyGo" hidden>⏱ 타이머 시작</button><button type="button" class="btn" id="tlStudyStop" hidden>타이머 종료</button><span class="tl-sleep-total" id="tlRangeTot">총 -</span></div><div id="tlProgWrap" hidden><label class="muted">시청한 프로그램</label><input id="tlProg" class="field" maxlength="40" placeholder="예: 뽀로로"><div class="md-hint">종료 시각을 넣으면 그 시각에 TV 끌 시간 알람이 울려요.</div></div></div>
+<div id="tlSubWrap"><label class="muted">수유 종류</label><div id="tlSubs" class="cp-chips"></div></div>
+<div id="tlFoodMenuWrap" hidden><label class="muted" for="tlFoodMenu">메뉴</label><input id="tlFoodMenu" class="field" maxlength="80" placeholder="예: 소고기 애호박죽"></div>
+<div class="cp-two"><div id="tlAmtWrap"><div class="tl-ul"><label class="muted" id="tlAmtLabel">양</label><button type="button" class="tl-ut" id="tlUnitT" hidden>갯수로</button></div><input id="tlAmt" class="field" inputmode="decimal" placeholder="예: 120"></div><div class="tl-calc-r tl-cbtns"><button type="button" class="btn" id="tlCalcBtn" hidden>남은 양으로 계산</button><button type="button" class="calcbtn" id="tlCalcKBtn"><span class="abacus" aria-hidden="true">🧮</span>계산기</button></div></div><div id="tlKPad" class="calc" hidden></div><div id="tlCalcBox" class="tl-calc" hidden><div class="cp-two"><div><label class="muted" id="tlPrepL">준비한 양</label><input id="tlPrep" class="field" inputmode="decimal" placeholder="예: 200"></div><div><label class="muted" id="tlLeftL">남은 양</label><input id="tlLeft" class="field" inputmode="decimal" placeholder="예: 50"></div></div><div class="md-hint" id="tlCalcRes">준비한 양과 남은 양을 넣으면 먹은 양을 계산해요.</div></div>
+<div id="tlFoodMoreWrap" hidden><div id="tlFoodMore"></div><button type="button" class="tl-fadd" id="tlFoodAdd">＋ 메뉴 추가</button></div>
+<div id="tlSnackWrap" hidden><label class="muted">간식</label><input id="tlSnack" class="field" maxlength="30" placeholder="예: 바나나, 요거트"></div>
+<div id="tlHospWrap" hidden><label class="muted">방문 목적</label><div id="tlHospR" class="cp-chips"></div><div id="tlDxWrap" hidden><label class="muted" id="tlDxL">증상·진단 내용</label><input id="tlHospDx" class="field" maxlength="60" placeholder="예: 기침·콧물, 감기 진단 · 해열제 처방"></div><div id="tlChkWrap" hidden><label class="muted">검진 결과</label><div class="tl-chk-btns"><button type="button" class="btn" id="tlChkCam">결과지 촬영</button><button type="button" class="btn" id="tlChkAlb">앨범에서 선택</button></div><div class="md-hint" id="tlChkMsg">결과지를 찍으면 키·몸무게·머리둘레를 읽어서 성장발달에 기록해요.</div><div class="tl-chk3" hidden><div><label class="muted">키 (cm)</label><input id="tlChkH" class="field" inputmode="decimal" placeholder="예: 85.3"></div><div><label class="muted">몸무게 (kg)</label><input id="tlChkW" class="field" inputmode="decimal" placeholder="예: 12.1"></div><div><label class="muted">머리둘레</label><input id="tlChkC" class="field" inputmode="decimal" placeholder="예: 47"></div></div><input type="file" id="tlChkCamF" accept="image/*" capture="environment" hidden><input type="file" id="tlChkAlbF" accept="image/*" hidden></div><div id="tlVacWrap" hidden><label class="muted">맞은 접종</label><div id="tlVacList"><input class="field" data-vac maxlength="30" placeholder="예: DTaP 3차"></div><button type="button" class="btn" id="tlVacAdd">접종 추가</button></div><label class="muted">병원 이름</label><input id="tlHospN" class="field" maxlength="30" placeholder="예: 우리소아과"><label class="muted">다음 진료일 (선택)</label><div class="cp-two"><div><input id="tlHospNext" class="field"></div><div><input id="tlHospT" class="field" placeholder="시간 (선택)"></div></div><div class="md-hint">다음 진료일을 넣으면 캘린더에 일정으로 저장돼요.</div></div>
+<div id="tlDetWrap" hidden><button type="button" class="btn tl-tb" id="tlDetBtn">상세 기록</button><div id="tlDetBox" hidden></div></div>
+<label class="muted">메모</label><input id="tlMemo" class="field" maxlength="40" placeholder="예: 잘 먹음, 묽은 변">
+<div class="cp-save"><button class="btn" type="button" id="tlCfg">설정</button><button class="btn" type="button" id="tlSave">저장</button></div>
+<div id="tlSumH" class="cp-check-h">오늘 기록</div>
+<div id="tlSummary" class="cp-summary"></div>
+<div id="tlAgo" class="tl-ago" hidden></div><div id="tlList"></div>
+</div>
+<div id="tlWeekView" hidden>
+<div class="cal-head cp-month" id="tlWHead"><button class="btn" type="button" id="tlWPrev">‹</button><b id="tlWLabel"></b><button class="btn" type="button" id="tlWNext">›</button></div>
+<div id="tlWeekList"></div>
+</div>
+</section>
+<section id="meds" class="panel hidden">
+<div class="row cp-head"><h2>💊 투약</h2><div class="md-hbtns"><button class="btn" type="button" id="mdWriteBtn" hidden>기록 쓰기</button><button class="btn" type="button" id="mdModeBtn">타임라인</button><button type="button" class="btn" id="mdGraphBtn">그래프</button></div></div>
+<div id="mdKids" class="cp-chips"></div><div class="md-tools"><button type="button" class="btn" id="mdScanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>처방전 촬영</button><button type="button" class="btn" id="mdTempHead" data-md-temp><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="#fff"/><circle cx="12" cy="17.5" r="2" fill="#f4a7c6" stroke="none"/></svg>체온 입력</button><button type="button" class="btn" id="mdPlanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="#fdf0c8"/><path d="M10 21h4"/></svg>복약 알람</button><button type="button" class="btn" id="mdMyBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="#e7dcf8"/><path d="M12 7v6M9 10h6"/></svg>내 약 등록·사용</button></div>
+<input type="file" id="mdScanFile" accept="image/*" hidden><input type="file" id="mdImpFile" accept="image/*" hidden><div id="mdScanMsg" class="md-hint" hidden></div>
+<div id="mdTempBox" hidden><div class="cp-two"><div><label class="muted">체온 (℃)</label><input id="mdTempVal" class="field" inputmode="decimal" placeholder="예: 37.8"></div><div><label class="muted">시간</label><input id="mdTempTime" class="field"></div></div><div class="cp-two"><div><label class="muted">날짜</label><input id="mdTempDate" class="field"></div><div></div></div><div class="cp-save"><button class="btn" type="button" id="mdTempCancel">취소</button><button class="btn" type="button" id="mdTempSave">저장</button></div></div>
+<div id="mdGraph"></div>
+<div class="cp-two" id="mdWA"><div><label class="muted">몸무게 (kg)</label><input id="mdWeight" class="field" readonly tabindex="-1" inputmode="none" placeholder="성장 기록 없음"></div><div><label class="muted">나이</label><div id="mdAge" class="cp-static"></div></div></div>
+<div id="mdWeightHint" class="cp-note"></div>
+
+<label class="muted">약 분류</label><div id="mdCats" class="cp-chips"></div>
+<div id="mdSubWrap" hidden><label class="muted">증상약 종류</label><div id="mdSubs" class="cp-chips"></div></div>
+<div id="mdDrugWrap"><label class="muted">약 종류</label><div id="mdDrugs" class="cp-chips"></div></div>
+<div id="mdCustom" hidden>
+<div class="cp-two"><div><label class="muted">약 이름</label><input id="mdCName" class="field" maxlength="24" placeholder="약 이름"></div><div id="mdCPerWrap"><label class="muted">1일 최대 횟수</label><input id="mdCPer" class="field" inputmode="numeric" placeholder="라벨 확인"></div></div>
+<div id="mdCSafe"><div id="mdCustomHint" class="md-hint">안전 기준(mg/kg·간격·횟수)은 선택이에요. 적으면 용량과 간격을 점검해 드려요.</div>
+<div class="cp-two"><div><label class="muted">1회 최소 (mg/kg)</label><input id="mdCMin" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div><label class="muted">1회 최대 (mg/kg)</label><input id="mdCMax" class="field" inputmode="decimal" placeholder="라벨 확인"></div></div>
+<div class="cp-two"><div><label class="muted">최소 간격 (시간)</label><input id="mdCGap" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div></div></div></div>
+</div>
+<div class="cp-two"><div id="mdConcWrap"><label class="muted" id="mdConcLabel">약 성분 함량 (mg/mL)</label><input id="mdConc" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div><label class="muted" id="mdDoseLabel">1회 용량 (mL)</label><input id="mdDose" class="field" inputmode="decimal" placeholder="예: 5"></div></div>
+<div id="mdConcHint" class="md-hint"></div>
+<div class="cp-two"><div><label class="muted">날짜</label><input id="mdDate" type="date" class="field"></div><div><label class="muted">시간</label><input id="mdTime" type="text" class="field"></div></div>
+<div class="cp-two" id="mdPerWrap"><div><label class="muted">1일 투여 횟수</label><input id="mdPer" class="field" inputmode="numeric" maxlength="1" placeholder="예: 3 (선택)"></div><div><label class="muted">총 투여 기간 (일)</label><input id="mdDays" class="field" inputmode="numeric" maxlength="3" placeholder="예: 5 (선택)"></div></div>
+<div id="mdRouteWrap"><label class="muted">투여 방법</label><div id="mdRoutes" class="cp-chips md-way"></div></div>
+<div id="mdPowWrap" hidden><label class="muted">가루약 종류</label><div id="mdPow" class="cp-chips"></div><div id="mdPreWrap"><label class="muted">자주 쓰는 알약 함량 (mg/정)</label><div id="mdPre" class="cp-chips"></div></div></div>
+<div id="mdCalc" class="cp-check" hidden></div>
+<div id="mdNext" class="cp-check"></div>
+<div id="mdCheck" class="cp-check"></div>
+<div class="cp-save"><button class="btn" type="button" id="mdSave">저장</button></div>
+<div id="mdSummary" class="cp-summary" hidden></div>
+<div id="mdList"></div>
+<div id="mdMonthNav"></div><div id="mdTimeline"></div>
+<div id="mdPlans" class="md-plans"></div>
+<div class="cp-note" id="mdNote"><div class="md-g">용량 기준은 식약처 안내(시럽제 기준)예요.</div><div class="md-g"><b>아세트아미노펜</b> · 생후 4개월부터<span>1회 10~15mg/kg · 4시간 간격 · 하루 5회</span></div><div class="md-g"><b>이부프로펜</b> · 생후 6개월부터<span>1회 5~10mg/kg · 4시간 간격 · 하루 4회</span></div><div class="md-g"><b>덱시부프로펜</b> · 생후 6개월부터<span>1회 5~7mg/kg · 4시간 간격 · 하루 4회</span></div><div class="md-g">실제 복용은 제품 라벨과 의사·약사 안내가 항상 우선이에요.</div></div>
+</section>
+<section id="ledger" class="panel hidden">
+<div class="row cp-head"><h2>💰 가계부</h2><div class="lg-top"><button class="btn" type="button" id="lgRcpt"><svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.2" fill="#fff"/></svg>영수증 촬영</button><button class="btn" type="button" id="lgSms"><svg class="lg-ic" viewBox="0 0 24 24" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z" fill="#e7dcf8"/><path d="M8 9h8M8 12h5"/></svg>문자 인식</button></div></div>
+<div class="cal-head cp-month"><button class="btn" type="button" id="lgPrev">‹</button><span id="lgMonth" class="cp-monthbtn"></span><button class="btn" type="button" id="lgNext">›</button></div>
+<div class="lg-tabs-line"><div id="lgTabs" class="cp-chips"></div>
+<div class="lg-calc-wrap" id="lgCalcDock"><button type="button" class="cp-chip lg-calc-toggle" id="lgCalcToggle" aria-expanded="false"><span aria-hidden="true">🧮</span><span>계산기</span></button>
+<div class="lg-calc-panel" id="lgCalcPanel" hidden><div class="lg-calc-display" id="lgCalcDisplay" aria-live="polite">0</div>
+<div class="lg-calc-keys" id="lgCalcKeys">
+<button type="button" class="cp-chip" data-calc="%">%</button><button type="button" class="cp-chip" data-calc="(">(</button><button type="button" class="cp-chip" data-calc=")">)</button><button type="button" class="cp-chip lg-calc-clear" data-calc="C">C</button>
+<button type="button" class="cp-chip" data-calc="7">7</button><button type="button" class="cp-chip" data-calc="8">8</button><button type="button" class="cp-chip" data-calc="9">9</button><button type="button" class="cp-chip lg-calc-op" data-calc="/">÷</button>
+<button type="button" class="cp-chip" data-calc="4">4</button><button type="button" class="cp-chip" data-calc="5">5</button><button type="button" class="cp-chip" data-calc="6">6</button><button type="button" class="cp-chip lg-calc-op" data-calc="*">×</button>
+<button type="button" class="cp-chip" data-calc="1">1</button><button type="button" class="cp-chip" data-calc="2">2</button><button type="button" class="cp-chip" data-calc="3">3</button><button type="button" class="cp-chip lg-calc-op" data-calc="+">+</button>
+<button type="button" class="cp-chip" data-calc=".">.</button><button type="button" class="cp-chip" data-calc="0">0</button><button type="button" class="cp-chip lg-calc-use" id="lgCalcUse" data-pal="lav">금액넣기</button><button type="button" class="cp-chip lg-calc-op" data-calc="-">−</button>
+</div></div></div></div>
+<div id="lgHome" hidden></div>
+<div id="lgInput">
+
+
+<div class="lg-date-head"><label class="muted">날짜</label><button type="button" class="cp-chip lg-calc-toggle lg-fx-btn" id="lgFxSet"><svg class="lg-fx-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3.5" fill="#f7dc8a" stroke="#8a76ad" stroke-width="1.5"/><path d="M3.5 9.5h17" stroke="#8a76ad" stroke-width="1.5"/><path d="M8 3.5v3M16 3.5v3" stroke="#8a76ad" stroke-width="1.5" stroke-linecap="round"/><path d="M15.2 13.2a3.4 3.4 0 1 0 .3 3.2" fill="none" stroke="#8a76ad" stroke-width="1.4" stroke-linecap="round"/><path d="M15.6 11.6v1.9h-1.9" fill="none" stroke="#8a76ad" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14.8" r="1.1" fill="#f3a9c7"/></svg><span>고정지출 설정</span></button></div><input id="lgDate" type="text" class="field family-date-input" aria-label="가계부 날짜 값">
+<label class="muted">구분</label><div id="lgKinds" class="cp-chips"></div>
+<label class="muted">대분류</label><div id="lgMains" class="cp-chips"></div>
+<label class="muted">소분류</label><div id="lgSubs" class="cp-chips"></div>
+<div id="lgPayWrap"><label class="muted">결제 수단</label><div id="lgPays" class="cp-chips"></div></div>
+<div class="cp-two"><div><label class="muted">항목</label><input id="lgItem" class="field" maxlength="30" placeholder="예: 마트 장보기"></div><div><label class="muted">금액</label><input id="lgAmt" class="field" inputmode="numeric" placeholder="예: 35000"></div></div>
+<div class="cp-save lg-rcpt"><span id="lgRcptMsg" class="hint"></span><input type="file" id="lgRcptFile" accept="image/*" hidden><button class="btn" type="button" id="lgCatBtn" data-pal="pale">설정</button><button class="btn" type="button" id="lgSave" data-pal="lav">저장</button></div>
+</div>
+<div id="lgHist" hidden>
+<div class="lg-hist-top"><div class="st-h lg-hist-h" id="lgHistH">상세내역</div><span class="md-tl-acts" id="lgHistActs"></span></div><div id="lgFDay"></div>
+<div class="md-hint lg-fhint">여러 개 고를 수 있고, 다시 누르면 해제돼요.</div><div id="lgFKinds"></div><div id="lgFMains"></div><div id="lgFPays" class="cp-chips" hidden></div>
+<div id="lgList"></div>
+</div>
+<div id="lgStats" hidden></div>
+<div id="lgBudget" hidden></div>
+</section>
+<div class="foot">작은 하루가 모여 우리 가족의 추억이 돼요 ♡<div class="foot-legal"><p>이 앱을 상업적으로 이용하거나 무단으로 배포·복제·재제작하는 것을 금지합니다.</p><p>© 2026.11.29 우준이네</p><p>문의·수정 요청은 인스타그램 DM으로 보내 주세요.</p><a class="btn foot-insta" id="footInsta" href="https://www.instagram.com/woo_june_bro/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#f9d3e3"/><circle cx="12" cy="12" r="4" fill="#fff"/><circle cx="17.3" cy="6.7" r="1" fill="#8b6fc9" stroke="none"/></svg>@woo_june_bro</a></div></div></main></div>
+<div id="familyProfileModal" class="hidden" style="position:fixed;inset:0;z-index:200000;background:#30283d99;display:none;align-items:center;justify-content:center;padding:18px">
+<div style="background:#fffafd;border-radius:22px;padding:20px;width:min(100%,440px);max-height:90vh;overflow:auto;color:#514765;box-shadow:0 12px 40px #30283d44;font-family:system-ui,sans-serif">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">⚙️ 설정</h2><button type="button" class="btn pf-close" data-pf-close>닫기</button></div>
+ <h3 style="margin:8px 0">🌷 가족 이름 · 가족 정보</h3><p class="muted">메인 화면에 표시할 가족 이름과 가족 기념일, 아이들 생년월일을 입력해요.</p>
+ <label class="muted">가족 이름</label><input id="profileFamilyName" class="field" maxlength="20" placeholder="가족 이름">
+ <label class="muted">가족 기념일 (디데이)</label><input id="profileMarriageDate" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" placeholder="YYYY.MM.DD" autocomplete="off" class="field family-date-input">
+ <div id="profileDdays"></div>
+ <div class="fs-pair" id="profileFirstBox"><div><label class="muted">첫째 이름 <button type="button" class="pf-kdel" data-kdel="first" aria-label="첫째 삭제">삭제</button></label><input id="profileFirstName" class="field" maxlength="20"></div><div><label class="muted">첫째 생년월일</label><input id="profileFirstDob" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" placeholder="YYYY.MM.DD" autocomplete="off" class="field family-date-input"></div></div>
+ <div class="fs-pair" id="profileSecondBox"><div><label class="muted">둘째 이름 <button type="button" class="pf-kdel" data-kdel="second" aria-label="둘째 삭제">삭제</button></label><input id="profileSecondName" class="field" maxlength="20"></div><div><label class="muted">둘째 생년월일</label><input id="profileSecondDob" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" placeholder="YYYY.MM.DD" autocomplete="off" class="field family-date-input"></div></div>
+ <div id="profileThirdBox" hidden><div class="dd-row"><input id="profileThirdName" class="field" maxlength="20" placeholder="셋째 이름"><input id="profileThirdDob" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" placeholder="YYYY.MM.DD" autocomplete="off" class="field family-date-input"><button type="button" class="btn" id="profileDelThird">삭제</button></div></div>
+ <div id="profileFourthBox" hidden><div class="dd-row"><input id="profileFourthName" class="field" maxlength="20" placeholder="넷째 이름"><input id="profileFourthDob" type="text" inputmode="numeric" pattern="[0-9.]*" maxlength="10" placeholder="YYYY.MM.DD" autocomplete="off" class="field family-date-input"><button type="button" class="btn" id="profileDelFourth">삭제</button></div></div>
+ <div class="fp-addrow"><button type="button" id="profileAddThird" class="fp-btn">자녀 추가</button><button type="button" id="profileAddDday" class="fp-btn">디데이 추가</button></div>
+  <label class="muted">날씨 지역 (최대 2곳, 예: 수원, 서울 강남구)</label><input id="profileWeatherRegion" class="field" maxlength="30" placeholder="지역 1" autocomplete="off"><div id="pfReg2Row" class="pf-reg2" hidden><input id="profileWeatherRegion2" class="field" maxlength="30" placeholder="지역 2" autocomplete="off"><button type="button" class="btn" id="pfReg2Del">삭제</button></div><div class="pf-reg-add"><button type="button" class="btn" id="pfReg2Add">지역 추가</button></div><div class="md-hint">첫 화면에는 지금 있는 곳의 날씨가 나오고, 옆으로 넘기면 설정한 지역을 볼 수 있어요.</div>
+<h3 class="fs-onoff">🌷 ON / OFF</h3>
+<div class="fs-group-title fs-hw-title"><span>홈 위젯</span><button type="button" class="btn" id="hwOpen">미리보기 · 순서</button></div><div class="fs-toggles"><label class="fs-toggle"><input type="checkbox" data-feature="weather"><span>날씨</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTasks"><span>할 일 한눈에</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeAnniv"><span>기념일·일정</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeMeals"><span>오늘 식단</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeFridge"><span>냉장고</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeBaby"><span>🍼육아 기록</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeLedger"><span>💰가계부</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeGrowth"><span>🌱성장발달</span></label><label class="fs-toggle"><input type="checkbox" data-feature="homeTv"><span>📺TV 시청</span></label><label class="fs-toggle"><input type="checkbox" data-feature="medalarm"><span>💊복약 알람</span></label><label class="fs-toggle"><input type="checkbox" id="profileShowVoice"><span>음성명령</span></label></div>
+<div class="fs-group-title">가족관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_calendar"><span>캘린더</span></label><div class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" data-feature="m_menstrual"><span>생리주기</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_lunar"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 3.4a8.2 8.2 0 1 0 4.8 14.8A8.8 8.8 0 0 1 15.8 3.4Z" fill="#eadcf8" stroke="#8e78aa" stroke-width="1.35" stroke-linejoin="round"/><path d="m17.8 5.2.65 1.35 1.45.2-1.05 1.02.25 1.45-1.3-.68-1.3.68.25-1.45-1.05-1.02 1.45-.2Z" fill="#e9c9a2"/></svg> 음력 표시</span></label><label class="fs-toggle"><input type="checkbox" data-feature="m_holidays"><span><svg class="calendar-setting-art" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3" fill="#f8e6ef" stroke="#b77e9b" stroke-width="1.3"/><path d="M4.5 9.5h15" stroke="#b77e9b" stroke-width="1.2"/><path d="M8 3.8v3.5M16 3.8v3.5" stroke="#8e78aa" stroke-width="1.7" stroke-linecap="round"/><path d="m12 11.5.8 1.7 1.9.25-1.4 1.3.35 1.9-1.65-.9-1.65.9.35-1.9-1.4-1.3 1.9-.25Z" fill="#d7b66d"/></svg> 공휴일·명절 표시</span></label></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_tasks"><span>할 일</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meals"><span>식단표</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_shopping"><span>장보기</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_fridge"><span>냉장고</span></label></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_pmeds"><span>투약</span></label></div></div>
+<label class="fs-toggle fs-kidsw"><input type="checkbox" id="profileKidsOn"><span>👶 자녀관리 사용 <small>자녀가 없으면 꺼 두세요</small></span></label><div class="fs-group-title">자녀관리</div><div class="fs-toggles"><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_growth"><span>성장발달</span></label><div class="fs-kidsub" data-kidfeat="growth"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowIngredients"><span>식재료</span></label><div class="fs-kidsub" data-kidfeat="ingredients"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_meds"><span>투약 (아이)</span></label><div class="fs-kidsub" data-kidfeat="meds"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" data-feature="t_timeline"><span>육아 기록</span></label><div class="fs-kidsub" data-kidfeat="timeline"></div></div><div class="fs-feat"><label class="fs-toggle"><input type="checkbox" id="profileShowClothes"><span>등원복</span></label><div id="profileClothesKids" class="fs-kidsub"><label class="fs-toggle"><input type="checkbox" id="profileClothesFirst"><span data-kid-label="first">첫째</span></label><label class="fs-toggle"><input type="checkbox" id="profileClothesSecond"><span data-kid-label="second">둘째</span></label><label class="fs-toggle" id="profileClothesThirdWrap" hidden><input type="checkbox" id="profileClothesThird"><span data-kid-label="third">셋째</span></label><label class="fs-toggle" id="profileClothesFourthWrap" hidden><input type="checkbox" id="profileClothesFourth"><span data-kid-label="fourth">넷째</span></label></div></div></div>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button id="profileSave" class="btn yellowbtn" type="button">저장</button></div>
+ <hr style="border:0;border-top:1px solid #eee7f4;margin:18px 0">
+ <h3 style="margin:0">🔗 기기 연결</h3>
+ <div class="fs-st"><div><b>SmartThings</b><div class="md-hint">TV 시청 종료 시간에 TV를 자동으로 꺼 줘요.</div><div class="md-hint st-wip">🛠️ 아직 구현 중이에요.</div></div><button type="button" class="btn" id="stConnect">연결하기</button></div>
+ <hr style="border:0;border-top:1px solid #eee7f4;margin:18px 0">
+ <h3 style="margin:0">📥 다른 캘린더 가져오기</h3>
+ <div class="md-hint" style="margin-top:4px">구글 캘린더에서 내보낸 파일(.ics 또는 .zip)을 올리면 일정을 한 번에 옮겨요. 처음 옮길 때 한 번만 하면 돼요.</div>
+ <button type="button" class="ics-btn" id="icsImportBtn">📥 캘린더 파일 골라서 가져오기</button>
+ <hr style="border:0;border-top:1px solid #eee7f4;margin:18px 0">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">☁️ 가족 초대 및 동기화</h3></div>
+ <div class="fr-box"><div class="fr-t">이 기기를 쓰는 사람</div><div class="fr-chips" id="frChips"><button type="button" class="fr-chip" data-fr="엄마">엄마</button><button type="button" class="fr-chip" data-fr="아빠">아빠</button><button type="button" class="fr-chip" data-fr="나">나</button><button type="button" class="fr-chip" data-fr="남편">남편</button><button type="button" class="fr-chip" data-fr="*">직접 추가</button></div><div class="fr-in" id="frInWrap" hidden><input id="frIn" class="field" maxlength="8" placeholder="예: 이모, 삼촌"><button type="button" class="btn" id="frInSave">저장</button></div><label class="fr-pop"><input type="checkbox" id="frPopOn"> 가족이 올리면 팝업·폰 알림으로 알려주기</label><div class="md-hint">가족이 일정·식단표 등을 올리면 “엄마가 일정을 등록했어요”처럼 알려드려요.</div></div>
+ <button id="syncGoogleLogin" class="btn fs-box" style="font-family:inherit;margin-top:8px">Google로 로그인</button>
+ <div class="fs-syncline"><span id="syncUser">로그인하지 않았어요.</span> · <span id="syncStatus">연결 전</span></div>
+ <div id="famPeople" class="fp-box" hidden></div>
+ <div id="syncFamilyActions" style="display:none;margin-top:8px">
+  <div class="sync-sub"><span class="hico" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f3" x="11" y="21" width="26" height="19" rx="3"/><path class="f2" d="M7 23.5 L24 9 L41 23.5 Q42 25.5 39.5 25.5 L8.5 25.5 Q6 25.5 7 23.5 Z"/><rect class="f1" x="20.5" y="30" width="7" height="10" rx="2.5"/><path class="s" d="M8 40h32"/></svg></span>가족 공간 만들기</div>
+  <div class="sync-row"><button id="syncCreateFamily" class="btn yellowbtn">초대 코드 생성</button><input id="syncInviteInput" class="field" placeholder="코드 8자리" maxlength="8"><button id="syncJoinFamily" class="btn">참여</button></div>
+  <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
+  <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
+  <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button><button id="famNewsBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit" onclick="window.famNewsShow&&famNewsShow()">업데이트 내역</button>
+  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button>
+  <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
+ </div>
+ <div id="syncNotice" style="font-size:11px;color:#8d849d;margin-top:9px;line-height:1.45">로그인 후 가족 공간을 만들거나 초대 코드로 참여할 수 있어요.</div>
+ <div class="pf-foot"><button type="button" class="btn pf-close" data-pf-close>닫기</button></div>
+</div></div>
+<div id="famActPop" hidden role="status" aria-live="polite"><div class="fa-av" id="famActAv"></div><div class="fa-ls"><div id="famActLs"></div><div class="fa-tm" id="famActTm"></div></div><button type="button" class="fa-x" id="famActX">확인</button></div>
+<script id="family-activity-popup"><!--@inc js/015-meals.js--></script>
+<script id="family-voicehelp"><!--@inc js/016-tasks.js--></script>
+<script id="family-devcheck"><!--@inc js/017-growth.js--></script>
+<script id="family-allergy"><!--@inc js/018-base.js--></script>
+<script id="family-homeorder"><!--@inc js/019-childcare.js--></script>
+<script id="family-pickers"><!--@inc js/020-base.js--></script>
+<script id="family-photos"><!--@inc js/021-base.js--></script>
+<style id="family-photos-css"><!--@inc css/022-base.css--></style>
+
+<script><!--@inc js/023-calendar.js--></script>
+<script type="module"><!--@inc js/024-sync.js--></script>
+
+
+
+<script id="family-clock-and-date-voice-20261122"><!--@inc js/025-base.js--></script>
+
+<script id="family-weather-card"><!--@inc js/026-base.js--></script>
+
+<script id="family-requested-updates-20261122"><!--@inc js/027-base.js--></script>
+
+<script id="family-calendar-close-fix-script"><!--@inc js/028-base.js--></script>
+
+<script id="family-v10-calendar-close-and-fixed-emoji-script"><!--@inc js/029-base.js--></script>
+
+<script id="family-v10-requested-functional-fixes"><!--@inc js/030-base.js--></script>
+
+<script id="family-final-requested-only-functionality">
+(() => {
+  const $=id=>document.getElementById(id);
+
+  
+  
+
+  
+
+  
+  
+
+})();
+</script>
+
+<script id="latest-user-requested-small-adjustments-script"><!--@inc js/031-tasks.js--></script>
+
+<script id="calendar-menstrual-runtime"><!--@inc js/032-calendar.js--></script>
+
+
+
+
+<script ><!--@inc js/033-calendar.js--></script>
+
+
+<script ><!--@inc js/034-base.js--></script>
+
+<script ><!--@inc js/035-base.js--></script>
+
+<script ><!--@inc js/036-calendar.js--></script>
+
+<script id="priority-family-calendar-fixes"><!--@inc js/037-base.js--></script>
+
+<script id="final-functional-corrections-20261125"><!--@inc js/038-calendar.js--></script>
+
+<script id="revision1-requested-behavior"><!--@inc js/039-calendar.js--></script>
+
+<style id="final-buttons-swatches-fix">#calendarEntryForm #saveCalendarEntry, #calendarEntryForm #cancelCalendarEntry { appearance: none; }
+#monthCalendar .cal-cell.period-day { padding-bottom: 12px; }
+#calendarColorSwatches button { position: relative; z-index: 6; touch-action: manipulation; cursor: pointer; }</style>
+<script id="final-color-swatch-fix"><!--@inc js/040-calendar.js--></script>
+
+<script id="family-food-growth-functionality"><!--@inc js/041-base.js--></script>
+<script id="growth-development-controller-v3"><!--@inc js/042-growth.js--></script>
+<script id="family-picker-mounts">
+(()=>{
+ const $=id=>document.getElementById(id),P=window.FamilyPickers;
+ P.date({input:$('menstrualStartText'),triggerId:'menstrualStartPicker',label:'시작일 선택',format:'digits'});
+ P.date({input:$('menstrualEndText'),triggerId:'menstrualEndPicker',label:'종료일 선택',format:'digits'});
+ P.date({input:$('growthDate'),triggerId:'growthDatePicker',label:'측정 날짜 선택'});
+})();
+</script>
+<script id="family-voice-register"><!--@inc js/043-meals.js--></script>
+<style id="family-voice-sheet-css"><!--@inc css/044-base.css--></style>
+
+<script id="family-prompt"><!--@inc js/045-base.js--></script>
+<style id="family-compact-buttons"><!--@inc css/046-calendar.css--></style>
+<script id="family-select"><!--@inc js/047-base.js--></script>
+<style id="family-select-css"><!--@inc css/048-base.css--></style>
+<style id="family-children-css"><!--@inc css/049-base.css--></style>
+<style id="family-settings-type"><!--@inc css/050-base.css--></style>
+<style id="family-task-form">#tasks .task-row #taskDatePicker { flex: 0 0 auto; padding: 12px; white-space: nowrap; width: auto; }
+#tasks .task-row #taskDatePicker::after { margin-left: 6px; }
+#tasks .task-row #taskInput { flex: 1 1 0px; width: auto; }
+#tasks .task-save { justify-content: flex-end; margin-top: 10px; }</style>
+
+<script id="family-child-pages"><!--@inc js/051-meds.js--></script>
+<script id="clothes-shortcut-butter-active-script"><!--@inc js/052-base.js--></script>
+
+
+<script id="user-requested-home-calendar-korean-updates-script"><!--@inc js/053-base.js--></script>
+
+
+<script id="user-requested-final-layout-v3-script"><!--@inc js/054-base.js--></script>
+
+<script id="user-final-calendar-fixes-script"><!--@inc js/055-period.js--></script>
+
+
+<script id="nov25-calendar-final-polish-script"><!--@inc js/056-calendar.js--></script>
+
+<script id="revision5-authoritative-fixes"><!--@inc js/057-calendar.js--></script>
+
+<style id="family-ux-revision2"><!--@inc css/058-base.css--></style>
+<script id="family-ux-revision2-js"><!--@inc js/059-meals.js--></script>
+
+
+<style id="family-meal-growth-refine-v4"><!--@inc css/060-base.css--></style>
+<style id="meal-growth-unified"><!--@inc css/061-base.css--></style>
+<script id="family-voice-extra"><!--@inc js/062-childcare.js--></script>
+<script id="family-dawn-delivery"><!--@inc js/063-ledger.js--></script>
+
+
+<script id="family-v18"><!--@inc js/064-calendar.js--></script>
+
+<script id="family-v19"><!--@inc js/065-base.js--></script>
+
+<script id="family-v20"><!--@inc js/066-meals.js--></script>
+
+<script id="family-v21"><!--@inc js/067-base.js--></script>
+<script id="family-v22"><!--@inc js/068-base.js--></script>
+<script id="family-v23"><!--@inc js/069-tasks.js--></script>
+<script id="family-v25"><!--@inc js/070-clothes.js--></script>
+
+<style id="family-final"><!--@inc css/071-calendar.css--></style>
+<script id="family-select-sheet"><!--@inc js/072-base.js--></script>
+<script id="family-palette"><!--@inc js/073-base.js--></script>
+<script id="family-oa"><!--@inc js/074-ledger.js--></script>
+<style id="family-homepages-style"><!--@inc css/075-widget.css--></style>
+<script id="family-calimport"><!--@inc js/076-calendar.js--></script>
+<style id="family-calimport-style"><!--@inc css/077-base.css--></style>
+<script id="family-tvlimit"><!--@inc js/078-tv.js--></script>
+<style id="family-tvlimit-style"><!--@inc css/079-base.css--></style>
+<script id="apk-update-script"><!--@inc js/080-sync.js--></script>
+
+<style id="meal-reaction-navigation-tune"><!--@inc css/081-base.css--></style>
+
+
+<style id="recipe-book-search-ui"><!--@inc css/082-base.css--></style>
+
+
+<style id="recipe-book-fullscreen-and-reaction-readability"><!--@inc css/083-base.css--></style>
+
+
+<style id="recipe-book-selection-style">
+#mealRecipeSearchPopup .rc-book-head-actions{display:flex;align-items:center;gap:8px}
+#mealRecipeSearchPopup .rc-select-check{display:flex;align-items:center;justify-content:center;flex:0 0 28px}
+#mealRecipeSearchPopup .rc-select-check input{width:19px;height:19px;accent-color:#bca5d8}
+#mealRecipeSearchPopup .rc-book-item{gap:10px}
+</style>
+
+
+<style id="meal-reaction-food-row-layout"><!--@inc css/084-base.css--></style>
+
+
+<style id="meal-reaction-food-card-outline"><!--@inc css/085-base.css--></style>
+
+
+<style id="recipe-button-palette-a"><!--@inc css/086-base.css--></style>
+
+
+<style id="meal-reaction-food-attached-accent"><!--@inc css/087-base.css--></style>
+
+
+<style id="calendar-fertility-fixed-row">
+
+
+</style>
+
+
+
+
+<style id="ledger-year-dashboard"><!--@inc css/088-base.css--></style>
+<style id="ledger-month-detail"><!--@inc css/089-base.css--></style>
+<style id="calendar-detail-rebuilt"><!--@inc css/090-base.css--></style>
+<style id="calendar-cell-seven-lines"><!--@inc css/091-period.css--></style>
+<style id="calendar-holiday-memo-layout">
+
+</style>
+
+
+
+<style id="calendar-settings-custom-art">
+#familyProfileModal .fs-kidsub .fs-toggle span{display:inline-flex;align-items:center;gap:6px;}
+#familyProfileModal .calendar-setting-art{width:19px;height:19px;flex:0 0 19px;display:inline-block;vertical-align:middle;}
+</style>
+
+
+<style id="family-settings-accordions"><!--@inc css/092-base.css--></style>
+<script id="family-settings-accordion-behavior"><!--@inc js/093-base.js--></script>
+
+
+
+
+<style id="index5-recipe-button-a-style">/* 레시피 검색·레시피 보기의 기존 A 디자인 유지 */ #mealRecipeSearchPopup .rc-book-search [data-recipe-search], #mealRecipeSearchPopup .rc-book-item [data-recipe-open]{background:var(--lav)!important;background-image:none!important;background-color:var(--lav)!important;border:1px solid #d7c9e9!important;box-shadow:none!important;color:var(--ink)!important;}</style>
+
+
+
+<script id="ledger-inline-calculator"><!--@inc js/094-base.js--></script>
+<style id="ingredient-birth-age-category-theme-v1"><!--@inc css/095-growth.css--></style>
+
+
+<style id="clothes-weekday-bold-and-empty-alignment"><!--@inc css/096-base.css--></style>
+
+<script id="calendar-swipe-month"><!--@inc js/097-base.js--></script>
+
+
+<script id="tasks-weekday-timeline"><!--@inc js/098-tasks.js--></script>
+<script id="parent-meds"><!--@inc js/099-meds.js--></script>
+<script id="kids-mode"><!--@inc js/100-base.js--></script>
+<style id="kids-mode-css"><!--@inc css/101-base.css--></style>
+<script><!--@inc js/102-fridge.js--></script>
+<style><!--@inc css/103-base.css--></style>
+<script><!--@inc js/104-growth.js--></script>
+<style><!--@inc css/105-base.css--></style>
+<script><!--@inc js/106-childcare.js--></script>
+<style><!--@inc css/107-base.css--></style>
+<script><!--@inc js/108-alarm.js--></script>
+<script><!--@inc js/109-tasks.js--></script>
+<style><!--@inc css/110-base.css--></style>
+<script>
+</script>
+<script><!--@inc js/111-calendar.js--></script>
+<script><!--@inc js/112-calendar.js--></script>
+<style>
+#tlCalcKBtn[hidden],#tlCalcBtn[hidden],#tlNowStart[hidden],#tlNowEnd[hidden]{display:none!important}
+#tlNowStart,#tlNowEnd{border:0!important;background:linear-gradient(90deg,#f1e9fd,#fbe4ef)!important;color:#7a5cc4!important;font-weight:700;box-shadow:0 1px 4px #b196ee33}
+</style>
+<script id="clothes-daybox-pick"><!--@inc js/113-clothes.js--></script>
+<style id="clothes-daybox-pick-css">#week .day,#weekSupplies .day{cursor:pointer;transition:box-shadow .15s,background .15s}
+#week .day.picked,#weekSupplies .day.picked{box-shadow:inset 0 0 0 2px #cdb9ef;background:linear-gradient(135deg,#f4edfc,#fbe8f1)!important}</style>
+<script id="anniv-icons"><!--@inc js/114-base.js--></script>
+<style id="anniv-icons-css"><!--@inc css/115-base.css--></style>
+<style id="pair-btn-css"><!--@inc css/116-base.css--></style>
+<style id="fridge-css"><!--@inc css/117-fridge.css--></style>
+<script id="fridge-module"><!--@inc js/118-fridge.js--></script>
+<script id="web-update-check"><!--@inc js/119-news.js--></script>
+<style><!--@inc css/120-base.css--></style>
+<style id="fit-css">
+html,body{overflow-x:hidden;max-width:100%}
+.btn,.cp-chip,.fr-tab,.fh-h,.tile strong,.fr-cat span,.fam-act,.crp-chip,.ccm-e,main section>.row>h2,main section>h2{white-space:nowrap}
+.chips.fitrow{flex-wrap:nowrap}
+.chips.fitrow>*{flex:0 1 auto;min-width:0}
+</style>
+<script id="fit-text"><!--@inc js/121-base.js--></script><style id="cpk-css"><!--@inc css/122-base.css--></style>
+<script id="cpk-js"><!--@inc js/123-base.js--></script>
+<script id="diet-modal"><!--@inc js/124-meals.js--></script>
+<style id="diet-modal-css"><!--@inc css/125-base.css--></style>
+<script id="cloth-kinds"><!--@inc js/126-base.js--></script>
+<script><!--@inc js/127-diary.js--></script>
+
+<style><!--@inc css/128-base.css--></style><style><!--@inc css/129-base.css--></style><style><!--@inc css/130-base.css--></style>
+
+
+<style id="cal-form-fullpage"><!--@inc css/131-calendar.css--></style>
+<script><!--@inc js/132-base.js--></script>
+<script>(()=>{const f=document.getElementById('calendarEntryForm');if(!f)return;const h=f.querySelector('.calendar-entry-heading');if(h&&!document.getElementById('calFormX')){const b=document.createElement('button');b.type='button';b.id='calFormX';b.setAttribute('aria-label','닫기');b.textContent='✕';b.onclick=()=>{const c=document.getElementById('cancelCalendarEntry');c&&c.click()};h.appendChild(b)}})();</script>
+<style id="cal-btn-unify"><!--@inc css/133-base.css--></style>
+<style id="cal-task-sheet"><!--@inc css/134-calendar.css--></style>
+<script><!--@inc js/135-calendar.js--></script>
+<script><!--@inc js/136-tasks.js--></script>
+<style id="cal-task-ck"><!--@inc css/137-base.css--></style>
+<script><!--@inc js/138-tasks.js--></script>
+<style><!--@inc css/139-base.css--></style>
+<script><!--@inc js/140-tasks.js--></script>
+<style><!--@inc css/141-base.css--></style>
+<style id="hc-wrap-fix">#homeClothes .home-clothes-row .home-clothes-day{flex:1 1 auto!important;min-width:0!important;white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;padding-left:2px!important;padding-right:2px!important}#homeClothes .home-clothes-row{align-items:center}</style>
+<style id="dy-draw-css"><!--@inc css/142-base.css--></style>
+<script>document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cancelCalendarEntry,#calFormX')){try{localStorage.removeItem('famDyDraft')}catch(_){}}},true)</script>
+<style id="dy-scale"><!--@inc css/143-diary.css--></style>
+<script><!--@inc js/144-base.js--></script>
+<style><!--@inc css/145-base.css--></style>
+<style id="kitchen-css"><!--@inc css/146-fridge.css--></style>
+<script id="kitchen-js"><!--@inc js/147-fridge.js--></script>
+</body>
+</html>
+
+<style id="final-requested-layout-fixes"><!--@inc css/148-base.css--></style>
+
+<style id="ccm-history-css"><!--@inc css/149-base.css--></style>
+<style id="ledger-voucher-and-payment-settings"><!--@inc css/150-fridge.css--></style>

@@ -1,0 +1,35 @@
+
+.news-card{text-align:left}.news-card .fvc-title{text-align:center;margin-bottom:4px}
+.news-card{max-height:calc(100dvh - 48px)!important;display:flex!important;flex-direction:column;overflow:hidden}
+.news-card .nw-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.news-card .nw-ok{flex:none}
+.nw-g{margin-top:12px;text-align:left}
+.nw-g:first-child{margin-top:6px}
+.nw-gt{font-size:14px;font-weight:800;color:#5c4a86;margin:0 0 4px 2px;display:flex;align-items:center;gap:6px;-webkit-text-stroke:.2px currentColor}
+.nw-gt::before{content:'';width:4px;height:14px;border-radius:2px;background:linear-gradient(#c9b4f0,#f2a9c6)}
+.nw-g.fix .nw-gt{color:#c0588a}
+.nw-g.fix .nw-gt::before{background:#f2a9c6}
+.nw-gl{margin:0;padding:2px 0 2px 26px;font-size:12.5px;line-height:1.55;color:#514765}
+.nw-gl li{margin:2px 0}
+.nw-hb{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:14px;border:0;border-top:2px dashed #e3d6f5;background:none;padding:10px 0 4px;font-size:12.5px;color:#8b6fc9;cursor:pointer;font-family:inherit}
+.nw-hb span{transition:transform .2s}
+.nw-hb.on span{transform:rotate(180deg)}
+.nw-hl{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.nw-hl[hidden],.nw-hc[hidden]{display:none}
+.nw-hi{border-radius:12px;background:#faf7fe;border:1px solid #eee7f4;overflow:hidden}
+.nw-hh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:9px 11px;font-family:inherit;color:#514765;cursor:pointer;text-align:left}
+.nw-hh b{font-size:12.5px;flex:none;color:#8b6fc9}
+.nw-hh span{flex:1;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-hh i{font-style:normal;color:#b9a6e6;transition:transform .2s}
+.nw-hh.on i{transform:rotate(90deg)}
+.nw-hc{padding:0 10px 10px}
+.nw-hc .nw-gt{font-size:13px}
+.nw-hc .nw-gl{font-size:12px}
+
+.fvc-wrap,.fr-ov{overscroll-behavior:contain;touch-action:pan-y}
+.fvc-card{overscroll-behavior:contain}
+html.fam-lock,html.fam-lock body{overflow:hidden!important}
+.nw-badge{display:table;margin:0 auto 4px;font-size:11.5px;color:#8a76ad;background:linear-gradient(135deg,#f9f5fe,#ece2f9);border-radius:10px;padding:3px 10px}
+.nw-h{font-size:12.5px;font-weight:700;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
+.nw-l{margin:0;padding:8px 10px 8px 24px;border-radius:14px;font-size:13px;line-height:1.55;color:rgb(81,71,101)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
+.news-card .nw-ok{width:100%;margin-top:12px;height:40px;border:0;border-radius:14px;background:linear-gradient(135deg,#ece2f9,#e0d2f5);color:#5d4a78;font-size:14px}

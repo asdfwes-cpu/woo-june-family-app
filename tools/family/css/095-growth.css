@@ -1,0 +1,30 @@
+
+/* 식재료 '태어난 지': 성장발달의 태어난 지와 똑같은 모양 (글자 폭만큼만 노랑→보라→분홍 그라데이션) */
+#ingredientBirthAgeBadge{
+  display:inline-flex; align-items:center; border-radius:999px; margin:8px 0;
+  background-image:var(--grad-nobobun); background-clip:text; -webkit-background-clip:text; color:transparent; font-weight:800;
+  grid-column:1/-1; justify-self:start; width:fit-content; max-width:100%;
+}
+#ingredientEntryView .ingredient-category-field{position:relative;min-width:0}
+#ingredientEntryView .ingredient-category-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0;bottom:0}
+#ingredientEntryView .ingredient-category-trigger{
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  text-align:left; gap:8px; cursor:pointer; color:var(--ink,#5d4a78);
+  background:linear-gradient(135deg,#fffafd,#f8f0f8); border:1px solid var(--line,#eee5f1);
+  border-radius:12px; padding:10px 12px; min-height:40px; font:inherit;
+}
+#ingredientEntryView .ingredient-category-trigger span{color:#a98bf0;font-size:13px}
+#ingredientEntryView .ingredient-category-menu{
+  position:absolute; z-index:10020; left:0; right:0; top:calc(100% + 5px);
+  padding:6px; border:1px solid #e9dff0; border-radius:14px;
+  background:#fffafd; box-shadow:0 8px 24px rgba(92,69,117,.14);
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; right:auto; width:min(312px,calc(100vw - 64px));
+}
+#ingredientEntryView .ingredient-category-menu[hidden]{display:none}
+#ingredientEntryView .ingredient-category-menu button{
+  border:1px solid #eee5f2; border-radius:10px; height:40px; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:#fbf7fd; color:#6f5c86; font:inherit; font-size:13px; cursor:pointer;
+}
+#ingredientEntryView .ingredient-category-menu button.selected{
+  background:linear-gradient(135deg,#f5eafa,#e8dcf8); border-color:#d9c7ed; color:#70528f;
+}

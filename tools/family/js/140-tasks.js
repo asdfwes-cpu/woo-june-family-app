@@ -1,0 +1,18 @@
+/* 체크리스트 입력 칸 (할 일 화면·캘린더 할 일) */
+(()=>{const $=id=>document.getElementById(id),E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const make=(host)=>{host.innerHTML='<div class="ck-ed"><small class="ck-h">체크리스트 <em>안 써도 돼요</em></small><div class="ck-list"></div><div class="ck-add"><input class="field" placeholder="예: 여권, 충전기" maxlength="40"><button type="button" class="btn">추가</button></div></div>';
+  const list=host.querySelector('.ck-list'),inp=host.querySelector('.ck-add input'),btn=host.querySelector('.ck-add button');
+  const row=(t='')=>{const r=document.createElement('span');r.className='ck-it';r.innerHTML='<i></i><input class="ck-in" maxlength="40" placeholder="항목 입력"><button type="button" data-ckx aria-label="지우기">✕</button>';r.querySelector('input').value=t;list.appendChild(r);return r};
+  const add=()=>{const v=inp.value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);inp.value='';if(v.length)v.forEach(t=>row(t));else{row('').querySelector('input').focus();return}inp.focus()};
+  btn.onclick=add;inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-ckx]');if(b)b.parentElement.remove()});
+  list.addEventListener('keydown',e=>{if(e.target.matches('.ck-in')&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const n=e.target.parentElement.nextElementSibling;(n?n.querySelector('input'):inp).focus()}});
+  return {get:()=>{if(inp.value.trim())add();return [...list.querySelectorAll('.ck-in')].map(x=>x.value.trim()).filter(Boolean).map(t=>({t,d:0}))},clear:()=>{list.innerHTML='';inp.value=''}}};
+ /* 할 일 화면 */
+ const save=$('addTask');if(save){const box=save.closest('.meal-card');const h=document.createElement('div');h.id='taskChkHost';const sv=box.querySelector('.task-save');sv.parentNode.insertBefore(h,sv);const ed=make(h);h.insertAdjacentHTML('beforeend','<label class="tk-lrow"><span>위치</span><input id="taskLoc" class="field" placeholder="안 써도 돼요" maxlength="40"></label>');
+  {const ts=box.querySelector('.task-save'),rp=$('taskRepeat'),fs=ts&&ts.querySelector('.fam-sel');const lr=document.createElement('div');lr.className='tk-lrow';lr.innerHTML='<span>반복</span>';if(rp)lr.appendChild(rp);if(fs)lr.appendChild(fs);ts.parentNode.insertBefore(lr,ts);
+   const hd=box.querySelector(':scope>b');if(hd){const w=document.createElement('div');w.className='tk-head';hd.replaceWith(w);w.appendChild(hd);w.appendChild(save)}ts.style.display='none'}
+  save.addEventListener('click',()=>{const t=($('taskInput').value||'').trim();if(!t)return;const its=ed.get(),loc=($('taskLoc').value||'').trim();const n0=JSON.parse(localStorage.getItem('family_tasks')||'[]').length;setTimeout(()=>{const a=JSON.parse(localStorage.getItem('family_tasks')||'[]');if(a.length>n0&&(its.length||loc)){const x=a[a.length-1];if(x&&x.text===t){if(its.length)x.items=its;if(loc)x.location=loc;try{window.save?window.save('tasks',a):localStorage.setItem('family_tasks',JSON.stringify(a))}catch(_){localStorage.setItem('family_tasks',JSON.stringify(a))}try{renderTasks()}catch(_){}try{renderHomeTasks()}catch(_){}}}ed.clear();$('taskLoc').value=''},80)},true)}
+ /* 캘린더 할 일 */
+ const tx=$('calendarEntryText');if(tx){const h=document.createElement('div');h.id='calChkHost';h.className='cal-chk';tx.insertAdjacentElement('afterend',h);window.__calChk=make(h)}
+})();

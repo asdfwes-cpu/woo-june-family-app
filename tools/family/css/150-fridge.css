@@ -1,0 +1,78 @@
+.lg-voucher{color:#d98aa9}.lgcm-pay{margin-top:12px;padding-top:12px;border-top:1px solid #eee2f1}.lgcm-paylist{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}.lgcm-pay .lgcm-add{display:flex;gap:7px}.lgcm-pay .lgcm-add .field{flex:1;min-width:0}
+/* 캘린더 겹침 순서: 일정 글씨(기간 막대 포함) > 사진 스티커 > 생리·가임기 막대 */
+#monthCalendar .cal-entry-label{position:relative;z-index:4!important;text-shadow:none}
+#monthCalendar .cal-entry-label.calendar-multiday-segment{z-index:3!important;text-shadow:none}
+#monthCalendar .cal-stk{z-index:2!important}
+#monthCalendar .cal-cell.period-day::after,#monthCalendar .cal-cell.fert-day::after,#monthCalendar .cal-cell.ovu-day::before{z-index:0!important}
+#dateDetailContent .cr-line.cr-memo{grid-template-columns:15px minmax(0,1fr) auto!important}
+.cr-memo .crm-t{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.cr-memo.open .crm-t{display:block;-webkit-line-clamp:unset;overflow:visible}
+.crm-tg{height:22px;min-width:24px;padding:0 4px;margin-left:4px;font-size:11px;line-height:22px;color:#a98bd8;background:none!important;border:0!important;box-shadow:none!important;align-self:start}
+.cr-memo.open .crm-tg{color:#e58bb4}
+.cr-memo.fit .crm-tg{display:none}
+.cmx-l{display:flex!important;align-items:center;justify-content:space-between}
+.cmx{height:24px;padding:0 10px;border-radius:12px;font-size:11px;color:#8b6fc9;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2}
+/* 메모 세모 위치를 사진 크기와 상관없이 같은 자리에: 오른쪽 사진 칸 폭을 고정 */
+#dateDetailContent .calendar-record-side{flex:0 0 64px;width:64px;justify-content:flex-start}
+#dateDetailContent .cal-stk-d{max-width:60px;max-height:60px}
+#dateDetailContent .crm-tg{width:24px;padding:0;text-align:center}
+.fr-cf{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:8px 0 0}.fr-cf::-webkit-scrollbar{display:none}
+.fr-cfc{flex:none;position:relative;width:30px;height:30px;border-radius:50%;border:0;background:none;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .15s,opacity .15s}
+.fr-cfc svg{width:21px;height:21px}.fr-cfc.all{width:auto;padding:0 8px;font-size:12px;color:#9a8fab;border-radius:12px}.fr-cfc.all.on{color:#c0507f;font-weight:600}
+.fr-cfc.on:not(.all){background:radial-gradient(circle,#fff 0 55%,#fbe3ee 56%);transform:scale(1.12)}.fr-cf.pick .fr-cfc:not(.on):not(.all){opacity:.45}
+.fr-cfc em{position:absolute;right:-2px;top:-3px;font-style:normal;font-size:9.5px;line-height:1;color:#a79bb3;font-weight:600}
+.fr-cfn{font-size:12px;color:#9a8fab;margin:4px 4px 0}
+/* 냉장고 추가 창 분류 칩: 한 줄에 7개 */
+.fr-cats{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important}
+.fr-cats .fr-cat{padding:4px 0 3px!important;border-radius:10px!important;font-size:10px!important;gap:1px!important;letter-spacing:-.4px;white-space:nowrap}
+.fr-cats .fr-cat svg{width:18px!important;height:18px!important}
+.fr-cats .fr-cat span{max-width:100%;overflow:hidden;text-overflow:clip}
+.tl-frow{display:grid;grid-template-columns:1fr 92px 28px;gap:6px;align-items:center;margin-top:6px}.tl-fx{width:28px;height:28px;border:0;border-radius:50%;background:#f6eef9;color:#a58bbf;font-size:15px;line-height:1;padding:0}.tl-fadd{margin-top:6px;border:1px dashed #d9c9ee;background:linear-gradient(135deg,#fff,#faf5ff);color:#8a76ad;border-radius:12px;padding:5px 12px;font:inherit;font-size:12.5px}
+.tl-ul{display:flex;align-items:center;justify-content:space-between;gap:6px}.tl-ut{border:1px solid #eadff3;background:linear-gradient(135deg,#fff,#f8f2ff);color:#8a76ad;border-radius:10px;padding:1px 9px;font:inherit;font-size:11.5px}
+.frp-pl{font-style:normal;font-size:10px;padding:0 5px;border-radius:7px;margin-right:4px;background:#eef3fb;color:#6680a8}.frp-pl.fz{background:#e6f1fb;color:#3d7bb5}.frp-pl.fr{background:#eef8f2;color:#3f8a64}.frp-pl.kc{background:#fdeef3;color:#c0627f}.frp-pl.rt{background:#fbf4dc;color:#a8831e}
+#tlWeekList .tlw-rh{grid-column:1/-1;font-size:10.5px;color:#b3a8c0;margin-top:2px}#tlWeekList [data-rday]{cursor:pointer;border-radius:6px;padding:0 3px}#tlWeekList [data-rday].on{background:#f1e8fb;color:#7a5fc0;font-weight:600}
+.ing-sb{display:inline-flex;align-items:center;justify-content:center;min-width:40px;color:#8a76ad}.ing-sb.on{background:linear-gradient(135deg,#f5eafa,#e8dcf8)}.ing-sq{margin:6px 0 4px}.ing-catb{text-align:left;color:#6f5c86}.ing-catpop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px;margin:4px 0 6px;border:1px solid #e9dff0;border-radius:14px;background:#fffafd;box-shadow:0 8px 24px rgba(92,69,117,.12)}.ing-catpop button{height:38px;border:1px solid #eee5f2;border-radius:10px;background:#fbf7fd;color:#6f5c86;font:inherit;font-size:13px;white-space:nowrap}.ing-catpop button.on{background:linear-gradient(135deg,#f5eafa,#e8dcf8);border-color:#d9c7ed;color:#70528f}
+.fr-bkic{border:0;background:none;padding:0;display:inline-flex;cursor:pointer;border-radius:10px}.fr-bkic:active{background:#f3ebfb}.fr-bkcp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px;margin:2px 0 6px;border:1px solid #ecdff5;border-radius:14px;background:#fffafd;box-shadow:0 6px 18px rgba(92,69,117,.1)}.fr-bkcp button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #f1e8f6;background:#fff;border-radius:10px;padding:4px 0;font:inherit}.fr-bkcp button.on{background:linear-gradient(135deg,#f5eafa,#e8dcf8);border-color:#d9c7ed}.fr-bkcp i{font-style:normal;font-size:9.5px;color:#8a7c9c;white-space:nowrap}
+#fridge .fz-tile .n b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
+#fridge .fz-tile .n{align-items:flex-start!important}#fridge .fz-tile{height:auto!important;min-height:0!important}
+#fridge .fr-seg{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#fridge .fr-seg button{height:40px!important;border-radius:12px!important;margin:0!important;font-weight:600!important;background:#fff!important;border:1px solid transparent!important;box-shadow:0 2px 6px rgba(120,90,160,.10)!important}
+#fridge .fr-seg button[data-fra=eat]{border-color:#cdb8f1!important;color:#6b4fa0!important}
+#fridge .fr-seg button[data-fra=toss]{border-color:#f2bfd2!important;color:#b04f7a!important}
+#fridge .fr-seg button[data-fra=edit]{border-color:#efd68f!important;color:#9a7416!important}
+/* 냉장고 카드 (12번 디자인) */
+#fridge .fr-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#fridge .fz-tile{height:58px!important;min-height:0!important;display:flex!important;flex-direction:column;justify-content:space-between;background:#fff!important;border:1px solid #efe8f6!important;border-radius:16px!important;padding:7px 11px!important;box-shadow:0 1px 0 #ece4f5,0 6px 14px rgba(120,100,160,.08)!important}
+#fridge .fz-tile .n{gap:7px!important;align-items:center!important}#fridge .fz-tile .n svg{width:22px!important;height:22px!important;flex:none}
+#fridge .fz-tile .n b{color:#3f3352!important;font-weight:600;font-size:12.5px;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden!important;line-height:1.25;word-break:break-all}
+#fridge .fz-tile .m{margin:0!important}#fridge .fz-tile .fr-d{background:none!important;padding:0!important;font-weight:700;font-size:11px}
+#fridge .fz-tile .fr-d::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#cbbde3;vertical-align:1px}
+#fridge .fz-tile .fr-d.soon{color:#c48a12!important}#fridge .fz-tile .fr-d.soon::before{background:#f2c35a}#fridge .fz-tile .fr-d.now,#fridge .fz-tile .fr-d.over{color:#d0577f!important}#fridge .fz-tile .fr-d.now::before,#fridge .fz-tile .fr-d.over::before{background:#ef7fa6}
+#fridge .fz-tile.on{background:#fbf8ff!important;border-color:#d9c9ef!important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(120,100,160,.16)!important}
+#fridge .fr-more{grid-column:1/-1;background:#f7f3fb!important;border:0!important;border-radius:16px!important;padding:8px 10px!important;margin:2px 0 4px!important;display:grid!important;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+#fridge .fr-more .i{font-size:11px!important;grid-column:1/-1;margin:0!important}#fridge .fr-more .fr-first{font-size:11px!important;padding:3px 8px!important;margin:0!important;width:max-content}
+#fridge .fr-seg{display:flex!important;gap:5px!important;width:auto!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#fridge .fr-seg>button{white-space:nowrap!important;height:26px!important;min-height:0!important;padding:0 10px!important;font-size:11.5px!important;border-radius:13px!important;width:auto!important}
+#fridge .fr-tabs .fr-tab{border-radius:16px!important}
+#fridge .fr-seg>button{white-space:nowrap!important;height:24px!important;max-height:24px!important;line-height:22px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:12px!important}
+#fridge .fr-more .i{padding:5px 10px!important;border-radius:11px;margin:0 0 2px!important;background:linear-gradient(90deg,#f3eefa,#faf7fd)}
+#fridge .fr-more.st-week .i{background:linear-gradient(90deg,#ece2fb,#faf6ff)}
+#fridge .fr-more.st-soon .i{background:linear-gradient(90deg,#fde9b0,#fffaf0)}
+#fridge .fr-more.st-now .i,#fridge .fr-more.st-over .i{background:linear-gradient(90deg,#fbd3e2,#fff6f9)}
+.fr-ext{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;justify-content:flex-end}.fr-ext button{height:28px;padding:0 10px;border-radius:999px;border:1px solid #d6ecd9;background:linear-gradient(180deg,#fff,#f6f2fb);color:#3f8a63;font-size:12px;font-weight:600;cursor:pointer}.fr-ext .fr-extb.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}.fr-ext [data-frextd]{color:#5a4a7a;border-color:#e2d8f2}
+.cloth-kinds{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}.cloth-kinds button{flex:1 1 0;min-width:60px;height:32px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#5a4a7a;font-size:13px;font-weight:600;cursor:pointer}.cloth-kinds button.on{background:linear-gradient(135deg,#fde4ee,#f8d3e3);border-color:#f2bfd2;color:#b04f7a}#clothText[readonly]{background:#faf8fd;color:#6a5a7a}
+#fridge .fr-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#fridge .fr-grid>.fr-more{grid-column:1/-1}
+#fridge .fz-tile{height:auto!important;min-height:104px!important;padding:9px 5px 8px!important;align-items:center;text-align:center;justify-content:space-between!important;gap:4px!important}
+#fridge .fz-tile .n{flex-direction:column!important;gap:4px!important;align-items:center!important}
+#fridge .fz-tile .n svg{width:24px!important;height:24px!important}
+#fridge .fz-tile .n b{display:block!important;-webkit-line-clamp:unset!important;font-size:12.5px;line-height:1.25;word-break:keep-all;white-space:nowrap!important;overflow:visible!important}
+#fridge .fz-tile .m{display:flex!important;flex-direction:column!important;gap:2px!important;justify-content:center!important;align-items:center!important;font-size:10.5px}
+#fridge .fz-tile .m span:empty{display:none}
+#fridge .fr-seg.fr-seg4{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important;width:100%!important}
+#fridge .fr-seg4 button{height:34px!important;font-size:12.5px!important;padding:0!important;white-space:nowrap}
+#fridge .fr-seg4 .fr-extb{border-color:#bfe2cc!important;color:#3f8a63!important;background:#fff!important}
+#fridge .fr-seg4 .fr-extb.on{background:linear-gradient(135deg,#e8f6ec,#d9f0e1)!important}
+#fridge .fz-tile .m>*{display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap!important;flex-direction:row!important}
+.fr-ext:empty{display:none}
+.fr-more .fr-seg4,.fr-more .fr-ext,.fr-more>.i{grid-column:1/-1!important}

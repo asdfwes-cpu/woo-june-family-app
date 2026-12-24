@@ -1,0 +1,4 @@
+
+#calendarEntryForm.calendar-entry-modal-form{top:max(64px,9vh)!important;height:calc(100vh - max(64px,9vh))!important;height:calc(100dvh - max(64px,9vh))!important;border-radius:22px 22px 0 0!important;box-shadow:0 -8px 30px rgba(60,40,80,.18)!important;padding-top:14px!important}
+#calendarEntryForm .calendar-entry-heading{border-radius:22px 22px 0 0}
+#calendarEntryForm.task-mode .tm-x{display:none!important}

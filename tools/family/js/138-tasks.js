@@ -1,0 +1,14 @@
+/* 할 일 화면: 체크 색 고르기 */
+(()=>{const $=id=>document.getElementById(id);const P=()=>{const L=[...document.querySelectorAll('#calendarColorSwatches button')].map(b=>getComputedStyle(b).backgroundColor).filter(c=>c&&c!=='rgba(0, 0, 0, 0)').map(c=>{const m=c.match(/\d+/g);return m?'#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''):c});return [...new Set(L.length?L:['#c3b4ec','#e8a6c4','#f2d88e','#aed8c8','#a8c2e8','#e8b6a0'])]};
+ let cur=localStorage.getItem('famTaskCol')||'';
+ const save=$('addTask');if(!save)return;const box=save.closest('.meal-card');if(!box)return;
+ box.insertAdjacentHTML('beforeend','<div class="tkc-row"><small>체크 색</small><span class="tkc-sw"></span></div>');
+ const draw=()=>{const sw=box.querySelector('.tkc-sw');const L=P();if(!cur)cur=L[0];sw.innerHTML=L.map(c=>`<button type="button" data-tkc="${c}" class="${c===cur?'on':''}" style="--c:${c}" aria-label="색"></button>`).join('')};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(!b)return;cur=b.dataset.tkc;localStorage.setItem('famTaskCol',cur);draw()});
+ save.addEventListener('click',()=>{const t=($('taskInput').value||'').trim();if(!t)return;const n0=JSON.parse(localStorage.getItem('family_tasks')||'[]').length;setTimeout(()=>{const a=JSON.parse(localStorage.getItem('family_tasks')||'[]');if(a.length>n0){const x=a[a.length-1];if(x&&x.text===t&&!x.color){x.color=cur;try{save_(a)}catch(_){localStorage.setItem('family_tasks',JSON.stringify(a))}try{renderTasks()}catch(_){}try{renderHomeTasks()}catch(_){}}}},60)},true);
+ const save_=a=>{try{window.save?window.save('tasks',a):localStorage.setItem('family_tasks',JSON.stringify(a))}catch(_){localStorage.setItem('family_tasks',JSON.stringify(a))}};
+ /* 목록: 글 앞 색 체크를 누르면 다음 색으로 */
+ const list=$('taskList');if(list){const deco=()=>{const a=JSON.parse(localStorage.getItem('family_tasks')||'[]');list.querySelectorAll('[data-task]').forEach(cb=>{const i=+cb.dataset.task,x=a[i];if(!x)return;const body=cb.parentElement.querySelector('.tk-txt');if(!body||body.previousElementSibling&&body.previousElementSibling.matches('.tkc-dot'))return;body.insertAdjacentHTML('beforebegin',`<button type="button" class="tkc-dot" data-tkcyc="${i}" aria-label="체크 색 바꾸기">${window.famTaskCK?famTaskCK(x.color||'#9b84c8',0):''}</button>`)})};
+  new MutationObserver(()=>deco()).observe(list,{childList:true});deco();
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-tkcyc]');if(!b)return;e.preventDefault();e.stopPropagation();const a=JSON.parse(localStorage.getItem('family_tasks')||'[]'),x=a[+b.dataset.tkcyc];if(!x)return;const L=P(),k=L.indexOf((x.color||'').toLowerCase());x.color=L[(k+1)%L.length];save_(a);try{renderTasks()}catch(_){}try{renderMonthPage()}catch(_){}},true)}
+})();

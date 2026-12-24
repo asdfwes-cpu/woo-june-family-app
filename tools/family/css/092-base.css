@@ -1,0 +1,5 @@
+
+#familyProfileModal .fs-group-title.fs-foldable{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;margin:14px 0 6px;border:1px solid #eee4f2;border-radius:12px;background:#fffafd;cursor:pointer;user-select:none;}
+#familyProfileModal .fs-group-title.fs-foldable:after{content:'⌄';font-size:17px;color:#8e78aa;transition:transform .18s ease;}
+#familyProfileModal .fs-group-title.fs-foldable[aria-expanded="false"]:after{transform:rotate(-90deg);}
+#familyProfileModal .fs-group-title.fs-foldable + .fs-toggles[hidden]{display:none!important;}

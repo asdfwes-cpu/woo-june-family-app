@@ -1,0 +1,17 @@
+.meal-entry-choice { gap: 9px; margin: 8px 0px 10px; }
+.meal-entry-choice button { display: flex; align-items: center; gap: 8px; justify-content: center; color: rgb(85, 74, 104); }
+.meal-entry-choice button:nth-child(2) { background: rgb(245, 227, 235); border-color: rgb(238, 212, 223); }
+.meal-entry-choice button strong { line-height: 1.25; }
+.meal-entry-choice button small { display: none; }
+.meal-subnav [data-meal-home] { display: none; }
+.meal-subnav { margin: 5px 0px 8px; }
+#meals > .row:first-child button#saveMeals { display: none; }
+#meals > p.muted { display: none; }
+#meals #mealDate, #meals label[for="mealDate"] { margin-top: 0px !important; }
+.ingredient-mode-choice { gap: 9px; margin: 8px 0px 10px; }
+.ingredient-mode-choice button { padding: 11px 8px; border-radius: 20px; font-size: 14px; }
+.ingredient-mode-choice button:nth-child(2) { background: rgb(245, 227, 235); border-color: rgb(238, 212, 223); }
+.ingredient-mode-choice button.selected { background: rgb(247, 233, 169); border-color: rgb(234, 219, 145); color: rgb(91, 80, 55); }
+.ingredient-pane-back { display: none; }
+.meal-subnav-head { display: flex; align-items: center; justify-content: space-between; }
+.meal-subnav-head > .btn { flex: 0 0 auto; }

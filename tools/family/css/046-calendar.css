@@ -1,0 +1,7 @@
+.fvs-act-right { justify-content: flex-end; }
+.fvs-act-right button, .fvs-act button { flex: 0 0 auto; padding: 6px 18px; }
+#calendarEntryForm ~ * .yellowbtn, #calendarDayModal .btn.yellowbtn { line-height: 1.3; }
+#calendarEntryForm #saveCalendarEntry, #calendarEntryForm #cancelCalendarEntry { flex: 0 0 auto; }
+#calendarEntryForm #saveCalendarEntry { order: 2; }
+#calendarEntryForm #cancelCalendarEntry { order: 1; }
+#calendarEntryForm .row:has(#saveCalendarEntry) { justify-content: flex-end; }

@@ -1,0 +1,10 @@
+(()=>{const f=document.getElementById('calendarEntryForm'),ty=document.getElementById('calendarEntryType');if(!f||!ty)return;
+ const mark=()=>{const loc=document.getElementById('calendarEntryLocation');const keepIds=['calendarEntryText','calendarColorSwatches','calendarEntryLocation','calendarRepeat','saveCalendarEntry','calRepBox'];
+  [...f.children].forEach(c=>{if(c.classList.contains('calendar-entry-heading'))return;const keep=keepIds.some(id=>c.id===id||c.querySelector('#'+id))||c.classList.contains('fam-sel')||(c.tagName==='LABEL'&&/반복/.test(c.textContent));if(!keep)c.classList.add('tm-x');else c.classList.remove('tm-x')});
+  const cm=document.getElementById('calColorMine');cm&&cm.classList.add('tm-x');
+  const ex=f.querySelector('.calendar-extra-fields');if(ex&&loc){[...ex.querySelectorAll(':scope > *')].forEach(c=>{const keep=c===loc||c.contains(loc)||(c.tagName==='LABEL'&&/위치/.test(c.textContent))||(c.nextElementSibling===loc&&c.tagName==='LABEL');c.classList.toggle('tm-x',!keep)})}};
+ const apply=()=>{const on=ty.value==='task';if(on)mark();f.classList.toggle('task-mode',on);const t=document.getElementById('calendarEntryText');if(t)t.placeholder=on?'할 일 입력':'제목 입력'};
+ ty.addEventListener('change',apply);new MutationObserver(()=>{if(!f.classList.contains('hidden'))setTimeout(apply,30)}).observe(f,{attributes:true,attributeFilter:['class']});
+ setTimeout(()=>{try{window.renderHomeTasks&&window.renderHomeTasks()}catch(_){}},500);
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#saveCalendarEntry'))setTimeout(()=>{try{window.renderHomeTasks&&window.renderHomeTasks()}catch(_){}},300)});
+})();

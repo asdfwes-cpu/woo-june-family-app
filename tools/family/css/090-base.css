@@ -1,0 +1,14 @@
+
+/* 캘린더 상세보기 (새로 정리): 내용 / 시간 / 위치 / 메모 한 줄씩 */
+#dateDetailContent .calendar-record-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; width: 100%; min-width: 0; padding: 9px 0; text-align: left; }
+#dateDetailContent.cd-del .calendar-record-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+#dateDetailContent .cr-main { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+#dateDetailContent .cr-kind { flex: 0 0 auto; line-height: 1.5; color: #5d4a78; font-weight: 700; }
+#dateDetailContent .cr-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+#dateDetailContent .cr-title, #dateDetailContent .cr-line { display: grid; grid-template-columns: 15px minmax(0, 1fr); column-gap: 6px; align-items: start; line-height: 1.5; }
+#dateDetailContent .cr-bar { width: 3px; min-height: 1.5em; justify-self: center; align-self: stretch; border-radius: 3px; background: var(--event-color); }
+#dateDetailContent .cr-title > span { color: #3d3354; overflow-wrap: anywhere; }
+#dateDetailContent .cr-stkonly > span { grid-column: 1 / -1; color: #9a8db0; font-size: 12.5px; }
+#dateDetailContent .cr-ic { display: flex; justify-content: center; padding-top: 2px; }
+#dateDetailContent .cr-ic svg { width: 15px; height: 15px; display: block; }
+#dateDetailContent .cr-line > span { color: #8d849d; overflow-wrap: anywhere; }

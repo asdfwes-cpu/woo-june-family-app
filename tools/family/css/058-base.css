@@ -1,0 +1,18 @@
+.meal-entry-choice { grid-template-columns: 1fr 1fr; }
+.meal-entry-choice small { color: rgb(129, 120, 137); line-height: 1.45; }
+#ingredientManager .ingredient-card-actions { display: none; }
+.ingredient-bulkbar { display: flex; align-items: center; flex-wrap: wrap; margin: 10px 0px; }
+.ingredient-card { position: relative; }
+.ingredient-card .bulk-check { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; }
+.ingredient-allergy { white-space: nowrap; display: flex; align-items: center; gap: 7px; }
+.growth-nav button span { display: block; font-size: 23px; margin-bottom: 5px; }
+.growth-view .meal-card { margin-top: 10px; }
+@media (max-width: 390px) {
+}
+.ingredient-mode-choice { grid-template-columns: 1fr 1fr; }
+.ingredient-mode-choice button { color: rgb(92, 80, 112); }
+.ingredient-mode-choice button:active { transform: scale(0.98); }
+.ingredient-pane-back { border-radius: 14px; color: rgb(93, 82, 112); padding: 8px 12px; font-size: 13px; margin: 8px 0px; }
+.ingredient-bulkbar button { border-radius: 18px; color: rgb(101, 87, 125); padding: 7px 11px; font-size: 12px; }
+.ingredient-card .bulk-check { accent-color: rgb(233, 174, 189); width: 19px; height: 19px; }
+#ingredientBulkBar { gap: 6px; }

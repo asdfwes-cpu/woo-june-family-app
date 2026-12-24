@@ -1,0 +1,7 @@
+/* 일기장 글씨·여백을 종이 너비에 비례 → 쓸 때와 볼 때 줄바꿈이 같게 */
+.dy-paper{padding:calc(var(--pw) * .0593) calc(var(--pw) * .0431) calc(var(--pw) * .0431)!important}
+.dy-paper .dy-txt,.dy-paper .dy-ta{font-size:calc(var(--pw) * .04043)!important;line-height:calc(var(--pw) * .07547)!important;white-space:pre-wrap!important;word-break:keep-all!important;overflow-wrap:anywhere}
+.dy-paper .dy-ta{min-height:calc(var(--pw) * .377)!important}
+.dy-paper.dy-p-line{background:#fffefa repeating-linear-gradient(#fffefa 0 calc(var(--pw) * .07547 - 1px),#d8e6f4 calc(var(--pw) * .07547 - 1px) calc(var(--pw) * .07547)) 0 calc(var(--pw) * .0593)!important}
+.dy-paper.dy-p-mint{background:#f4fcf8 repeating-linear-gradient(#f4fcf8 0 calc(var(--pw) * .07547 - 1px),#bfe6d4 calc(var(--pw) * .07547 - 1px) calc(var(--pw) * .07547)) 0 calc(var(--pw) * .0593)!important}
+.dy-paper.dy-p-ms{background-size:calc(var(--pw) * .0593) calc(var(--pw) * .07547),calc(var(--pw) * .0593) calc(var(--pw) * .07547),100% calc(var(--pw) * .07547)!important;background-position:0 calc(var(--pw) * .0593)!important}

@@ -1,0 +1,7 @@
+
+#homeAppGrid [data-open="meals"],#homeAppGrid [data-open="shopping"],#homeAppGrid [data-open="fridge"]{display:none!important}
+.kit-tabs{display:flex;gap:6px;margin:0 0 10px;padding:5px;border-radius:999px;background:#fff;border:1px solid #eee3f6;box-shadow:0 2px 8px rgba(170,140,210,.12)}
+.kit-tabs[hidden]{display:none}
+.kit-tabs button{flex:1;height:34px;border-radius:999px;border:0;background:transparent;color:#8a7aa6;font-size:13.5px;font-weight:600;letter-spacing:-.3px;padding:0;box-shadow:none}
+.kit-tabs button.on{background:linear-gradient(135deg,#f3eaff,#fde9f3);color:#6c4fa3}
+.kit-tabs .kt-h{flex:0 0 auto;align-self:center;padding:0 6px 0 8px;font-size:12px;color:#b19ccc;font-weight:600;white-space:nowrap}

@@ -1,0 +1,23 @@
+.ingredient-manager, .growth-entry-card { border: 1px solid rgb(238, 229, 243); background: rgb(255, 253, 251); margin-top: 12px; }
+.ingredient-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 13px; align-items: end; }
+.ingredient-field label { display: block; color: rgb(129, 117, 141); margin: 0px 0px 5px; }
+.ingredient-stars { height: 40px; display: flex; align-items: center; gap: 4px; color: rgb(214, 208, 220); font-size: 25px; letter-spacing: 1px; cursor: pointer; white-space: nowrap; }
+.ingredient-stars button { border: 0px; background: transparent; color: rgb(214, 208, 220); padding: 0px 1px; line-height: 1; }
+.ingredient-stars button.selected { color: rgb(230, 185, 79); }
+.ingredient-allergy { min-height: 42px; padding: 0px 10px; border: 1px solid rgb(238, 229, 243); border-radius: 12px; background: rgb(255, 248, 247); }
+.ingredient-memo { grid-column: 1 / -1; }
+.ingredient-add { grid-column: 1 / -1; }
+.ingredient-list-head { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+.ingredient-filters { display: flex; gap: 6px; overflow-x: auto; padding: 9px 0px; }
+.ingredient-filters button { flex: 0 0 auto; border-radius: 20px; padding: 7px 12px; color: rgb(118, 107, 131); font-size: 12px; }
+.ingredient-card { border: 1px solid rgb(238, 232, 241); border-radius: 14px; padding: 11px; background: rgb(255, 255, 255); min-width: 0px; }
+.ingredient-meta { font-size: 11px; color: rgb(140, 130, 149); margin-top: 5px; }
+.ingredient-badge { display: inline-flex; padding: 3px 8px; border-radius: 20px; background: rgb(241, 237, 248); color: rgb(120, 103, 147); font-size: 11px; }
+.ingredient-card-note { font-size: 12px; color: rgb(116, 107, 123); line-height: 1.5; margin-top: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ingredient-card-actions { display: flex; gap: 6px; }
+.ingredient-card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+.ingredient-card-actions button { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12px; padding: 5px 14px; min-height: 0px; border-radius: 10px; border: 0px; background: linear-gradient(135deg, rgb(244, 237, 252), rgb(224, 210, 245)); color: rgb(93, 74, 120); }
+.growth-age-pill { border-radius: 20px; }
+@media (max-width: 380px) {
+  .ingredient-stars button { font-size: 22px; }
+}
