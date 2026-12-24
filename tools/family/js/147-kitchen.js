@@ -124,3 +124,8 @@
    p.onclick=ev=>{const k=ev.target.closest('[data-vk]');if(!k)return;sel.value=k.dataset.vk;sel.dispatchEvent(new Event('change',{bubbles:true}));paint();p.remove()};
    setTimeout(()=>document.addEventListener('click',function cl(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener('click',cl,true)}},true),0)}};
  const go=()=>{mk();setTimeout(mk,1500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+
+/* ===== 화면이 옆으로 밀리지 않게 (입력칸을 누르면 아이패드가 옆으로 끌어당기는 것 막기) ===== */
+(()=>{const fix=e=>{const t=e.target;if(t&&t.nodeType===1&&t.scrollLeft&&(t.classList.contains('fp-clip')||t.id==='ipadLeft'||t.id==='ipadRight'||t.classList.contains('fp-page')||t.classList.contains('fp-track')))t.scrollLeft=0};
+ document.addEventListener('scroll',fix,true);
+ document.addEventListener('focusin',()=>setTimeout(()=>{document.querySelectorAll('#famPager .fp-clip,#famPager .fp-track,#famPager .fp-page,#ipadLeft,#ipadRight').forEach(x=>{if(x.scrollLeft)x.scrollLeft=0})},60),true)})();

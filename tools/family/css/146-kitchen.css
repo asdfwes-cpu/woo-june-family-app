@@ -287,3 +287,5 @@ body.ipad2 #calendarEntryBackdrop{display:none!important}
 .vis-pop button{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:13px;padding:10px 12px;font:inherit;font-size:15px;color:#5c4d70;text-align:left}
 .vis-pop button.on{background:#f1e9fb}
 @keyframes visp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+body.ipad2 #ipadLeft,body.ipad2 #ipadRight{overflow-x:hidden}
+#famPager .fp-clip{overscroll-behavior-x:none}
