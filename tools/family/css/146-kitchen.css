@@ -262,3 +262,23 @@ body.ipad2 #ipadRight{grid-column:2;grid-row:1;position:sticky;top:8px;max-heigh
 body.ipad2 #ipadRight::-webkit-scrollbar{display:none}
 body.ipad2 #ipadRight>section{margin-top:0}
 body.ipad2 main>*:not(#famPager):not(#ipadRight){grid-column:1/-1}
+
+/* 스티커 오리기 */
+.dy-cut{position:fixed;inset:0;z-index:2147483100;background:#2f2638;display:flex;flex-direction:column;color:#fff;padding:max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));touch-action:none}
+.dy-cut .dc-top{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px}
+.dy-cut .dc-top b{font-size:16px}
+.dy-cut .dc-top button,.dy-cut .dc-bar button{border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;background:rgba(255,255,255,.14);color:#fff}
+.dy-cut .dc-ok,.dy-cut .dc-go{background:linear-gradient(135deg,#ffb3cc,#cdb8ff)!important;color:#4a3760!important}
+.dy-cut .dc-go:disabled{opacity:.4}
+.dy-cut .dc-st{flex:1;position:relative;overflow:hidden;background:repeating-conic-gradient(#3a3045 0 25%,#433850 0 50%) 0 0/22px 22px}
+.dy-cut canvas{position:absolute;inset:0;touch-action:none}
+.dy-cut .dc-hint{text-align:center;font-size:12.5px;opacity:.75;padding:8px 12px 2px}
+.dy-cut .dc-bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 12px;flex-wrap:wrap}
+.dy-cut .dc-seg{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.dy-cut .dc-seg button{background:transparent!important;padding:7px 13px}
+.dy-cut .dc-seg button.on{background:#fff!important;color:#4a3760}
+.dy-cut .dc-w{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.dy-cut .dc-w input{width:18px;height:18px;accent-color:#ff9fc0}
+.dy-cut .dc-got{display:none;gap:8px;overflow-x:auto;padding:6px 12px 0}
+.dy-cut .dc-got.on{display:flex}
+.dy-cut .dc-got img{height:54px;width:auto;border-radius:10px;background:repeating-conic-gradient(#fff 0 25%,#eee 0 50%) 0 0/12px 12px;padding:3px}

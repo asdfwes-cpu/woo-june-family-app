@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f1fc">
 <title>빌리지</title>
-<link rel="icon" href="icon-512.png">
+<link rel="icon" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="연우빌리지"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--lav:#dcd3f2;--pale:#f6f1fc;--pink:#ebcfdf;--butter:#f5e5a9;--ink:#514765;--muted:#8d849d;--white:#fffafd;--line:#eee7f4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1704,6 +1704,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 const NEWS=[
  {v:'2026-12-24b',d:'12월 24일',g:[
   ['새로 생긴 것',['오늘의 퀴즈: 정답을 맞히면 왜 그런지 한 줄 설명을 보여 주고 읽어 줘요 (다음 문제 버튼으로 넘어가요)']],
+  ['새로 바뀐 것',['앱 그림을 새로 그렸어요 (하늘 아래 노란 병아리) · 홈 화면에 추가할 때 이 그림이 떠요']],
   ['고친 것',['시계 읽는 법이 시계 문제 앞에서 진짜로 나와요','거미 다리는 8개로 고쳤어요','‘2단계로 자랐어요’를 이 단계로 읽어요']]
  ]},
  {v:'2026-12-24a',d:'12월 24일',g:[
@@ -1862,9 +1863,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798087690',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798088265',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798087690';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798088265';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */

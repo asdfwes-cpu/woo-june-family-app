@@ -2,7 +2,7 @@ name: Build Village APK
 on:
   push:
     branches: [main]
-    paths: ['android-village/**', '.github/workflows/android-village.yml']
+    paths: ['android-village/**', '.github/workflows/android-village.yml', 'yeonwoo/icon-512.png', 'yeonwoo/icon-maskable-512.png']
   workflow_dispatch:
 
 permissions:
