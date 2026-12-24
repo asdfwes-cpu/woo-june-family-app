@@ -53,7 +53,7 @@ def main():
         fresh("localStorage.setItem('yw_tpos',JSON.stringify({w:{x:150,y:70}}));localStorage.setItem('yw_farm',JSON.stringify([{st:'grass'}].concat(Array(11).fill({st:'grass'}))))")
         pg.query_selector('[data-plot="1"]').click();pg.wait_for_timeout(2200)
         me=pg.query_selector('#tme').bounding_box();pl=pg.query_selector('[data-plot="1"]').bounding_box() if pg.query_selector('[data-plot="1"]') else None
-        ok('밭 옆에 서서 일하기',pl and abs((me['x']+me['width'])-pl['x'])<pl['width'] and abs((me['y']+me['height'])-(pl['y']+pl['height']/2))<pl['height']*1.5,(me,pl))
+        ok('밭 옆에 서서 일하기',pl and pl['width']*0.35<abs((me['x']+me['width']/2)-(pl['x']+pl['width']/2))<pl['width']*1.3 and abs((me['y']+me['height'])-(pl['y']+pl['height']/2))<pl['height']*1.5,(me,pl))
         # 집
         fresh("localStorage.setItem('yw_owned',JSON.stringify(['sofa']));localStorage.setItem('yw_rooms',JSON.stringify({living:[{id:'sofa',x:30,y:70}]}))")
         pg.click('#house',force=True);pg.wait_for_timeout(700);clean()
