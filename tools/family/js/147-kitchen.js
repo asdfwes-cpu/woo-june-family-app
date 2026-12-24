@@ -149,3 +149,18 @@
 (()=>{const fix=e=>{const t=e.target;if(t&&t.nodeType===1&&t.scrollLeft&&(t.classList.contains('fp-clip')||t.id==='ipadLeft'||t.id==='ipadRight'||t.classList.contains('fp-page')||t.classList.contains('fp-track')))t.scrollLeft=0};
  document.addEventListener('scroll',fix,true);
  document.addEventListener('focusin',()=>setTimeout(()=>{document.querySelectorAll('#famPager .fp-clip,#famPager .fp-track,#famPager .fp-page,#ipadLeft,#ipadRight').forEach(x=>{if(x.scrollLeft)x.scrollLeft=0})},60),true)})();
+
+/* ===== 육아 기록 이유식: '처음 먹었어요' → 식재료에 저절로 ===== */
+(()=>{const CAT=[['곡류',/쌀|현미|찹쌀|오트|귀리|보리|밀|수수|퀴노아|기장|옥수수|감자|고구마|떡|면|빵/],['육류',/소고기|쇠고기|한우|돼지|닭|오리|양고기|고기|안심|등심/],['해산물',/생선|대구|연어|흰살|새우|게|조개|굴|멸치|김|미역|다시마|전복|가자미|광어|명태|북어/],['달걀',/달걀|계란|노른자|흰자/],['콩·두부',/콩|두부|두유|낫토|완두/],['유제품',/우유|치즈|요거트|요구르트|버터|분유/],['버섯',/버섯/],['과일',/사과|배|바나나|딸기|블루베리|포도|귤|오렌지|복숭아|자두|키위|망고|수박|참외|아보카도|감$|홍시|무화과|체리|멜론/],['견과·씨앗',/땅콩|호두|아몬드|잣|깨|참깨|들깨|캐슈|밤/],['양념',/소금|간장|된장|설탕|참기름|들기름|식초/],['채소',/.+/]];
+ const cat=n=>(CAT.find(([,r])=>r.test(n))||['기타'])[0];
+ const clean=s=>String(s||'').replace(/(죽|미음|퓨레|퓌레|무른밥|진밥|볶음|찜|국|수프|스프|조림|전|무침)$/,'').trim();
+ const mk=()=>{const w=document.getElementById('tlFoodMenuWrap'),inp=document.getElementById('tlFoodMenu');if(!w||!inp||document.getElementById('tlFirstBtn'))return;
+  w.insertAdjacentHTML('beforeend',`<div class="tl-first"><button type="button" class="cp-chip" id="tlFirstBtn">처음 먹은 재료가 있어요</button><input id="tlFirstIng" class="field" placeholder="처음 먹은 재료 (여러 개는 쉼표로)" hidden></div><small class="muted tl-first-h" hidden>저장하면 식재료에 저절로 들어가요</small>`);
+  const b=document.getElementById('tlFirstBtn'),f=document.getElementById('tlFirstIng'),h=w.querySelector('.tl-first-h');
+  b.onclick=()=>{const on=!b.classList.contains('on');b.classList.toggle('on',on);f.hidden=!on;h.hidden=!on;if(on&&!f.value){const words=inp.value.trim().split(/\s+/).map(clean).filter(Boolean);f.value=words.join(', ')}if(on)f.focus()};
+  const sv=document.getElementById('tlSave');if(sv&&!sv.__first){sv.__first=1;sv.addEventListener('click',()=>{if(!b.classList.contains('on'))return;const names=f.value.split(/[,，]/).map(x=>clean(x)).filter(Boolean);if(!names.length)return;const date=(document.getElementById('tlDate')||{}).value||new Date().toISOString().slice(0,10);
+   setTimeout(()=>{try{const parse=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};const a=parse('family_ingredients').length>=parse('ingredients').length?parse('family_ingredients'):parse('ingredients');let n=0;
+    names.forEach(nm=>{if(a.some(x=>(x.name||'')===nm))return;a.push({name:nm,date,age:'',category:cat(nm),rating:3,allergy:false,allergyTypes:[],allergyEtc:'',memo:'육아 기록 이유식에서 처음 먹었어요'});n++});
+    localStorage.setItem('ingredients',JSON.stringify(a));localStorage.setItem('family_ingredients',JSON.stringify(a));try{window.dispatchEvent(new CustomEvent('family-data-changed',{detail:{key:'family_ingredients'}}))}catch(e){}
+    b.classList.remove('on');f.value='';f.hidden=true;h.hidden=true;try{window.toast&&toast(n?`새 재료 ${n}개를 식재료에 넣었어요`:'이미 식재료에 있는 재료예요')}catch(e){}}catch(e){}},50)},true)}};
+ const go=()=>{mk();setTimeout(mk,1200);setTimeout(mk,3000)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
