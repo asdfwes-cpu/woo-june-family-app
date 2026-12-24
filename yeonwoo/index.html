@@ -1734,6 +1734,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24i',d:'12월 24일',g:[['보호자 관리 모드',['설정의 ‘테스트 모드’가 ‘보호자 관리 모드’로 바뀌었어요. 켤 때는 어른 확인을 해요','보호자 관리 모드를 끄면: 게임(똥 피하기·오늘의 퀴즈)은 오늘 공부를 다 마친 뒤에만, 하루 3번까지 할 수 있어요','보호자 관리 모드를 끄면: 단계보기에서는 지금 배우는 단계만 풀 수 있어요']],['도감',['친구·작물·낱말 그림을 누르면 무엇인지 말해 줘요 (아직 못 모은 것은 ‘아직 못 모았어요’도 알려 줘요)']]]},
  {v:'2026-12-24h',d:'12월 24일',g:[['바뀐 것',['도감 창이 마을 점선·눈 위에 깔끔하게 떠요','도감에서 친구·작물·낱말을 누르면 무엇을 모은 곳인지 말해 줘요']]]},
  {v:'2026-12-24g',d:'12월 24일',g:[['바뀐 것',['도감이나 창이 열려 있을 때는 뒤 화면이 움직이지 않아요']]]},
  {v:'2026-12-24f',d:'12월 24일',g:[['바뀐 것',['똥 피하기에서 받은 낱말이 도감 ‘낱말’에 모여요. 아직 못 받은 낱말은 흑백이에요','‘똥 받았네!’ 말 빠르기를 알아들을 수 있게 조금 늦췄어요']]]},
@@ -1840,8 +1841,8 @@ function openDex(tab){tab=tab||'p';const w=document.createElement('div');w.class
  const draw=()=>{const P=dexSync(),C=R('dexC',{}),Wd=dexWords(),wn=Wd.filter(x=>x.open).reduce((t,x)=>t+x.words.length,0),pn=Object.keys(P).length,cn=Object.keys(C).length,got=R('dexRw',[]);
   const G=R('dexWg',{}),gn=Object.keys(G).length,cnt={p:pn,c:cn,w:gn},tot={p:SP.length,c:CROPS.length};
   let body='';
-  if(tab==='p')body=`<div class="dexg">${SP.map(s=>{const lv=P[s[0]];return `<div class="dx${lv?'':' no'}">${petSVG(s[0],lv||1)}${lv?nmC(s[0]):'<b>?</b>'}${lv?`<small>${'★'.repeat(lv)}${'☆'.repeat(3-lv)}</small>`:''}</div>`}).join('')}</div>`;
-  if(tab==='c')body=`<div class="dexg">${CROPS.map(c=>{const n=C[c.id]||0;return `<div class="dx${n?'':' no'}">${plantSVG(c,c.st[c.st.length-1][0])}<b>${n?c.n:'?'}</b>${n?`<small>${n}번 거둠</small>`:''}</div>`}).join('')}</div>`;
+  if(tab==='p')body=`<div class="dexg">${SP.map(s=>{const lv=P[s[0]];return `<div class="dx${lv?'':' no'}" data-dxs="${lv?esc(spName(s[0])):''}">${petSVG(s[0],lv||1)}${lv?nmC(s[0]):'<b>?</b>'}${lv?`<small>${'★'.repeat(lv)}${'☆'.repeat(3-lv)}</small>`:''}</div>`}).join('')}</div>`;
+  if(tab==='c')body=`<div class="dexg">${CROPS.map(c=>{const n=C[c.id]||0;return `<div class="dx${n?'':' no'}" data-dxs="${n?esc(c.n):''}">${plantSVG(c,c.st[c.st.length-1][0])}<b>${n?c.n:'?'}</b>${n?`<small>${n}번 거둠</small>`:''}</div>`}).join('')}</div>`;
   if(tab==='w')body='<div class="hint" style="margin:4px 0 8px">똥 피하기 게임에서 바구니로 받은 낱말이 색깔로 바뀌어요. 아직 못 받은 낱말은 흑백이에요.</div>'+Wd.map(x=>`<div class="dxl"><b>${x.c.toUpperCase()} ${x.c} <small>${x.words.filter(v=>G[v[0]]).length}/${x.words.length}</small></b><div class="dxw">${x.words.map(v=>`<button class="${G[v[0]]?'':'gray'}" data-say="${esc(v[0])}">${v[1]}<span>${esc(v[0])}</span></button>`).join('')}</div></div>`).join('');
   const rws=DEX_RW.filter(r=>r[3]===tab).map(r=>{const need=r[2]||tot[r[3]],can=cnt[r[3]]>=need,has=got.includes(r[0]);return `<button class="dxr${has?' got':can?' can':''}" data-rw="${r[0]}"${has||!can?' disabled':''}>${r[1]} ${has?'받았어요':can?'· 별 3개 받기':`${cnt[r[3]]}/${need}`}</button>`}).join('');
   w.innerHTML=`<div class="box" style="max-height:88vh;overflow:auto;text-align:left"><h3 style="text-align:center">도감</h3><div class="pw-tabs">${[['p','친구 '+pn+'/'+SP.length],['c','작물 '+cn+'/'+CROPS.length],['w','낱말 '+gn+'/'+Wd.reduce((t,x)=>t+x.words.length,0)]].map(([k,n])=>`<button class="${k===tab?'on':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="dxrs">${rws}</div>${body}<div class="acts"><button class="no">닫기</button></div></div>`};
@@ -1849,7 +1850,8 @@ function openDex(tab){tab=tab||'p';const w=document.createElement('div');w.class
  draw();document.body.append(w);dexSay();
  w.onclick=e=>{const t=e.target;let b;if(t===w||t.closest('.no'))return w.remove();
   if(b=t.closest('[data-dt]')){tab=b.dataset.dt;dexSay();return draw()}
-  if(b=t.closest('[data-say]')){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}return}
+  if(b=t.closest('[data-say]')){const gr=b.classList.contains('gray');try{speechSynthesis.cancel();if(gr){const k=new SpeechSynthesisUtterance('아직 못 모은 낱말이에요');k.lang='ko-KR';speechSynthesis.speak(k)}const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}return}
+  if(b=t.closest('[data-dxs]')){const v=b.dataset.dxs;say(v?v:(tab==='p'?'아직 못 만난 친구예요':'아직 못 거둔 작물이에요'));return}
   if(b=t.closest('[data-rw]')){const L=R('dexRw',[]);if(L.includes(b.dataset.rw))return;W('dexRw',[...L,b.dataset.rw]);W('bonus',R('bonus',0)+3);say('도감 선물! 별 세 개!');paintStars();draw()}}}
 
 /* ---------- 부모 모드 ---------- */
@@ -1887,7 +1889,7 @@ function openSet(){const w=document.createElement('div');w.className='mo';let L=
  <label>이름 (○○빌리지)</label><input class="field" id="sName" maxlength="8" value="${esc(nm())}">
  <label>미션 (요일을 눌러 켜고 끌 수 있어요)</label>${L.map((m,i)=>`<div class="mrow"><div class="r1"><button class="icpick" data-ip="${i}">${IC(m.ic||'⭐')}</button><input class="field" data-lb="${i}" value="${esc(m.label)}" maxlength="14"><button class="del" data-dl="${i}">삭제</button></div>${pick===i?`<div class="icgrid">${MIS_IC.map(k=>`<button data-ic="${k}">${IC(k)}</button>`).join('')}</div>`:''}<div class="days">${WD.map((d,j)=>`<button class="${(m.days||[]).includes(j)?'on':''}" data-dy="${i}|${j}">${d}</button>`).join('')}</div></div>`).join('')}
  <button class="bigbtn" id="sAdd" style="padding:10px;font-size:14px;margin-bottom:6px">＋ 미션 추가</button>
- <label><input type="checkbox" id="sSound" ${R('sound',true)?'checked':''}> 소리로 읽어 주기</label><label><input type="checkbox" id="sTest" ${TEST()?'checked':''}> 테스트 모드 (미션을 풀었다 다시 하면 또 펫)</label>
+ <label><input type="checkbox" id="sSound" ${R('sound',true)?'checked':''}> 소리로 읽어 주기</label><label><input type="checkbox" id="sTest" ${TEST()?'checked':''}> 보호자 관리 모드 (게임·다른 단계 마음대로, 미션 다시 하면 또 펫) · 켤 때는 어른 확인</label>
  <button class="bigbtn" id="sParent" style="padding:10px;font-size:14px;margin:10px 0 0">부모 모드 (기록·목소리·목표)</button><button class="bigbtn" id="sNews" style="padding:10px;font-size:14px;margin:8px 0 0">새로워진 점 보기</button><button class="bigbtn" id="sReset" style="padding:10px;font-size:13px;margin:8px 0 0;background:#fff;color:#c4687e;border:1.5px dashed #f0c2cf;box-shadow:none">처음부터 다시 시작 (모든 기록 지우기)</button><div class="acts" style="margin-top:12px"><button class="no">닫기</button><button class="ok">저장</button></div></div>`};
  draw();document.body.append(w);
  w.addEventListener('input',e=>{const lb=e.target.dataset.lb;if(lb!=null)L[+lb].label=e.target.value});
@@ -1898,7 +1900,7 @@ function openSet(){const w=document.createElement('div');w.className='mo';let L=
   if(b=t.closest('[data-dl]')){L.splice(+b.dataset.dl,1);return draw()}
   if(t.closest('#sAdd')){L.push({id:'m'+Date.now().toString(36),label:'새 미션',ic:'⭐',days:[0,1,2,3,4,5,6]});return draw()}
   if(t.closest('.no')||t===w)return w.remove();
-  if(t.closest('.ok')){const n=$('sName').value.trim()||'연우';W('name',n);W('missions',L.filter(m=>m.label.trim()));W('sound',$('sSound').checked);W('test',$('sTest').checked);w.remove();paintTitle();render();toast('저장했어요')}}}
+  if(t.closest('.ok')){let tw=$('sTest').checked;if(tw&&!TEST()){if(!(await parentGate()))tw=false}const n=$('sName').value.trim()||'연우';W('name',n);W('missions',L.filter(m=>m.label.trim()));W('sound',$('sSound').checked);W('test',tw);w.remove();paintTitle();render();toast('저장했어요')}}}
 
 /* ---------- 화면 ---------- */
 const S={v:'town',skip:new Set(),tmap:'town'};
@@ -1911,7 +1913,10 @@ const BASKET_SVG=`<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M20 22q4
 function poopWords(){let lv=1;try{lv=Math.max(1,window.__ywt.ensure('readwrite').level||1)}catch(e){}const LW=(window.__ywt&&__ywt.LW())||{},A='abcdefghijklmnopqrstuvwxyz',out=[];
  for(let i=0;i<26&&(i<lv||out.length<10);i++)(LW[A[i]]||[]).forEach(([w,e])=>{if(e&&window.YW_ICON(e,'10')&&!out.some(x=>x[0]===w))out.push([w,e])});return out}
 function sayEn(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-function openPoop(){const WORDS=poopWords();const ov=document.createElement('div');ov.className='pp-ov';
+window.ywGameGate=async kind=>{if(TEST())return true;const T=dayTasks()[0];if(!T.done){say('공부를 다 마치면 게임을 할 수 있어요');await ask({title:'공부를 먼저 해요',msg:`오늘 공부(${T.t})를 다 마치면\n게임을 할 수 있어요.`,ok:'알겠어요'});return false}
+ const g=R('gamePlay',{});if(g.d!==today()){g.d=today();g.n=0}const max=goal().game||3;if(g.n>=max){say('오늘 게임은 다 했어요. 내일 또 해요');await ask({title:'오늘 게임은 여기까지',msg:`게임은 하루 ${max}번까지 할 수 있어요.\n(오늘의 퀴즈도 게임이에요) 내일 또 만나요!`,ok:'알겠어요'});return false}g.n++;W('gamePlay',g);return true};
+async function openPoop(){if(await window.ywGameGate('poop'))poopGame()}
+function poopGame(){const WORDS=poopWords();const ov=document.createElement('div');ov.className='pp-ov';
  ov.innerHTML=`<div class="pp-top"><button type="button" class="pp-x">그만하기</button><b class="pp-t">60</b><span class="pp-s">${IC('⭐')}<i>0</i></span></div><div class="pp-f"><div class="pp-bk">${BASKET_SVG}</div></div><div class="pp-hint">바구니를 손가락으로 옆으로 밀어요</div>`;
  document.body.append(ov);const F=ov.querySelector('.pp-f'),BK=ov.querySelector('.pp-bk'),T=ov.querySelector('.pp-t'),SC=ov.querySelector('.pp-s i');
  let FW=F.clientWidth,H=F.clientHeight,bx=FW/2,items=[],score=0,poops=0,got=[],t0=performance.now(),last=t0,spawn=0,alive=true,raf=0;const DUR=60000;
@@ -1944,9 +1949,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798092641',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798092866',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798092641';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798092866';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */
@@ -2635,9 +2640,9 @@ const stagePlans={
 function openStageOverview(){
  const current='math';let active=current;
  const draw=()=>{const plan=stagePlans[active]||[],level=ensure(active).level;
- const rows=plan.map((name,i)=>`<button type="button" class="study-stage-row" data-test-stage="${i+1}" style="width:100%;text-align:left;cursor:pointer"><span class="study-stage-num">${i+1}</span><span class="study-stage-info"><b>${esc(name)}</b><small>테스트 · 바로 풀어보기</small></span><span class="study-stage-status">풀기 →</span></button>`).join('');
+ const free=YTEST(),rows=plan.map((name,i)=>{const lock=!free&&i+1!==level;return `<button type="button" class="study-stage-row${lock?' locked':''}" data-test-stage="${i+1}" style="width:100%;text-align:left;cursor:pointer${lock?';opacity:.5':''}"><span class="study-stage-num">${i+1}</span><span class="study-stage-info"><b>${esc(name)}</b><small>${free?'보호자 관리 모드 · 바로 풀어보기':i+1===level?'지금 배우는 단계':i+1<level?'지나온 단계':'아직 잠겨 있어요'}</small></span><span class="study-stage-status">${lock?'잠김':'풀기 →'}</span></button>`}).join('');
  const panel=document.getElementById('studyStagePanel');if(panel)panel.innerHTML=`<div class="study-stage-tabs">${subjects.filter(x=>x.id!=='daily').map(x=>`<button class="study-stage-tab ${active===x.id?'active':''}" data-stage-tab="${x.id}">${x.name}</button>`).join('')}</div><div class="study-stage-list">${rows||'<p>단계 정보가 없어요.</p>'}</div>`;
- panel?.querySelectorAll('[data-stage-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.stageTab;draw()});panel?.querySelectorAll('[data-test-stage]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.testStage),id=active;modal.remove();if(id==='listen'){listenSelectedStage=n;openListenIntro()}else if(ywIsNew(id,n))openBankIntro(id,n);else if(id==='math')openMathIntro(n);else startQuiz(id,n)});};
+ panel?.querySelectorAll('[data-stage-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.stageTab;draw()});panel?.querySelectorAll('[data-test-stage]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.testStage),id=active;if(!YTEST()&&n!==ensure(id).level){speak('지금 배우는 단계만 풀 수 있어요');try{window.ywAsk&&ywAsk({title:'지금 배우는 단계만 풀 수 있어요',msg:'다른 단계는 보호자 관리 모드에서 열려요.',ok:'알겠어요'})}catch(e){}return}modal.remove();if(id==='listen'){listenSelectedStage=n;openListenIntro()}else if(ywIsNew(id,n))openBankIntro(id,n);else if(id==='math')openMathIntro(n);else startQuiz(id,n)});};
  const modal=document.createElement('div');modal.className='study-modal';modal.id='studyStageModal';modal.innerHTML=`<div class="study-modal-panel"><div class="study-modal-head"><b style="font-size:18px">📚 과목별 전체 단계</b><button class="study-back" id="closeStageModal">닫기 ✕</button></div><div id="studyStagePanel"></div></div>`;document.body.appendChild(modal);document.getElementById('closeStageModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});draw();
 }
 window.ywTier=()=>{const d=streak();return Math.min(5,Math.floor(Math.max(0,d-1)/7))};
@@ -2886,6 +2891,7 @@ function finishQuiz(){
  session=null;
 }
 window.renderStudyStreak=()=>{const d=dateKey();if(!db.studyDays.includes(d)){db.studyDays.push(d);db.studyDays.sort();save()}speak(`${streak()}일 연속 공부 중이에요.`);renderHome()};
+{const _sq=startQuiz;startQuiz=async function(id,...a){if(id==='daily'&&window.ywGameGate&&!(await window.ywGameGate('quiz')))return;return _sq.call(this,id,...a)}}
 window.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz('daily'),art:listenIllustration,ls:listenStages,pool:poolFor,max:ywMax,start:startQuiz};
 renderHome();
 })();
