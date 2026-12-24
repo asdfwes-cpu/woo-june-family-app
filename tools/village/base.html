@@ -538,6 +538,7 @@ b.r0{color:#5a4a7a}b.r1{color:#3f86c8}b.r2{color:#9a5ad0}b.r3{background:linear-
 .pp-got button{width:74px;border:0;background:#fff;border-radius:16px;padding:6px;box-shadow:0 2px 8px rgba(80,60,120,.12);font:inherit;font-size:13px;font-weight:800;color:#6c4fa3}.pp-got button svg,.pp-got button img{width:44px;height:44px;display:block;margin:0 auto 2px}
 .pp-acts{display:flex;gap:10px;justify-content:center}.pp-acts .pp-again{background:linear-gradient(135deg,#ffd9e6,#e7dcff);color:#5c4d70}
 .game.g2 .ti svg{width:100%;height:100%}.game.g2{background:linear-gradient(135deg,#fde9d9,#f9e3ee)!important}.pp-it.card{padding:4px!important}</style>
+<style>.dxw button.gray{filter:grayscale(1);opacity:.45}.dxw button.gray span{color:#aaa}</style>
 </head>
 <body>
 <header class="top"><h1 id="ttl"><em>연우</em>빌리지</h1><span class="starp" id="starp"></span><button class="gear" id="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#8a76ad" stroke-width="1.8"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8" stroke="#8a76ad" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
@@ -1732,6 +1733,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24f',d:'12월 24일',g:[['바뀐 것',['똥 피하기에서 받은 낱말이 도감 ‘낱말’에 모여요. 아직 못 받은 낱말은 흑백이에요','‘똥 받았네!’ 말 빠르기를 알아들을 수 있게 조금 늦췄어요']]]},
  {v:'2026-12-24e',d:'12월 24일',g:[['바뀐 것',['똥 피하기: ‘똥 받았네!’를 두 배 빠르게, 더 높은 목소리로 말해요']]]},
  {v:'2026-12-24d',d:'12월 24일',g:[
   ['새로 생긴 것',['게임: 똥 피하기 (1분) · 하늘에서 떨어지는 똥은 피하고, 배운 영어 낱말 그림 카드는 바구니로 받아요. 받으면 영어로 읽어 줘요','오늘 처음 5개 넘게 받으면 별 1개','손님이 동물 대신 선물을 싣고 날아오는 비행기로 바뀌었어요']]
@@ -1833,13 +1835,13 @@ const DEX_RW=[['p5','친구 5마리',5,'p'],['p10','친구 10마리',10,'p'],['p
 function dexWords(){let lv=1;try{lv=window.__ywt.ensure('readwrite').level}catch(e){}const LW=(window.__ywt&&__ywt.LW())||{};const A='abcdefghijklmnopqrstuvwxyz';return A.split('').map((c,i)=>({c,open:i<lv,words:(LW[c]||[])}))}
 function openDex(tab){tab=tab||'p';const w=document.createElement('div');w.className='mo dex';
  const draw=()=>{const P=dexSync(),C=R('dexC',{}),Wd=dexWords(),wn=Wd.filter(x=>x.open).reduce((t,x)=>t+x.words.length,0),pn=Object.keys(P).length,cn=Object.keys(C).length,got=R('dexRw',[]);
-  const cnt={p:pn,c:cn,w:wn},tot={p:SP.length,c:CROPS.length};
+  const G=R('dexWg',{}),gn=Object.keys(G).length,cnt={p:pn,c:cn,w:gn},tot={p:SP.length,c:CROPS.length};
   let body='';
   if(tab==='p')body=`<div class="dexg">${SP.map(s=>{const lv=P[s[0]];return `<div class="dx${lv?'':' no'}">${petSVG(s[0],lv||1)}${lv?nmC(s[0]):'<b>?</b>'}${lv?`<small>${'★'.repeat(lv)}${'☆'.repeat(3-lv)}</small>`:''}</div>`}).join('')}</div>`;
   if(tab==='c')body=`<div class="dexg">${CROPS.map(c=>{const n=C[c.id]||0;return `<div class="dx${n?'':' no'}">${plantSVG(c,c.st[c.st.length-1][0])}<b>${n?c.n:'?'}</b>${n?`<small>${n}번 거둠</small>`:''}</div>`}).join('')}</div>`;
-  if(tab==='w')body=Wd.map(x=>`<div class="dxl${x.open?'':' no'}"><b>${x.c.toUpperCase()} ${x.c}</b>${x.open?`<div class="dxw">${x.words.map(v=>`<button data-say="${esc(v[0])}">${v[1]}<span>${esc(v[0])}</span></button>`).join('')}</div>`:'<small>레벨이 오르면 열려요</small>'}</div>`).join('');
+  if(tab==='w')body='<div class="hint" style="margin:4px 0 8px">똥 피하기 게임에서 바구니로 받은 낱말이 색깔로 바뀌어요. 아직 못 받은 낱말은 흑백이에요.</div>'+Wd.map(x=>`<div class="dxl"><b>${x.c.toUpperCase()} ${x.c} <small>${x.words.filter(v=>G[v[0]]).length}/${x.words.length}</small></b><div class="dxw">${x.words.map(v=>`<button class="${G[v[0]]?'':'gray'}" data-say="${esc(v[0])}">${v[1]}<span>${esc(v[0])}</span></button>`).join('')}</div></div>`).join('');
   const rws=DEX_RW.filter(r=>r[3]===tab).map(r=>{const need=r[2]||tot[r[3]],can=cnt[r[3]]>=need,has=got.includes(r[0]);return `<button class="dxr${has?' got':can?' can':''}" data-rw="${r[0]}"${has||!can?' disabled':''}>${r[1]} ${has?'받았어요':can?'· 별 3개 받기':`${cnt[r[3]]}/${need}`}</button>`}).join('');
-  w.innerHTML=`<div class="box" style="max-height:88vh;overflow:auto;text-align:left"><h3 style="text-align:center">도감</h3><div class="pw-tabs">${[['p','친구 '+pn+'/'+SP.length],['c','작물 '+cn+'/'+CROPS.length],['w','낱말 '+wn]].map(([k,n])=>`<button class="${k===tab?'on':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="dxrs">${rws}</div>${body}<div class="acts"><button class="no">닫기</button></div></div>`};
+  w.innerHTML=`<div class="box" style="max-height:88vh;overflow:auto;text-align:left"><h3 style="text-align:center">도감</h3><div class="pw-tabs">${[['p','친구 '+pn+'/'+SP.length],['c','작물 '+cn+'/'+CROPS.length],['w','낱말 '+gn+'/'+Wd.reduce((t,x)=>t+x.words.length,0)]].map(([k,n])=>`<button class="${k===tab?'on':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="dxrs">${rws}</div>${body}<div class="acts"><button class="no">닫기</button></div></div>`};
  draw();document.body.append(w);
  w.onclick=e=>{const t=e.target;let b;if(t===w||t.closest('.no'))return w.remove();
   if(b=t.closest('[data-dt]')){tab=b.dataset.dt;return draw()}
@@ -1929,7 +1931,7 @@ function openPoop(){const WORDS=poopWords();const ov=document.createElement('div
   const top=H-70,bl=bx-bw()/2,br=bx+bw()/2;
   items=items.filter(it=>{it.y+=it.v*dt;it.el.style.transform=`translate(${it.x-it.sz/2}px,${it.y}px) rotate(${it.r*Math.sin(it.y/60)}deg)`;
    if(it.y+it.sz>top&&it.y+it.sz<top+40&&it.x>bl-it.sz*.2&&it.x<br+it.sz*.2){it.el.remove();
-    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('똥 받았네!');u.lang='ko-KR';u.rate=2;u.pitch=2;speechSynthesis.speak(u)}catch(e){}})()}else{score++;SC.textContent=score;got.push(it.wd);pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
+    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('똥 받았네!');u.lang='ko-KR';u.rate=1.25;u.pitch=2;speechSynthesis.speak(u)}catch(e){}})()}else{score++;SC.textContent=score;got.push(it.wd);{const G=R('dexWg',{});G[it.wd[0]]=(G[it.wd[0]]||0)+1;W('dexWg',G)}pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
    if(it.y>H){it.el.remove();return false}return true});
   raf=requestAnimationFrame(loop)};
  say('똥은 피하고, 그림 카드는 바구니에 담아요!');setTimeout(()=>{if(alive){last=performance.now();t0=last;raf=requestAnimationFrame(loop)}},1600)}
