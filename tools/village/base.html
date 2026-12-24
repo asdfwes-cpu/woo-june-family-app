@@ -1733,6 +1733,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24g',d:'12월 24일',g:[['바뀐 것',['도감이나 창이 열려 있을 때는 뒤 화면이 움직이지 않아요']]]},
  {v:'2026-12-24f',d:'12월 24일',g:[['바뀐 것',['똥 피하기에서 받은 낱말이 도감 ‘낱말’에 모여요. 아직 못 받은 낱말은 흑백이에요','‘똥 받았네!’ 말 빠르기를 알아들을 수 있게 조금 늦췄어요']]]},
  {v:'2026-12-24e',d:'12월 24일',g:[['바뀐 것',['똥 피하기: ‘똥 받았네!’를 두 배 빠르게, 더 높은 목소리로 말해요']]]},
  {v:'2026-12-24d',d:'12월 24일',g:[
@@ -2981,6 +2982,14 @@ renderHome();
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
  window.ywWeekHook=(session,host)=>{try{const q=session&&session.questions&&session.questions[session.index];if(!q||!/^bk-[mt]w/.test(String(q.id||'')))return;if(host&&!host.querySelector('.wk-again')){const b=document.createElement('button');b.type='button';b.className='ct-again wk-again';b.textContent='요일 알아보기 다시 보기';b.onclick=open;const fb=host.querySelector('#studyFeedback');fb?fb.insertAdjacentElement('beforebegin',b):host.append(b)}if(!session.__wk&&localStorage.getItem(K)!==today()){session.__wk=1;try{localStorage.setItem(K,today())}catch(_){}setTimeout(open,250)}}catch(e){}};
 })();
+</script>
+<script id="modal-scroll-lock">
+/* 창(도감·팝업)이 열려 있으면 뒤 화면은 움직이지 않게 */
+(()=>{let y=null;const SEL='.mo,.ct-ov,.pp-ov,.yw-modal';const sync=()=>{const open=!!document.querySelector(SEL),b=document.body;
+ if(open&&y===null){y=scrollY;b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';b.style.overflow='hidden'}
+ else if(!open&&y!==null){b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';b.style.overflow='';const t=y;y=null;scrollTo(0,t)}};
+ new MutationObserver(sync).observe(document.body,{childList:true});
+ const st=document.createElement('style');st.textContent='.mo{overscroll-behavior:contain;touch-action:none}.mo .box{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}';document.head.append(st)})();
 </script>
 </body>
 </html>

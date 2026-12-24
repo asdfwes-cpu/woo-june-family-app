@@ -1734,6 +1734,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24g',d:'12월 24일',g:[['바뀐 것',['도감이나 창이 열려 있을 때는 뒤 화면이 움직이지 않아요']]]},
  {v:'2026-12-24f',d:'12월 24일',g:[['바뀐 것',['똥 피하기에서 받은 낱말이 도감 ‘낱말’에 모여요. 아직 못 받은 낱말은 흑백이에요','‘똥 받았네!’ 말 빠르기를 알아들을 수 있게 조금 늦췄어요']]]},
  {v:'2026-12-24e',d:'12월 24일',g:[['바뀐 것',['똥 피하기: ‘똥 받았네!’를 두 배 빠르게, 더 높은 목소리로 말해요']]]},
  {v:'2026-12-24d',d:'12월 24일',g:[
@@ -1941,9 +1942,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798092334',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798092564',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798092334';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798092564';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */
@@ -2982,6 +2983,14 @@ renderHome();
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
  window.ywWeekHook=(session,host)=>{try{const q=session&&session.questions&&session.questions[session.index];if(!q||!/^bk-[mt]w/.test(String(q.id||'')))return;if(host&&!host.querySelector('.wk-again')){const b=document.createElement('button');b.type='button';b.className='ct-again wk-again';b.textContent='요일 알아보기 다시 보기';b.onclick=open;const fb=host.querySelector('#studyFeedback');fb?fb.insertAdjacentElement('beforebegin',b):host.append(b)}if(!session.__wk&&localStorage.getItem(K)!==today()){session.__wk=1;try{localStorage.setItem(K,today())}catch(_){}setTimeout(open,250)}}catch(e){}};
 })();
+</script>
+<script id="modal-scroll-lock">
+/* 창(도감·팝업)이 열려 있으면 뒤 화면은 움직이지 않게 */
+(()=>{let y=null;const SEL='.mo,.ct-ov,.pp-ov,.yw-modal';const sync=()=>{const open=!!document.querySelector(SEL),b=document.body;
+ if(open&&y===null){y=scrollY;b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';b.style.overflow='hidden'}
+ else if(!open&&y!==null){b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';b.style.overflow='';const t=y;y=null;scrollTo(0,t)}};
+ new MutationObserver(sync).observe(document.body,{childList:true});
+ const st=document.createElement('style');st.textContent='.mo{overscroll-behavior:contain;touch-action:none}.mo .box{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}';document.head.append(st)})();
 </script>
 </body>
 </html>
