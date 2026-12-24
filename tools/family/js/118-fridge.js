@@ -378,6 +378,67 @@
   const by={};added.forEach(x=>(by[x.place]=by[x.place]||[]).push(x.name));
   bar(`<b>냉장고에 넣었어요</b><br>${Object.entries(by).map(([k,a])=>`${PN(k)}: ${E(a.join(', '))}`).join('<br>')}<br><small style="color:var(--muted)">기한은 분류에 맞춰 넣었어요</small>`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['되돌리기',0,()=>{const dd=data(),ids=added.map(x=>x.id);dd.items=dd.items.filter(x=>!ids.includes(x.id));put(dd);homeRender();try{render()}catch(e){}T('넣은 걸 취소했어요')}]]);
   return true}
+
+ /* ---------- 음성: 이유식 만들었어 / 이유식 먹였어 ---------- */
+ const BABY=/이유식|미음|퓨레|퓌레|유아식|아기\s*반찬/;
+ const KIDS=()=>{try{const p=familyProfile||{},a=[{k:'first',n:p.firstName||'첫째'},{k:'second',n:p.secondName||'둘째'}];if(p.thirdName)a.push({k:'third',n:p.thirdName});if(p.fourthName)a.push({k:'fourth',n:p.fourthName});return a}catch(e){return [{k:'first',n:'첫째'},{k:'second',n:'둘째'}]}};
+ const kidIn=t=>{const f=KIDS().find(x=>x.n&&t.includes(x.n));if(f)return f.k;const tl=R('timeline',[])||[];const last=tl.filter(x=>x.type==='food').sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')))[0];return last?last.child:(KIDS()[1]||KIDS()[0]).k};
+ const NUMK={한:1,하나:1,두:2,둘:2,세:3,셋:3,네:4,넷:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10};
+ const cntOf=t=>{const m=t.match(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|통|팩|봉|그릇|칸|큐브)/);return m?(+m[1]||NUMK[m[1]]||1):1};
+ const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ let BM=null;
+ function bmDraw(){const sh=ov&&ov.querySelector('.fr-sheet');if(!sh)return;const g=sugg(BM.n,'baby',BM.pl);
+  sh.innerHTML=`<div class="fr-grab"></div><h3>${IC.baby||IC.etc}이유식 냉장고에 넣기</h3>
+  <span class="k">이름</span><input class="field" data-bmn value="${E(BM.n)}" placeholder="예: 소고기 애호박죽">
+  <span class="k">어디에 넣을까요?</span><div class="fr-bm2">${[['fr','냉장실'],['fz','냉동실']].map(([k,n])=>`<button type="button" class="${BM.pl===k?'on':''}" data-bmpl="${k}">${n}<small>${sugg(BM.n,'baby',k).days}일 보관</small></button>`).join('')}</div>
+  <span class="k">개수</span><div class="fr-bmc"><button type="button" data-bmc="-1">−</button><b>${BM.c}개</b><button type="button" data-bmc="1">＋</button></div>
+  <div class="fr-hint" style="font-size:11.5px;color:#a79bb3;margin:4px 0 10px">기한은 ${AD(TD(),g.days).slice(5).replace('-','.')}까지로 넣어요</div>
+  <div class="fr-save"><button type="button" class="btn sub" data-bm="cancel">취소</button><button type="button" class="btn pri" data-bm="save">넣기</button></div>`}
+ function babyMadeSheet(name,cnt){BM={n:name||'이유식',pl:'',c:Math.max(1,Math.min(30,cnt||1))};
+  sheet('',e=>{const t=e.target;let b;const ni=ov&&ov.querySelector('[data-bmn]');if(ni)BM.n=ni.value;
+   if(b=t.closest('[data-bmpl]')){BM.pl=b.dataset.bmpl;return bmDraw()}
+   if(b=t.closest('[data-bmc]')){BM.c=Math.max(1,Math.min(30,BM.c+(+b.dataset.bmc)));return bmDraw()}
+   if(b=t.closest('[data-bm]')){if(b.dataset.bm==='cancel')return close();const n=(BM.n||'').trim()||'이유식';if(!BM.pl){T('냉장실인지 냉동실인지 골라 주세요');return}
+    const d=data(),g=sugg(n,'baby',BM.pl),it={id:uid(),name:n,cat:'baby',place:BM.pl,in:TD(),exp:AD(TD(),g.days),memo:BM.c>1?BM.c+'개':'',auto:true,cnt:BM.c};d.items.push(it);put(d);close();homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(x){}
+    bar(`<b>${E(n)}</b> ${BM.c>1?BM.c+'개를 ':''}${PN(BM.pl)}에 넣었어요`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['되돌리기',0,()=>{const dd=data();dd.items=dd.items.filter(x=>x.id!==it.id);put(dd);homeRender();try{render()}catch(x){}T('넣은 걸 취소했어요')}]])}});
+  bmDraw();setTimeout(()=>{const i=ov&&ov.querySelector('[data-bmn]');if(i&&BM.n==='이유식')i.select()},80)}
+ let BF=null;
+ const babyItems=()=>data().items.filter(x=>(x.cat||catOf(x.name))==='baby'||BABY.test(x.name||'')).sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9'));
+ function bfDraw(){const sh=ov&&ov.querySelector('.fr-sheet');if(!sh)return;const L=babyItems(),t=TD();
+  sh.innerHTML=`<div class="fr-grab"></div><h3>${IC.baby||IC.etc}이유식 먹였어요</h3>
+  <span class="k">누가 먹었어요?</span><div class="fr-bkpl">${KIDS().map(k=>`<button type="button" class="cp-chip${BF.kid===k.k?' on':''}" data-bfk="${k.k}">${E(k.n)}</button>`).join('')}</div>
+  <span class="k">냉장고에서 꺼냈어요 <small>여러 개 골라도 돼요</small></span>
+  ${L.length?`<div class="fr-bfl">${L.map(x=>{const on=BF.sel.includes(x.id),lf=x.exp?DD(t,x.exp):null;return `<button type="button" class="${on?'on':''}" data-bfi="${x.id}"><b>${E(x.name)}</b><small>${PN(x.place)}${(x.cnt||0)>1?' · '+x.cnt+'개':''}${lf!=null?` · ${lf<0?'기한 지남':lf===0?'D-day':'D-'+lf}`:''}</small></button>`}).join('')}</div>`:'<div class="fr-hint" style="font-size:12px;color:#a79bb3;margin:2px 0 8px">냉장고에 이유식이 없어요</div>'}
+  <span class="k">직접 입력</span><input class="field" data-bfm value="${E(BF.menu)}" placeholder="냉장고에 없는 메뉴 (예: 바나나 퓨레)">
+  <span class="k">먹은 양 <small>모르면 비워 두세요</small></span><div class="fr-bfa"><input class="field" data-bfa inputmode="decimal" value="${E(BF.amt)}" placeholder="양"><span>g</span></div>
+  <div class="fr-save"><button type="button" class="btn sub" data-bf="cancel">취소</button><button type="button" class="btn pri" data-bf="save">기록하기</button></div>`}
+ function babyFedSheet(kid,amt){BF={kid,sel:[],menu:'',amt:amt||''};
+  sheet('',e=>{const t=e.target;let b;const g=k=>ov&&ov.querySelector(k);if(g('[data-bfm]'))BF.menu=g('[data-bfm]').value;if(g('[data-bfa]'))BF.amt=g('[data-bfa]').value;
+   if(b=t.closest('[data-bfk]')){BF.kid=b.dataset.bfk;return bfDraw()}
+   if(b=t.closest('[data-bfi]')){const id=b.dataset.bfi;BF.sel=BF.sel.includes(id)?BF.sel.filter(x=>x!==id):BF.sel.concat(id);return bfDraw()}
+   if(b=t.closest('[data-bf]')){if(b.dataset.bf==='cancel')return close();
+    const d=data(),picked=BF.sel.map(id=>d.items.find(x=>x.id===id)).filter(Boolean),names=picked.map(x=>x.name),m=(BF.menu||'').trim();if(m)names.push(m);
+    if(!names.length){T('먹인 이유식을 고르거나 적어 주세요');return}
+    const amount=String(BF.amt||'').replace(/[^\d.]/g,''),tl=R('timeline',[])||[],rec={id:'v'+Date.now().toString(36),child:BF.kid,date:TD(),time:nowHM(),end:'',dur:'',detail:[],type:'food',sub:'',amount,memo:'',foodMenu:names.join(', '),prog:''};tl.push(rec);S('timeline',tl);
+    const outs=[];picked.forEach(x=>{const dd=data(),y=dd.items.find(i=>i.id===x.id);if(!y)return;if((y.cnt||0)>1){y.cnt--;y.memo=y.cnt>1?y.cnt+'개':'';put(dd);outs.push(y.name+' 1개 꺼냄')}else{out(y.id,'eat');outs.push(y.name+' 다 먹음')}});
+    close();homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(x){}
+    try{const RR=window.familyPageRender;if(RR&&RR.timeline&&!document.getElementById('timeline').classList.contains('hidden'))RR.timeline()}catch(x){}
+    const kn=(KIDS().find(k=>k.k===BF.kid)||{n:''}).n;
+    bar(`<b>${E(kn)} 이유식</b> ${E(names.join(', '))}${amount?' '+E(amount)+'g':''} 기록했어요${outs.length?`<br><small style="color:var(--muted)">${E(outs.join(' · '))}</small>`:''}`,[['확인',1,null]])}});
+  bfDraw()}
+ function babyVoice(t){t=String(t||'').trim();if(!BABY.test(t))return false;
+  if(/(만들|만듦|만들어\s*놨|해\s*놨|해\s*뒀|쒔|끓였|준비했)/.test(t)&&!/(먹|줬)/.test(t)){if(off())return false;
+   let n=t.replace(/(오늘|방금|지금|아까|내가|우리)\s*/g,'').replace(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(개|통|팩|봉|그릇|칸|큐브)/g,'').replace(/(을|를)?\s*(만들|만듦|만들어|해\s*놨|해\s*뒀|쒔|끓였|준비했)\S*.*$/,'').replace(/\s+/g,' ').trim();if(!n||n==='이유식')n='이유식';
+   window.show&&show('fridge');setTimeout(()=>babyMadeSheet(n,cntOf(t)),150);return true}
+  if(/(먹였|먹였어|먹임|먹었|줬|먹여)/.test(t)&&!/(남겼|남김|남았|남은)/.test(t)){if(off())return false;const am=(t.match(/(\d+(?:\.\d+)?)\s*(g|그램|그람)/)||[])[1]||'';setTimeout(()=>babyFedSheet(kidIn(t),am),80);return true}
+  return false}
+ window.famBabyVoice=babyVoice;
+ /* ---------- 음성: 오늘 메뉴 추천 / 일기 쓸게 ---------- */
+ function goVoice(t){t=String(t||'').replace(/\s+/g,' ').trim();
+  if(/(메뉴|뭐\s*(해\s*)?먹|요리|반찬|저녁|점심|아침).{0,8}(추천|골라|정해)|뭐\s*(해\s*)?먹지|뭐\s*(해\s*)?먹을까/.test(t)){if(window.famKitchenGo)famKitchenGo('rec');else{window.show&&show('fridge');try{view='rec';render()}catch(e){}}return true}
+  if(/일기.{0,4}(쓸|쓰|적을|적|써)/.test(t)){try{window.famDiaryNew&&famDiaryNew()}catch(e){console.error(e)}return true}
+  return false}
+ window.famGoVoice=goVoice;
  window.famFridgeVoice=fridgeVoice;
  /* ---------- 여러 개 한 번에 넣기 (음성·직접) : 줄마다 이름·넣은 날 ---------- */
  let BK=null;
@@ -409,7 +470,7 @@
   bulkDraw()}
  window.famFridgeBulk=bulkSheet;
 
- {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
+ {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(goVoice(t)||babyVoice(t)||fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
  function mealRec(){const m=$('meals');{const ob=$('mealFridgeRec');if(ob)ob.remove()}if(m)return; /* 뭐 해 먹지는 작은부엌에서 따로 열어요 */if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);

@@ -272,4 +272,5 @@ const wrap=()=>{if(typeof renderMonthPage==='function'&&!renderMonthPage.__dy){c
  formEls();hookSave();watchForm()};
 wrap();setTimeout(()=>{wrap();refresh()},600);
 window.famDiary={openView,editWithDy,mountDy,hol:()=>holSpacing(),mood};
+window.famDiaryNew=function(date){const d=new Date(),t=date||(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));try{window.show&&show('calendar')}catch(e){}try{openEntryModal(t)}catch(e){console.error(e);return}let n=0;const go=()=>{const tg=$('dyToggle');if(!tg){if(++n<20)setTimeout(go,100);return}if(!FD.open)tg.click();setTimeout(()=>{const H=$('dyFormHost');(H||tg).scrollIntoView({block:'start',behavior:'smooth'})},120)};setTimeout(go,150)};
 })();

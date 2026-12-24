@@ -47,6 +47,7 @@
  tile.addEventListener('click',()=>{wrap();if(!subOn().length)return;window.show('kitchen')});
  const top=t=>setTimeout(()=>{const el=document.getElementById(t);if(!el)return;const y=el.getBoundingClientRect().top+scrollY-10;if(scrollY>y)window.scrollTo({top:y})},30);
  sec.addEventListener('click',e=>{const c=e.target.closest('[data-kgo]');if(!c)return;wrap();const g=c.dataset.kgo;if(g==='rec'){window.show('fridge');try{window.famFridgeView&&famFridgeView('rec')}catch(x){}const f=document.getElementById('fridge');if(f)f.classList.add('kt-rec');recT();top('fridge');return}window.show(g);top(g)});
+ window.famKitchenGo=g=>{wrap();if(g==='rec'){window.show('fridge');try{window.famFridgeView&&famFridgeView('rec')}catch(x){}const f=document.getElementById('fridge');if(f)f.classList.add('kt-rec');cur='fridge';ensure();recT();top('fridge');return}window.show(g);top(g)};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-knav]');if(!b)return;e.preventDefault();e.stopPropagation();wrap();if(b.dataset.knav==='back'){window.show('kitchen');top('kitchen')}else{window.show('home');window.scrollTo({top:0})}},true);
  window.addEventListener('family-data-changed',()=>{if(!sec.classList.contains('hidden'))render()});
  const vis=()=>{if(!subOn().length){tile.style.display='none';tile.dataset.famOff='1'}else{tile.style.display='';delete tile.dataset.famOff}};
