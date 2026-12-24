@@ -208,8 +208,10 @@
 }
 $('tlSave').onclick=()=>{const t=TL[st.tlType],a=read('timeline',[]),nid=Date.now().toString(36),date=$('tlDate').value||today(),memo=$('tlMemo').value.trim();let time=FamilyTime.norm($('tlTime')),amount=t.amt?$('tlAmt').value.replace(/[^\d.]/g,''):'',end='',dur='';
   if(st.tlType==='sleep'){const f=$('tlSleepFrom')._parse($('tlSleepFrom').value),e=$('tlSleepTo')._parse($('tlSleepTo').value),m=sleepTotal();if(!f){toast('잠든 시각을 입력해 주세요.');return}time=f;if(e){end=e;amount=String(m)}
-   const p=read('tlSleep',{}),q=p[st.tlKid],o=q&&q.id&&a.find(x=>x.id===q.id);
-   if(e)delete p[st.tlKid];else p[st.tlKid]={date:o?o.date:date,time:f,id:o?o.id:nid};save('tlSleep',p);
+   const p=read('tlSleep',{}),q=p[st.tlKid],o0=q&&q.id&&a.find(x=>x.id===q.id),
+    /* 잠든 시각이 이어 쓰던 기록과 같을 때만 그 기록을 마무리. 다른 시각이면 새 기록으로 따로 저장(이전 기록 덮어쓰기 금지) */
+    o=o0&&o0.time===f?o0:null;
+   if(o){if(e)delete p[st.tlKid];else p[st.tlKid]={date:o.date,time:f,id:o.id}}else if(!e)p[st.tlKid]={date,time:f,id:nid};save('tlSleep',p);
    if(o){o.time=f;o.end=end;o.amount=amount;if(memo)o.memo=memo;save('timeline',a);tlReset();toast(e?'수면 기록을 마쳤어요.':'잠든 시각을 고쳤어요.');return}
    if(!e)toast('잠든 시각만 저장했어요. 깨면 일어났어요를 누르고 저장해 주세요.')}
   if(RG.includes(st.tlType)){const f=$('tlStart')._parse($('tlStart').value),e=$('tlEnd')._parse($('tlEnd').value),m=rangeMin();if(!f){toast('시작 시각을 입력해 주세요.');return}time=f;if(e&&m!=null){end=e;dur=String(m);if(st.tlType==='tv'||st.tlType==='study'||st.tlType==='milk'&&st.tlSub==='breast')amount=String(m)}}
