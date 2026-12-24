@@ -29,7 +29,7 @@
  const fmtT=v=>{if(!/^\d\d:\d\d$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const ap=h<12?'오전':'오후';h=h%12||12;return `${ap} ${h}:${pad(m)}`};
  function timeAttach(input){
   if(!input||input.dataset.ft)return;input.dataset.ft='1';
-  input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=5;input.placeholder='예: 1430';
+  input.type='text';input.inputMode=(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))?'text':'numeric';input.autocomplete='off';input.maxLength=5;input.placeholder='예: 1430';
   const parse=v=>{const d=String(v).replace(/\D/g,'').slice(0,4);if(!d)return null;let H,M;if(d.length<=2){H=+d;M=0}else if(d.length===3){H=+d[0];M=+d.slice(1)}else{H=+d.slice(0,2);M=+d.slice(2)}return (H>23||M>59)?null:`${pad(H)}:${pad(M)}`};
   input.addEventListener('input',()=>{const d=input.value.replace(/\D/g,'').slice(0,4);let s=d;if(d.length>=3){s=(d.length===3&&+d.slice(0,2)>23)?d[0]+':'+d.slice(1):d.slice(0,2)+':'+d.slice(2)}input.value=s;input.classList.remove('ft-bad');if(d.length===4&&!parse(d))input.classList.add('ft-bad')});
   input.addEventListener('blur',()=>{if(!input.value)return;const v=parse(input.value);if(v){input.value=v;input.classList.remove('ft-bad');input.dispatchEvent(new Event('change',{bubbles:true}))}else input.classList.add('ft-bad')});

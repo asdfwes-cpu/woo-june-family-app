@@ -3605,7 +3605,7 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  const fmtT=v=>{if(!/^\d\d:\d\d$/.test(v||''))return '';let [h,m]=v.split(':').map(Number);const ap=h<12?'오전':'오후';h=h%12||12;return `${ap} ${h}:${pad(m)}`};
  function timeAttach(input){
   if(!input||input.dataset.ft)return;input.dataset.ft='1';
-  input.type='text';input.inputMode='numeric';input.autocomplete='off';input.maxLength=5;input.placeholder='예: 1430';
+  input.type='text';input.inputMode=(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))?'text':'numeric';input.autocomplete='off';input.maxLength=5;input.placeholder='예: 1430';
   const parse=v=>{const d=String(v).replace(/\D/g,'').slice(0,4);if(!d)return null;let H,M;if(d.length<=2){H=+d;M=0}else if(d.length===3){H=+d[0];M=+d.slice(1)}else{H=+d.slice(0,2);M=+d.slice(2)}return (H>23||M>59)?null:`${pad(H)}:${pad(M)}`};
   input.addEventListener('input',()=>{const d=input.value.replace(/\D/g,'').slice(0,4);let s=d;if(d.length>=3){s=(d.length===3&&+d.slice(0,2)>23)?d[0]+':'+d.slice(1):d.slice(0,2)+':'+d.slice(2)}input.value=s;input.classList.remove('ft-bad');if(d.length===4&&!parse(d))input.classList.add('ft-bad')});
   input.addEventListener('blur',()=>{if(!input.value)return;const v=parse(input.value);if(v){input.value=v;input.classList.remove('ft-bad');input.dispatchEvent(new Event('change',{bubbles:true}))}else input.classList.add('ft-bad')});
@@ -8536,7 +8536,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
  const NEWS={ver:'2026-12-25a',
-  groups:[['아이패드 키보드',['시간·숫자 칸을 누르면 작게 떠 있던 숫자 키패드 대신 큰 키보드가 나와요 (윗줄 숫자로 입력)']],['수면 기록',['잠든 시각만 저장해 둔 기록이 있을 때 다른 수면을 새로 넣으면, 이전 기록을 덮어쓰지 않고 따로 저장해요','잠든 시각이 같을 때만 그 기록에 깬 시각을 이어 붙여요']],['육아 기록 날짜 넘기기',['1일은 하루씩, 1주일은 주씩, 한 달은 달씩 넘기는 칸 하나만 보여요','넘기기 칸 모양을 분홍 ‹ › 와 노보분 글씨로 맞췄어요','기록 쓰기 날짜는 ‹ 날짜 › 로 바뀌고, 날짜 글씨가 가운데에 있어요']],['함께 쓰는 가족',['같은 사람이 폰·아이패드 두 기기로 써도 한 사람으로 세요. 기기가 여러 대면 ‘기기 2대’로 보여요']],['스티커 오리기',['일기 꾸미기 스티커 ＋에서 사진을 고르면 원하는 부분만 손가락으로 따라 그려(또는 네모로) 오려요','흰 배경은 저절로 지워지고, 한 장에서 여러 개를 오릴 수 있어요. 두 손가락으로 확대해요','오린 스티커는 내 스티커에 남아 다음에도 써요']],
+  groups:[['아이패드',['시간·숫자 칸을 누르면 작게 떠 있던 숫자 키패드 대신 큰 키보드가 나와요 (윗줄 숫자로 입력)','아래에 붙어 잘리던 창(냉장고에 추가 등)이 화면 가운데에 떠요']],['수면 기록',['잠든 시각만 저장해 둔 기록이 있을 때 다른 수면을 새로 넣으면, 이전 기록을 덮어쓰지 않고 따로 저장해요','잠든 시각이 같을 때만 그 기록에 깬 시각을 이어 붙여요']],['육아 기록 날짜 넘기기',['1일은 하루씩, 1주일은 주씩, 한 달은 달씩 넘기는 칸 하나만 보여요','넘기기 칸 모양을 분홍 ‹ › 와 노보분 글씨로 맞췄어요','기록 쓰기 날짜는 ‹ 날짜 › 로 바뀌고, 날짜 글씨가 가운데에 있어요']],['함께 쓰는 가족',['같은 사람이 폰·아이패드 두 기기로 써도 한 사람으로 세요. 기기가 여러 대면 ‘기기 2대’로 보여요']],['스티커 오리기',['일기 꾸미기 스티커 ＋에서 사진을 고르면 원하는 부분만 손가락으로 따라 그려(또는 네모로) 오려요','흰 배경은 저절로 지워지고, 한 장에서 여러 개를 오릴 수 있어요. 두 손가락으로 확대해요','오린 스티커는 내 스티커에 남아 다음에도 써요']],
   ['설정',['초대 코드 아래 버튼을 3줄로 줄였어요','‘백업하기’로 모든 기록과 일기 사진을 파일로 저장하고, ‘불러오기’로 그 파일에서 되돌려요']],
   ['냉장고에서 고르기',['육아 기록 메뉴의 ‘냉장고에서’가 냉동·냉장·실온 세 칸으로 나뉘어요','칸마다 유통기한이 가까운 것부터 보여요']],['육아 기록 수정',['수정 칸에서 ‘먹은 양’이 맨 앞에 와요','탄 양만 넣고 저장해도 먹은 양이 저절로 계산돼요 (남은 양만 넣으면 알려 줘요)']],['육아 기록 하루씩',['날짜 옆 ‹ › 와 타임라인 1일 보기의 ‹ 날짜 › 로 하루씩 왔다 갔다 해요']],['이유식 새 재료',['육아 기록 → 이유식에서 ‘처음 먹은 재료가 있어요’를 누르면 메뉴에서 재료를 골라 줘요','저장하면 식재료에 날짜·분류와 함께 저절로 들어가요 (이미 있는 재료는 건너뛰어요)']],['패드',['패드에서는 화면을 가로로 더 넓게 써요','왼쪽은 폰과 똑같이 써요 (네모 칩을 누르면 왼쪽에 나와요)','왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 펼쳐져요: 일정 추가, 지난 기록, 작은부엌의 오늘 식단·장볼 것·뭐 해 먹지?·냉장고','왼쪽과 오른쪽은 따로 스크롤돼요. 두 칸 위쪽이 나란히 맞아요','오른쪽 칸에 열려요: 육아 기록 타임라인, 성장발달의 성장 그래프·타임라인, 식재료 기록, 식단 기록 보기, 장볼 것 지난 기록','왼쪽에서 다른 칩을 누르면 오른쪽에 있던 화면은 닫혀요','장볼 것 지난 기록에는 장보기만 보여요','새 기록 추가·지난 기록·기록 보기 같은 큰 창은 팝업 대신 오른쪽 칸에 한 페이지로 떠요','오른쪽 칸 위 ✕를 누르면 닫혀요. 거기서 띄우는 작은 창(불러오기·고르기 등)은 그대로 작은 팝업이에요']],['캘린더',['일별 보기에서 ‹ › 를 누르면 일정이 있는 날로만 넘어가요','일정 공유·나만 보기 그림을 새로 그렸어요']],
   ['일기',['일기는 캘린더 ‘일정 추가’에서 종류를 ‘일기’로 골라 써요. 시간·막대바 색·위치는 그대로, 메모 대신 일기 꾸미기가 보여요','‘불러오기’를 누르면 작은 창에서 캘린더 일정·성장 기록·성장 그래프·육아 기록·레시피를 골라 넣어요','붙인 스티커를 누르고 ‘캘린더’를 고르면 그 스티커가 캘린더에 보여요','‘＋ 페이지’로 여러 쪽, 종이는 밀어서 골라요','펜 줄: 펜·형광펜·반짝 그라데이션 펜(두 색 고르기)·점점점 펜·지우개','주별 보기에서 시간·장소는 늘 보이고, 일기만 펼쳐 봐요','막대바 색의 ‘전에 쓴 색’ 줄은 뺐어요']],
@@ -10918,6 +10918,11 @@ body.ipad2>.wrap{max-width:none!important;padding-left:18px!important;padding-ri
 #timeline #tlDayView .cp-two>div:has(.tl-dn-wrap){grid-column:1/-1}
 #timeline .tl-dn-wrap{max-width:380px}
 #timeline .tl-dn-wrap #tlDate{flex:1 1 auto!important;width:100%!important}
+/* 아이패드: 아래에서 올라오는 창도 화면 가운데에 */
+@media (min-width:760px){
+body .fam-alert,body .fam-sheet-bg,body .fr-ov,body .cpk-ov,body>.db-ov{align-items:center!important;justify-content:center!important;padding:24px!important}
+body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>*{max-height:min(88vh,calc(100dvh - 48px))!important;overflow-y:auto!important;border-radius:28px!important;margin:auto!important;bottom:auto!important;width:min(640px,92vw)!important}
+}
 </style>
 <script id="kitchen-js">
 (()=>{
@@ -11100,7 +11105,7 @@ body.ipad2>.wrap{max-width:none!important;padding-left:18px!important;padding-ri
 /* ===== 아이패드: 숫자 칸에서 작은 떠 있는 숫자 키패드 대신 큰 키보드 ===== */
 (()=>{const iPad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(!iPad)return;
  const fix=r=>{(r||document).querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"],input[inputmode="tel"],input[type="tel"]').forEach(i=>{i.dataset.im=i.getAttribute('inputmode')||'';i.setAttribute('inputmode','text');if(i.type==='tel')i.type='text'})};
- const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});
+ const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});new MutationObserver(ms=>{for(const m of ms){const i=m.target;if(i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')}}).observe(document.body,{attributes:true,attributeFilter:['inputmode'],subtree:true});
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')},true)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 </script>

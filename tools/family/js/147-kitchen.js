@@ -179,6 +179,6 @@
 /* ===== 아이패드: 숫자 칸에서 작은 떠 있는 숫자 키패드 대신 큰 키보드 ===== */
 (()=>{const iPad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(!iPad)return;
  const fix=r=>{(r||document).querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"],input[inputmode="tel"],input[type="tel"]').forEach(i=>{i.dataset.im=i.getAttribute('inputmode')||'';i.setAttribute('inputmode','text');if(i.type==='tel')i.type='text'})};
- const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});
+ const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});new MutationObserver(ms=>{for(const m of ms){const i=m.target;if(i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')}}).observe(document.body,{attributes:true,attributeFilter:['inputmode'],subtree:true});
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')},true)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();

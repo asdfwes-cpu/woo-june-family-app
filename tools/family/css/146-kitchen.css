@@ -323,3 +323,8 @@ body.ipad2>.wrap{max-width:none!important;padding-left:18px!important;padding-ri
 #timeline #tlDayView .cp-two>div:has(.tl-dn-wrap){grid-column:1/-1}
 #timeline .tl-dn-wrap{max-width:380px}
 #timeline .tl-dn-wrap #tlDate{flex:1 1 auto!important;width:100%!important}
+/* 아이패드: 아래에서 올라오는 창도 화면 가운데에 */
+@media (min-width:760px){
+body .fam-alert,body .fam-sheet-bg,body .fr-ov,body .cpk-ov,body>.db-ov{align-items:center!important;justify-content:center!important;padding:24px!important}
+body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>*{max-height:min(88vh,calc(100dvh - 48px))!important;overflow-y:auto!important;border-radius:28px!important;margin:auto!important;bottom:auto!important;width:min(640px,92vw)!important}
+}
