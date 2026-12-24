@@ -750,9 +750,8 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   <div class="sync-row"><button id="syncCreateFamily" class="btn yellowbtn">초대 코드 생성</button><input id="syncInviteInput" class="field" placeholder="코드 8자리" maxlength="8"><button id="syncJoinFamily" class="btn">참여</button></div>
   <div id="syncFamilyInfo" style="font-size:12px;margin-top:9px;line-height:1.5;overflow-wrap:anywhere"></div>
   <div class="sync-row sync-half"><button id="syncShareInvite" class="btn" style="display:none">초대 코드 공유</button><button id="syncQrInvite" class="btn">QR로 앱 보내기</button></div>
-  <button id="syncPermBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">권한 설정</button><button id="famNewsBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit" onclick="window.famNewsShow&&famNewsShow()">업데이트 내역</button>
-  <button id="syncWidgetBtn" class="btn" type="button" style="width:100%;margin-top:9px;font-family:inherit">홈 화면 위젯 연결</button>
-  <button id="syncLogout" class="btn" style="width:100%;margin-top:9px;font-family:inherit">로그아웃</button>
+  <div class="sync-g3"><button id="syncPermBtn" class="btn" type="button">권한 설정</button><button id="famNewsBtn" class="btn" type="button" onclick="window.famNewsShow&&famNewsShow()">업데이트 내역</button><button id="syncWidgetBtn" class="btn" type="button">위젯 연결</button></div>
+  <div class="sync-g3"><button id="famBackupBtn" class="btn" type="button">백업하기</button><button id="famRestoreBtn" class="btn" type="button">불러오기</button><button id="syncLogout" class="btn" type="button">로그아웃</button></div>
  </div>
  <div id="syncNotice" style="font-size:11px;color:#8d849d;margin-top:9px;line-height:1.45">로그인 후 가족 공간을 만들거나 초대 코드로 참여할 수 있어요.</div>
  <div class="pf-foot"><button type="button" class="btn pf-close" data-pf-close>닫기</button></div>
@@ -8530,8 +8529,10 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-24i',
+ const NEWS={ver:'2026-12-24j',
   groups:[
+  ['설정',['초대 코드 아래 버튼을 3줄로 줄였어요','‘백업하기’로 모든 기록과 일기 사진을 파일로 저장하고, ‘불러오기’로 그 파일에서 되돌려요']],
+  ['패드',['홈 두 쪽을 넘기지 않고 반씩 나란히 보여요','기록 추가 창은 오른쪽 반만 써요']],
   ['일기',['일기는 캘린더 ‘일정 추가’에서 종류를 ‘일기’로 골라 써요. 시간·막대바 색·위치는 그대로, 메모 대신 일기 꾸미기가 보여요','‘캘린더에서 불러오기’로 이미 있는 일정에 일기를 붙여요','붙인 스티커를 누르고 ‘캘린더’를 고르면 그 스티커가 캘린더에 보여요','불러오기: 성장 기록·성장 그래프·그날 육아 기록·레시피를 일기에 넣어요','‘＋ 페이지’로 여러 쪽, 종이는 밀어서 골라요','펜 줄: 펜·형광펜·반짝 그라데이션 펜(두 색 고르기)·점점점 펜·지우개','주별 보기에서 시간·장소는 늘 보이고, 일기만 펼쳐 봐요','막대바 색의 ‘전에 쓴 색’ 줄은 뺐어요']],
   ['일기 종이',['꾸미기 종이에 ‘데일리 일기’, ‘공부 기록’, ‘꿈 일기’ 템플릿을 넣었어요','할 일·감사·여행·주간·루틴·식단·성장·책 읽기 등 템플릿 17장을 더 넣었어요. 체크칸은 눌러서 체크하고, 칸마다 바로 적어요','꾸미기 스티커는 토끼·구름·하트만 남기고, 키보드 이모지 넣기는 그대로 둬요']],
   ['음성으로 말하면',['“이유식 만들었어” → 냉장실·냉동실을 골라 냉장고에 넣어요','“이유식 먹였어” → 냉장고에서 꺼낸 이유식을 고르거나 직접 적어서 육아 기록에 남겨요 (냉장고에서는 빼지 않아요)','“○○ 버렸어”, “○○ 다 먹었어” → 이럴 때만 냉장고에서 빼요. 되돌리기도 돼요','“오늘 메뉴 추천해줘” → 뭐 해 먹지 화면이 열려요','“일기 쓸게” → 꾸미기가 펼쳐진 새 일기가 열려요']],
@@ -10805,6 +10806,18 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .dy-tb .dy-fmt button{white-space:nowrap}
 .dy-tb .dy-fmt button small{display:inline!important}
 #calendarEntryForm.cf-diary .cmx-l,#calendarEntryForm.cf-diary #calendarEntryMemo{display:none!important}
+.sync-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.sync-g3 .btn{width:100%!important;margin:0!important;min-height:44px;padding:4px 6px!important;font-size:13px!important;line-height:1.25;font-family:inherit;white-space:normal;word-break:keep-all}
+/* 패드: 홈 두 쪽을 반씩 나란히, 기록 추가 창은 오른쪽 반 */
+@media (min-width:760px){
+ .wrap{max-width:1180px!important}
+ #famPager .fp-dots{display:none!important}
+ #famPager .fp-clip{height:auto!important;overflow:visible!important}
+ #famPager .fp-track{margin-left:0!important;transition:none!important}
+ #famPager .fp-page{flex:0 0 50%!important;width:50%!important}
+ #famPager .fp-page[aria-hidden="true"]{visibility:visible!important}
+ #calendarEntryForm.calendar-entry-modal-form{left:auto!important;right:0!important;width:50vw!important;max-width:50vw!important;border-radius:22px 0 0 0!important}
+}
 </style>
 <script id="kitchen-js">
 (()=>{
@@ -10861,6 +10874,29 @@ html.db-lock,html.db-lock body{overflow:hidden}
  const vis=()=>{if(!subOn().length){tile.style.display='none';tile.dataset.famOff='1'}else{tile.style.display='';delete tile.dataset.famOff}};
  const wa=()=>{const o=window.applyFamilyFeatures;if(typeof o!=='function'||o.__kit)return;const w=function(){const r=o.apply(this,arguments);try{vis();window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}return r};w.__kit=1;window.applyFamilyFeatures=w};
  wa();setTimeout(()=>{wa();vis();try{window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}},0);
+})();
+
+/* ===== 백업하기 · 불러오기 (기기에 파일로) ===== */
+(()=>{
+ const SKIP=new Set(['family_cloudFamilyId','family_inviteCode','family_lastCloudUpdate']);
+ const EXTRA=['growthMeasurements'];
+ const toast2=m=>{try{window.toast?toast(m):alert(m)}catch(e){}};
+ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('famDiary',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ const allPhotos=async()=>{try{const db=await idb();return await new Promise(r=>{const out={},q=db.transaction('p').objectStore('p').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)})}catch(e){return {}}};
+ const putPhotos=async P=>{try{const db=await idb();await new Promise(r=>{const t=db.transaction('p','readwrite');const st=t.objectStore('p');Object.entries(P||{}).forEach(([k,v])=>st.put(v,k));t.oncomplete=()=>r();t.onerror=()=>r()})}catch(e){}};
+ const DK=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
+ async function backup(){const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&((k.startsWith('family_')&&!SKIP.has(k))||EXTRA.includes(k)))ls[k]=localStorage.getItem(k)}
+  const data={app:'woojun-family',v:1,at:new Date().toISOString(),ls,photos:await allPhotos()};
+  const name='우준앱-백업-'+DK()+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'우준앱 백업'});toast2('백업 파일을 만들었어요');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast2('백업 파일을 저장했어요')}
+ function restore(){const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(e){}
+  if(!d||d.app!=='woojun-family'||!d.ls){toast2('우준앱 백업 파일이 아니에요');return}
+  const when=(d.at||'').slice(0,16).replace('T',' '),n=Object.keys(d.ls).length,pc=Object.keys(d.photos||{}).length;
+  const go=async()=>{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('family_')&&!SKIP.has(k)&&!(k in d.ls))localStorage.removeItem(k)}Object.entries(d.ls).forEach(([k,v])=>{if(!SKIP.has(k))localStorage.setItem(k,v)});await putPhotos(d.photos);toast2('백업을 불러왔어요. 가족 기기에도 맞춰져요');setTimeout(()=>location.reload(),1600)};
+  if(window.FamilyConfirm)FamilyConfirm({title:'백업 불러오기',msg:`${when} 백업으로 되돌릴까요?`,lines:[`기록 ${n}가지 · 일기 사진 ${pc}장`,'지금 기록은 백업 내용으로 바뀌고, 가족 기기에도 똑같이 맞춰져요'],okText:'불러오기',noText:'취소',onOk:go});else if(confirm(`${when} 백업으로 되돌릴까요?`))go()};inp.click()}
+ const bind=()=>{const b=document.getElementById('famBackupBtn'),r=document.getElementById('famRestoreBtn');if(b&&!b.__bk){b.__bk=1;b.onclick=()=>backup().catch(e=>toast2('백업하지 못했어요'))}if(r&&!r.__bk){r.__bk=1;r.onclick=restore}};
+ bind();setTimeout(bind,1000);window.famBackup={backup,restore};
 })();
 </script>
 <style id="dy-tpl-css">/* 일기 종이 템플릿 (templates.py 로 만듦) */

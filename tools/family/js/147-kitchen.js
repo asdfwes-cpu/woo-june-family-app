@@ -54,3 +54,26 @@
  const wa=()=>{const o=window.applyFamilyFeatures;if(typeof o!=='function'||o.__kit)return;const w=function(){const r=o.apply(this,arguments);try{vis();window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}return r};w.__kit=1;window.applyFamilyFeatures=w};
  wa();setTimeout(()=>{wa();vis();try{window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}},0);
 })();
+
+/* ===== 백업하기 · 불러오기 (기기에 파일로) ===== */
+(()=>{
+ const SKIP=new Set(['family_cloudFamilyId','family_inviteCode','family_lastCloudUpdate']);
+ const EXTRA=['growthMeasurements'];
+ const toast2=m=>{try{window.toast?toast(m):alert(m)}catch(e){}};
+ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('famDiary',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ const allPhotos=async()=>{try{const db=await idb();return await new Promise(r=>{const out={},q=db.transaction('p').objectStore('p').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)})}catch(e){return {}}};
+ const putPhotos=async P=>{try{const db=await idb();await new Promise(r=>{const t=db.transaction('p','readwrite');const st=t.objectStore('p');Object.entries(P||{}).forEach(([k,v])=>st.put(v,k));t.oncomplete=()=>r();t.onerror=()=>r()})}catch(e){}};
+ const DK=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
+ async function backup(){const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&((k.startsWith('family_')&&!SKIP.has(k))||EXTRA.includes(k)))ls[k]=localStorage.getItem(k)}
+  const data={app:'woojun-family',v:1,at:new Date().toISOString(),ls,photos:await allPhotos()};
+  const name='우준앱-백업-'+DK()+'.json',blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'우준앱 백업'});toast2('백업 파일을 만들었어요');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast2('백업 파일을 저장했어요')}
+ function restore(){const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(e){}
+  if(!d||d.app!=='woojun-family'||!d.ls){toast2('우준앱 백업 파일이 아니에요');return}
+  const when=(d.at||'').slice(0,16).replace('T',' '),n=Object.keys(d.ls).length,pc=Object.keys(d.photos||{}).length;
+  const go=async()=>{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('family_')&&!SKIP.has(k)&&!(k in d.ls))localStorage.removeItem(k)}Object.entries(d.ls).forEach(([k,v])=>{if(!SKIP.has(k))localStorage.setItem(k,v)});await putPhotos(d.photos);toast2('백업을 불러왔어요. 가족 기기에도 맞춰져요');setTimeout(()=>location.reload(),1600)};
+  if(window.FamilyConfirm)FamilyConfirm({title:'백업 불러오기',msg:`${when} 백업으로 되돌릴까요?`,lines:[`기록 ${n}가지 · 일기 사진 ${pc}장`,'지금 기록은 백업 내용으로 바뀌고, 가족 기기에도 똑같이 맞춰져요'],okText:'불러오기',noText:'취소',onOk:go});else if(confirm(`${when} 백업으로 되돌릴까요?`))go()};inp.click()}
+ const bind=()=>{const b=document.getElementById('famBackupBtn'),r=document.getElementById('famRestoreBtn');if(b&&!b.__bk){b.__bk=1;b.onclick=()=>backup().catch(e=>toast2('백업하지 못했어요'))}if(r&&!r.__bk){r.__bk=1;r.onclick=restore}};
+ bind();setTimeout(bind,1000);window.famBackup={backup,restore};
+})();
