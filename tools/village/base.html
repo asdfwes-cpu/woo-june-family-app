@@ -1700,6 +1700,9 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24a',d:'12월 24일',g:[
+  ['새로 생긴 것',['시계 문제 앞에서 움직이는 시계로 시계 읽는 법을 알려줘요 (짧은 바늘·긴 바늘·30분·5분·1분, 단계에 맞게)','시계 문제 아래 ‘시계 읽는 법 다시 보기’ 버튼']]
+ ]},
  {v:'2026-12-22j',d:'12월 22일',g:[
   ['새로 바뀐 것',['눈사람과 크리스마스 트리를 새로 그렸어요 (보라 털모자·목도리 눈사람, 눈 쌓인 트리)','아이패드처럼 넓은 화면에서는 목장·마을·밭이 한 화면에 펼쳐져요','집 안 화면 비율을 넓은 화면에 맞췄어요','설정에 ‘처음부터 다시 시작’이 생겼어요 (모든 기록 지우기)']]
  ]},
@@ -2790,6 +2793,63 @@ function finishQuiz(){
 window.renderStudyStreak=()=>{const d=dateKey();if(!db.studyDays.includes(d)){db.studyDays.push(d);db.studyDays.sort();save()}speak(`${streak()}일 연속 공부 중이에요.`);renderHome()};
 window.YW_STUDY={home:renderHome,cur:()=>session,subjects,days:()=>streak(),say:t=>speak(t),quiz:()=>startQuiz('daily'),art:listenIllustration,ls:listenStages,pool:poolFor,max:ywMax,start:startQuiz};
 renderHome();
+})();
+</script>
+<script id="clock-tutorial">
+/* 시계 문제 앞에서: 움직이는 시계로 읽는 법 알려 주기 (하루 한 번, 다시 보기 버튼) */
+(()=>{
+ const K='yw_clockTut';
+ const lvOf=q=>{const id=String(q&&q.id||'');if(/^bk-mc/.test(id))return 1;if(/^bk-mh/.test(id))return 2;if(/^bk-m5/.test(id))return 3;if(/^bk-m1/.test(id))return 4;const t=String(q&&(q.q||q.question||q.prompt)||'');return /시계/.test(t)?2:0};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const say=t=>{try{if(typeof speak==='function')speak(t)}catch(e){}};
+ const css=`.ct-ov{position:fixed;inset:0;z-index:99990;background:rgba(70,55,95,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+ .ct-card{width:min(420px,100%);background:#fffaf4;border-radius:28px;padding:18px 16px 16px;box-shadow:0 18px 40px rgba(60,40,90,.3);text-align:center;font-family:inherit}
+ .ct-h{font-size:18px;font-weight:800;color:#5c4d70;margin-bottom:6px}
+ .ct-stage{position:relative;width:100%;aspect-ratio:1;max-width:320px;margin:0 auto;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 50% 45%,#fff,#f6efff 70%)}
+ .ct-zoom{position:absolute;inset:0;transition:transform .9s cubic-bezier(.3,.8,.3,1);transform-origin:50% 50%}
+ .ct-zoom svg{width:100%;height:100%;display:block}
+ .ct-say{min-height:58px;margin:10px 4px 4px;font-size:17px;font-weight:700;color:#5c4d70;line-height:1.45;word-break:keep-all}
+ .ct-say b{color:#e7787a}.ct-say i{font-style:normal;color:#6f86d6}
+ .ct-btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+ .ct-btns button{border:0;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:800;font-family:inherit;background:#f1e9fb;color:#6c4fa3}
+ .ct-btns .go{background:linear-gradient(135deg,#ffd9e6,#e7dcff);color:#5c4d70}
+ .ct-dots{display:flex;gap:5px;justify-content:center;margin-top:8px}.ct-dots i{width:7px;height:7px;border-radius:50%;background:#e3d8f3}.ct-dots i.on{background:#b49ad6}
+ .ct-glow{animation:ctg 1s ease-in-out infinite alternate}
+ @keyframes ctg{from{filter:drop-shadow(0 0 0 rgba(255,190,90,0))}to{filter:drop-shadow(0 0 6px rgba(255,170,60,.95))}}
+ .ct-pop{animation:ctp .45s cubic-bezier(.3,1.6,.5,1) both}
+ @keyframes ctp{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+ .ct-again{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:6px 12px;margin:6px auto 0;background:#f1e9fb;color:#6c4fa3;font-weight:800;font-size:13px;font-family:inherit}`;
+ const st=document.createElement('style');st.textContent=css;document.head.append(st);
+ const C=60,ang=(v,max)=>v/max*360;
+ const face=()=>{let t='';for(let i=0;i<60;i++){const a=(i/60)*Math.PI*2-Math.PI/2,r1=i%5?47:44;t+=`<path d="M${C+Math.cos(a)*r1} ${C+Math.sin(a)*r1}L${C+Math.cos(a)*50} ${C+Math.sin(a)*50}" stroke="${i%5?'#d8cbe9':'#8a76ad'}" stroke-width="${i%5?1:2}"/>`}
+  for(let i=1;i<=12;i++){const a=(i/12)*Math.PI*2-Math.PI/2;t+=`<g class="ct-n" data-n="${i}"><circle cx="${C+Math.cos(a)*37}" cy="${C+Math.sin(a)*37}" r="7.5" fill="transparent"/><text x="${C+Math.cos(a)*37}" y="${C+4+Math.sin(a)*37}" text-anchor="middle" font-size="11" font-weight="800" fill="#5c4d70" font-family="sans-serif">${i}</text></g>`}
+  return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#fff" stroke="#b49ad6" stroke-width="5"/><path class="ct-pie" d="" fill="rgba(231,120,122,.18)"/>${t}<g class="ct-mn"></g><g class="ct-h-hand" style="transform-origin:60px 60px"><path d="M60 60L60 35" stroke="#5c4d70" stroke-width="6" stroke-linecap="round"/></g><g class="ct-m-hand" style="transform-origin:60px 60px"><path d="M60 60L60 21" stroke="#e7787a" stroke-width="4" stroke-linecap="round"/></g><circle cx="60" cy="60" r="4" fill="#5c4d70"/></svg>`};
+ function open(lv,onDone){const ov=document.createElement('div');ov.className='ct-ov';ov.innerHTML=`<div class="ct-card" role="dialog" aria-label="시계 읽는 법"><div class="ct-h">시계 읽는 법</div><div class="ct-stage"><div class="ct-zoom">${face()}</div></div><div class="ct-say"></div><div class="ct-dots"></div><div class="ct-btns"><button type="button" class="skip">건너뛰기</button><button type="button" class="again" hidden>다시 보기</button><button type="button" class="go" hidden>문제 풀러 가기</button></div></div>`;document.body.append(ov);
+  const Z=ov.querySelector('.ct-zoom'),SV=ov.querySelector('svg'),H=SV.querySelector('.ct-h-hand'),M=SV.querySelector('.ct-m-hand'),SAY=ov.querySelector('.ct-say'),PIE=SV.querySelector('.ct-pie'),MN=SV.querySelector('.ct-mn');let alive=true,run=0;
+  const rot=(el,deg)=>{el.style.transform=`rotate(${deg}deg)`;el.dataset.d=deg};
+  const turn=async(el,to,ms,id)=>{const from=+(el.dataset.d||0),t0=performance.now();while(alive&&id===run){const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot(el,from+(to-from)*e);if(k>=1)break;await new Promise(r=>requestAnimationFrame(r))}};
+  const zoom=(s,x,y)=>{Z.style.transform=`scale(${s}) translate(${(60-x)/120*100}%,${(60-y)/120*100}%)`};
+  const glow=(el,on)=>el.classList.toggle('ct-glow',on);
+  const num=(n,on)=>{const g=SV.querySelector(`.ct-n[data-n="${n}"] circle`);if(g)g.setAttribute('fill',on?'#ffe9a8':'transparent')};
+  const pie=m=>{if(!m){PIE.setAttribute('d','');return}const a=m/60*Math.PI*2-Math.PI/2,large=m>30?1:0;PIE.setAttribute('d',`M60 60L60 8A52 52 0 ${large} 1 ${60+Math.cos(a)*52} ${60+Math.sin(a)*52}Z`)};
+  const tag=(txt,x,y,col)=>{MN.insertAdjacentHTML('beforeend',`<g class="ct-pop" style="transform-origin:${x}px ${y}px"><rect x="${x-10}" y="${y-6}" width="20" height="11" rx="5.5" fill="${col||'#e7787a'}"/><text x="${x}" y="${y+2.5}" text-anchor="middle" font-size="7" font-weight="800" fill="#fff" font-family="sans-serif">${txt}</text></g>`)};
+  const msg=(h,t)=>{SAY.innerHTML=h;SAY.classList.remove('ct-pop');void SAY.offsetWidth;SAY.classList.add('ct-pop');say(t||h)};
+  const steps=[];
+  steps.push(async id=>{rot(H,0);rot(M,0);zoom(.7,60,60);await sleep(60);zoom(1,60,60);msg('시계에는 바늘이 <b>두 개</b> 있어요','시계에는 바늘이 두 개 있어요');glow(H,true);glow(M,true);await sleep(2600);glow(H,false);glow(M,false)});
+  steps.push(async id=>{zoom(1.4,68,54);glow(H,true);msg('<i>짧은 바늘</i>은 몇 <b>시</b>인지 알려줘요','짧은 바늘은 몇 시인지 알려줘요');await sleep(1200);await turn(H,90,1600,id);num(3,true);msg('짧은 바늘이 <b>3</b>을 가리키면 <b>3시</b>','짧은 바늘이 3을 가리키면 3시');await sleep(2400);glow(H,false)});
+  steps.push(async id=>{zoom(1.4,64,40);glow(M,true);num(12,true);msg('<i>긴 바늘</i>이 <b>12</b>에 있으면 딱 <b>정각</b>이에요','긴 바늘이 12에 있으면 딱 정각이에요');await sleep(2600);zoom(1,60,60);num(12,false);glow(M,false);msg('그래서 지금은 <b>3시</b>!','그래서 지금은 3시');await sleep(2200);num(3,false)});
+  if(lv>=2)steps.push(async id=>{zoom(1.15,60,66);glow(M,true);msg('긴 바늘이 반 바퀴 돌아 <b>6</b>에 가면 <b>30분</b>','긴 바늘이 반 바퀴 돌아 6에 가면 30분');const t0=performance.now();const p=turn(M,180,2200,id);while(performance.now()-t0<2200&&alive&&id===run){pie(Math.round((+(M.dataset.d||0))/6));await sleep(30)}await p;pie(30);num(6,true);tag('30분',60,86);await sleep(1400);glow(M,false);glow(H,true);await turn(H,105,1000,id);zoom(1.5,66,48);msg('짧은 바늘은 <b>3</b>과 <b>4</b> 사이 → <b>3시 30분</b>','짧은 바늘은 3과 4 사이, 그래서 3시 30분');await sleep(2800);glow(H,false);num(6,false);pie(0);MN.innerHTML=''});
+  if(lv>=3)steps.push(async id=>{zoom(1,60,60);rot(M,0);rot(H,90);msg('긴 바늘이 숫자 <b>한 칸</b> 갈 때마다 <b>5분</b>씩 늘어요','긴 바늘이 숫자 한 칸 갈 때마다 5분씩 늘어나요');await sleep(1400);glow(M,true);for(let i=1;i<=4&&alive&&id===run;i++){await turn(M,i*30,650,id);num(i,true);const a=(i/12)*Math.PI*2-Math.PI/2;tag(i*5+'분',60+Math.cos(a)*24,60+Math.sin(a)*24,'#6f86d6');pie(i*5);say(i*5+'분');await sleep(700)}msg('숫자 <b>4</b>에 있으면 <b>20분</b> → <b>3시 20분</b>','숫자 4에 있으면 20분, 그래서 3시 20분');await sleep(2600);[1,2,3,4].forEach(n=>num(n,false));MN.innerHTML='';pie(0);glow(M,false)});
+  if(lv>=4)steps.push(async id=>{zoom(2.1,74,30);rot(M,30);msg('작은 눈금 <b>한 칸</b>은 <b>1분</b>이에요','작은 눈금 한 칸은 1분이에요');await sleep(1200);glow(M,true);for(let i=6;i<=8&&alive&&id===run;i++){await turn(M,i*6,500,id);say(i+'분');await sleep(500)}msg('5분에서 세 칸 더 가면 <b>8분</b> → <b>3시 8분</b>','5분에서 세 칸 더 가면 8분, 그래서 3시 8분');await sleep(2800);glow(M,false);zoom(1,60,60)});
+  const dots=ov.querySelector('.ct-dots');dots.innerHTML=steps.map(()=>'<i></i>').join('');
+  const done=()=>{if(!alive)return;alive=false;ov.remove();onDone&&onDone()};
+  const play=async()=>{const id=++run;ov.querySelector('.again').hidden=true;ov.querySelector('.go').hidden=true;MN.innerHTML='';pie(0);for(let i=0;i<steps.length;i++){if(!alive||id!==run)return;[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));await steps[i](id)}if(!alive||id!==run)return;zoom(1,60,60);msg('이제 시계 문제를 풀어 볼까요?','이제 시계 문제를 풀어 볼까요');ov.querySelector('.again').hidden=false;ov.querySelector('.go').hidden=false;ov.querySelector('.skip').hidden=true};
+  ov.querySelector('.skip').onclick=done;ov.querySelector('.go').onclick=done;ov.querySelector('.again').onclick=()=>{ov.querySelector('.skip').hidden=false;play()};
+  play()}
+ window.ywClockTut=open;
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ const wrap=()=>{if(typeof renderQuestion!=='function'||renderQuestion.__ct)return;const o=renderQuestion;const w=function(){const r=o.apply(this,arguments);try{const q=session&&session.questions&&session.questions[session.index],lv=lvOf(q);if(lv){const box=host&&host.querySelector('.study-art,.q-art,svg')&&host;if(host&&!host.querySelector('.ct-again')){const b=document.createElement('button');b.type='button';b.className='ct-again';b.textContent='시계 읽는 법 다시 보기';b.onclick=()=>open(lv);const art=host.querySelector('svg');(art&&art.parentElement||host).after?((art&&art.parentElement)||host).insertAdjacentElement('afterend',b):host.append(b)}let seen={};try{seen=JSON.parse(localStorage.getItem(K)||'{}')}catch(_){}if(!session.__ct&&seen[lv]!==today()){session.__ct=1;seen[lv]=today();try{localStorage.setItem(K,JSON.stringify(seen))}catch(_){}setTimeout(()=>open(lv),250)}}}catch(e){}return r};w.__ct=1;renderQuestion=w};
+ wrap();setTimeout(wrap,500);
 })();
 </script>
 </body>
