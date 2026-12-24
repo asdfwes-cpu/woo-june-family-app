@@ -1745,6 +1745,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24m',d:'12월 24일',g:[['바뀐 것',['비는 여름에 자주(일주일에 2번쯤), 봄·가을엔 가끔(열흘에 1번쯤) 와요. 겨울엔 비 대신 눈','똥 피하기: ‘똥! 받았네!’ 또는 ‘으악! 똥!’이라고 말해요']]]},
  {v:'2026-12-24l',d:'12월 24일',g:[['계절',['계절마다 날씨가 달라요: 눈은 겨울에만 와요','봄에는 꽃잎, 여름에는 초록 나뭇잎, 가을에는 단풍잎·은행잎, 겨울에는 눈이 내려요','집 옆 나무도 봄엔 벚꽃나무, 여름엔 울창한 초록 나무, 가을엔 단풍나무, 겨울엔 눈 쌓인 나무로 바뀌어요']]]},
  {v:'2026-12-24k',d:'12월 24일',g:[['도감',['흑백 그림을 눌러도 창이 꺼지지 않고, 무슨 친구·작물·낱말인지 읽어 줘요']]]},
  {v:'2026-12-24j',d:'12월 24일',g:[['마을',['친구를 처음 톡 누르면 먹이를 주고(하루 한 번), 그다음부터는 계속 쓰다듬어 줘요. 먹이가 없으면 쓰다듬기만 해요','대표 친구는 ‘대표 친구’ 버튼에서 골라요','마을 아래 버튼: 3마리 합치기 · 도감 · 계절 · 대표 친구 · 씨앗(씨앗 상점) 한 줄','아이패드에서는 스티커판과 내 친구들이 나란히 보여요','친구들 목소리를 조금 천천히']]]},
@@ -1829,7 +1830,7 @@ setTimeout(()=>{if(R('newsSeen','')!==NEWS[0].v&&!document.querySelector('.mo'))
 /* ---------- 하루 흐름: 날씨 · 손님 · 오늘 할 일 ---------- */
 const dHash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 const WEATHER={sun:['맑음','☀'],cloud:['구름','☁'],rain:['비','🌧'],snow:['눈','❄']};
-function weather(){const t=today(),h=dHash('w'+t),winter=season()==='winter';const L=winter?['sun','sun','cloud','snow','sun','snow','cloud']:['sun','sun','cloud','rain','sun','cloud','rain'];return L[h%L.length]}
+function weather(){const t=today(),h=dHash('w'+t),winter=season()==='winter';const sn=season(),L=winter?['sun','sun','cloud','snow','sun','snow','cloud']:sn==='summer'?['sun','sun','cloud','rain','sun','cloud','rain']:['sun','sun','cloud','sun','sun','cloud','rain','sun','sun','cloud'];return L[h%L.length]}
 function guestSp(){const h=dHash('g'+today());return SP[h%SP.length][0]}
 const SUBJ_NM={korean:'한글',readwrite:'영어읽고쓰기',math:'수학연산',thinking:'사고력',listen:'영어듣기',daily:'오늘의 퀴즈'};
 const goal=()=>({subj:2,limit:0,...R('goal',{})});
@@ -1954,7 +1955,7 @@ function poopGame(){const WORDS=poopWords();const ov=document.createElement('div
   const top=H-70,bl=bx-bw()/2,br=bx+bw()/2;
   items=items.filter(it=>{it.y+=it.v*dt;it.el.style.transform=`translate(${it.x-it.sz/2}px,${it.y}px) rotate(${it.r*Math.sin(it.y/60)}deg)`;
    if(it.y+it.sz>top&&it.y+it.sz<top+40&&it.x>bl-it.sz*.2&&it.x<br+it.sz*.2){it.el.remove();
-    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('똥 받았네!');u.lang='ko-KR';u.rate=1.25;u.pitch=2;speechSynthesis.speak(u)}catch(e){}})()}else{score++;SC.textContent=score;got.push(it.wd);{const G=R('dexWg',{});G[it.wd[0]]=(G[it.wd[0]]||0)+1;W('dexWg',G)}pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
+    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(Math.random()<.5?'똥! 받았네!':'으악! 똥!');u.lang='ko-KR';u.rate=1.25;u.pitch=2;speechSynthesis.speak(u)}catch(e){}})()}else{score++;SC.textContent=score;got.push(it.wd);{const G=R('dexWg',{});G[it.wd[0]]=(G[it.wd[0]]||0)+1;W('dexWg',G)}pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
    if(it.y>H){it.el.remove();return false}return true});
   raf=requestAnimationFrame(loop)};
  say('똥은 피하고, 그림 카드는 바구니에 담아요!');setTimeout(()=>{if(alive){last=performance.now();t0=last;raf=requestAnimationFrame(loop)}},1600)}
