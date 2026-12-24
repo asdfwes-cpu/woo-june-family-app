@@ -297,3 +297,9 @@ body.ipad2 #ipadLeft,body.ipad2 #ipadRight{overflow-x:hidden}
 .tl-first{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.tl-first .field{flex:1;min-width:160px;margin:0}.tl-first-h{display:block;margin-top:4px}
 #tlFirstBtn.on{background:linear-gradient(135deg,#ffd9e6,#e7dcff)!important;color:#5c4d70!important}
 body.ipad2>.wrap{max-width:none!important;padding-left:18px!important;padding-right:18px!important}
+.tl-dn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.tl-dn .tl-dn-b{width:38px;height:38px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd9e6,#f6e4ff);color:#8a5a9e;font-size:20px;font-weight:800;line-height:1}
+.tl-dn .tl-dn-l{min-width:130px;text-align:center;font-size:16px;color:#6c5a86}
+.tl-dn.sm{display:inline-flex;margin:0 0 0 8px;gap:6px;vertical-align:middle}.tl-dn.sm .tl-dn-b{width:34px;height:34px;font-size:18px}
+.tl-dn-wrap{display:flex;gap:8px;align-items:center}.tl-dn-wrap>:first-child{flex:1;min-width:0;width:auto!important}.tl-dn-wrap .tl-dn.sm{margin:0}
+.tl-write #tlDayNav{display:none!important}

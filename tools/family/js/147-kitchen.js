@@ -102,7 +102,7 @@
   const f=document.getElementById('calendarEntryForm');if(f&&f.parentElement===R){const c=document.getElementById('cancelCalendarEntry');if(c)c.click()}mark()};
  /* 육아 기록 타임라인 → 오른쪽 */
  let tlBusy=0;const tlSync=()=>{if(tlBusy)return;const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(!T||!B)return;const view=B.textContent.trim()!=='타임라인';
-  tlBusy=1;try{if(on()&&view){pane('tl','육아 타임라인',['tlViews','tlMonthNav','tlAgo','tlList','tlWeekView'].map(id=>document.getElementById(id)),()=>{if(B.textContent.trim()!=='타임라인')B.click()});
+  tlBusy=1;try{if(on()&&view){pane('tl','육아 타임라인',['tlViews','tlDayNav','tlMonthNav','tlAgo','tlList','tlWeekView'].map(id=>document.getElementById(id)),()=>{if(B.textContent.trim()!=='타임라인')B.click()});
     if(T.classList.contains('tl-view')){T.classList.remove('tl-view');T.classList.add('tl-write')}const dv=document.getElementById('tlDayView');if(dv&&dv.hidden)dv.hidden=false;const wv=document.getElementById('tlWeekView'),li=document.getElementById('tlList');if(li&&wv)li.style.display=wv.hidden?'':'none';const ag=document.getElementById('tlAgo');if(ag)ag.hidden=false;B.textContent='타임라인 닫기'}
    else if(PANES.tl){unpane('tl');const li=document.getElementById('tlList');if(li)li.style.display=''}}finally{setTimeout(()=>{tlBusy=0},0)}};
  /* 성장발달: 성장 그래프·타임라인 → 오른쪽 */
@@ -164,3 +164,15 @@
     localStorage.setItem('ingredients',JSON.stringify(a));localStorage.setItem('family_ingredients',JSON.stringify(a));try{window.dispatchEvent(new CustomEvent('family-data-changed',{detail:{key:'family_ingredients'}}))}catch(e){}
     b.classList.remove('on');f.value='';f.hidden=true;h.hidden=true;try{window.toast&&toast(n?`새 재료 ${n}개를 식재료에 넣었어요`:'이미 식재료에 있는 재료예요')}catch(e){}}catch(e){}},50)},true)}};
  const go=()=>{mk();setTimeout(mk,1200);setTimeout(mk,3000)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+
+/* ===== 육아 기록: 하루씩 왔다 갔다 (‹ ›) ===== */
+(()=>{const W=['일','월','화','수','목','금','토'];const D=()=>document.getElementById('tlDate');
+ const move=n=>{const d=D();if(!d)return;const t=new Date((d.value||new Date().toISOString().slice(0,10))+'T12:00:00');t.setDate(t.getDate()+n);const v=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;d.value=v;d.dispatchEvent(new Event('input',{bubbles:true}));d.dispatchEvent(new Event('change',{bubbles:true}));paint()};
+ const lab=()=>{const d=D();if(!d||!d.value)return '';const t=new Date(d.value+'T12:00:00');return `${t.getMonth()+1}월 ${t.getDate()}일 (${W[t.getDay()]})`};
+ const paint=()=>{document.querySelectorAll('.tl-dn-l').forEach(x=>x.textContent=lab());const p=document.getElementById('tlDatePicker');if(p&&D()&&D().value){const v=D().value.replace(/-/g,'.');if(!p.textContent.includes(v))p.firstChild&&p.firstChild.nodeType===3?p.firstChild.nodeValue=v:null}};
+ const btns=big=>`<button type="button" class="tl-dn-b" data-dn="-1" aria-label="전날">‹</button>${big?'<b class="tl-dn-l"></b>':''}<button type="button" class="tl-dn-b" data-dn="1" aria-label="다음날">›</button>`;
+ const mk=()=>{const v=document.getElementById('tlViews');if(v&&!document.getElementById('tlDayNav')){v.insertAdjacentHTML('afterend',`<div id="tlDayNav" class="tl-dn">${btns(true)}</div>`)}
+  const p=document.getElementById('tlDatePicker')||document.getElementById('tlDate');if(p&&!document.getElementById('tlDayNavL')){const wr=document.createElement('div');wr.className='tl-dn-wrap';p.before(wr);wr.append(p);const w=document.createElement('span');w.id='tlDayNavL';w.className='tl-dn sm';w.innerHTML=btns(false);wr.append(w)}paint()};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tl-dn [data-dn]');if(!b)return;e.preventDefault();move(+b.dataset.dn)});
+ const go=()=>{mk();setTimeout(mk,1200);setTimeout(mk,3000);setInterval(()=>{mk();const n=document.getElementById('tlDayNav'),wv=document.getElementById('tlWeekView');if(n&&wv){n.style.display=wv.hidden?'':'none';const mn=document.getElementById('tlMonthNav');if(mn)mn.style.display=wv.hidden?'none':''}},1000)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
