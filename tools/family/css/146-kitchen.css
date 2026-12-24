@@ -188,3 +188,10 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .db-mood{gap:4px!important}
 .db-ms,.db-ws{width:24px;height:24px;display:grid;place-items:center}
 .db-ms svg,.db-ws svg{width:23px;height:23px}
+/* 종이 고르기: 화면 넘기듯 스르륵 */
+.dy-carw{overflow:hidden;margin:0 -16px;padding:10px 0 4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dy-trk{display:flex;gap:6px;will-change:transform}
+.dy-trk .dy-cp{flex:0 0 26%!important;width:26%!important;opacity:1;transform-origin:50% 50%;box-shadow:0 3px 10px rgba(150,120,190,.16)}
+.dy-trk .dy-cp.mid{box-shadow:0 0 0 3px #f6b8d0,0 6px 16px rgba(150,120,190,.22)}
+.dy-trk .dy-cp .dy-mini{--pw:104px!important}
+.dy-cdots{margin-top:4px}
