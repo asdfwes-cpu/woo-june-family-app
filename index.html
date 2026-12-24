@@ -8517,7 +8517,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
  const NEWS={ver:'2026-12-24a',
   groups:[
-  ['작은부엌',['홈의 식단표·장보기·냉장고 버튼을 ‘작은부엌’ 하나로 묶었어요','작은부엌 안 위쪽 탭으로 식단표·장보기·냉장고를 오가요. 마지막에 본 곳이 먼저 열려요']],
+  ['작은부엌',['홈의 식단표·장보기·냉장고 버튼을 ‘작은부엌’ 하나로 묶었어요','작은부엌을 열면 오늘 식단·장볼 것·뭐 해 먹지·곧 먹을 것이 냉장고 메모처럼 한눈에 보여요','메모 제목을 누르면 그 화면으로 들어가고, 오른쪽 위 ‹ · 집 버튼으로 돌아와요','오늘 식단은 사람마다 칸을 나눠 보여 줘요']],
   ['캘린더 일기',['쓰던 일기는 자동으로 임시 저장돼요. 앱을 나갔다 와도 ‘이어 쓰기’로 다시 불러와요','일정 추가·수정 화면에서 메모 옆 ‘꾸미기’를 누르면 기분(15가지)·날씨·종이(12가지)·글·사진·스티커로 일기를 꾸며요','글씨를 골라 굵게·기울임·크기·색을 바꾸고, 펜·형광펜을 켜면 손가락으로 직접 그리고 칠해요. 그리다가 꾹 멈추면 직선이 돼요','지우개로 그린 선을 문질러 지우고, ↶로 하나씩 되돌려요','붙인 스티커·마스킹테이프를 누르면 ‘복사’로 똑같이 하나 더 붙여요','색은 일기장 위 ‘색’ 줄의 동그라미를 눌러 바꿔요. ＋나 스포이드로 내 색을 등록하고, 꾹 누르면 지워요','스티커는 귀여운 이모지에서 고르거나 키보드 이모지를 넣어 붙여요. 끌어서 옮기고 두 손가락으로 키우고 돌려요','일기를 쓴 날은 상세보기에 일기장이 바로 보이고, 일기마다 아래에서 댓글을 달아요. 새 댓글은 빨간 점으로 알려요']],
  ['할 일',['캘린더에서 종류를 ‘할 일’로 골라 넣을 수 있고, 할 일 목록에 저장돼요. 캘린더에는 고른 색 체크로 보여요','여행 짐 챙기기처럼 체크리스트를 달 수 있어요. 홈 위젯에서도 하나씩 체크해요','홈 위젯에서 체크한 할 일은 24시간 동안 체크된 채로 보여요']],['캘린더 보기',['달 옆 동그라미 버튼을 누를 때마다 년 → 월 → 주 → 일 보기로 바뀌어요','년 보기는 12달을 한 화면에 — 일정 색 막대, 사진·스티커 있는 날 표시','돋보기는 오늘·일정 추가 왼쪽으로 옮기고 한 덩어리 버튼으로']]],
   add:[],
@@ -9507,6 +9507,8 @@ window.ANNIV_ICONS=(function(){
    wk=`<div class="fr-wk">이번 주 정리 · 7일 안에 기한 ${soon}개, 오래된 음식 ${old}개 · 지난 7일 다 먹음 ${eat} · 버림 ${toss}</div>`}
   host.innerHTML=wk+(list.length?list.map(x=>`<div class="fr-h" data-frhome="${x.id}">${icOf(x)}<span>${E(x.name)} <small>${PN(x.place)}</small></span>${badge(x,t)}</div>`).join(''):'<div class="muted">곧 먹어야 할 음식이 없어요.</div>')}
  window.famFridgeHome=homeRender;
+ window.famFridgeRecs=()=>{try{return recs(data().items)}catch(e){return []}};
+ window.famFridgeSoon=()=>{try{const d=data(),t=TD();return d.items.filter(urgent).sort(order).map(x=>{const st=stat(x,t);return {name:x.name,left:x.exp?st.left:null,old:!!st.old}})}catch(e){return []}};
  document.addEventListener('click',e=>{const h=e.target.closest('[data-frhome]'),p=e.target.closest('#homeFridgePanel>b');if(!h&&!p)return;
   let x=null;if(h){x=data().items.find(i=>i.id===h.dataset.frhome);if(x){cur=x.place;openId=x.id}}window.show&&show('fridge');window.scrollTo({top:0,behavior:'smooth'});if(x){openId=x.id;cur=x.place;view='box';mv=false;render()}});
  function dailyNotice(){const t=TD();let k='';try{k=localStorage.getItem('fridge_notice')||''}catch(e){}if(k===t||off())return;
@@ -9567,7 +9569,7 @@ window.ANNIV_ICONS=(function(){
  {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
- function mealRec(){const m=$('meals');if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
+ function mealRec(){const m=$('meals');{const ob=$('mealFridgeRec');if(ob)ob.remove()}if(m)return; /* 뭐 해 먹지는 작은부엌에서 따로 열어요 */if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
    box.addEventListener('click',e=>{const t=e.target;let b;
     if(b=t.closest('[data-frrc]')){rcOpen=rcOpen===b.dataset.frrc?null:b.dataset.frrc;return mealRec()}
     if(b=t.closest('[data-frshop]')){const a=R('shopping',[]);let n=0;b.dataset.frshop.split(',').forEach(k=>{if(!a.some(x=>!x.done&&(x.text||'').trim()===k)){a.push({text:k,done:false,date:TD()});n++}});S('shopping',a);try{window.renderShop&&renderShop()}catch(x){}T(n?`장보기에 ${n}개 넣었어요`:'이미 장보기에 있어요');return}
@@ -10321,33 +10323,128 @@ div.dy-ta{min-height:140px;outline:none;font-size:15px;line-height:28px;word-bre
 <style>.dy-st .dy-chip{height:44px!important;min-height:44px!important;min-width:0!important}.dy-emb{font-size:24px!important;line-height:1;display:grid;place-items:center;padding:0!important}.dy-emo{width:100%;height:auto;display:block;overflow:visible}.dy-emo text{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.dy-emrow{display:flex;gap:6px;margin-top:6px}.dy-emrow .field{flex:1;min-width:0;height:36px;min-height:36px;margin:0;font-size:14px}.dy-emrow .btn{height:36px;min-height:36px;padding:0 12px;font-size:12px}</style>
 <style id="kitchen-css">
 #homeAppGrid [data-open="meals"],#homeAppGrid [data-open="shopping"],#homeAppGrid [data-open="fridge"]{display:none!important}
-.kit-tabs{display:flex;gap:6px;margin:0 0 10px;padding:5px;border-radius:999px;background:#fff;border:1px solid #eee3f6;box-shadow:0 2px 8px rgba(170,140,210,.12)}
+.kit-tabs{display:flex;gap:4px;margin:0 0 10px;padding:5px;border-radius:999px;background:#fff;border:1px solid #eee3f6;box-shadow:0 2px 8px rgba(170,140,210,.12);position:sticky;top:6px;z-index:30}
 .kit-tabs[hidden]{display:none}
-.kit-tabs button{flex:1;height:34px;border-radius:999px;border:0;background:transparent;color:#8a7aa6;font-size:13.5px;font-weight:600;letter-spacing:-.3px;padding:0;box-shadow:none}
+.kit-tabs button{flex:1;height:34px;border-radius:999px;border:0;background:transparent;color:#8a7aa6;font-size:13.5px;font-weight:600;letter-spacing:-.4px;padding:0;box-shadow:none;white-space:nowrap}
 .kit-tabs button.on{background:linear-gradient(135deg,#f3eaff,#fde9f3);color:#6c4fa3}
-.kit-tabs .kt-h{flex:0 0 auto;align-self:center;padding:0 6px 0 8px;font-size:12px;color:#b19ccc;font-weight:600;white-space:nowrap}
+#kitchen h2{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+#kitchen h2 svg{width:26px;height:26px}
+#kitchen .kt-sub{font-size:12.5px;color:#a594bf;margin:0 0 12px}
+.kt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kt-card{grid-column:span 2;border:0;text-align:left;border-radius:20px;padding:13px 14px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 14px rgba(170,140,210,.13);color:#5d4a7e;min-width:0}
+.kt-card.half{grid-column:span 1}
+.kt-card.lav{background:linear-gradient(135deg,#f6f0ff,#ece2f9)}
+.kt-card.pink{background:linear-gradient(135deg,#fff3f8,#fbe3ee);color:#7a4a64}
+.kt-h{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;letter-spacing:-.4px}
+.kt-h .ic{width:30px;height:30px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 2px 6px rgba(170,140,210,.15)}
+.kt-h .ic svg{width:22px;height:22px}
+.kt-h .n{margin-left:auto;font-size:12px;font-weight:600;opacity:.7;white-space:nowrap}
+.kt-rows{display:flex;flex-direction:column;gap:5px}
+.kt-row{display:flex;gap:8px;align-items:baseline;background:rgba(255,255,255,.7);border-radius:12px;padding:6px 10px;font-size:13px}
+.kt-row b{flex:0 0 auto;font-size:12px;color:#9b84c8;font-weight:700}
+.kt-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt-chips{display:flex;flex-wrap:wrap;gap:5px}
+.kt-chips span{background:rgba(255,255,255,.8);border-radius:999px;padding:3px 9px;font-size:12.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.kt-chips span i{font-style:normal;color:#e0739c;font-weight:700;margin-left:3px;font-size:11.5px}
+.kt-empty{font-size:12.5px;opacity:.65;line-height:1.45}
+.kt-go{font-size:11.5px;opacity:.6;text-align:right;margin-top:-2px}
+#kitchen svg .f1,#kitchen svg .f2,#kitchen svg .f3{stroke:#8a76ad;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#kitchen svg .f1{fill:#f7dc8a}#kitchen svg .f2{fill:#f3a9c7}#kitchen svg .f3{fill:#d3c4f3}
+#kitchen svg .s{fill:none;stroke:#8a76ad;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.kt-card.half .kt-h{font-size:14px;gap:6px}
+#kitchen .kt-grid{gap:18px 10px;padding-top:8px}
+#kitchen .kt-card{--mg:#f3a9c7;--bd:#f8cfe0;--ln:rgba(243,169,199,.45);background:#fff!important;color:#5d4a7e!important;border:1px solid var(--ln);border-radius:7px 7px 28px 28px;box-shadow:0 4px 10px rgba(170,140,210,.14);position:relative;padding-top:18px}
+#kitchen .kt-card::before{content:'';position:absolute;top:-9px;left:50%;margin-left:-10px;width:20px;height:20px;border-radius:50%;background:var(--mg);box-shadow:inset -3px -3px 0 rgba(0,0,0,.08),0 2px 3px rgba(0,0,0,.08)}
+#kitchen .kt-card:nth-child(2){--mg:#f7d36e;--bd:#f8e3a6;--ln:rgba(247,211,110,.5)}
+#kitchen .kt-card:nth-child(3){--mg:#9cc8f2;--bd:#cfe4fa;--ln:rgba(156,200,242,.5)}
+#kitchen .kt-card:nth-child(4){--mg:#8fd6b9;--bd:#c2ead9;--ln:rgba(143,214,185,.5)}
+#kitchen .kt-row,#kitchen .kt-chips span{background:#f8f4fc}
+
+#kitchen button.kt-h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;letter-spacing:-.4px;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+#kitchen .kt-h .tt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kitchen .kt-h .n{margin-left:auto}
+#kitchen .kt-h .ar{font-size:17px;opacity:.45;margin-left:2px;line-height:1}
+#kitchen .kt-h .n+.ar{margin-left:2px}
+#kitchen .kt-h .tt+.ar{margin-left:auto}
+#kitchen .kt-h:active{opacity:.6}
+.kt-nav{display:inline-flex;gap:5px;flex:0 0 auto;margin-left:auto;align-items:center}
+.kt-hrow{display:flex!important;align-items:center;gap:8px}
+#meals .row .kt-nav{margin-left:2px}
+.fr-head .kt-nav{margin-left:6px}
+.kt-nav button{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #eadff5;color:#8a76ad;display:grid;place-items:center;font-size:21px;line-height:1;box-shadow:0 2px 6px rgba(170,140,210,.15);cursor:pointer}
+.kt-nav button svg{width:18px;height:18px}
+.kt-nav button:active{transform:scale(.94)}
+#kitchen[data-hl] .kt-card{border:0;box-shadow:0 3px 8px rgba(170,140,210,.10)}
+#kitchen[data-hl] .kt-card::after{content:'';position:absolute;inset:-3px;border-radius:9px 7px 30px 26px;border:5px solid var(--mg);opacity:.38;pointer-events:none;transform:rotate(-.5deg)}
+#kitchen[data-hl] .kt-card:nth-child(even)::after{transform:rotate(.6deg);border-radius:7px 10px 26px 30px}
+.kt-hrow .kt-push{margin-left:auto}.kt-hrow .kt-push~.kt-nav{margin-left:0}.fr-hbtn .kt-nav{margin-left:2px}.fr-hbtn{display:flex;align-items:center;gap:6px}
+#fridge.kt-rec .fr-back{display:none}
+
+#kitchen .kt-h .tt{background:linear-gradient(transparent 62%,var(--hl,rgba(243,169,199,.28)) 62%);padding:0 2px;border-radius:2px}
+#kitchen .kt-card:nth-child(2){--hl:rgba(247,211,110,.33)}#kitchen .kt-card:nth-child(3){--hl:rgba(156,200,242,.33)}#kitchen .kt-card:nth-child(4){--hl:rgba(143,214,185,.33)}
+#kitchen .kt-h .ar{width:20px;height:20px;border-radius:50%;background:var(--hl,rgba(243,169,199,.28));display:grid;place-items:center;font-size:15px;opacity:1;color:#8a76ad;flex:0 0 auto;padding-bottom:1px;box-sizing:border-box}
+.kt-ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kt-ppl.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kt-p{background:#f8f4fc;border-radius:14px;padding:7px 9px 8px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.kt-pn{font-size:12px;font-weight:700;color:#c0517e;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-pr{display:flex;gap:6px;align-items:baseline;font-size:12.5px;min-width:0}
+.kt-pr b{flex:0 0 auto;font-size:11px;color:#9b84c8;font-weight:700}
+.kt-pr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt-ppl.n3 .kt-pr{flex-direction:column;gap:0}
+.kt-ppl.n3 .kt-pr span{white-space:normal;word-break:keep-all;line-height:1.3}
 </style>
 <script id="kitchen-js">
 (()=>{
- const K=[['meals','식단표','t_meals'],['shopping','장보기','t_shopping'],['fridge','냉장고','t_fridge']];
- const KEY='famKitTab';
+ /* 작은부엌: 한눈에(요약 카드) + 식단표·장보기·냉장고를 위 탭으로 오가기 */
+ const K=[['kitchen','한눈에',''],['meals','식단표','t_meals'],['shopping','장보기','t_shopping'],['fridge','냉장고','t_fridge']];
  const hid=()=>{try{return (window.familyProfile&&familyProfile.hidden)||{}}catch(e){return {}}};
- const on=()=>K.filter(k=>!hid()[k[2]]);
+ const on=()=>K.filter(k=>!k[2]||!hid()[k[2]]);
+ const subOn=()=>on().filter(k=>k[2]);
+ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const RD=(k,d)=>{try{if(typeof read==='function')return read(k,d)}catch(e){}try{return JSON.parse(localStorage.getItem('family_'+k)||'null')??d}catch(e){return d}};
  const grid=document.getElementById('homeAppGrid');if(!grid)return;
+ const POT='<svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M10 22 h28 v12 q0 7 -7 7 H17 q-7 0 -7 -7Z"/><path class="s" d="M10 22 h28 M6 25 h4 M38 25 h4"/><path class="f2" d="M19 22 q0 -5 5 -5 q5 0 5 5Z"/><path class="s" d="M17 13 q-2 -3 0 -6 M24 12 q-2 -3 0 -6 M31 13 q-2 -3 0 -6"/><circle class="f1" cx="19" cy="31" r="1.8"/><circle class="f1" cx="29" cy="31" r="1.8"/><path class="s" d="M22 34 q2 1.5 4 0"/></svg>';
+ const ICO=k=>{const t=document.querySelector('#homeAppGrid [data-open="'+k+'"] .ico svg');return t?t.outerHTML:''};
  const tile=document.createElement('button');tile.type='button';tile.id='kitchenTile';tile.className='tile lav';
- tile.innerHTML='<div class="ico"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M10 22 h28 v12 q0 7 -7 7 H17 q-7 0 -7 -7Z"/><path class="s" d="M10 22 h28 M6 25 h4 M38 25 h4"/><path class="f2" d="M19 22 q0 -5 5 -5 q5 0 5 5Z"/><path class="s" d="M17 13 q-2 -3 0 -6 M24 12 q-2 -3 0 -6 M31 13 q-2 -3 0 -6"/><circle class="f1" cx="19" cy="31" r="1.8"/><circle class="f1" cx="29" cy="31" r="1.8"/><path class="s" d="M22 34 q2 1.5 4 0"/></svg></div><strong>작은부엌</strong>';
- const ref=grid.querySelector('[data-open="meals"]');grid.insertBefore(tile,ref||null);
- const bar=document.createElement('div');bar.className='kit-tabs';bar.hidden=true;bar.setAttribute('role','tablist');
- const paint=(cur)=>{const L=on();bar.innerHTML=L.map(k=>'<button type="button" role="tab" data-kit="'+k[0]+'" class="'+(k[0]===cur?'on':'')+'" aria-selected="'+(k[0]===cur)+'">'+k[1]+'</button>').join('')};
- const place=(tab,ing)=>{const sec=document.getElementById(tab);const isK=K.some(k=>k[0]===tab)&&!ing&&on().length>1&&sec;
-  tile.classList.toggle('selected',K.some(k=>k[0]===tab));
-  if(!isK){bar.hidden=true;return}
-  paint(tab);if(sec.previousElementSibling!==bar)sec.before(bar);bar.hidden=false;try{localStorage.setItem(KEY,tab)}catch(e){}};
+ tile.innerHTML='<div class="ico">'+POT+'</div><strong>작은부엌</strong>';
+ grid.insertBefore(tile,grid.querySelector('[data-open="meals"]')||null);
+ const main=document.querySelector('main')||document.body;
+ const sec=document.createElement('section');sec.id='kitchen';sec.className='panel hidden';
+ const anchor=document.getElementById('meals');if(anchor&&anchor.parentElement)anchor.before(sec);else main.append(sec);
+
+ const meals=()=>{try{const d=mealsForDate(dayKey())||{},out=[];Object.keys(d).forEach(n=>{const p=d[n];if(!p||typeof p!=='object')return;const r=['아침','점심','저녁','간식'].map(t=>[t,String(p[t]||'').trim()]).filter(x=>x[1]);if(r.length)out.push([n,r])});return out}catch(e){return []}};
+ const shop=()=>(RD('shopping',[])||[]).filter(x=>x&&!x.done&&String(x.text||'').trim()).map(x=>String(x.text).trim());
+ const card=(go,cls,ic,title,n,body)=>`<div class="kt-card ${cls}"><button type="button" class="kt-h" data-kgo="${go}"><span class="ic">${ic}</span><span class="tt">${title}</span>${n?`<span class="n">${n}</span>`:''}<span class="ar">›</span></button>${body}</div>`;
+ function render(){
+  const S=subOn().map(k=>k[0]),h=[];
+  if(S.includes('meals')){const m=meals(),n=m.length;
+   const body=!n?'<div class="kt-empty">오늘 식단을 아직 안 넣었어요. 눌러서 넣어요</div>':n===1?`<div class="kt-rows">${m[0][1].map(([t,v])=>`<div class="kt-row"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`:`<div class="kt-ppl n${Math.min(n,4)}">${m.map(([nm,r])=>`<div class="kt-p"><div class="kt-pn">${E(nm)}</div>${r.map(([t,v])=>`<div class="kt-pr"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`).join('')}</div>`;
+   h.push(card('meals','lav',ICO('meals'),'오늘 식단','',body))}
+  const hasF=S.includes('fridge'),hasS=S.includes('shopping'),half=hasF&&hasS?' half':'';
+  if(hasS){const a=shop();
+   h.push(card('shopping','pink'+half,ICO('shopping'),'장볼 것',a.length?a.length+'개':'',a.length?`<div class="kt-chips">${a.slice(0,6).map(x=>`<span>${E(x)}</span>`).join('')}${a.length>6?`<span>+${a.length-6}</span>`:''}</div>`:'<div class="kt-empty">살 게 없어요</div>'))}
+  if(hasF){const r=(window.famFridgeRecs?famFridgeRecs():[]).slice(0,4);
+   h.push(card('rec','lav'+half,POT,'뭐 해 먹지?','',r.length?`<div class="kt-chips">${r.map(x=>`<span>${E(x.n)}</span>`).join('')}</div>`:'<div class="kt-empty">냉장고에 재료를 넣으면 골라 드려요</div>'));
+   const a=window.famFridgeSoon?famFridgeSoon():[];
+   h.push(card('fridge','pink',ICO('fridge'),'냉장고 · 곧 먹을 것',a.length?a.length+'개':'',a.length?`<div class="kt-chips">${a.slice(0,6).map(x=>`<span>${E(x.name)}${x.left!=null?`<i>${x.left<0?'지남':x.left===0?'D-day':'D-'+x.left}</i>`:x.old?'<i>오래됨</i>':''}</span>`).join('')}</div>`:'<div class="kt-empty">급한 음식이 없어요</div>'))}
+  sec.innerHTML=`<h2>${POT}작은부엌</h2><div class="kt-sub">오늘 우리 집 부엌을 한눈에 봐요</div><div class="kt-grid">${h.join('')}</div>`}
+ const NAV='<span class="kt-nav"><button type="button" data-knav="back" aria-label="작은부엌으로">‹</button><button type="button" data-knav="home" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5h11V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>';
+ let cur='';
+ const head=t=>{const sc=document.getElementById(t);if(!sc)return null;if(t==='meals')return sc.querySelector('#mealsPageTitle')&&sc.querySelector('#mealsPageTitle').parentElement;if(t==='fridge')return sc.querySelector('.fr-head .fr-hbtn')||sc.querySelector('.fr-head');const h=sc.querySelector('h2');if(h){h.classList.add('kt-hrow')}return h};
+ const ensure=()=>{['meals','shopping','fridge'].forEach(t=>{const sc=document.getElementById(t);if(!sc)return;const want=cur===t;const has=sc.querySelector('.kt-nav');if(want&&!has){const h=head(t);if(h){const bs=[...h.querySelectorAll(':scope>button')];if(t==='shopping'&&bs.length)bs[0].classList.add('kt-push');h.insertAdjacentHTML('beforeend',NAV)}}else if(!want&&has)has.remove()})};
+ const recT=()=>{const f=document.getElementById('fridge');if(!f||!f.classList.contains('kt-rec'))return;const h=f.querySelector('.fr-head h2');if(h&&/추천 요리/.test(h.textContent)&&!h.__kt){h.__kt=1;[...h.childNodes].forEach(n=>{if(n.nodeType===3&&/추천 요리/.test(n.textContent))n.textContent='뭐 해 먹지?'})}};
+ const obs=new MutationObserver(()=>{if(cur&&cur!=='kitchen')ensure();recT()});
+ const watch=()=>['meals','shopping','fridge'].forEach(t=>{const sc=document.getElementById(t);if(sc&&!sc.__ktw){sc.__ktw=1;obs.observe(sc,{childList:true})}});
+ const place=(tab,ing)=>{{const f=document.getElementById('fridge');if(f)f.classList.remove('kt-rec')}const isK=K.some(k=>k[0]===tab)&&!ing;tile.classList.toggle('selected',isK);cur=isK?tab:'';
+  if(tab==='kitchen')render();watch();ensure()};
  const wrap=()=>{const o=window.show;if(typeof o!=='function'||o.__kit)return;const w=function(tab){const r=o.apply(this,arguments);try{place(tab,tab==='ingredients')}catch(e){}return r};w.__kit=1;window.show=w};
  wrap();setTimeout(wrap,0);window.addEventListener('load',()=>setTimeout(wrap,50));
- tile.addEventListener('click',()=>{wrap();const L=on();if(!L.length)return;let t='';try{t=localStorage.getItem(KEY)||''}catch(e){}if(!L.some(k=>k[0]===t))t=L[0][0];window.show(t)});
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-kit]');if(!b)return;wrap();window.show(b.dataset.kit);window.scrollTo({top:Math.max(0,bar.getBoundingClientRect().top+scrollY-70)})});
- const vis=()=>{const n=on().length;const off=!n;if(off){tile.style.display='none';tile.dataset.famOff='1'}else{tile.style.display='';delete tile.dataset.famOff}};
+ tile.addEventListener('click',()=>{wrap();if(!subOn().length)return;window.show('kitchen')});
+ const top=t=>setTimeout(()=>{const el=document.getElementById(t);if(!el)return;const y=el.getBoundingClientRect().top+scrollY-10;if(scrollY>y)window.scrollTo({top:y})},30);
+ sec.addEventListener('click',e=>{const c=e.target.closest('[data-kgo]');if(!c)return;wrap();const g=c.dataset.kgo;if(g==='rec'){window.show('fridge');try{window.famFridgeView&&famFridgeView('rec')}catch(x){}const f=document.getElementById('fridge');if(f)f.classList.add('kt-rec');recT();top('fridge');return}window.show(g);top(g)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-knav]');if(!b)return;e.preventDefault();e.stopPropagation();wrap();if(b.dataset.knav==='back'){window.show('kitchen');top('kitchen')}else{window.show('home');window.scrollTo({top:0})}},true);
+ window.addEventListener('family-data-changed',()=>{if(!sec.classList.contains('hidden'))render()});
+ const vis=()=>{if(!subOn().length){tile.style.display='none';tile.dataset.famOff='1'}else{tile.style.display='';delete tile.dataset.famOff}};
  const wa=()=>{const o=window.applyFamilyFeatures;if(typeof o!=='function'||o.__kit)return;const w=function(){const r=o.apply(this,arguments);try{vis();window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}return r};w.__kit=1;window.applyFamilyFeatures=w};
  wa();setTimeout(()=>{wa();vis();try{window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}},0);
 })();

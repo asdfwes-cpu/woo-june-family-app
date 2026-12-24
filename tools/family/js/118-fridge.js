@@ -350,6 +350,8 @@
    wk=`<div class="fr-wk">이번 주 정리 · 7일 안에 기한 ${soon}개, 오래된 음식 ${old}개 · 지난 7일 다 먹음 ${eat} · 버림 ${toss}</div>`}
   host.innerHTML=wk+(list.length?list.map(x=>`<div class="fr-h" data-frhome="${x.id}">${icOf(x)}<span>${E(x.name)} <small>${PN(x.place)}</small></span>${badge(x,t)}</div>`).join(''):'<div class="muted">곧 먹어야 할 음식이 없어요.</div>')}
  window.famFridgeHome=homeRender;
+ window.famFridgeRecs=()=>{try{return recs(data().items)}catch(e){return []}};
+ window.famFridgeSoon=()=>{try{const d=data(),t=TD();return d.items.filter(urgent).sort(order).map(x=>{const st=stat(x,t);return {name:x.name,left:x.exp?st.left:null,old:!!st.old}})}catch(e){return []}};
  document.addEventListener('click',e=>{const h=e.target.closest('[data-frhome]'),p=e.target.closest('#homeFridgePanel>b');if(!h&&!p)return;
   let x=null;if(h){x=data().items.find(i=>i.id===h.dataset.frhome);if(x){cur=x.place;openId=x.id}}window.show&&show('fridge');window.scrollTo({top:0,behavior:'smooth'});if(x){openId=x.id;cur=x.place;view='box';mv=false;render()}});
  function dailyNotice(){const t=TD();let k='';try{k=localStorage.getItem('fridge_notice')||''}catch(e){}if(k===t||off())return;
@@ -410,7 +412,7 @@
  {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
- function mealRec(){const m=$('meals');if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
+ function mealRec(){const m=$('meals');{const ob=$('mealFridgeRec');if(ob)ob.remove()}if(m)return; /* 뭐 해 먹지는 작은부엌에서 따로 열어요 */if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
    box.addEventListener('click',e=>{const t=e.target;let b;
     if(b=t.closest('[data-frrc]')){rcOpen=rcOpen===b.dataset.frrc?null:b.dataset.frrc;return mealRec()}
     if(b=t.closest('[data-frshop]')){const a=R('shopping',[]);let n=0;b.dataset.frshop.split(',').forEach(k=>{if(!a.some(x=>!x.done&&(x.text||'').trim()===k)){a.push({text:k,done:false,date:TD()});n++}});S('shopping',a);try{window.renderShop&&renderShop()}catch(x){}T(n?`장보기에 ${n}개 넣었어요`:'이미 장보기에 있어요');return}
