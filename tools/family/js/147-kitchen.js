@@ -78,15 +78,38 @@
  bind();setTimeout(bind,1000);window.famBackup={backup,restore};
 })();
 
-/* ===== 패드: 왼쪽은 홈(넘겨보기 그대로), 오른쪽 칸에 누른 화면 ===== */
-(()=>{const mq=matchMedia('(min-width:760px)');let R=null;
- const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const S=[...document.querySelectorAll('main section')];
-  if(mq.matches){if(!R){R=document.createElement('div');R.id='ipadRight';P.after(R)}document.body.classList.add('ipad2');S.forEach(s=>{if(s.parentElement!==R)R.append(s)})}
-  else if(R){document.body.classList.remove('ipad2');const p1=P.querySelector('.fp-page[data-p="1"]');if(p1)S.forEach(s=>p1.append(s))}
-  try{window.dispatchEvent(new Event('resize'))}catch(e){}};
- const go=()=>{apply();setTimeout(apply,800);setTimeout(apply,2500)};
+/* ===== 패드: 왼쪽은 폰과 똑같이, 왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 ===== */
+(()=>{const mq=matchMedia('(min-width:760px)');let R=null,cur=null,busy=0;
+ const PH=`<div class="ipr-ph"><svg viewBox="0 0 120 100" aria-hidden="true"><rect x="14" y="16" width="92" height="70" rx="14" fill="#fff" stroke="#e6dcf3" stroke-width="2"/><rect x="14" y="16" width="92" height="18" rx="9" fill="#f1e9fb"/><circle cx="26" cy="25" r="3.5" fill="#f7b6cd"/><circle cx="36" cy="25" r="3.5" fill="#ffe08a"/><circle cx="46" cy="25" r="3.5" fill="#bfe3cf"/><rect x="26" y="44" width="50" height="7" rx="3.5" fill="#efe6fa"/><rect x="26" y="57" width="68" height="7" rx="3.5" fill="#f6eef9"/><rect x="26" y="70" width="40" height="7" rx="3.5" fill="#efe6fa"/><path d="M93 66c3-5 10-3 10 2 0 4-6 8-10 11-4-3-10-7-10-11 0-5 7-7 10-2z" fill="#ff9fbe"/></svg><b>여기에서 자세히 봐요</b><span>왼쪽 화면에서 한 번 더 누르면 이쪽에 펼쳐져요</span></div>`;
+ const back=()=>{if(!cur)return;const {s,par,nx}=cur;cur=null;try{if(nx&&nx.parentNode===par)par.insertBefore(s,nx);else par.append(s)}catch(e){}s.classList.add('hidden');s.classList.remove('kt-rec');if(R)R.classList.remove('has')};
+ const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(cur&&cur.s===s){s.classList.remove('hidden');return true}back();cur={s,par:s.parentElement,nx:s.nextSibling};R.append(s);s.classList.remove('hidden');R.classList.add('has');R.scrollTop=0;return true};
+ window.famRightClose=back;
+ const apply=()=>{const P=document.getElementById('famPager');if(!P)return;
+  if(mq.matches){if(!R){R=document.createElement('div');R.id='ipadRight';R.innerHTML=PH+'<button type="button" class="ipr-x" aria-label="닫기">✕</button>';P.after(R);R.querySelector('.ipr-x').onclick=back}document.body.classList.add('ipad2')}
+  else{back();document.body.classList.remove('ipad2')}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}setTimeout(place,30)};
+ /* 일정 추가 창·지난 기록은 오른쪽 칸 자리에 */
+ const place=()=>{if(!R||!document.body.classList.contains('ipad2'))return;const r=R.getBoundingClientRect();if(!r.width)return;const de=document.documentElement.style;de.setProperty('--ipl',Math.round(r.left)+'px');de.setProperty('--ipw',Math.round(r.width)+'px')};addEventListener('resize',()=>setTimeout(place,50));
+ const go=()=>{apply();setTimeout(apply,800);setInterval(place,1500)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
  try{mq.addEventListener('change',apply)}catch(e){mq.addListener&&mq.addListener(apply)}
- /* 오른쪽 칸에서 화면을 열면 오른쪽 칸 맨 위로 */
- const ow=()=>{const o=window.show;if(typeof o!=='function'||o.__ip)return;const w=function(){const r=o.apply(this,arguments);try{if(R&&document.body.classList.contains('ipad2'))R.scrollTop=0}catch(e){}return r};w.__ip=1;window.show=w};setTimeout(ow,1200);setTimeout(ow,3000);
+ /* 작은부엌 카드 제목 → 오른쪽 칸 */
+ const hk=()=>{const o=window.famKitchenGo;if(typeof o!=='function'||o.__ip)return;const w=function(g){if(!R||!document.body.classList.contains('ipad2'))return o.apply(this,arguments);
+   const sec=g==='rec'?'fridge':g,keep=[...document.querySelectorAll('main section')].filter(x=>!x.classList.contains('hidden')&&!R.contains(x)),y=scrollY;
+   back();busy=1;try{window.show(sec)}catch(x){}busy=0;keep.forEach(x=>x.classList.remove('hidden'));if(putR(sec)&&g==='rec'){try{window.famFridgeView&&famFridgeView('rec')}catch(x){}document.getElementById('fridge').classList.add('kt-rec')}scrollTo(0,y)};w.__ip=1;window.famKitchenGo=w};
+ /* 왼쪽에서 다른 화면을 열면 오른쪽은 비워요 */
+ const ow=()=>{const o=window.show;if(typeof o!=='function'||o.__ip)return;const w=function(){const r=o.apply(this,arguments);try{if(!busy&&cur&&cur.s.classList.contains('hidden'))back()}catch(e){}return r};w.__ip=1;window.show=w};
+ [600,1500,3000].forEach(t=>setTimeout(()=>{hk();ow()},t));
+ document.addEventListener('click',e=>{if(!R||!document.body.classList.contains('ipad2'))return;const b=e.target.closest&&e.target.closest('#kitchen [data-kgo]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hk();window.famKitchenGo(b.dataset.kgo)},true);
 })();
+
+/* ===== 일정 공유 / 나만 보기: 직접 그린 그림 + 작은 팝업 ===== */
+(()=>{const IC={shared:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.2" r="3.2" fill="#f7b6cd"/><path d="M3.4 19.5c0-3.3 2.3-5.6 5.1-5.6s5.1 2.3 5.1 5.6z" fill="#f7b6cd"/><circle cx="16.2" cy="9.4" r="2.8" fill="#c9b6f2"/><path d="M11.9 19.5c.2-2.9 2-4.8 4.3-4.8s4.1 1.9 4.3 4.8z" fill="#c9b6f2"/><path d="M12.4 4.3c.6-1.1 2.3-.9 2.3.4 0 1-1.6 1.9-2.3 2.5-.7-.6-2.3-1.5-2.3-2.5 0-1.3 1.7-1.5 2.3-.4z" fill="#ff8fb1"/></svg>',
+  private:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#b49ad6" stroke-width="2.2" stroke-linecap="round"/><rect x="4.8" y="10.2" width="14.4" height="10.3" rx="3.6" fill="#e7dcff" stroke="#c9b6f2" stroke-width="1"/><path d="M12 13.6c.5-.9 1.9-.7 1.9.3 0 .8-1.3 1.6-1.9 2.1-.6-.5-1.9-1.3-1.9-2.1 0-1 1.4-1.2 1.9-.3z" fill="#ff8fb1"/></svg>'},NM={shared:'일정 공유',private:'나만 보기'};
+ const mk=()=>{const sel=document.getElementById('calendarVisibility');if(!sel||sel.__vb)return;sel.__vb=1;sel.style.setProperty('display','none','important');
+  const b=document.createElement('button');b.type='button';b.className='vis-btn';sel.after(b);
+  const paint=()=>{const v=sel.value==='private'?'private':'shared';if(b.dataset.v===v)return;b.dataset.v=v;b.innerHTML=`${IC[v]}<span>${NM[v]}</span><i class="vis-car"></i>`};paint();setInterval(paint,500);
+  b.onclick=e=>{e.stopPropagation();const old=document.querySelector('.vis-pop');if(old){old.remove();return}const r=b.getBoundingClientRect(),p=document.createElement('div');p.className='vis-pop';p.style.left=Math.max(8,Math.min(innerWidth-228,r.left))+'px';p.style.top=(r.bottom+6)+'px';p.innerHTML=Object.keys(NM).map(k=>`<button type="button" data-vk="${k}" class="${sel.value===k?'on':''}">${IC[k]}<span>${NM[k]}</span></button>`).join('');document.body.append(p);
+   p.onclick=ev=>{const k=ev.target.closest('[data-vk]');if(!k)return;sel.value=k.dataset.vk;sel.dispatchEvent(new Event('change',{bubbles:true}));paint();p.remove()};
+   setTimeout(()=>document.addEventListener('click',function cl(ev){if(!p.contains(ev.target)){p.remove();document.removeEventListener('click',cl,true)}},true),0)}};
+ const go=()=>{mk();setTimeout(mk,1500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
