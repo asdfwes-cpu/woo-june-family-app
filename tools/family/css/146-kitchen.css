@@ -247,11 +247,11 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .sync-g3 .btn{width:100%!important;margin:0!important;min-height:44px;padding:4px 6px!important;font-size:13px!important;line-height:1.25;font-family:inherit;white-space:normal;word-break:keep-all}
 /* 패드: 홈 두 쪽을 반씩 나란히, 기록 추가 창은 오른쪽 반 */
 @media (min-width:760px){
- .wrap{max-width:1180px!important}
+ .wrap{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
  #famPager .fp-dots{display:none!important}
  #famPager .fp-clip{height:auto!important;overflow:visible!important}
  #famPager .fp-track{margin-left:0!important;transition:none!important}
  #famPager .fp-page{flex:0 0 50%!important;width:50%!important}
  #famPager .fp-page[aria-hidden="true"]{visibility:visible!important}
- #calendarEntryForm.calendar-entry-modal-form{left:auto!important;right:0!important;width:50vw!important;max-width:50vw!important;border-radius:22px 0 0 0!important}
+ #calendarEntryForm.calendar-entry-modal-form{left:auto!important;right:max(0px,calc((100vw - 1180px) / 2))!important;width:min(590px,50vw)!important;max-width:min(590px,50vw)!important;border-radius:22px 22px 0 0!important}
 }
