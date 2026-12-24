@@ -144,7 +144,7 @@
 .db-save{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 html.db-lock,html.db-lock body{overflow:hidden}
 /* 캘린더 등록 창에서는 꾸미기를 빼요 (일기는 일기장에서) */
-#dyToggle,#dyFormHost{display:none!important}
+#dyToggle{display:none!important}
 /* 종이 고르기: 세 장 미리 보기, 가운데가 선택 */
 .dy-car{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 2px;touch-action:pan-y;user-select:none}
 .dy-cp{all:unset;box-sizing:border-box;flex:0 0 auto;width:27%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s,opacity .2s;box-shadow:0 3px 10px rgba(150,120,190,.16);position:relative}
@@ -216,3 +216,29 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .dy-pgs button.add{color:#8a76ad;border-style:dashed}
 .dy-pgs button.del{margin-left:auto;color:#b3a6c6;border-color:transparent}
 .dy-paper.dy-pg2{margin-top:10px}
+
+/* 일정 추가 창 '일기' 종류 */
+#calDyLoad{display:none!important}
+#calendarEntryForm.cf-diary #calDyLoad{display:inline-flex!important;align-items:center}
+#calendarEntryForm.cf-diary #calOcrBtn,#calendarEntryForm.cf-diary #calSmsBtn{display:none!important}
+#calendarEntryForm:not(.cf-diary) #dyFormHost{display:none!important}
+/* 막대바 색: 전에 쓴 색 줄은 빼요 */
+.ccm-used,.ccm-h:has(+ .ccm-used){display:none!important}
+/* 도구 줄 짧게: 동그라미 없이 한 줄로 */
+.dy-tb{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 0;padding:6px 8px!important}
+.dy-tb .dy-fmt,.dy-tb .dy-pens{display:flex!important;flex-wrap:nowrap;gap:0!important;margin:0!important;align-items:center}
+.dy-tb .dy-pens{border-left:1px solid #e6dcf3;margin-left:4px!important;padding-left:4px}
+.dy-tb .dy-pens .dy-cl{display:none}
+.dy-tb .dy-fmt button,.dy-tb .dy-pens button{width:31px!important;height:32px!important;min-width:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;padding:0!important;font-size:14px!important;color:#6a5590!important;display:grid;place-items:center}
+.dy-tb .dy-fmt button.on,.dy-tb .dy-pens button.on{background:#f1e6fb!important;box-shadow:inset 0 0 0 1.5px #d9c6f2!important}
+.dy-tb .dy-fmt button svg,.dy-tb .dy-pens button svg{width:19px;height:19px}
+.dy-tb .dy-dhint{display:none!important}
+.dy-tb .dy-grset,.dy-tb .dy-cols{flex-basis:100%;margin-top:2px!important}
+.dy-tb .dy-grset .dy-grh{display:none}
+.dy-tb .dy-grset button{width:24px;height:24px}
+.dy-imp{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.dy-imp button{all:unset;padding:7px 13px;border-radius:999px;background:#fff;border:1.5px solid #ece3f6;font-size:13px;color:#6c5a8a;cursor:pointer}
+.dy-imp button:active{background:#f6f0fb}
+.dy-tb .dy-fmt button small{font-size:10px;margin-left:1px}
+.dy-tb .dy-fmt button{white-space:nowrap}
+.dy-tb .dy-fmt button small{display:inline!important}

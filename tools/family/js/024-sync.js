@@ -210,7 +210,7 @@ function widgetBuild(){
    const txt=x=>String((x.type==='anniversary'?String(x.text||'').replace(/^🎂\s*/,''):x.text)||'').trim().slice(0,16),col=x=>/^#[0-9a-fA-F]{6}$/.test(x.color||'')?x.color:'#829FB8';
    const list=[];es.forEach(x=>{const s0=x.date||x.startDate||'',e0=x.endDate||s0;
     if(s0&&e0>s0){const k=s0+'|'+e0+'|'+txt(x);if(!mbSeen.has(k)){mbSeen.add(k);mb.push([s0,e0,txt(x),col(x)])}return}
-    if(x.type==='diary')return;list.push([txt(x),col(x),x.allDay?1:0]);if(x.sticker&&!stkDay[ds])stkDay[ds]=x.sticker});
+    list.push([txt(x),col(x),x.allDay?1:0]);if(x.sticker&&!stkDay[ds])stkDay[ds]=x.sticker});
    if(!mdDay[ds]){const m=es.map(x=>x.dy&&x.dy[ds]&&x.dy[ds].mood).find(Boolean);if(m)mdDay[ds]=m}
    try{const T=window.famTasksOn?famTasksOn(ds):[];if(T.length)tk[ds]=T.slice(0,4).map(o=>[String(o.x.text||'').trim().slice(0,16),/^#[0-9a-fA-F]{6}$/.test(o.x.color||'')?o.x.color:'#9B84C8',o.x.done?1:0])}catch(e){}
    special.filter(x=>x&&x.date===ds).forEach(x=>list.push([String(x.text||'').trim().slice(0,16),'#E8B4C8',1]));
