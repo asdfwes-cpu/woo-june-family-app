@@ -242,3 +242,4 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .dy-tb .dy-fmt button small{font-size:10px;margin-left:1px}
 .dy-tb .dy-fmt button{white-space:nowrap}
 .dy-tb .dy-fmt button small{display:inline!important}
+#calendarEntryForm.cf-diary .cmx-l,#calendarEntryForm.cf-diary #calendarEntryMemo{display:none!important}
