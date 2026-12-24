@@ -186,8 +186,12 @@ async function peopleLoad(){
   const ago=ms=>{const m=Math.floor((Date.now()-ms)/60000);return m<2?'지금 사용 중':m<60?`${m}분 전`:m<1440?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`};
   const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const rows=Object.entries(d).filter(([k,v])=>v&&Date.now()-(v.at||0)<60*864e5).sort((a,b)=>(a[0]===DEV?-1:b[0]===DEV?1:(b[1].at||0)-(a[1].at||0)));
-  const perUid={};rows.forEach(([k,v])=>{perUid[v.uid]=(perUid[v.uid]||0)+1});
-  box.innerHTML=`<div class="fp-h">함께 쓰는 가족 · ${rows.length}명</div>`+(rows.length?`<div class="fp-grid">${rows.map(([k,v])=>`<div class="fp-cell${k===DEV?' me':''}"><div class="fp-top"><span class="fp-role${v.role?'':' none'}">${esc2(v.role||'역할 없음')}</span>${v.push?`<span class="hico fp-bell" title="앱 꺼져도 알람 받는 중" aria-label="알람 받는 중"><svg viewBox="0 0 48 48">${PIC.push}</svg></span>`:''}</div><small>${k===DEV?'이 기기 · ':''}${ago(v.at||0)}</small></div>`).join('')}</div>`:'<div class="md-hint">아직 기록이 없어요.</div>')
+  /* 기기가 아니라 사람으로 묶기: 같은 계정+같은 역할은 한 사람, 역할이 비어 있는 기기는 같은 계정의 역할 있는 사람에 붙임 */
+  const G=new Map(),key=(k,v)=>(v.uid||k)+'|'+(v.role||'');
+  rows.filter(([k,v])=>v.role).forEach(([k,v])=>{const g=G.get(key(k,v))||{role:v.role,uid:v.uid,at:0,n:0,me:false,push:false};g.at=Math.max(g.at,v.at||0);g.n++;g.me=g.me||k===DEV;g.push=g.push||!!v.push;G.set(key(k,v),g)});
+  rows.filter(([k,v])=>!v.role).forEach(([k,v])=>{let g=[...G.values()].filter(x=>x.uid&&x.uid===v.uid).sort((a,b)=>b.at-a.at)[0];if(!g){g={role:'',uid:v.uid,at:0,n:0,me:false,push:false};G.set(key(k,v),g)}g.at=Math.max(g.at,v.at||0);g.n++;g.me=g.me||k===DEV;g.push=g.push||!!v.push});
+  const ppl=[...G.values()].sort((a,b)=>a.me?-1:b.me?1:b.at-a.at);
+  box.innerHTML=`<div class="fp-h">함께 쓰는 가족 · ${ppl.length}명</div>`+(ppl.length?`<div class="fp-grid">${ppl.map(v=>`<div class="fp-cell${v.me?' me':''}"><div class="fp-top"><span class="fp-role${v.role?'':' none'}">${esc2(v.role||'역할 없음')}</span>${v.push?`<span class="hico fp-bell" title="앱 꺼져도 알람 받는 중" aria-label="알람 받는 중"><svg viewBox="0 0 48 48">${PIC.push}</svg></span>`:''}</div><small>${v.me?'이 기기 · ':''}${v.n>1?`기기 ${v.n}대 · `:''}${ago(v.at||0)}</small></div>`).join('')}</div>`:'<div class="md-hint">아직 기록이 없어요.</div>')
    +`<div class="md-hint fp-hint">역할은 위 ‘이 기기를 쓰는 사람’에서 바꿀 수 있어요.</div>`;
   box.hidden=false}catch(e){console.error(e);box.hidden=true}}
 window.famRoleChanged=()=>{peopleSave(true).then(peopleLoad)};
