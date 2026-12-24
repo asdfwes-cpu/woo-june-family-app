@@ -245,14 +245,9 @@ html.db-lock,html.db-lock body{overflow:hidden}
 #calendarEntryForm.cf-diary .cmx-l,#calendarEntryForm.cf-diary #calendarEntryMemo{display:none!important}
 .sync-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
 .sync-g3 .btn{width:100%!important;margin:0!important;min-height:44px;padding:4px 6px!important;font-size:13px!important;line-height:1.25;font-family:inherit;white-space:normal;word-break:keep-all}
-/* 패드: 홈 두 쪽을 반씩 나란히, 기록 추가 창은 오른쪽 반 */
+/* 패드: 왼쪽은 홈(넘겨보기), 오른쪽은 누른 화면 */
 @media (min-width:760px){
  .wrap{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
- #famPager .fp-dots{display:none!important}
- #famPager .fp-clip{height:auto!important;overflow:visible!important}
- #famPager .fp-track{margin-left:0!important;transition:none!important}
- #famPager .fp-page{flex:0 0 50%!important;width:50%!important}
- #famPager .fp-page[aria-hidden="true"]{visibility:visible!important}
  #calendarEntryForm.calendar-entry-modal-form{left:auto!important;right:max(0px,calc((100vw - 1180px) / 2))!important;width:min(590px,50vw)!important;max-width:min(590px,50vw)!important;border-radius:22px 22px 0 0!important}
 }
 /* 불러오기 창은 늘 맨 앞, 작은 팝업으로 */
@@ -260,3 +255,10 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .db-ov.db-pop,.db-ov:not(.db-full){align-items:center;justify-content:center;padding:16px}
 .db-ov.db-pop .db-sheet,.db-ov:not(.db-full) .db-sheet{width:min(360px,100%);max-height:70vh;border-radius:22px;padding:14px 14px 16px}
 .db-pick em{font-style:normal;font-size:11.5px;color:#b3a6c6;margin-left:auto;white-space:nowrap}
+
+body.ipad2 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+body.ipad2 #famPager{grid-column:1;grid-row:1;min-width:0}
+body.ipad2 #ipadRight{grid-column:2;grid-row:1;position:sticky;top:8px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 24px;min-width:0;scrollbar-width:none}
+body.ipad2 #ipadRight::-webkit-scrollbar{display:none}
+body.ipad2 #ipadRight>section{margin-top:0}
+body.ipad2 main>*:not(#famPager):not(#ipadRight){grid-column:1/-1}

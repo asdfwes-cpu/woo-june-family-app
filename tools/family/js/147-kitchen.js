@@ -77,3 +77,16 @@
  const bind=()=>{const b=document.getElementById('famBackupBtn'),r=document.getElementById('famRestoreBtn');if(b&&!b.__bk){b.__bk=1;b.onclick=()=>backup().catch(e=>toast2('백업하지 못했어요'))}if(r&&!r.__bk){r.__bk=1;r.onclick=restore}};
  bind();setTimeout(bind,1000);window.famBackup={backup,restore};
 })();
+
+/* ===== 패드: 왼쪽은 홈(넘겨보기 그대로), 오른쪽 칸에 누른 화면 ===== */
+(()=>{const mq=matchMedia('(min-width:760px)');let R=null;
+ const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const S=[...document.querySelectorAll('main section')];
+  if(mq.matches){if(!R){R=document.createElement('div');R.id='ipadRight';P.after(R)}document.body.classList.add('ipad2');S.forEach(s=>{if(s.parentElement!==R)R.append(s)})}
+  else if(R){document.body.classList.remove('ipad2');const p1=P.querySelector('.fp-page[data-p="1"]');if(p1)S.forEach(s=>p1.append(s))}
+  try{window.dispatchEvent(new Event('resize'))}catch(e){}};
+ const go=()=>{apply();setTimeout(apply,800);setTimeout(apply,2500)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+ try{mq.addEventListener('change',apply)}catch(e){mq.addListener&&mq.addListener(apply)}
+ /* 오른쪽 칸에서 화면을 열면 오른쪽 칸 맨 위로 */
+ const ow=()=>{const o=window.show;if(typeof o!=='function'||o.__ip)return;const w=function(){const r=o.apply(this,arguments);try{if(R&&document.body.classList.contains('ipad2'))R.scrollTop=0}catch(e){}return r};w.__ip=1;window.show=w};setTimeout(ow,1200);setTimeout(ow,3000);
+})();
