@@ -66,7 +66,7 @@ main{padding:4px 14px calc(96px + env(safe-area-inset-bottom));max-width:560px;m
 .lvb{display:inline-block;font-size:10px;padding:0 6px;border-radius:8px;background:#f3eafd;color:#8a6ac0;margin-top:2px}
 .lvb.l2{background:#fdeaf2;color:#c0528a}.lvb.l3{background:linear-gradient(90deg,#fff2c0,#fde0ee);color:#a8701a}
 /* 팝업 */
-.mo{position:fixed;inset:0;z-index:100;background:rgba(70,50,95,.34);display:grid;place-items:center;padding:20px;animation:fi .18s}
+.mo{position:fixed;inset:0;z-index:99960;background:rgba(70,50,95,.34);display:grid;place-items:center;padding:20px;animation:fi .18s}
 .mo .box{width:min(360px,100%);background:#fffafd;border-radius:26px;padding:20px 18px 16px;box-shadow:0 18px 40px rgba(70,50,95,.25);text-align:center;animation:pop .25s}
 .mo h3{margin:4px 0 6px;font-size:18px}
 .mo h3{white-space:pre-line}#studyApp .ywi{width:1.35em;height:1.35em}.mo p{margin:0 0 14px;font-size:14px;color:#7a6c8c;line-height:1.5;white-space:pre-line}
@@ -1733,6 +1733,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24h',d:'12월 24일',g:[['바뀐 것',['도감 창이 마을 점선·눈 위에 깔끔하게 떠요','도감에서 친구·작물·낱말을 누르면 무엇을 모은 곳인지 말해 줘요']]]},
  {v:'2026-12-24g',d:'12월 24일',g:[['바뀐 것',['도감이나 창이 열려 있을 때는 뒤 화면이 움직이지 않아요']]]},
  {v:'2026-12-24f',d:'12월 24일',g:[['바뀐 것',['똥 피하기에서 받은 낱말이 도감 ‘낱말’에 모여요. 아직 못 받은 낱말은 흑백이에요','‘똥 받았네!’ 말 빠르기를 알아들을 수 있게 조금 늦췄어요']]]},
  {v:'2026-12-24e',d:'12월 24일',g:[['바뀐 것',['똥 피하기: ‘똥 받았네!’를 두 배 빠르게, 더 높은 목소리로 말해요']]]},
@@ -1843,9 +1844,10 @@ function openDex(tab){tab=tab||'p';const w=document.createElement('div');w.class
   if(tab==='w')body='<div class="hint" style="margin:4px 0 8px">똥 피하기 게임에서 바구니로 받은 낱말이 색깔로 바뀌어요. 아직 못 받은 낱말은 흑백이에요.</div>'+Wd.map(x=>`<div class="dxl"><b>${x.c.toUpperCase()} ${x.c} <small>${x.words.filter(v=>G[v[0]]).length}/${x.words.length}</small></b><div class="dxw">${x.words.map(v=>`<button class="${G[v[0]]?'':'gray'}" data-say="${esc(v[0])}">${v[1]}<span>${esc(v[0])}</span></button>`).join('')}</div></div>`).join('');
   const rws=DEX_RW.filter(r=>r[3]===tab).map(r=>{const need=r[2]||tot[r[3]],can=cnt[r[3]]>=need,has=got.includes(r[0]);return `<button class="dxr${has?' got':can?' can':''}" data-rw="${r[0]}"${has||!can?' disabled':''}>${r[1]} ${has?'받았어요':can?'· 별 3개 받기':`${cnt[r[3]]}/${need}`}</button>`}).join('');
   w.innerHTML=`<div class="box" style="max-height:88vh;overflow:auto;text-align:left"><h3 style="text-align:center">도감</h3><div class="pw-tabs">${[['p','친구 '+pn+'/'+SP.length],['c','작물 '+cn+'/'+CROPS.length],['w','낱말 '+gn+'/'+Wd.reduce((t,x)=>t+x.words.length,0)]].map(([k,n])=>`<button class="${k===tab?'on':''}" data-dt="${k}">${n}</button>`).join('')}</div><div class="dxrs">${rws}</div>${body}<div class="acts"><button class="no">닫기</button></div></div>`};
- draw();document.body.append(w);
+ const dexSay=()=>say({p:'우리 마을에 온 친구들이에요',c:'밭에서 거둔 작물이에요',w:'똥 피하기에서 모은 낱말이에요'}[tab]);
+ draw();document.body.append(w);dexSay();
  w.onclick=e=>{const t=e.target;let b;if(t===w||t.closest('.no'))return w.remove();
-  if(b=t.closest('[data-dt]')){tab=b.dataset.dt;return draw()}
+  if(b=t.closest('[data-dt]')){tab=b.dataset.dt;dexSay();return draw()}
   if(b=t.closest('[data-say]')){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}return}
   if(b=t.closest('[data-rw]')){const L=R('dexRw',[]);if(L.includes(b.dataset.rw))return;W('dexRw',[...L,b.dataset.rw]);W('bonus',R('bonus',0)+3);say('도감 선물! 별 세 개!');paintStars();draw()}}}
 
