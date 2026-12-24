@@ -256,42 +256,27 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .db-ov.db-pop .db-sheet,.db-ov:not(.db-full) .db-sheet{width:min(360px,100%);max-height:70vh;border-radius:22px;padding:14px 14px 16px}
 .db-pick em{font-style:normal;font-size:11.5px;color:#b3a6c6;margin-left:auto;white-space:nowrap}
 
-body.ipad2 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
-body.ipad2 #famPager{grid-column:1;grid-row:1;min-width:0}
-body.ipad2 #ipadRight{grid-column:2;grid-row:1;position:sticky;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:0 4px 24px;min-width:0;scrollbar-width:none;box-sizing:border-box}
-body.ipad2 #ipadRight::-webkit-scrollbar{display:none}
-body.ipad2 #ipadRight>section{margin-top:0}
-body.ipad2 #ipadRight .kt-nav{display:none!important}
-body.ipad2 main>*:not(#famPager):not(#ipadRight){grid-column:1/-1}
-#ipadRight .ipr-ph{height:100%;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed #e6dcf3;border-radius:26px;background:rgba(255,255,255,.45);color:#9a88b8;text-align:center;padding:20px;box-sizing:border-box}
-#ipadRight .ipr-ph svg{width:120px;height:100px;margin-bottom:6px}
-#ipadRight .ipr-ph b{font-size:17px;color:#7a6898}#ipadRight .ipr-ph span{font-size:13px}
-#ipadRight.has .ipr-ph{display:none}
-#ipadRight .ipr-x{display:none;position:sticky;top:6px;float:right;z-index:5;margin:6px 6px -40px 0;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#8a76ad;font-size:15px;box-shadow:0 3px 10px rgba(120,90,160,.18)}
-#ipadRight.has .ipr-x{display:block}
-body.ipad2 .tl-sheet{left:var(--ipl,50%)!important;width:var(--ipw,50vw)!important;right:auto!important;top:8px!important;bottom:8px!important;height:auto!important;background:transparent!important;backdrop-filter:none!important;padding:0!important;display:flex!important;align-items:stretch!important;justify-content:stretch!important}
-body.ipad2 .tl-sheet .fvc-card{width:100%!important;max-width:none!important;max-height:none!important;height:100%!important;margin:0!important;border-radius:22px!important;box-shadow:0 8px 26px rgba(120,90,160,.16)!important;overflow-y:auto!important}
-
-
-/* 스티커 오리기 */
-.dy-cut{position:fixed;inset:0;z-index:2147483100;background:#2f2638;display:flex;flex-direction:column;color:#fff;padding:max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));touch-action:none}
-.dy-cut .dc-top{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px}
-.dy-cut .dc-top b{font-size:16px}
-.dy-cut .dc-top button,.dy-cut .dc-bar button{border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;background:rgba(255,255,255,.14);color:#fff}
-.dy-cut .dc-ok,.dy-cut .dc-go{background:linear-gradient(135deg,#ffb3cc,#cdb8ff)!important;color:#4a3760!important}
-.dy-cut .dc-go:disabled{opacity:.4}
-.dy-cut .dc-st{flex:1;position:relative;overflow:hidden;background:repeating-conic-gradient(#3a3045 0 25%,#433850 0 50%) 0 0/22px 22px}
-.dy-cut canvas{position:absolute;inset:0;touch-action:none}
-.dy-cut .dc-hint{text-align:center;font-size:12.5px;opacity:.75;padding:8px 12px 2px}
-.dy-cut .dc-bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px 12px;flex-wrap:wrap}
-.dy-cut .dc-seg{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
-.dy-cut .dc-seg button{background:transparent!important;padding:7px 13px}
-.dy-cut .dc-seg button.on{background:#fff!important;color:#4a3760}
-.dy-cut .dc-w{display:flex;align-items:center;gap:6px;font-size:13.5px}
-.dy-cut .dc-w input{width:18px;height:18px;accent-color:#ff9fc0}
-.dy-cut .dc-got{display:none;gap:8px;overflow-x:auto;padding:6px 12px 0}
-.dy-cut .dc-got.on{display:flex}
-.dy-cut .dc-got img{height:54px;width:auto;border-radius:10px;background:repeating-conic-gradient(#fff 0 25%,#eee 0 50%) 0 0/12px 12px;padding:3px}
+html:has(body.ipad2),body.ipad2{height:100%;overflow:hidden!important}
+body.ipad2{display:flex;flex-direction:column;height:100vh;height:100dvh}
+body.ipad2>#familyMainHeader{flex:0 0 auto}
+body.ipad2>.wrap{flex:1 1 auto;min-height:0;width:100%;padding-bottom:0!important}
+body.ipad2 main{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;height:100%;min-height:0;align-items:stretch}
+body.ipad2 #ipadLeft,body.ipad2 #ipadRight{min-width:0;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;box-sizing:border-box;padding:0 4px 120px}
+body.ipad2 #ipadLeft::-webkit-scrollbar,body.ipad2 #ipadRight::-webkit-scrollbar{display:none}
+body.ipad2 #ipadLeft{grid-column:1}
+body.ipad2 #ipadRight{grid-column:2;position:relative}
+body.ipad2 main>*:not(#ipadLeft):not(#ipadRight){grid-column:1/-1}
+body.ipad2 #famPager{margin-top:0!important}
+#ipadRight>:not(.ipr-x):not(:last-child){display:none!important}
+#ipadRight>section{margin-top:0!important}
+#ipadRight .kt-nav{display:none!important}
+#ipadRight.sec>section{position:relative;padding-top:56px!important}
+#ipadRight .ipr-x{display:none;position:absolute;top:12px;right:18px;z-index:6;margin:0;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#8a76ad;font-size:15px;box-shadow:0 3px 10px rgba(120,90,160,.18)}
+#ipadRight.sec .ipr-x{display:block}
+#ipadRight>#calendarEntryForm{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:100%;border-radius:22px!important;box-shadow:0 6px 20px rgba(120,90,160,.12)!important;z-index:auto!important;margin:0!important;box-sizing:border-box;padding-top:14px!important}
+body.ipad2 #calendarEntryBackdrop{display:none!important}
+#ipadRight>.ipr-sheet{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100%;background:transparent!important;backdrop-filter:none!important;padding:0!important;display:block!important;z-index:auto!important;animation:none!important}
+#ipadRight>.ipr-sheet>*{position:relative!important;width:100%!important;max-width:none!important;max-height:none!important;min-height:100%;margin:0!important;border-radius:22px!important;box-shadow:0 6px 20px rgba(120,90,160,.12)!important;transform:none!important;box-sizing:border-box;inset:auto!important}
 
 /* 일정 공유 / 나만 보기 버튼과 팝업 */
 .vis-btn{display:inline-flex;align-items:center;gap:6px;flex:1;min-width:0;border:1.5px solid var(--ln,#e6dcf3);background:#fff;border-radius:14px;padding:7px 12px;font:inherit;font-size:15px;color:#5c4d70;cursor:pointer}
@@ -302,7 +287,3 @@ body.ipad2 .tl-sheet .fvc-card{width:100%!important;max-width:none!important;max
 .vis-pop button{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:13px;padding:10px 12px;font:inherit;font-size:15px;color:#5c4d70;text-align:left}
 .vis-pop button.on{background:#f1e9fb}
 @keyframes visp{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-body.ipad2 #calendarEntryBackdrop{display:none!important}
-body.ipad2 #calendarEntryForm.calendar-entry-modal-form{left:var(--ipl,50%)!important;right:auto!important;width:var(--ipw,50vw)!important;max-width:var(--ipw,50vw)!important;top:8px!important;bottom:8px!important;height:auto!important;max-height:none!important;border-radius:22px!important;transform:none!important;box-shadow:0 8px 26px rgba(120,90,160,.16)!important;overflow-y:auto!important}
-#ipadRight.has{padding-top:46px!important}
-#ipadRight .ipr-x{position:absolute!important;top:6px!important;right:8px!important;float:none!important;margin:0!important}
