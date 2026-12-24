@@ -420,11 +420,11 @@
     const d=data(),picked=BF.sel.map(id=>d.items.find(x=>x.id===id)).filter(Boolean),names=picked.map(x=>x.name),m=(BF.menu||'').trim();if(m)names.push(m);
     if(!names.length){T('먹인 이유식을 고르거나 적어 주세요');return}
     const amount=String(BF.amt||'').replace(/[^\d.]/g,''),tl=R('timeline',[])||[],rec={id:'v'+Date.now().toString(36),child:BF.kid,date:TD(),time:nowHM(),end:'',dur:'',detail:[],type:'food',sub:'',amount,memo:'',foodMenu:names.join(', '),prog:''};tl.push(rec);S('timeline',tl);
-    const outs=[];picked.forEach(x=>{const dd=data(),y=dd.items.find(i=>i.id===x.id);if(!y)return;if((y.cnt||0)>1){y.cnt--;y.memo=y.cnt>1?y.cnt+'개':'';put(dd);outs.push(y.name+' 1개 꺼냄')}else{out(y.id,'eat');outs.push(y.name+' 다 먹음')}});
+    const outs=[];picked.forEach(x=>{const dd=data(),y=dd.items.find(i=>i.id===x.id);if(!y)return;if((y.cnt||0)>1){y.cnt--;y.memo=y.cnt>1?y.cnt+'개':'';put(dd);outs.push(`${y.name} ${y.cnt}개 남음`)}});/* 개수를 모르면 한 번 먹었다고 냉장고에서 빼지 않아요 */
     close();homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(x){}
     try{const RR=window.familyPageRender;if(RR&&RR.timeline&&!document.getElementById('timeline').classList.contains('hidden'))RR.timeline()}catch(x){}
     const kn=(KIDS().find(k=>k.k===BF.kid)||{n:''}).n;
-    bar(`<b>${E(kn)} 이유식</b> ${E(names.join(', '))}${amount?' '+E(amount)+'g':''} 기록했어요${outs.length?`<br><small style="color:var(--muted)">${E(outs.join(' · '))}</small>`:''}`,[['확인',1,null]])}});
+    bar(`<b>${E(kn)} 이유식</b> ${E(names.join(', '))}${amount?' '+E(amount)+'g':''} 기록했어요${outs.length?`<br><small style="color:var(--muted)">${E(outs.join(' · '))}</small>`:''}${picked.length?'<br><small style="color:var(--muted)">냉장고에는 그대로 두었어요</small>':''}`,picked.length?[['확인',1,null],['다 먹었어요 · 냉장고에서 빼기',0,()=>{picked.forEach(x=>out(x.id,'eat'));homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(x){}T('냉장고에서 뺐어요')}]]:[['확인',1,null]])}});
   bfDraw()}
  function babyVoice(t){t=String(t||'').trim();if(!BABY.test(t))return false;
   if(/(만들|만듦|만들어\s*놨|해\s*놨|해\s*뒀|쒔|끓였|준비했)/.test(t)&&!/(먹|줬)/.test(t)){if(off())return false;
