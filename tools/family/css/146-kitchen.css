@@ -311,3 +311,15 @@ body.ipad2>.wrap{max-width:none!important;padding-left:18px!important;padding-ri
 .frp-col .frp-c{width:100%;justify-content:flex-start;font-size:11.5px;padding:3px 6px 3px 4px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frp-col .frp-c em{margin-left:auto;font-size:10px}
 .frp-h small{font-size:10.5px;color:#b3a3cc;margin-left:6px;margin-right:auto}
+
+/* 육아 기록 날짜 넘기기: 하루·주·달 모두 같은 모양 (분홍 ‹ › + 노보분 글씨) */
+#timeline #tlDayNav,#timeline #tlMonthNav.fam-mnav,#timeline #tlWHead{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 12px}
+#timeline #tlDayNav .tl-dn-b,#timeline #tlMonthNav .fam-mb,#timeline #tlWHead .btn,#timeline .tl-dn-wrap .tl-dn-b{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border:0!important;border-radius:15px!important;background:linear-gradient(135deg,#fbe9f2,#efc9dd)!important;color:#786b85!important;font-size:22px!important;font-weight:400!important;box-shadow:none!important;line-height:1}
+#timeline #tlDayNav .tl-dn-l,#timeline #tlMonthNav .fam-month,#timeline #tlWLabel{min-width:140px;text-align:center;font-size:18px;font-weight:700;line-height:1.3;background:var(--grad-nobobun);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#timeline.tl-view #tlDayView .cp-two:has(.tl-dn-wrap){display:none!important}
+#timeline .tl-dn-wrap{gap:8px}#timeline .tl-dn-wrap>:nth-child(2){flex:1;min-width:0;width:auto!important}
+#timeline .tl-dn-wrap>.tl-dn.sm{flex:none;margin:0}
+#tlDatePicker,#timeline .tl-dn-wrap #tlDate{text-align:center!important;justify-content:center!important;text-align-last:center}
+#timeline #tlDayView .cp-two>div:has(.tl-dn-wrap){grid-column:1/-1}
+#timeline .tl-dn-wrap{max-width:380px}
+#timeline .tl-dn-wrap #tlDate{flex:1 1 auto!important;width:100%!important}
