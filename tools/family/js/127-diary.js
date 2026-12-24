@@ -45,6 +45,7 @@ clover:SV(G('v','#c8f0b8','#5ab85a'),`${[0,90,180,270].map(a=>`<path d="M20 19c-
 cloud:SV(G('cl','#ffffff','#e2ecfa','50%','30%'),`<path d="M8 30h24a7 7 0 0 0 1-14 9 9 0 0 0-17-3 7 7 0 0 0-8 17z" fill="url(#dgcl)" stroke="#a8bce0" stroke-width="1.2"/>${face2(20,22,.8)}${cheek(14,24.6)}${cheek(26,24.6)}<path d="M12 34l-1 3M20 34v3M28 34l1 3" stroke="#8ac0f0" stroke-width="1.6" stroke-linecap="round" opacity="0"/>`)
 };
 const PAPERS=[['line','줄노트'],['mint','민트 줄노트'],['pink','분홍 편지지'],['ms','원고지'],['grid','모눈'],['dot','도트'],['lav','보라 체크'],['kraft','크라프트'],['memo','메모지'],['bubble','말풍선'],['flower','꽃무늬'],['sky','하늘 구름'],['daily','데일리 일기'],['study','공부 기록'],['dream','꿈 일기']];
+const paperCar=cur=>{const L=PAPERS_ALL(),n=L.length;let i=L.findIndex(p=>p[0]===cur);if(i<0)i=0;const at=k=>L[(k+n)%n][0];const one=(k,pos)=>`<button type="button" class="dy-cp ${pos}" data-p="${k}" aria-label="${esc((L.find(p=>p[0]===k)||['',''])[1])}"><div class="dy-paper dy-p-${k}${isTpl(k)?' dy-tplp':''} dy-mini">${tplHTML(k,null,0)}<div class="dy-txt"></div></div></button>`;return `<div class="dy-car" data-car>${one(at(i-1),'side')}${one(at(i),'mid')}${one(at(i+1),'side')}</div><div class="dy-cdots">${i+1} / ${n}</div>`};
 const PAPERS_ALL=()=>PAPERS.concat(Object.entries(window.DY_TPL||{}).map(([k,v])=>[k,v[0]]));
 const isTpl=p=>!!(window.DY_TPL&&DY_TPL[p]);
 /* 템플릿 칸: 값(tpl[종이]={c:{체크},f:{글}})을 채워서 그려요. ed=1 이면 글칸을 쓸 수 있어요 */
@@ -133,7 +134,7 @@ function mountDy(host,init){const st={tpls:init.tpl&&typeof init.tpl==='object'?
  const draw=()=>{const it0=st.items[st.sel];
  w.innerHTML=`<label class="dy-l">오늘 기분</label><div class="dy-chips g8 dy-moods">${MOODS.map(([k,n,s])=>`<button type="button" class="dy-chip${st.mood===k?' on':''}" data-m="${k}">${s}<span>${n}</span></button>`).join('')}</div>
  <label class="dy-l">날씨</label><div class="dy-chips g8">${WX.map(([k,n,s])=>`<button type="button" class="dy-chip${st.weather===k?' on':''}" data-w="${k}">${s}<span>${n}</span></button>`).join('')}</div>
- <label class="dy-l">종이</label><div class="dy-papers">${PAPERS_ALL().map(([k,n])=>`<button type="button" class="dy-pp dy-p-${k}${st.paper===k?' on':''}" data-p="${k}"><span>${n}</span></button>`).join('')}</div>
+ <label class="dy-l">종이</label>${paperCar(st.paper)}
  <label class="dy-l">일기</label>
  <div class="dy-ed"><div class="dy-tb"><div class="dy-fmt"><button type="button" data-f="bold"><b>B</b></button><button type="button" data-f="italic"><i>I</i></button><button type="button" data-f="sm">가<small>−</small></button><button type="button" data-f="lg">가<small>+</small></button><button type="button" data-f="pen" class="${st.mode==='pen'?'on':''}" aria-label="펜으로 그리기">${IC_PEN}</button><button type="button" data-f="hl" class="${st.mode==='hl'?'on':''}" aria-label="형광펜으로 칠하기">${IC_HL}</button><button type="button" data-f="er" class="${st.mode==='er'?'on':''}" aria-label="지우개">${IC_ER}</button>${st.draw.length?'<button type="button" data-f="undo" aria-label="그린 것 하나 지우기">↶</button>':''}</div>${st.mode==='er'?'<div class="dy-dhint">지울 선 위를 문질러요 · 다시 누르면 글쓰기</div>':st.mode?'<div class="dy-dhint">손가락으로 그려요 · 꾹 멈추면 직선 · 다시 누르면 글쓰기</div>':''}
  <div class="dy-cols"><small class="dy-cl">색</small></div></div>
@@ -172,7 +173,8 @@ function mountDy(host,init){const st={tpls:init.tpl&&typeof init.tpl==='object'?
 
  w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mood=st.mood===b.dataset.m?'':b.dataset.m;draw()});
  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.weather=st.weather===b.dataset.w?'':b.dataset.w;draw()});
- w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{st.paper=b.dataset.p;draw()});
+ w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(b.__sw)return;st.paper=b.dataset.p;draw()});
+ {const car=w.querySelector('[data-car]');if(car){let x0=null,y0=0;car.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY},{passive:true});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){const sides=car.querySelectorAll('.dy-cp.side');const t=dx<0?sides[1]:sides[0];if(t){car.querySelectorAll('.dy-cp').forEach(b=>{b.__sw=1;setTimeout(()=>b.__sw=0,350)});st.paper=t.dataset.p;draw()}}});car.addEventListener('touchmove',e=>{if(x0!=null&&Math.abs(e.touches[0].clientX-x0)>10)e.preventDefault()},{passive:false})}}
  const place=(t,k,z)=>{const nt=st.items.filter(x=>x.t===t).length;let yv=10;try{const r=pp.getBoundingClientRect(),tb=w.querySelector('.dy-tb'),tbb=tb?tb.getBoundingClientRect().bottom:0,vt=Math.max(r.top,tbb,0)+14,vb=Math.min(r.bottom,innerHeight)-40;yv=Math.max(4,Math.min((vt-r.top)/r.width*100,(Math.max(vt,vb)-r.top)/r.width*100-14))}catch(_){}st.items.push({t,k,x:t==='p'?6+(nt%2)*46:t==='t'?[8,52,30,14,56][nt%5]:[70,10,48,30,80,20][nt%6],y:t==='p'?yv+Math.floor(nt%2)*6:t==='t'?yv+[0,4,14,22,10][nt%5]:yv+[2,10,18,6,14,22][nt%6],r:t==='t'?(nt%2?6:-6):t==='p'?(nt%2?3:-3):(nt%2?10:-10),z});st.sel=st.items.length-1;st.multi=[];draw();pp.scrollIntoView({block:'nearest',behavior:'smooth'})};
  w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>place('s',b.dataset.s,SZ.s));w.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>place('e',b.dataset.emo,SZ.s));{const ei=w.querySelector('.dy-emi');if(ei){const go=()=>{const v=[...(ei.value||'').trim()].join('');ei.value='';if(!v)return;const seg=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(v)].map(x=>x.segment).filter(x=>x.trim()):[v];seg.slice(0,6).forEach(e=>place('e',e,SZ.s))};ei.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}});w.querySelector('.dy-emgo').onclick=go}}
  w.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>place('t',b.dataset.tp,SZ.t));
@@ -222,10 +224,10 @@ const dRead=()=>{try{const o=JSON.parse(localStorage.getItem(DK)||'null');return
 const dClear=()=>{try{localStorage.removeItem(DK)}catch(_){}};let dLast='';
 const dSave=()=>{if(!FD.open)return;const E=formEls();if(!E||!E.host._dy)return;let g;try{g=E.host._dy.get()}catch(_){return}const t=$('calendarEntryText');const o={key:dKey(),at:Date.now(),title:t?t.value:'',g};if(!(g.text||g.items.length||(g.draw&&g.draw.length)||g.mood||g.weather))return;let j;try{j=JSON.stringify(o)}catch(_){return}if(j===dLast)return;try{localStorage.setItem(DK,j);dLast=j}catch(_){try{const {newP,...rest}=g;localStorage.setItem(DK,JSON.stringify({...o,g:{...rest,newP:{}}}))}catch(__){}}};
 setInterval(dSave,2500);document.addEventListener('visibilitychange',()=>{if(document.hidden)dSave()});window.addEventListener('pagehide',dSave);
-function openForm(data){const E=formEls();if(!E)return;{const dr=dRead();if(dr&&dr.key===dKey()&&dr.g){data={...dr.g};setTimeout(()=>{const t=$('calendarEntryText');if(t&&!t.value.trim()&&dr.title)t.value=dr.title;try{toast('쓰던 일기를 불러왔어요')}catch(_){}},50)}}FD.open=true;E.host.classList.remove('fold');E.host.hidden=false;E.tg.textContent='꾸미기 접기';E.tg.classList.add('on');const init=data||{text:E.memo?E.memo.value:''};mountDy(E.host,init);memoShow(false)}
+function openForm(data){return;/* 일기는 일기장에서만 써요 */const E=formEls();if(!E)return;{const dr=dRead();if(dr&&dr.key===dKey()&&dr.g){data={...dr.g};setTimeout(()=>{const t=$('calendarEntryText');if(t&&!t.value.trim()&&dr.title)t.value=dr.title;try{toast('쓰던 일기를 불러왔어요')}catch(_){}},50)}}FD.open=true;E.host.classList.remove('fold');E.host.hidden=false;E.tg.textContent='꾸미기 접기';E.tg.classList.add('on');const init=data||{text:E.memo?E.memo.value:''};mountDy(E.host,init);memoShow(false)}
 function closeForm(){const E=formEls();if(!E)return;if(E.host._dy){const g=E.host._dy.get();if(E.memo&&g.text)E.memo.value=g.text}FD.open=false;E.host.hidden=true;E.host.innerHTML='';E.host._dy=null;E.tg.textContent='꾸미기';E.tg.classList.remove('on');memoShow(true)}
 setTimeout(async()=>{const dr=dRead();if(!dr||!dr.g)return;const [k,a,b]=dr.key.split('|');const ok=await askBox('쓰던 일기가 있어요. 이어서 쓸까요?','이어 쓰기','지우기');if(!ok){dClear();return}if(k==='e'){editWithDy(+a,b)}else{try{selectedCalendarDate=a;renderMonthPage();showDateDetailsPage(a)}catch(_){}const ad=$('calendarAddFromDetail');ad&&ad.click();setTimeout(()=>{FD.idx=null;closeForm();openForm(null)},300)}},2500);
-function editWithDy(i,d){try{editCalendarEntry('calendarEntries',i,d)}catch(e){}setTimeout(()=>{FD.idx=i;FD.date=d;const e=rdE()[i];if(!e)return;const x=dyOf(e,d);closeForm();if(x)openForm(x);else openForm({text:e.memo||''});const E=formEls();E&&(E.tg||E.host).scrollIntoView({block:'center',behavior:'smooth'})},60)}
+function editWithDy(i,d){if(window.famDiaryBook){famDiaryBook.edit(i,d);return}try{editCalendarEntry('calendarEntries',i,d)}catch(e){}setTimeout(()=>{FD.idx=i;FD.date=d;const e=rdE()[i];if(!e)return;const x=dyOf(e,d);closeForm();if(x)openForm(x);else openForm({text:e.memo||''});const E=formEls();E&&(E.tg||E.host).scrollIntoView({block:'center',behavior:'smooth'})},60)}
 const hasDy=g=>g&&(g.text||g.mood||g.weather||g.items.length||(g.draw&&g.draw.length));
 function hookSave(){const b=$('saveCalendarEntry');if(!b||b.__dy)return;b.__dy=1;let pend=null;
  b.addEventListener('click',()=>{const E=formEls();let editIdx=null;try{editIdx=editingCalendarEntry}catch(_){}const before=localStorage.getItem(CK),prev=editIdx!==null&&rdE()[editIdx]?rdE()[editIdx]:null,g=FD.open&&E&&E.host._dy?E.host._dy.get():null;
@@ -319,25 +321,40 @@ document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest
  function bookEdit(i,d){const A=rdE(),en=i!=null?A[i]:null,x=en?dyOf(en,d):null;let init=x?{...x}:{};let title=en&&en.type==='diary'?(en.text||''):'',date=d;
   if(i==null){try{const dr=JSON.parse(localStorage.getItem(BDK)||'null');if(dr&&dr.g){askBox('쓰던 일기가 있어요. 이어서 쓸까요?','이어 쓰기','지우기').then(ok=>{if(!ok){localStorage.removeItem(BDK);return open(null,d,{}, '')}open(null,dr.date||d,dr.g,dr.title||'')});return}}catch(_){}}
   open(i,date,init,title)}
- function open(i,date,init,title){const ov=document.createElement('div');ov.className='db-ov db-full';
+ function open(i,date,init,title){const A0=rdE(),en0=i!=null?A0[i]:null;let att=en0&&en0.type!=='diary'?i:null,stk=en0?(en0.sticker||''):'',stkCh=false;
+  const ov=document.createElement('div');ov.className='db-ov db-full';
   ov.innerHTML=`<div class="db-sheet db-wide" role="dialog"><div class="db-sh"><b>${i==null?'새 일기':'일기 고치기'}</b><button type="button" class="db-x" aria-label="닫기">✕</button></div>
-  <div class="db-row"><label>날짜<input type="date" class="field db-date-in" value="${date}"></label><label class="db-tl">제목 <small>비우면 첫 줄</small><input class="field db-title" maxlength="30" value="${esc(title||'')}" placeholder="오늘의 일기"></label></div>
+  <div class="db-row"><label>날짜<input type="date" class="field db-date-in" value="${date}"${en0&&en0.type!=='diary'?' disabled':''}></label><label class="db-tl">제목 <small>비우면 첫 줄</small><input class="field db-title" maxlength="30" value="${esc(title||'')}" placeholder="오늘의 일기"${att!=null?' disabled':''}></label></div>
+  <div class="db-att"></div>
+  <div class="db-stk"><span class="db-lb">캘린더 스티커</span><label class="db-spad" tabindex="0"><input type="file" accept="image/*" hidden></label><small class="db-sh2">사진을 고르거나 복사한 그림을 붙여 넣어요</small><button type="button" class="db-sx" hidden>지우기</button></div>
   <div class="db-host"></div><div class="db-save"><button type="button" class="db-btn sub" data-bs="x">취소</button><button type="button" class="db-btn" data-bs="ok">저장</button></div></div>`;
   document.body.append(ov);document.documentElement.classList.add('db-lock');const host=ov.querySelector('.db-host');mountDy(host,init||{});
-  const tick=setInterval(()=>{if(i!=null||!host._dy)return;try{const {newP,...g}=host._dy.get();if(hasDy(g))localStorage.setItem(BDK,JSON.stringify({date:ov.querySelector('.db-date-in').value,title:ov.querySelector('.db-title').value,g:{...g,newP:{}}}))}catch(_){}},2500);
+  const di=ov.querySelector('.db-date-in'),ti=ov.querySelector('.db-title'),attBox=ov.querySelector('.db-att'),pad=ov.querySelector('.db-spad'),sx=ov.querySelector('.db-sx');
+  const paintStk=()=>{pad.style.backgroundImage=stk?`url("${stk}")`:'';pad.classList.toggle('has',!!stk);sx.hidden=!stk};paintStk();
+  const toStk=src=>new Promise(r=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');r(u)}catch(e){r('')}};im.onerror=()=>r('');im.src=src});
+  const setFile=async f=>{if(!f)return;const u=URL.createObjectURL(f);const d=await toStk(u);URL.revokeObjectURL(u);if(d){stk=d;stkCh=true;paintStk()}};
+  pad.querySelector('input').onchange=e=>setFile(e.target.files[0]);
+  pad.addEventListener('paste',e=>{const f=[...(e.clipboardData&&e.clipboardData.items||[])].map(x=>x.type.startsWith('image/')?x.getAsFile():null).find(Boolean);if(f){e.preventDefault();setFile(f)}});
+  sx.onclick=()=>{stk='';stkCh=true;paintStk()};
+  /* 그날 일정에 붙이기 (새 일기일 때만) */
+  const paintAtt=()=>{if(en0){attBox.innerHTML=att!=null?`<div class="db-attd">일정 <b>${esc(en0.text||'일정')}</b>에 붙은 일기예요</div>`:'';return}const d=di.value||date,ev=forDay(d).filter(e=>e.type!=='diary'&&e.type!=='task'&&!dyOf(e,d));if(att!=null&&!ev.some(e=>e._index===att))att=null;
+   attBox.innerHTML=`<span class="db-lb">일정에 붙이기</span><div class="db-ach"><button type="button" class="${att==null?'on':''}" data-at="">일정 없이</button>${ev.map(e=>`<button type="button" class="${att===e._index?'on':''}" data-at="${e._index}">${esc(e.text||'일정')}</button>`).join('')}</div>`;ti.disabled=att!=null};
+  paintAtt();di.addEventListener('change',paintAtt);attBox.addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;att=b.dataset.at===''?null:+b.dataset.at;if(att!=null){const ee=rdE()[att];if(ee&&ee.sticker&&!stkCh){stk=ee.sticker;paintStk()}}paintAtt()});
+  const tick=setInterval(()=>{if(i!=null||!host._dy)return;try{const {newP,...g}=host._dy.get();if(hasDy(g))localStorage.setItem(BDK,JSON.stringify({date:di.value,title:ti.value,g:{...g,newP:{}}}))}catch(_){}},2500);
   const close=()=>{clearInterval(tick);ov.remove();document.documentElement.classList.remove('db-lock')};
   ov.addEventListener('click',async e=>{const b=e.target.closest('.db-x,[data-bs]');if(!b)return;if(b.classList.contains('db-x')||b.dataset.bs==='x'){close();return}
    const g=host._dy&&host._dy.get();if(!g||!(hasDy(g)||(g.tpl&&Object.keys(g.tpl).length))){toast('일기를 써 주세요');return}
-   const nd=ov.querySelector('.db-date-in').value||date,tt=ov.querySelector('.db-title').value.trim();
+   const nd=di.value||date,tt=ti.value.trim();
    for(const [pid,dd] of Object.entries(g.newP||{}))if(g.photos.includes(pid))await pPut(pid,dd);
-   const L=rdE();let e2=i!=null?L[i]:null;if(i!=null&&!e2){toast('일기를 찾지 못했어요');return}
+   const L=rdE();let e2=i!=null?L[i]:(att!=null?L[att]:null);if((i!=null||att!=null)&&!e2){toast('일정을 찾지 못했어요');return}
    const vis=e2?e2.visibility:'shared';if(vis!=='private'&&window.famDiaryPhotoPut)for(const pid of g.photos){const dd=(g.newP||{})[pid]||await pGet(pid);if(dd)window.famDiaryPhotoPut(pid,dd).catch(()=>{})}
-   const {newP,...data}=g;const first=(g.text||'').split('\n')[0].trim().slice(0,16);
+   const {newP,...data}=g;const first=(g.text||'').split('\n')[0].trim().slice(0,16);const key=e2&&e2.type!=='diary'?(i!=null?date:nd):nd;
    if(!e2){e2={type:'diary',date:nd,endDate:nd,text:tt||first||'일기',time:'',visibility:'shared',color:'#F4A7C6',repeat:'none',memo:'',dy:{}};L.push(e2)}
-   else{e2.dy=e2.dy||{};if(nd!==date&&e2.type==='diary'){e2.dy[nd]=e2.dy[date];delete e2.dy[date];e2.date=e2.endDate=nd}if(e2.type==='diary')e2.text=tt||first||e2.text||'일기'}
-   const old=e2.dy[nd];(old&&old.photos||[]).filter(p=>!g.photos.includes(p)).forEach(p=>window.famDiaryPhotoDel&&window.famDiaryPhotoDel(p));
-   e2.dy[nd]=old?{...old,...data,editedBy:me(),editedAt:Date.now()}:{author:me(),...data,comments:[],at:Date.now()};
-   wrE(L);if(i==null)localStorage.removeItem(BDK);close();ym=nd.slice(0,7);render();refresh();toast('일기를 저장했어요')})}
+   else{e2.dy=e2.dy||{};if(e2.type==='diary'){if(nd!==date&&i!=null){e2.dy[nd]=e2.dy[date];delete e2.dy[date];e2.date=e2.endDate=nd}e2.text=tt||first||e2.text||'일기'}}
+   if(stkCh||(!e2.sticker&&stk)){if(stk)e2.sticker=stk;else delete e2.sticker}
+   const old=e2.dy[key];(old&&old.photos||[]).filter(p=>!g.photos.includes(p)).forEach(p=>window.famDiaryPhotoDel&&window.famDiaryPhotoDel(p));
+   e2.dy[key]=old?{...old,...data,editedBy:me(),editedAt:Date.now()}:{author:me(),...data,comments:[],at:Date.now()};
+   wrE(L);if(i==null)localStorage.removeItem(BDK);close();ym=key.slice(0,7);render();refresh();try{renderMonthPage()}catch(_){}toast('일기를 저장했어요')})}
  window.famDiaryBook={render,edit:bookEdit,load:loadSheet};
  window.famDiaryNew=()=>{window.show&&show('diarybook');bookEdit(null,KD(new Date()))};
  {const R=window.familyPageRender=window.familyPageRender||{};const prev=R.diarybook;R.diarybook=function(){try{prev&&prev()}catch(e){}render()}}
