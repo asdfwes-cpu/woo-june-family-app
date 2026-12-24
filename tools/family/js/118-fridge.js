@@ -432,6 +432,21 @@
    window.show&&show('fridge');setTimeout(()=>babyMadeSheet(n,cntOf(t)),150);return true}
   if(/(먹였|먹였어|먹임|먹었|줬|먹여)/.test(t)&&!/(남겼|남김|남았|남은)/.test(t)){if(off())return false;const am=(t.match(/(\d+(?:\.\d+)?)\s*(g|그램|그람)/)||[])[1]||'';setTimeout(()=>babyFedSheet(kidIn(t),am),80);return true}
   return false}
+
+ /* ---------- 음성: ○○ 버렸어 / ○○ 다 먹었어 → 이럴 때만 냉장고에서 빼요 ---------- */
+ const GONE=/(다\s*먹었|다\s*먹음|다\s*먹어\s*버렸|다\s*썼|다\s*씀|다\s*쓰고|버렸|버림|버려|갖다\s*버|폐기)/;
+ function goneVoice(t){t=String(t||'').trim();const m=t.match(GONE);if(!m||off())return false;const toss=/(버렸|버림|버려|갖다\s*버|폐기)/.test(m[0]);
+  const body=t.slice(0,m.index).replace(/(냉장\s*고|냉동\s*실|냉장\s*실|김치\s*냉장고|김냉|실온)\s*(에|에서|에\s*있던|에\s*있는|안에|의)?/g,' ').replace(/(오늘|방금|지금|아까|어제|내가|우리|있던|있는|남은|전부|모두|좀)\s*/g,' ');
+  const words=body.split(/\s*[,，、]\s*|\s+(?:이랑|랑|하고|그리고|및|와|과)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+|\s+/).map(x=>x.trim().replace(/(을|를|은|는|이|가|도|이랑|랑|하고)$/,'')).filter(x=>x&&x.length>0&&!/^(그리고|및|또|다)$/.test(x));
+  if(!words.length)return false;
+  const d=data(),items=d.items.slice().sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')),hit=[],miss=[];const ns=x=>String(x||'').replace(/\s+/g,'');
+  {const ws=[];for(let i=0;i<words.length;i++){const two=words[i+1]?words[i]+words[i+1]:'';if(two&&items.some(x=>ns(x.name)===two)){ws.push(two);i++}else ws.push(words[i])}
+   ws.forEach(w=>{const pool=items.filter(x=>!hit.includes(x));const f=pool.find(x=>ns(x.name)===w)||pool.find(x=>ns(x.name).includes(w))||pool.find(x=>w.length>1&&w.includes(ns(x.name)));if(f)hit.push(f);else miss.push(w)})}
+  if(!hit.length)return false;
+  const how=toss?'toss':'eat',snap=JSON.stringify(data());hit.forEach(x=>out(x.id,how));homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}
+  bar(`<b>냉장고에서 뺐어요</b> <small style="color:var(--muted)">${toss?'버림':'다 먹음'}으로 기록</small><br>${E(hit.map(x=>x.name).join(', '))}${miss.length?`<br><small style="color:var(--muted)">냉장고에 없어요: ${E(miss.join(', '))}</small>`:''}`,[...(toss?[]:[['장보기에 다시 넣기',1,()=>{hit.forEach(x=>addShop(x.name))}]]),['되돌리기',0,()=>{try{S('fridge',JSON.parse(snap))}catch(e){}homeRender();try{render()}catch(e){}T('되돌렸어요')}],['확인',toss?1:0,null]]);
+  return true}
+ window.famGoneVoice=goneVoice;
  window.famBabyVoice=babyVoice;
  /* ---------- 음성: 오늘 메뉴 추천 / 일기 쓸게 ---------- */
  function goVoice(t){t=String(t||'').replace(/\s+/g,' ').trim();
@@ -470,7 +485,7 @@
   bulkDraw()}
  window.famFridgeBulk=bulkSheet;
 
- {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(goVoice(t)||babyVoice(t)||fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
+ {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(goVoice(t)||goneVoice(t)||babyVoice(t)||fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
  function mealRec(){const m=$('meals');{const ob=$('mealFridgeRec');if(ob)ob.remove()}if(m)return; /* 뭐 해 먹지는 작은부엌에서 따로 열어요 */if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);

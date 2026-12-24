@@ -8515,9 +8515,9 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-24b',
+ const NEWS={ver:'2026-12-24c',
   groups:[
-  ['음성으로 말하면',['“이유식 만들었어” → 냉장실·냉동실을 골라 냉장고에 넣어요','“이유식 먹였어” → 냉장고에서 꺼낸 이유식을 고르거나 직접 적어서 육아 기록에 남겨요','“오늘 메뉴 추천해줘” → 뭐 해 먹지 화면이 열려요','“일기 쓸게” → 꾸미기가 펼쳐진 새 일기가 열려요']],
+  ['음성으로 말하면',['“이유식 만들었어” → 냉장실·냉동실을 골라 냉장고에 넣어요','“이유식 먹였어” → 냉장고에서 꺼낸 이유식을 고르거나 직접 적어서 육아 기록에 남겨요 (냉장고에서는 빼지 않아요)','“○○ 버렸어”, “○○ 다 먹었어” → 이럴 때만 냉장고에서 빼요. 되돌리기도 돼요','“오늘 메뉴 추천해줘” → 뭐 해 먹지 화면이 열려요','“일기 쓸게” → 꾸미기가 펼쳐진 새 일기가 열려요']],
   ['육아 기록',['24시간 도넛 그래프를 1일 보기로 옮겼어요']],
   ['작은부엌',['홈의 식단표·장보기·냉장고 버튼을 ‘작은부엌’ 하나로 묶었어요','작은부엌을 열면 오늘 식단·장볼 것·뭐 해 먹지·곧 먹을 것이 냉장고 메모처럼 한눈에 보여요','메모 제목을 누르면 그 화면으로 들어가고, 오른쪽 위 ‹ · 집 버튼으로 돌아와요','오늘 식단은 사람마다 칸을 나눠 보여 줘요']],
   ['캘린더 일기',['쓰던 일기는 자동으로 임시 저장돼요. 앱을 나갔다 와도 ‘이어 쓰기’로 다시 불러와요','일정 추가·수정 화면에서 메모 옆 ‘꾸미기’를 누르면 기분(15가지)·날씨·종이(12가지)·글·사진·스티커로 일기를 꾸며요','글씨를 골라 굵게·기울임·크기·색을 바꾸고, 펜·형광펜을 켜면 손가락으로 직접 그리고 칠해요. 그리다가 꾹 멈추면 직선이 돼요','지우개로 그린 선을 문질러 지우고, ↶로 하나씩 되돌려요','붙인 스티커·마스킹테이프를 누르면 ‘복사’로 똑같이 하나 더 붙여요','색은 일기장 위 ‘색’ 줄의 동그라미를 눌러 바꿔요. ＋나 스포이드로 내 색을 등록하고, 꾹 누르면 지워요','스티커는 귀여운 이모지에서 고르거나 키보드 이모지를 넣어 붙여요. 끌어서 옮기고 두 손가락으로 키우고 돌려요','일기를 쓴 날은 상세보기에 일기장이 바로 보이고, 일기마다 아래에서 댓글을 달아요. 새 댓글은 빨간 점으로 알려요']],
@@ -9591,6 +9591,21 @@ window.ANNIV_ICONS=(function(){
    window.show&&show('fridge');setTimeout(()=>babyMadeSheet(n,cntOf(t)),150);return true}
   if(/(먹였|먹였어|먹임|먹었|줬|먹여)/.test(t)&&!/(남겼|남김|남았|남은)/.test(t)){if(off())return false;const am=(t.match(/(\d+(?:\.\d+)?)\s*(g|그램|그람)/)||[])[1]||'';setTimeout(()=>babyFedSheet(kidIn(t),am),80);return true}
   return false}
+
+ /* ---------- 음성: ○○ 버렸어 / ○○ 다 먹었어 → 이럴 때만 냉장고에서 빼요 ---------- */
+ const GONE=/(다\s*먹었|다\s*먹음|다\s*먹어\s*버렸|다\s*썼|다\s*씀|다\s*쓰고|버렸|버림|버려|갖다\s*버|폐기)/;
+ function goneVoice(t){t=String(t||'').trim();const m=t.match(GONE);if(!m||off())return false;const toss=/(버렸|버림|버려|갖다\s*버|폐기)/.test(m[0]);
+  const body=t.slice(0,m.index).replace(/(냉장\s*고|냉동\s*실|냉장\s*실|김치\s*냉장고|김냉|실온)\s*(에|에서|에\s*있던|에\s*있는|안에|의)?/g,' ').replace(/(오늘|방금|지금|아까|어제|내가|우리|있던|있는|남은|전부|모두|좀)\s*/g,' ');
+  const words=body.split(/\s*[,，、]\s*|\s+(?:이랑|랑|하고|그리고|및|와|과)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+|\s+/).map(x=>x.trim().replace(/(을|를|은|는|이|가|도|이랑|랑|하고)$/,'')).filter(x=>x&&x.length>0&&!/^(그리고|및|또|다)$/.test(x));
+  if(!words.length)return false;
+  const d=data(),items=d.items.slice().sort((a,b)=>(a.exp||'9').localeCompare(b.exp||'9')),hit=[],miss=[];const ns=x=>String(x||'').replace(/\s+/g,'');
+  {const ws=[];for(let i=0;i<words.length;i++){const two=words[i+1]?words[i]+words[i+1]:'';if(two&&items.some(x=>ns(x.name)===two)){ws.push(two);i++}else ws.push(words[i])}
+   ws.forEach(w=>{const pool=items.filter(x=>!hit.includes(x));const f=pool.find(x=>ns(x.name)===w)||pool.find(x=>ns(x.name).includes(w))||pool.find(x=>w.length>1&&w.includes(ns(x.name)));if(f)hit.push(f);else miss.push(w)})}
+  if(!hit.length)return false;
+  const how=toss?'toss':'eat',snap=JSON.stringify(data());hit.forEach(x=>out(x.id,how));homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}
+  bar(`<b>냉장고에서 뺐어요</b> <small style="color:var(--muted)">${toss?'버림':'다 먹음'}으로 기록</small><br>${E(hit.map(x=>x.name).join(', '))}${miss.length?`<br><small style="color:var(--muted)">냉장고에 없어요: ${E(miss.join(', '))}</small>`:''}`,[...(toss?[]:[['장보기에 다시 넣기',1,()=>{hit.forEach(x=>addShop(x.name))}]]),['되돌리기',0,()=>{try{S('fridge',JSON.parse(snap))}catch(e){}homeRender();try{render()}catch(e){}T('되돌렸어요')}],['확인',toss?1:0,null]]);
+  return true}
+ window.famGoneVoice=goneVoice;
  window.famBabyVoice=babyVoice;
  /* ---------- 음성: 오늘 메뉴 추천 / 일기 쓸게 ---------- */
  function goVoice(t){t=String(t||'').replace(/\s+/g,' ').trim();
@@ -9629,7 +9644,7 @@ window.ANNIV_ICONS=(function(){
   bulkDraw()}
  window.famFridgeBulk=bulkSheet;
 
- {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(goVoice(t)||babyVoice(t)||fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
+ {const hook=()=>{const V=window.FamilyVoiceExtra;if(!V||V.__fr)return;const oh=V.handle;V.handle=function(t){try{if(goVoice(t)||goneVoice(t)||babyVoice(t)||fridgeVoice(t))return true}catch(e){console.error(e)}return oh.apply(this,arguments)};V.__fr=1};hook();setTimeout(hook,1500)}
 
  /* 식단표에도 냉장고 추천 요리 (같은 내용) */
  function mealRec(){const m=$('meals');{const ob=$('mealFridgeRec');if(ob)ob.remove()}if(m)return; /* 뭐 해 먹지는 작은부엌에서 따로 열어요 */if(!m||off())return;let box=$('mealFridgeRec');if(!box){box=document.createElement('div');box.id='mealFridgeRec';const h=m.querySelector('.row'),pm=h&&h.nextElementSibling&&h.nextElementSibling.matches('p')?h.nextElementSibling:h;if(pm)pm.after(box);else m.prepend(box);
