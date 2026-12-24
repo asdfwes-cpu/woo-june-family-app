@@ -280,7 +280,68 @@ const wrap=()=>{if(typeof renderMonthPage==='function'&&!renderMonthPage.__dy){c
 wrap();setTimeout(()=>{wrap();refresh()},600);
 window.famDiary={openView,editWithDy,mountDy,hol:()=>holSpacing(),mood};
 window.famDiaryNew=function(date){const d=new Date(),t=date||(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));try{window.show&&show('calendar')}catch(e){}try{openEntryModal(t)}catch(e){console.error(e);return}let n=0;const go=()=>{const tg=$('dyToggle');if(!tg){if(++n<20)setTimeout(go,100);return}if(!FD.open)tg.click();setTimeout(()=>{const H=$('dyFormHost');(H||tg).scrollIntoView({block:'start',behavior:'smooth'})},120)};setTimeout(go,150)};
-})();
 
 /* 보기 화면에서도 템플릿 체크칸을 누르면 체크돼요 */
 document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.dy-paper[data-dyi] .dy-tpl [data-ck]');if(!k)return;e.stopPropagation();e.preventDefault();const P=k.closest('.dy-paper'),i=+P.dataset.dyi,d=P.dataset.dyd;const A=rdE(),en=A[i];if(!en||!en.dy||!en.dy[d])return;const x=en.dy[d],p=x.paper;x.tpl=x.tpl||{};const v=x.tpl[p]=x.tpl[p]||{c:{},f:{}};v.c=v.c||{};const on=!v.c[k.dataset.ck];if(on)v.c[k.dataset.ck]=true;else delete v.c[k.dataset.ck];k.classList.toggle('on',on);k.setAttribute('aria-checked',on?'true':'false');wrE(A)},true);
+
+/* ===== 일기장: 일기만 모아 보는 화면 (홈 칩) ===== */
+(()=>{
+ const grid=document.getElementById('homeAppGrid');if(!grid||document.getElementById('diaryTile'))return;
+ const BOOK='<svg viewBox="0 0 48 48" aria-hidden="true"><path class="f3" d="M11 9h22a4 4 0 0 1 4 4v26H15a4 4 0 0 1-4-4z"/><path class="s" d="M11 35a4 4 0 0 1 4-4h22"/><path class="f2" d="M24 16c1.6-2.6 6-2 6 1.2 0 3-6 6.3-6 6.3s-6-3.3-6-6.3c0-3.2 4.4-3.8 6-1.2z" transform="translate(-1 0)"/><path class="s" d="M17 9v22"/></svg>';
+ const tile=document.createElement('button');tile.type='button';tile.id='diaryTile';tile.className='tile pink';tile.dataset.open='diarybook';
+ tile.innerHTML='<div class="ico">'+BOOK+'</div><strong>일기장</strong>';
+ const cal=grid.querySelector('[data-open="calendar"]');if(cal)cal.after(tile);else grid.prepend(tile);
+ tile.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();window.show&&show('diarybook')},true);
+ const main=document.querySelector('main')||document.body,sec=document.createElement('section');sec.id='diarybook';sec.className='panel hidden';
+ const anc=document.getElementById('kitchen')||document.getElementById('meals');if(anc&&anc.parentElement)anc.before(sec);else main.append(sec);
+ let ym=(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')})();
+ const all=()=>{const A=rdE(),out=[];A.forEach((e,i)=>{if(!e||!e.dy)return;Object.keys(e.dy).forEach(d=>{const x=e.dy[d];if(x&&(x.text||x.mood||x.weather||(x.items&&x.items.length)||(x.draw&&x.draw.length)||x.tpl))out.push({i,d,e,x})})});return out.sort((a,b)=>b.d.localeCompare(a.d)||((b.x.at||0)-(a.x.at||0)))};
+ const DOWK=['일','월','화','수','목','금','토'];
+ const snip=(x,e)=>{let t0=String(x.text||'');if(e&&e.type==='diary'&&e.text&&t0.trim().startsWith(e.text))t0=t0.trim().slice(e.text.length);const t=t0.replace(/\s+/g,' ').trim();if(!t&&e&&e.type==='diary'&&String(x.text||'').trim())return '';if(t)return t.length>60?t.slice(0,60)+'…':t;const tv=x.tpl&&x.tpl[x.paper];if(tv&&tv.f){const f=Object.values(tv.f).join(' · ');if(f)return f.length>60?f.slice(0,60)+'…':f}return '꾸민 일기'};
+ function render(){const L=all(),M=L.filter(o=>o.d.slice(0,7)===ym),y=+ym.slice(0,4),m=+ym.slice(5,7);
+  sec.innerHTML=`<div class="db-hd"><h2>${BOOK}일기장</h2><div class="db-acts"><button type="button" class="db-btn sub" data-db="load">캘린더에서 불러오기</button><button type="button" class="db-btn" data-db="new">새 일기</button></div></div>
+  <div class="db-mn"><button type="button" data-db="prev" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button type="button" data-db="next" aria-label="다음 달">›</button></div>
+  <div class="db-sum">이번 달 일기 <b>${M.length}</b>편 · 모두 ${L.length}편</div>
+  ${M.length?`<div class="db-list">${M.map(o=>{const dt=new Date(o.d+'T12:00');return `<div class="db-card" data-dbi="${o.i}" data-dbd="${o.d}" role="button" tabindex="0"><div class="db-date"><b>${+o.d.slice(8)}</b><small>${DOWK[dt.getDay()]}</small></div><div class="db-body"><div class="db-t">${esc(o.e.type==='diary'?(o.e.text||'일기'):(o.e.text||'일정'))}${o.e.type!=='diary'?'<span class="db-tag">일정</span>':''}</div>${(()=>{const sn=snip(o.x,o.e);return sn?`<div class="db-s">${esc(sn)}</div>`:''})()}<div class="db-meta">${(o.x.photos||[]).length?`사진 ${(o.x.photos||[]).length}장 · `:''}${(o.x.comments||[]).length?`댓글 ${(o.x.comments||[]).length} · `:''}${esc(o.x.author||'')}</div></div><div class="db-mood">${o.x.mood?mood(o.x.mood):''}${o.x.weather?`<span>${wx(o.x.weather)}</span>`:''}</div><button type="button" class="db-ed" data-dbe="${o.i}|${o.d}">고치기</button></div>`}).join('')}</div>`:`<div class="db-empty">이 달에 쓴 일기가 없어요.<br>‘새 일기’로 오늘을 남겨 보세요.</div>`}`}
+ const shift=n=>{let y=+ym.slice(0,4),m=+ym.slice(5,7)+n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+String(m).padStart(2,'0');render()};
+ sec.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-dbe]')){e.stopPropagation();const [i,d]=b.dataset.dbe.split('|');const en=rdE()[+i];if(en&&en.type==='diary')bookEdit(+i,d);else editWithDy(+i,d);return}
+  if(b=t.closest('[data-dbi]')){openView(+b.dataset.dbi,b.dataset.dbd);return}
+  if(b=t.closest('[data-db]')){const k=b.dataset.db;if(k==='prev')shift(-1);else if(k==='next')shift(1);else if(k==='new')bookEdit(null,KD(new Date()));else if(k==='load')loadSheet()}});
+ /* 캘린더 일정 불러와서 꾸미기 */
+ function loadSheet(){const A=rdE(),y=+ym.slice(0,4),m=+ym.slice(5,7),from=new Date(y,m-1,1),to=new Date(y,m,0),rows=[];
+  for(let t=new Date(from);t<=to;t.setDate(t.getDate()+1)){const d=KD(t);forDay(d).forEach(e=>{if(e.type==='diary'||e.type==='task')return;const has=!!dyOf(e,d);rows.push({i:e._index,d,e,has})})}
+  rows.sort((a,b)=>b.d.localeCompare(a.d));
+  const ov=document.createElement('div');ov.className='db-ov';ov.innerHTML=`<div class="db-sheet" role="dialog"><div class="db-sh"><b>캘린더에서 불러오기</b><button type="button" class="db-x" aria-label="닫기">✕</button></div><p class="db-hint">${m}월 일정 중 하나를 골라 일기로 꾸며요.</p>${rows.length?`<div class="db-pick">${rows.map(r=>`<button type="button" data-pk="${r.i}|${r.d}"><span class="db-pd">${+r.d.slice(5,7)}.${+r.d.slice(8)}</span><span class="db-pt">${esc(r.e.text||'일정')}</span>${r.has?'<em>일기 있음</em>':''}</button>`).join('')}</div>`:'<div class="db-empty">이 달 캘린더에 일정이 없어요.</div>'}</div>`;
+  document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.db-x')){ov.remove();return}const b=e.target.closest('[data-pk]');if(!b)return;const [i,d]=b.dataset.pk.split('|');ov.remove();editWithDy(+i,d)})}
+ /* 일정 없이 쓰는 일기 */
+ const BDK='famDyBookDraft';
+ function bookEdit(i,d){const A=rdE(),en=i!=null?A[i]:null,x=en?dyOf(en,d):null;let init=x?{...x}:{};let title=en&&en.type==='diary'?(en.text||''):'',date=d;
+  if(i==null){try{const dr=JSON.parse(localStorage.getItem(BDK)||'null');if(dr&&dr.g){askBox('쓰던 일기가 있어요. 이어서 쓸까요?','이어 쓰기','지우기').then(ok=>{if(!ok){localStorage.removeItem(BDK);return open(null,d,{}, '')}open(null,dr.date||d,dr.g,dr.title||'')});return}}catch(_){}}
+  open(i,date,init,title)}
+ function open(i,date,init,title){const ov=document.createElement('div');ov.className='db-ov db-full';
+  ov.innerHTML=`<div class="db-sheet db-wide" role="dialog"><div class="db-sh"><b>${i==null?'새 일기':'일기 고치기'}</b><button type="button" class="db-x" aria-label="닫기">✕</button></div>
+  <div class="db-row"><label>날짜<input type="date" class="field db-date-in" value="${date}"></label><label class="db-tl">제목 <small>비우면 첫 줄</small><input class="field db-title" maxlength="30" value="${esc(title||'')}" placeholder="오늘의 일기"></label></div>
+  <div class="db-host"></div><div class="db-save"><button type="button" class="db-btn sub" data-bs="x">취소</button><button type="button" class="db-btn" data-bs="ok">저장</button></div></div>`;
+  document.body.append(ov);document.documentElement.classList.add('db-lock');const host=ov.querySelector('.db-host');mountDy(host,init||{});
+  const tick=setInterval(()=>{if(i!=null||!host._dy)return;try{const {newP,...g}=host._dy.get();if(hasDy(g))localStorage.setItem(BDK,JSON.stringify({date:ov.querySelector('.db-date-in').value,title:ov.querySelector('.db-title').value,g:{...g,newP:{}}}))}catch(_){}},2500);
+  const close=()=>{clearInterval(tick);ov.remove();document.documentElement.classList.remove('db-lock')};
+  ov.addEventListener('click',async e=>{const b=e.target.closest('.db-x,[data-bs]');if(!b)return;if(b.classList.contains('db-x')||b.dataset.bs==='x'){close();return}
+   const g=host._dy&&host._dy.get();if(!g||!(hasDy(g)||(g.tpl&&Object.keys(g.tpl).length))){toast('일기를 써 주세요');return}
+   const nd=ov.querySelector('.db-date-in').value||date,tt=ov.querySelector('.db-title').value.trim();
+   for(const [pid,dd] of Object.entries(g.newP||{}))if(g.photos.includes(pid))await pPut(pid,dd);
+   const L=rdE();let e2=i!=null?L[i]:null;if(i!=null&&!e2){toast('일기를 찾지 못했어요');return}
+   const vis=e2?e2.visibility:'shared';if(vis!=='private'&&window.famDiaryPhotoPut)for(const pid of g.photos){const dd=(g.newP||{})[pid]||await pGet(pid);if(dd)window.famDiaryPhotoPut(pid,dd).catch(()=>{})}
+   const {newP,...data}=g;const first=(g.text||'').split('\n')[0].trim().slice(0,16);
+   if(!e2){e2={type:'diary',date:nd,endDate:nd,text:tt||first||'일기',time:'',visibility:'shared',color:'#F4A7C6',repeat:'none',memo:'',dy:{}};L.push(e2)}
+   else{e2.dy=e2.dy||{};if(nd!==date&&e2.type==='diary'){e2.dy[nd]=e2.dy[date];delete e2.dy[date];e2.date=e2.endDate=nd}if(e2.type==='diary')e2.text=tt||first||e2.text||'일기'}
+   const old=e2.dy[nd];(old&&old.photos||[]).filter(p=>!g.photos.includes(p)).forEach(p=>window.famDiaryPhotoDel&&window.famDiaryPhotoDel(p));
+   e2.dy[nd]=old?{...old,...data,editedBy:me(),editedAt:Date.now()}:{author:me(),...data,comments:[],at:Date.now()};
+   wrE(L);if(i==null)localStorage.removeItem(BDK);close();ym=nd.slice(0,7);render();refresh();toast('일기를 저장했어요')})}
+ window.famDiaryBook={render,edit:bookEdit,load:loadSheet};
+ window.famDiaryNew=()=>{window.show&&show('diarybook');bookEdit(null,KD(new Date()))};
+ {const R=window.familyPageRender=window.familyPageRender||{};const prev=R.diarybook;R.diarybook=function(){try{prev&&prev()}catch(e){}render()}}
+ window.addEventListener('family-data-changed',ev=>{if(ev.detail&&ev.detail.key==='family_calendarEntries'&&!sec.classList.contains('hidden'))render()});
+ setTimeout(()=>{try{window.recolorFamilyTiles&&recolorFamilyTiles()}catch(e){}},0);
+})();
+})();

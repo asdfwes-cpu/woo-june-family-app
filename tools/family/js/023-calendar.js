@@ -518,7 +518,7 @@ function renderMonthPage(){
    const key=dateKey(ws);if(laneCache[key])return laneCache[key];
    const days=[];for(let k=0;k<7;k++){const t=new Date(ws);t.setDate(t.getDate()+k);days.push(dateKey(t))}
    const map=new Map();
-   days.forEach(dk=>calendarEntriesForDate(dk).forEach(x=>{if(String(x.text||'').trim()&&isMultiIn(x,dk)&&!map.has(x._index))map.set(x._index,x)}));
+   days.forEach(dk=>calendarEntriesForDate(dk).forEach(x=>{if(x.type!=='diary'&&String(x.text||'').trim()&&isMultiIn(x,dk)&&!map.has(x._index))map.set(x._index,x)}));
    const list=[...map.values()].map(x=>{const s0=x.date||x.startDate,e0=x.endDate;return {i:x._index,s:s0>days[0]?s0:days[0],e:e0<days[6]?e0:days[6],len:Date.parse(e0)-Date.parse(s0)}});
    list.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:(b.len-a.len)||(a.i-b.i));
    const ends=[],res={};
@@ -547,7 +547,7 @@ function renderMonthPage(){
   };
   for(let d=1;d<=last.getDate();d++){
    let ds=`${y}-${mm}-${String(d).padStart(2,'0')}`,dow=new Date(ds+'T12:00:00').getDay();
-   let dayEntries=calendarEntriesForDate(ds).sort((a,b)=>calendarTimeSort(a.time).localeCompare(calendarTimeSort(b.time))),legacy=read('special',[]).filter(x=>x.date===ds);
+   let dayEntries=calendarEntriesForDate(ds).filter(x=>x.type!=='diary').sort((a,b)=>calendarTimeSort(a.time).localeCompare(calendarTimeSort(b.time))),legacy=read('special',[]).filter(x=>x.date===ds);
    const periodDay=!!menstrualRecordForDate(ds);
    const prevDate=new Date(ds+'T12:00:00');prevDate.setDate(prevDate.getDate()-1);
    const nextDate=new Date(ds+'T12:00:00');nextDate.setDate(nextDate.getDate()+1);

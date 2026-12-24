@@ -36,7 +36,7 @@ T.append(('t_night', '밤하늘 감사',
  '<div style="color:#fff3b0;font-size:21px;font-weight:700">오늘 밤 고마운 것들</div><div style="color:#aab3e6;font-size:10px;letter-spacing:2px;margin-bottom:10px">GOOD NIGHT NOTE</div>'
  + ''.join(f'<div class="tb" style="border:1.5px dashed #8c96d4;background:transparent;color:#fff3b0;margin-bottom:8px"><b style="color:#fff3b0">★ {n}</b><div class="tf tfm" data-tf="n{i}" style="min-height:36px;color:#fff7d6"></div></div>' for i, n in enumerate(['하나', '둘', '셋']))))
 
-T.append(('t_kraft', '크라프트 여행',
+T.append(('t_kraft', '여행 티켓',
  'background-color:#d9b98f;background-image:radial-gradient(rgba(120,80,40,.12) 1px,transparent 1.2px);background-size:6px 6px',
  '--tc:#6b4423;--tl:#d8c3a0;--tcard:#f6ecd8;--ttx:#5a3a1c',
  '<div style="background:#f6ecd8;border-radius:6px;padding:12px 14px;border:2px dashed #a8794a;position:relative">'
