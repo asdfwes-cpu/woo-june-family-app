@@ -1733,6 +1733,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-24e',d:'12월 24일',g:[['바뀐 것',['똥 피하기: ‘똥 받았네!’를 두 배 빠르게, 더 높은 목소리로 말해요']]]},
  {v:'2026-12-24d',d:'12월 24일',g:[
   ['새로 생긴 것',['게임: 똥 피하기 (1분) · 하늘에서 떨어지는 똥은 피하고, 배운 영어 낱말 그림 카드는 바구니로 받아요. 받으면 영어로 읽어 줘요','오늘 처음 5개 넘게 받으면 별 1개','손님이 동물 대신 선물을 싣고 날아오는 비행기로 바뀌었어요']]
  ]},
@@ -1929,7 +1930,7 @@ function openPoop(){const WORDS=poopWords();const ov=document.createElement('div
   const top=H-70,bl=bx-bw()/2,br=bx+bw()/2;
   items=items.filter(it=>{it.y+=it.v*dt;it.el.style.transform=`translate(${it.x-it.sz/2}px,${it.y}px) rotate(${it.r*Math.sin(it.y/60)}deg)`;
    if(it.y+it.sz>top&&it.y+it.sz<top+40&&it.x>bl-it.sz*.2&&it.x<br+it.sz*.2){it.el.remove();
-    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');say('똥 받았네!')}else{score++;SC.textContent=score;got.push(it.wd);pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
+    if(it.poop){poops++;BK.classList.remove('hit');void BK.offsetWidth;BK.classList.add('hit');pop('으악!',it.x,top-30,'bad');(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('똥 받았네!');u.lang='ko-KR';u.rate=2;u.pitch=2;speechSynthesis.speak(u)}catch(e){}})()}else{score++;SC.textContent=score;got.push(it.wd);pop(it.wd[0],it.x,top-30,'good');sayEn(it.wd[0])}return false}
    if(it.y>H){it.el.remove();return false}return true});
   raf=requestAnimationFrame(loop)};
  say('똥은 피하고, 그림 카드는 바구니에 담아요!');setTimeout(()=>{if(alive){last=performance.now();t0=last;raf=requestAnimationFrame(loop)}},1600)}
@@ -1938,9 +1939,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798091152',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798091608',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798091152';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798091608';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */
