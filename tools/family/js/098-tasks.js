@@ -72,8 +72,8 @@
    const L=(f==='t'?T:f==='s'?S:T.concat(S)).sort((a,b)=>b.date.localeCompare(a.date)),G={};L.forEach(x=>(G[x.date]=G[x.date]||[]).push(x));
    w.innerHTML=`<div class="fvc-card" role="dialog"><div class="fvc-title">지난 기록</div>
     <div class="cal-head cp-month tl-mnav"><button class="btn" type="button" data-tl-mv="-1">‹</button><span class="cp-monthbtn">${y}년 ${m}월</span><button class="btn" type="button" data-tl-mv="1">›</button></div>
-    <div class="cp-chips tl-f">${[['all','전체'],['t','할 일'],['s','장보기']].map(([k,n])=>`<button type="button" class="cp-chip${f===k?' on':''}" data-tlf="${k}">${n}</button>`).join('')}</div>
-    <div class="tl-sum">할 일 ${T.length}개 완료 · 장보기 ${S.length}개 구매</div>
+    ${kind==='s'?'':`<div class="cp-chips tl-f">${[['all','전체'],['t','할 일'],['s','장보기']].map(([k,n])=>`<button type="button" class="cp-chip${f===k?' on':''}" data-tlf="${k}">${n}</button>`).join('')}</div>`}
+    <div class="tl-sum">${kind==='s'?`장보기 ${S.length}개 구매`:`할 일 ${T.length}개 완료 · 장보기 ${S.length}개 구매`}</div>
     <div class="tl-list">${Object.keys(G).length?Object.keys(G).map(d=>`<div class="tl-day"><b>${+d.slice(5,7)}.${+d.slice(8)} <small>${WD[PD(d).getDay()]}</small></b>${G[d].map(x=>`<div class="tl-it"><i class="${x.k}" style="background:${TLC(x.text)}"></i>${E(x.text)}<em>${x.k==='t'?'할 일':'장보기'}</em></div>`).join('')}</div>`).join(''):'<div class="muted" style="padding:18px 0;text-align:center">이 달 기록이 없어요.</div>'}</div>
     <div class="fvc-act"><button type="button" class="btn" data-x>닫기</button></div></div>`};
   draw();w.onclick=e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();const mv=t.closest('[data-tl-mv]');if(mv){const d=PD(ym+'-01');d.setMonth(d.getMonth()+(+mv.dataset.tlMv));ym=DK(d).slice(0,7);return draw()}const ff=t.closest('[data-tlf]');if(ff){f=ff.dataset.tlf;draw()}}}

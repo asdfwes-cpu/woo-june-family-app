@@ -79,37 +79,57 @@
 })();
 
 /* ===== 패드: 왼쪽은 폰과 똑같이, 왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 (두 칸은 따로 스크롤) ===== */
-(()=>{const mq=matchMedia('(min-width:760px)');let R=null,L=null,cur=null,busy=0,fHome=null;
+(()=>{const mq=matchMedia('(min-width:760px)');let R=null,L=null,cur=null,busy=0,fHome=null;const PANES={};
  const on=()=>!!R&&document.body.classList.contains('ipad2');
- const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x'));const last=kids[kids.length-1];R.classList.toggle('has',!!last);R.classList.toggle('sec',!!last&&last.tagName==='SECTION');if(last)R.scrollTop=0};
+ const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x'));let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
  const back=()=>{if(!cur)return;const {s,par,nx}=cur;cur=null;try{if(nx&&nx.parentNode===par)par.insertBefore(s,nx);else par.append(s)}catch(e){}s.classList.add('hidden');s.classList.remove('kt-rec');mark()};
- const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(!(cur&&cur.s===s)){back();cur={s,par:s.parentElement,nx:s.nextSibling};}R.append(s);s.classList.remove('hidden');mark();return true};
+ const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(!(cur&&cur.s===s)){back();cur={s,par:s.parentElement,nx:s.nextSibling};}R.append(s);s.classList.remove('hidden');mark();R.scrollTop=0;return true};
+ /* 섹션 안의 한 부분(타임라인·성장 그래프)을 오른쪽 칸으로 */
+ const pane=(k,title,els,onClose)=>{if(PANES[k]){R.append(PANES[k].box);mark();return PANES[k]}const box=document.createElement('div');box.className='ipr-pane';box.dataset.k=k;box.innerHTML=`<div class="ipr-ph2"><b>${title}</b><button type="button" class="btn ipr-pc">닫기</button></div>`;
+  const keep=els.filter(Boolean).map(el=>{const ph=document.createComment('ipr');el.before(ph);box.append(el);return [el,ph]});R.append(box);PANES[k]={box,keep,onClose};box.querySelector('.ipr-pc').onclick=()=>{const f=PANES[k]&&PANES[k].onClose;unpane(k);f&&f()};mark();R.scrollTop=0;return PANES[k]};
+ const unpane=k=>{const P=PANES[k];if(!P)return;delete PANES[k];P.keep.forEach(([el,ph])=>{try{ph.replaceWith(el)}catch(e){}});P.box.remove();mark()};
  window.famRightClose=back;
  /* 새 기록 추가 창 → 오른쪽 칸의 한 페이지 */
  const syncForm=()=>{const f=document.getElementById('calendarEntryForm');if(!f)return;const vis=f.classList.contains('calendar-entry-modal-form')&&!f.classList.contains('hidden')&&getComputedStyle(f).display!=='none';
-  if(on()&&vis){if(f.parentElement!==R){if(!fHome)fHome={par:f.parentElement,nx:f.nextSibling};R.append(f);mark()}}
+  if(on()&&vis){if(f.parentElement!==R){if(!fHome)fHome={par:f.parentElement,nx:f.nextSibling};R.append(f);mark();R.scrollTop=0}}
   else if(fHome&&f.parentElement===R){const {par,nx}=fHome;fHome=null;try{if(nx&&nx.parentNode===par)par.insertBefore(f,nx);else par.append(f)}catch(e){document.body.append(f)}mark()}};
- /* 큰 창(지난 기록·기록 보기·레시피 같은 것) → 오른쪽 칸, 작은 팝업은 그대로 */
- const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|hw-wrap|db-full/;
- const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body)return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark()};
+ /* 큰 창 → 오른쪽 칸, 작은 팝업은 그대로 */
+ const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|hw-wrap|db-full|family-history-screen/;
+ const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body)return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark();R.scrollTop=0;
+  if(w.classList.contains('family-history-screen')&&!w.__ipo){w.__ipo=1;new MutationObserver(()=>{if(!w.hidden&&R.lastElementChild!==w){R.append(w);R.scrollTop=0}mark()}).observe(w,{attributes:true,attributeFilter:['hidden']})}};
+ /* 왼쪽에서 다른 화면을 열면 오른쪽에 있던 것은 모두 닫아요 */
+ const closeAll=()=>{back();Object.keys(PANES).forEach(k=>{const f=PANES[k].onClose;unpane(k);f&&f()});if(R){R.querySelectorAll('.ipr-sheet').forEach(w=>{if(w.classList.contains('family-history-screen'))w.hidden=true;else w.remove()})}
+  const f=document.getElementById('calendarEntryForm');if(f&&f.parentElement===R){const c=document.getElementById('cancelCalendarEntry');if(c)c.click()}mark()};
+ /* 육아 기록 타임라인 → 오른쪽 */
+ let tlBusy=0;const tlSync=()=>{if(tlBusy)return;const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(!T||!B)return;const view=B.textContent.trim()!=='타임라인';
+  tlBusy=1;try{if(on()&&view){pane('tl','육아 타임라인',['tlViews','tlMonthNav','tlAgo','tlList','tlWeekView'].map(id=>document.getElementById(id)),()=>{if(B.textContent.trim()!=='타임라인')B.click()});
+    if(T.classList.contains('tl-view')){T.classList.remove('tl-view');T.classList.add('tl-write')}const dv=document.getElementById('tlDayView');if(dv&&dv.hidden)dv.hidden=false;const wv=document.getElementById('tlWeekView'),li=document.getElementById('tlList');if(li&&wv)li.style.display=wv.hidden?'':'none';const ag=document.getElementById('tlAgo');if(ag)ag.hidden=false;B.textContent='타임라인 닫기'}
+   else if(PANES.tl){unpane('tl');const li=document.getElementById('tlList');if(li)li.style.display=''}}finally{setTimeout(()=>{tlBusy=0},0)}};
+ /* 성장발달: 성장 그래프·타임라인 → 오른쪽 */
+ const grView=v=>({chart:document.getElementById('growthChartPane'),records:document.getElementById('growthRecords')})[v];
+ const grClick=e=>{if(!on())return;const b=e.target.closest&&e.target.closest('#growthNav [data-growth-view]');if(!b)return;const v=b.dataset.growthView,k='gr-'+v;
+  if(PANES[k]){e.stopImmediatePropagation();e.preventDefault();unpane(k);b.textContent=b.dataset.label||b.textContent;return}
+  setTimeout(()=>{Object.keys(PANES).filter(x=>x.startsWith('gr-')).forEach(unpane);const el=grView(v);if(!el)return;el.classList.add('active');pane(k,b.dataset.label||(v==='chart'?'성장 그래프':'타임라인'),[el],()=>{document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.textContent=x.dataset.label||x.textContent})});
+   const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;
   if(mq.matches){if(!R){L=document.createElement('div');L.id='ipadLeft';M.insertBefore(L,P);L.append(P);const ft=M.querySelector(':scope>.foot');if(ft)L.append(ft);
     R=document.createElement('div');R.id='ipadRight';R.innerHTML='<button type="button" class="ipr-x" aria-label="닫기">✕</button>';L.after(R);R.querySelector('.ipr-x').onclick=back;
-    new MutationObserver(()=>{mark();if(!R.contains(cur&&cur.s))cur=null}).observe(R,{childList:true})}
+    new MutationObserver(()=>{if(cur&&!R.contains(cur.s))cur=null;mark()}).observe(R,{childList:true})}
    document.body.classList.add('ipad2')}
-  else{back();document.body.classList.remove('ipad2')}
+  else{closeAll();document.body.classList.remove('ipad2')}
   syncForm();try{window.dispatchEvent(new Event('resize'))}catch(e){}};
  const go=()=>{apply();setTimeout(apply,800);
   const f=document.getElementById('calendarEntryForm');if(f)new MutationObserver(syncForm).observe(f,{attributes:true,attributeFilter:['class','style']});setInterval(syncForm,800);
-  new MutationObserver(ms=>{if(!on())return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/fvc-wrap|db-ov/.test(n.className||''))requestAnimationFrame(()=>takeSheet(n))}))}).observe(document.body,{childList:true})};
+  new MutationObserver(ms=>{if(!on())return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/fvc-wrap|db-ov|family-history-screen/.test(n.className||''))requestAnimationFrame(()=>takeSheet(n))}))}).observe(document.body,{childList:true});
+  const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(T)new MutationObserver(tlSync).observe(T,{attributes:true,attributeFilter:['class']});if(B)new MutationObserver(tlSync).observe(B,{childList:true,characterData:true,subtree:true});
+  document.addEventListener('click',grClick,true)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
  try{mq.addEventListener('change',apply)}catch(e){mq.addListener&&mq.addListener(apply)}
  /* 작은부엌 카드 제목 → 오른쪽 칸 */
  const hk=()=>{const o=window.famKitchenGo;if(typeof o!=='function'||o.__ip)return;const w=function(g){if(!on())return o.apply(this,arguments);
    const sec=g==='rec'?'fridge':g,keep=[...document.querySelectorAll('main section')].filter(x=>!x.classList.contains('hidden')&&!R.contains(x)),y=L?L.scrollTop:0;
-   back();busy=1;try{window.show(sec)}catch(x){}busy=0;keep.forEach(x=>x.classList.remove('hidden'));if(putR(sec)&&g==='rec'){try{window.famFridgeView&&famFridgeView('rec')}catch(x){}document.getElementById('fridge').classList.add('kt-rec')}if(L)L.scrollTop=y};w.__ip=1;window.famKitchenGo=w};
- /* 왼쪽에서 다른 화면을 열면 오른쪽 화면은 닫아요 */
- const ow=()=>{const o=window.show;if(typeof o!=='function'||o.__ip)return;const w=function(){const r=o.apply(this,arguments);try{if(!busy&&cur&&cur.s.classList.contains('hidden'))back()}catch(e){}return r};w.__ip=1;window.show=w};
+   closeAll();busy=1;try{window.show(sec)}catch(x){}busy=0;keep.forEach(x=>x.classList.remove('hidden'));if(putR(sec)&&g==='rec'){try{window.famFridgeView&&famFridgeView('rec')}catch(x){}document.getElementById('fridge').classList.add('kt-rec')}if(L)L.scrollTop=y};w.__ip=1;window.famKitchenGo=w};
+ const ow=()=>{const o=window.show;if(typeof o!=='function'||o.__ip)return;const w=function(){if(!busy&&on())closeAll();return o.apply(this,arguments)};w.__ip=1;window.show=w};
  [600,1500,3000].forEach(t=>setTimeout(()=>{hk();ow()},t));
  document.addEventListener('click',e=>{if(!on())return;const b=e.target.closest&&e.target.closest('#kitchen [data-kgo]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();hk();window.famKitchenGo(b.dataset.kgo)},true);
 })();
