@@ -90,3 +90,4 @@
 #tlDayRing .tlw-leg span{display:flex;align-items:center;gap:5px;white-space:nowrap}
 #tlDayRing .tlw-leg i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
 #tlDayRing .tlw-leg b{margin-left:auto;font-weight:400;color:#a79bb3}
+#kitchen .kt-rows>.kt-pn{margin:0 0 -1px 4px}

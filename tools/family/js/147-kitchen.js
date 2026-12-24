@@ -23,7 +23,7 @@
  function render(){
   const S=subOn().map(k=>k[0]),h=[];
   if(S.includes('meals')){const m=meals(),n=m.length;
-   const body=!n?'<div class="kt-empty">오늘 식단을 아직 안 넣었어요. 눌러서 넣어요</div>':n===1?`<div class="kt-rows">${m[0][1].map(([t,v])=>`<div class="kt-row"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`:`<div class="kt-ppl n${Math.min(n,4)}">${m.map(([nm,r])=>`<div class="kt-p"><div class="kt-pn">${E(nm)}</div>${r.map(([t,v])=>`<div class="kt-pr"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`).join('')}</div>`;
+   const body=!n?'<div class="kt-empty">오늘 식단을 아직 안 넣었어요. 눌러서 넣어요</div>':n===1?`<div class="kt-rows"><div class="kt-pn">${E(m[0][0])}</div>${m[0][1].map(([t,v])=>`<div class="kt-row"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`:`<div class="kt-ppl n${Math.min(n,4)}">${m.map(([nm,r])=>`<div class="kt-p"><div class="kt-pn">${E(nm)}</div>${r.map(([t,v])=>`<div class="kt-pr"><b>${t}</b><span>${E(v)}</span></div>`).join('')}</div>`).join('')}</div>`;
    h.push(card('meals','lav',ICO('meals'),'오늘 식단','',body))}
   const hasF=S.includes('fridge'),hasS=S.includes('shopping'),half=hasF&&hasS?' half':'';
   if(hasS){const a=shop();
