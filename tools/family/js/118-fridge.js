@@ -505,8 +505,9 @@
  function pickHTML(kind){const t=TD(),its=data().items.filter(x=>!x.kimchi&&(x.cat||catOf(x.name))!=='sauce');
   const pri=kind==='food'?['baby','veg','meat','sea','egg','grain']:['snack','fruit','dairy','bread','baby','drink'];
   const rk=x=>{const c=x.cat||catOf(x.name)||'etc',i=pri.indexOf(c);return (i<0?50:i)*100+(x.exp?Math.min(stat(x,t).left,99):99)};
-  const list=its.sort((a,b)=>rk(a)-rk(b));
-  return `<div class="frp-h">냉장고에 있는 것 <button type="button" class="frp-x" data-frpx>닫기</button></div>${list.length?`<div class="frp-l">${list.map(x=>{const s=stat(x,t),u=x.exp&&s.left<=3;const pn={fr:'냉장',fz:'냉동',kc:'김치',rt:'실온'}[x.place]||'';return `<button type="button" class="frp-c${u?' u':''}" data-frpick="${E(x.name)}">${icOf(x)}${pn?`<i class="frp-pl ${x.place}">${pn}</i>`:''}${E(x.name)}${u?`<em>${s.left<0?'지남':s.left===0?'오늘':'D-'+s.left}</em>`:''}</button>`}).join('')}</div>`:'<div class="frp-e">냉장고가 비어 있어요</div>'}`}
+  const dk=x=>x.exp?stat(x,t).left:9999,ak=x=>String(x.date||x.added||x.at||''),G=[['fz','냉동'],['fr','냉장'],['rt','실온']],grp=k=>its.filter(x=>(k==='fr'?['fr','kc'].includes(x.place)||!['fz','rt'].includes(x.place):x.place===k)).sort((a,b)=>dk(a)-dk(b)||ak(a).localeCompare(ak(b)));
+  const card=x=>{const s=stat(x,t),u=x.exp&&s.left<=3;return `<button type="button" class="frp-c${u?' u':''}" data-frpick="${E(x.name)}">${icOf(x)}${E(x.name)}${x.exp?`<em>${s.left<0?'지남':s.left===0?'오늘':'D-'+s.left}</em>`:''}</button>`};
+  return `<div class="frp-h">냉장고에 있는 것 <small>유통기한 가까운 순</small><button type="button" class="frp-x" data-frpx>닫기</button></div>${its.length?`<div class="frp-g3">${G.map(([k,n])=>{const L=grp(k);return `<div class="frp-col ${k}"><b class="frp-ch">${n} <i>${L.length}</i></b><div class="frp-cl">${L.length?L.map(card).join(''):'<span class="frp-e">없어요</span>'}</div></div>`}).join('')}</div>`:'<div class="frp-e">냉장고가 비어 있어요</div>'}`}
  function pickBtn(wrapId,inputId,kind){const w=$(wrapId),inp=$(inputId);if(!w||!inp||w.querySelector('.frp-b'))return;const lab=w.querySelector('label');if(!lab)return;
   const row=document.createElement('div');row.className='frp-row';lab.before(row);row.append(lab);
   const b=document.createElement('button');b.type='button';b.className='frp-b';b.innerHTML=IC.fr+'냉장고에서';row.append(b);
