@@ -195,3 +195,24 @@ html.db-lock,html.db-lock body{overflow:hidden}
 .dy-trk .dy-cp.mid{box-shadow:0 0 0 3px #f6b8d0,0 6px 16px rgba(150,120,190,.22)}
 .dy-trk .dy-cp .dy-mini{--pw:104px!important}
 .dy-cdots{margin-top:4px}
+/* 주별 보기: 펼친 일기는 날짜 밑에서부터 넓게 */
+.cv-week .cv-es .cv-dyw{margin-left:-44px}
+.dy-load.dy-miss{display:block;font-size:10px;line-height:1.35;text-align:center;padding:14px 4px}
+.dy-pim:has(.dy-miss){aspect-ratio:4/3;display:grid!important;place-items:center;background:#f4eef8}
+/* 펜 줄 */
+.dy-pens{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dy-pens button{width:38px;height:38px;border-radius:50%;border:1px solid #eadff5;background:#fff;color:#6a5590;display:grid;place-items:center;padding:0}
+.dy-pens button.on{background:linear-gradient(135deg,#f3eaff,#fde9f3);border-color:#c9b6f2;box-shadow:0 0 0 2px #f6b8d0}
+.dy-grb i{width:20px;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--g1),var(--g2));box-shadow:0 0 6px var(--g1);transform:rotate(-30deg)}
+.dy-grset{display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap}
+.dy-grset small{font-size:11.5px;color:#8a76ad}.dy-grset .dy-grh{color:#b3a6c6;width:100%}
+.dy-grset button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--c);box-shadow:0 0 0 1px #e6dcf3;padding:0}
+.dy-grset button.on{box-shadow:0 0 0 3px #c9b6f2}
+.dy-grbar{width:60px;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--g1),var(--g2));box-shadow:0 0 8px var(--g1)}
+/* 페이지 */
+.dy-pgs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 2px 6px}
+.dy-pgs button{all:unset;padding:5px 12px;border-radius:999px;background:#fff;border:1.5px solid #ece3f6;font-size:12.5px;color:#6c5a8a;cursor:pointer}
+.dy-pgs button.on{border-color:#f3a9c7;background:#fff3f8;color:#c0517e;font-weight:700}
+.dy-pgs button.add{color:#8a76ad;border-style:dashed}
+.dy-pgs button.del{margin-left:auto;color:#b3a6c6;border-color:transparent}
+.dy-paper.dy-pg2{margin-top:10px}
