@@ -1862,6 +1862,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-25j',d:'12월 25일',g:[['공부',['틀리면 ‘다시 풀어보세요’, 맞히면 ‘정답이에요’ 하고 다음 문제로 저절로 넘어가요 (오늘의 퀴즈는 설명을 읽어 준 뒤 넘어가요)']]]},
  {v:'2026-12-25i',d:'12월 25일',g:[['친구',['같은 단계 친구들은 크기가 비슷해 보이게 맞췄어요 (토끼가 혼자 크던 것)']]]},
  {v:'2026-12-25h',d:'12월 25일',g:[['마을',['다람쥐가 나무집에 들어가면 얼굴이 쏙 보여요','오리·개구리는 어느 연못이든 옮겨 놓을 수 있어요','연못 하나는 목장 아래로 옮겼어요','길 옆 울타리 모양을 원래대로 돌렸어요','겨울 다리 옆 얼음을 없앴어요','밭일은 밭 왼쪽에 서서 손을 뻗으면 밭 가운데에 물이 닿아요']]]},
  {v:'2026-12-25g',d:'12월 25일',g:[['공부',['119 같은 번호는 ‘일일구’처럼 하나씩 읽어요','영어 따라 하기는 끝까지 듣고 따라 한 뒤에 문제 풀기로 넘어가요','오늘의 퀴즈는 하루 2번까지','3단계마다 두 단계 전 문제가 하나 더 나와요 (지난 문제 복습은 그대로)']],['상점·옷',['상점 칸을 누르면 ‘머리’, ‘씨앗’처럼 말해 줘요','예전 그림 옷은 상점에서 뺐어요 (이미 산 것은 옷장에 그대로)','포니테일 머리가 머리에 딱 맞게 씌워져요','날개를 조금 크게, 다리는 조금 짧게','피부색을 더 맑은 살색으로, 마을의 내 캐릭터를 조금 크게']]]},
@@ -2990,8 +2991,8 @@ const ywPraise=cb=>{const k=window.YWV&&YWV.pick('praise:');if(k)YWV.play(k).the
 function answer(btn,q){
  if(session.id==='daily'&&q.kind==='family-knowledge'){
   if(session.answered)return;const val=btn.dataset.answer,fb=document.getElementById('studyFeedback');
-  if(val===q.answer){session.answered=true;session.stars=(session.stars||0)+1;const st=ensure('daily');st.stars=(st.stars||0)+1;save();const nx=()=>{if(!session)return;session.index++;session.answered=false;if(session.index>=session.questions.length)finishQuiz();else renderQuestion()};const why=(window.YW_WHY||{})[q.q];if(why){host.querySelectorAll('[data-daily-choice]').forEach(b=>{b.disabled=true;b.classList.toggle('correct',b.dataset.dailyChoice===q.answer)});const cf=document.getElementById('dailyConfirm');if(cf)cf.remove();fb.innerHTML=`<b>정답이에요!</b><div class="yw-why"><i></i>${esc(why)}</div><button type="button" class="daily-knowledge-confirm yw-next">다음 문제</button>`;fb.querySelector('.yw-next').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}nx()};speak('정답이에요! '+why)}else{fb.textContent='정답이에요!';speakAndWait('정답이에요!',nx)}}
-  else{fb.textContent='다시 골라보세요.';speak('다시 골라보세요.');session.perfect=false;setTimeout(()=>{if(!session)return;session.pendingDailyAnswer=null;host.querySelectorAll('[data-daily-choice]').forEach(b=>b.classList.remove('selected'));const c=document.getElementById('dailyConfirm');if(c)c.disabled=true;},350)}return;
+  if(val===q.answer){session.answered=true;session.stars=(session.stars||0)+1;const st=ensure('daily');st.stars=(st.stars||0)+1;save();const nx=()=>{if(!session)return;session.index++;session.answered=false;if(session.index>=session.questions.length)finishQuiz();else renderQuestion()};const why=(window.YW_WHY||{})[q.q];if(why){host.querySelectorAll('[data-daily-choice]').forEach(b=>{b.disabled=true;b.classList.toggle('correct',b.dataset.dailyChoice===q.answer)});const cf=document.getElementById('dailyConfirm');if(cf)cf.remove();fb.innerHTML=`<b>정답이에요!</b><div class="yw-why"><i></i>${esc(why)}</div><button type="button" class="daily-knowledge-confirm yw-next">다음 문제</button>`;let gone=false;const go=()=>{if(gone)return;gone=true;nx()};fb.querySelector('.yw-next').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}go()};speakAndWait('정답이에요! '+why,()=>setTimeout(go,700))}else{fb.textContent='정답이에요!';speakAndWait('정답이에요!',nx)}}
+  else{fb.textContent='다시 풀어보세요.';speak('다시 풀어보세요.');session.perfect=false;setTimeout(()=>{if(!session)return;session.pendingDailyAnswer=null;host.querySelectorAll('[data-daily-choice]').forEach(b=>b.classList.remove('selected'));const c=document.getElementById('dailyConfirm');if(c)c.disabled=true;},350)}return;
  }
  if(session.answered)return;
  const val=btn.dataset.answer,correct=val===q.answer;
@@ -3012,8 +3013,8 @@ function answer(btn,q){
  }else{
   // 오답이어도 문제를 넘기지 않고 같은 문항에서 다시 선택하게 한다.
   btn.classList.add('wrong');
-  fb.textContent='다시 생각해 보세요.';
-  speak('다시 생각해 보세요.');
+  fb.textContent='다시 풀어보세요.';
+  speak('다시 풀어보세요.');
   session.perfect=false;window.ywLog&&ywLog(session.id,false);
   const st=ensure(session.id);
   const original={...q,id:q.reviewOf||q.id,review:false};
