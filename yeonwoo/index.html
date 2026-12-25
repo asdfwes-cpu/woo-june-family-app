@@ -1195,10 +1195,11 @@ const shade=(h,p)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&2
 let PUID=0;
 /* 펫 그림: 몸 구조(네발·앉은 자세·새·물속·곤충)에 맞춰 그린다. 얼굴은 정면을 본다. */
 window.PET_ART=window.PET_ART||{};
+const PSC={"rabbit": 0.86, "cat": 1.0, "dog": 1.0, "bear": 0.9, "chick": 1.1, "penguin": 0.99, "fox": 1.03, "panda": 0.89, "koala": 1.1, "hamster": 1.1, "squirrel": 1.05, "duck": 1.05, "frog": 1.1, "pig": 1.05, "sheep": 1.04, "goat": 0.98, "lion": 0.98, "tiger": 0.93, "elephant": 0.96, "owl": 1.02, "turtle": 1.05, "unicorn": 0.94, "dino": 0.95, "mouse": 1.1, "seal": 1.03, "deer": 0.98, "otter": 1.0, "hedgehog": 1.02, "bird": 1.03, "bee": 1.1, "butterfly": 1.1, "ladybug": 1.1, "snail": 1.1, "monkey": 1.01, "cow": 0.94, "horse": 0.89, "fish": 1.1, "crab": 1.1, "eagle": 0.91, "crocodile": 1.06, "chicken": 0.99, "octopus": 1.02, "giraffe": 0.93};
 /* 1단계 캐릭터: 담백한 파스텔 플랫 스타일 */
 function petSVG(sp,lv){
  const L=Math.max(1,Math.min(3,lv||1));
- if(PET_ART[sp]){const z=L===1?44:L===2?54:64;return `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${PET_ART[sp]}" x="${(64-z)/2}" y="${64-z}" width="${z}" height="${z}" preserveAspectRatio="xMidYMax meet"/></svg>`}
+ if(PET_ART[sp]){const z=(L===1?44:L===2?54:64)*(PSC[sp]||1);return `<svg viewBox="0 0 64 64" aria-hidden="true"><image href="${PET_ART[sp]}" x="${(64-z)/2}" y="${64-z}" width="${z}" height="${z}" preserveAspectRatio="xMidYMax meet"/></svg>`}
  const d=SPM[sp]||SP[0],k=d[0],C=d[2],A=d[3],ink='#55464a';
  const quad=new Set(['cat','dog','bear','fox','panda','koala','pig','sheep','goat','lion','tiger','elephant','unicorn','dino','mouse','seal','deer','otter','hedgehog','monkey','cow','horse','hamster','squirrel','crocodile','giraffe']);
  const birds=new Set(['chick','penguin','owl','bird','duck','eagle','chicken']);
@@ -1862,6 +1863,7 @@ function previewFurniture(id){const f=FM[id];if(!f)return;const room=f[2],rd=roo
 
 /* ---------- 새로워진 점 ---------- */
 const NEWS=[
+ {v:'2026-12-25i',d:'12월 25일',g:[['친구',['같은 단계 친구들은 크기가 비슷해 보이게 맞췄어요 (토끼가 혼자 크던 것)']]]},
  {v:'2026-12-25h',d:'12월 25일',g:[['마을',['다람쥐가 나무집에 들어가면 얼굴이 쏙 보여요','오리·개구리는 어느 연못이든 옮겨 놓을 수 있어요','연못 하나는 목장 아래로 옮겼어요','길 옆 울타리 모양을 원래대로 돌렸어요','겨울 다리 옆 얼음을 없앴어요','밭일은 밭 왼쪽에 서서 손을 뻗으면 밭 가운데에 물이 닿아요']]]},
  {v:'2026-12-25g',d:'12월 25일',g:[['공부',['119 같은 번호는 ‘일일구’처럼 하나씩 읽어요','영어 따라 하기는 끝까지 듣고 따라 한 뒤에 문제 풀기로 넘어가요','오늘의 퀴즈는 하루 2번까지','3단계마다 두 단계 전 문제가 하나 더 나와요 (지난 문제 복습은 그대로)']],['상점·옷',['상점 칸을 누르면 ‘머리’, ‘씨앗’처럼 말해 줘요','예전 그림 옷은 상점에서 뺐어요 (이미 산 것은 옷장에 그대로)','포니테일 머리가 머리에 딱 맞게 씌워져요','날개를 조금 크게, 다리는 조금 짧게','피부색을 더 맑은 살색으로, 마을의 내 캐릭터를 조금 크게']]]},
  {v:'2026-12-25f',d:'12월 25일',g:[['친구',['목장 안 동물은 앞 울타리에 가려져서 안에 있는 것처럼 보여요','강아지를 개집에 놓으면 쏙 들어가요','다람쥐를 나무집 구멍에 놓으면 쏙 들어가요']]]},
@@ -2099,9 +2101,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;if(b=t.closest('#na
 /* 공부에서 별이 바뀌면 위 별 숫자도 */
 window.addEventListener('storage',paintStars);setInterval(paintStars,3000);
 /* 화면 새 버전: 받아 둔 옛 화면이면 새로 받아서 다시 열기 */
-(async()=>{try{const B='1798160160',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
+(async()=>{try{const B='1798160327',j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B&&sessionStorage.getItem('ywReload')!==j.v){sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'});location.reload()}}catch(e){}})();
 /* 쓰는 중에 새 버전이 나오면 팝업으로 알려요 */
-(()=>{const B='1798160160';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
+(()=>{const B='1798160327';let shown=false;const css=document.createElement('style');css.textContent='.yw-nv{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99995;display:flex;align-items:center;gap:12px;background:#fffaf4;border-radius:22px;padding:12px 12px 12px 18px;box-shadow:0 10px 28px rgba(70,50,100,.25);width:min(380px,calc(100% - 24px));animation:ywnv .45s cubic-bezier(.3,1.5,.5,1) both}.yw-nv b{display:block;font-size:16px;color:#5c4d70}.yw-nv small{font-size:12.5px;color:#a594bf}.yw-nv button{margin-left:auto;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:800;color:#5c4d70;background:linear-gradient(135deg,#ffd9e6,#e7dcff);white-space:nowrap}@keyframes ywnv{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}';document.head.append(css);
  const chk=async()=>{if(shown||document.hidden)return;try{const j=await (await fetch('ver.json?t='+Date.now(),{cache:'no-store'})).json();if(j.v&&j.v!==B){shown=true;const d=document.createElement('div');d.className='yw-nv';d.innerHTML='<div><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></div><button type="button">새로 보기</button>';document.body.append(d);d.querySelector('button').onclick=async()=>{try{sessionStorage.setItem('ywReload',j.v);await fetch(location.pathname,{cache:'reload'})}catch(e){}location.reload()}}}catch(e){}};
  setInterval(chk,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,20000)})();
 /* 앱 새 버전 알림 (APK) */
