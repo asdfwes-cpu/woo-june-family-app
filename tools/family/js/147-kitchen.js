@@ -182,3 +182,13 @@
  const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});new MutationObserver(ms=>{for(const m of ms){const i=m.target;if(i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')}}).observe(document.body,{attributes:true,attributeFilter:['inputmode'],subtree:true});
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')},true)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
+/* ===== 펜슬 쓰는 동안 손바닥(손가락) 터치 무시: 그림·글씨 칸에서만 ===== */
+(()=>{let pen=0;const PW=45000,isPad=t=>t&&t.closest&&t.closest('canvas,[data-draw],.draw-pad,.write-pad');
+ addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pen=Date.now()},true);
+ addEventListener('touchstart',e=>{if([...e.touches].some(t=>t.touchType==='stylus'))pen=Date.now()},{capture:true,passive:true});
+ const pb=e=>{if(e.pointerType==='touch'&&Date.now()-pen<PW&&isPad(e.target)){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}};
+ ['pointerdown','pointermove','pointerup'].forEach(k=>addEventListener(k,pb,{capture:true,passive:false}));
+ const tb=e=>{if(Date.now()-pen>=PW||!isPad(e.target))return;const ts=[...e.changedTouches];if(ts.length&&ts.every(t=>t.touchType!=='stylus')){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}};
+ ['touchstart','touchmove','touchend'].forEach(k=>addEventListener(k,tb,{capture:true,passive:false}));
+ ['mousedown','mousemove'].forEach(k=>addEventListener(k,e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents&&Date.now()-pen<PW&&isPad(e.target))e.stopImmediatePropagation()},true));
+})();
