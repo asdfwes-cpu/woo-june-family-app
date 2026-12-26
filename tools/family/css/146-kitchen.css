@@ -329,5 +329,4 @@ body .fam-alert,body .fam-sheet-bg,body .fr-ov,body .cpk-ov,body>.db-ov{align-it
 body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>*{max-height:min(88vh,calc(100dvh - 48px))!important;overflow-y:auto!important;border-radius:28px!important;margin:auto!important;bottom:auto!important;width:min(640px,92vw)!important}
 }
 
-#tlAgo .tlw-one{margin-top:8px;padding-top:8px;border-top:1px dashed #ecd9b0;font-size:14px;line-height:1.55;color:#6a5584}#tlAgo .tlw-one b{color:#b08a3c;margin-right:2px}#tlAgo .tlw-one small{color:#b7a7c4}
-#tlAgo .tlw-one:first-child{border:0;margin:0;padding:0}
+#tlWeekList .tlw-one{display:block;margin:0 0 12px;line-height:1.65}#tlWeekList .tlw-one b{display:block;margin-bottom:2px}
