@@ -55,17 +55,23 @@
  function sleepVoice(t){
   const S1=/(잠\s*들|재웠|재우기\s*시작|자러\s*갔|코\s*자|낮잠\s*(?:시작|들))/,W1=/(깼|깨어났|일어났|기상)/;
   const isS=S1.test(t),isW=!isS&&W1.test(t);if(!isS&&!isW)return false;
+  /* "오분 전", "십오 분 전", "한 시간 전" 같은 한글 숫자도 숫자로 */
+  {const N={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10},S={'일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'칠':7,'팔':8,'구':9};const sk=w=>{let v=0,m=w.match(/^([이삼사오육칠팔구])?십([일이삼사오육칠팔구])?$/);if(m)return (m[1]?S[m[1]]:1)*10+(m[2]?S[m[2]]:0);return S[w]||0};
+   t=t.replace(/(^|[^가-힣])(한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(시간|분)\s*(쯤\s*)?전/g,(z,p,w,u,q)=>p+N[w]+u+' '+(q||'')+'전').replace(/(^|[^가-힣])([이삼사오육칠팔구]?십[일이삼사오육칠팔구]?|[일이삼사오육칠팔구])\s*(분|시간)\s*(쯤\s*)?전/g,(z,p,w,u,q)=>{const v=sk(w);return v?p+v+u+' '+(q||'')+'전':z})}
   if(/\d+\s*(분|시간)\s*(동안|잤|을\s*잤)/.test(t))return false;
   const rel=t.match(/(\d+)\s*(분|시간)\s*(?:전|쯤\s*전)/),t2=t.replace(/\d+\s*(분|시간)\s*(?:전|쯤\s*전)(에)?/g,'');
   let date=dateOf(t),time=timeOf(t2);if(rel){const d=new Date(Date.now()-(+rel[1])*(rel[2]==='시간'?3600000:60000));time=`${pad(d.getHours())}:${pad(d.getMinutes())}`;date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
-  const kid=kidForType(t,'sleep'),p=rd('tlSleep',{}),q=p[kid];
+  const kid=kidForType(t,'sleep'),p=rd('tlSleep',{});
+  /* 기록 화면에서 직접 잠든 시각만 적은 경우도 이어서 끝내기: 끝난 시각이 없는 최근 수면 기록 */
+  if(!p[kid]){const lo=rd('timeline',[]).filter(x=>x.child===kid&&x.type==='sleep'&&!x.end&&x.time&&Date.now()-new Date(`${x.date}T${x.time}:00`).getTime()<30*3600e3).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).pop();if(lo)p[kid]={date:lo.date,time:lo.time,id:lo.id}}
+  const q=p[kid];
   const ref=()=>{try{if(window.familyPageRender&&!document.getElementById('timeline').classList.contains('hidden'))familyPageRender.timeline()}catch(e){}};
   if(isS){
    sheet('육아 기록',[{k:'아이',v:kidName(kid)},{k:'종류',v:'수면 시작'},{k:'날짜',v:date},{k:'잠든 시각',v:FamilyTime.fmt(time)}],()=>{
     const a=rd('timeline',[]),id=Date.now().toString(36);a.push({id,child:kid,date,time,end:'',type:'sleep',sub:'',amount:'',memo:''});sv('timeline',a);
     const pp=rd('tlSleep',{});pp[kid]={date,time,id};sv('tlSleep',pp);ref();toast(`잠든 시각을 기록했어요. 깨면 "${kidName(kid)} 일어났어"라고 말해 주세요.`)});
    return true}
-  if(!q&&isW&&!kidHit(t)){const open=Object.keys(p).filter(k=>p[k]&&p[k].time);if(open.length===1)return sleepVoice(kidName(open[0])+' '+t)}
+  if(!q&&isW&&!kidHit(t)){const op2={...p};rd('timeline',[]).forEach(x=>{if(x.type==='sleep'&&!x.end&&x.time&&Date.now()-new Date(`${x.date}T${x.time}:00`).getTime()<30*3600e3)op2[x.child]=op2[x.child]||{time:x.time}});const open=Object.keys(op2).filter(k=>op2[k]&&op2[k].time);if(open.length===1)return sleepVoice(kidName(open[0])+' '+t)}
   if(!q){if(!/(잠|낮잠)/.test(t)&&!kids().some(x=>t.includes(x.n))&&!/^\s*(?:방금\s*|지금\s*|아까\s*)?(?:깼|일어났|기상)/.test(t))return false;toast(`${kidName(kid)} 잠든 기록이 없어요. 잠들 때 "${kidName(kid)} 잠들었어"라고 말해 주세요.`);return true}
   const st0=new Date(`${q.date}T${q.time}:00`);let en=new Date(`${date}T${time}:00`);if(en<st0)en=new Date(en.getTime()+864e5);
   const mins=Math.max(1,Math.round((en-st0)/60000)),dur=mins>=60?`${Math.floor(mins/60)}시간${mins%60?' '+mins%60+'분':''}`:`${mins}분`;
