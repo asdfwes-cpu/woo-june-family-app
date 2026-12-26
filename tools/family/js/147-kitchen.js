@@ -192,3 +192,24 @@
  ['touchstart','touchmove','touchend'].forEach(k=>addEventListener(k,tb,{capture:true,passive:false}));
  ['mousedown','mousemove'].forEach(k=>addEventListener(k,e=>{if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents&&Date.now()-pen<PW&&isPad(e.target))e.stopImmediatePropagation()},true));
 })();
+
+/* ===== 성장 기록(키·몸무게)도 가족 기기끼리 같이 보기 =====
+   성장 기록은 기기 안(growthMeasurements)에만 있어서 다른 기기에 안 보였어요.
+   클라우드용 사본(family_growthMeasurements)과 지난번 맞춘 모습(famGrowthBase)으로 3방향 합치기:
+   한쪽에서 지운 건 지우고, 새로 쓴 건 더하고, 고친 건 고친 쪽을 따라요. */
+(()=>{const LK='growthMeasurements',CK='family_growthMeasurements',BK='famGrowthBase';
+ const P=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return {}}},S=JSON.stringify;
+ const idOf=(x,i)=>x&&(x.id||x.date+'|'+(x.height||'')+'|'+(x.weight||'')+'|'+i);
+ function merge(){const L=P(LK),C=P(CK),B=P(BK),out={};const keys=new Set([...Object.keys(L),...Object.keys(C)]);
+  keys.forEach(k=>{const m=a=>{const o=new Map();(a||[]).forEach((x,i)=>{if(x)o.set(idOf(x,i),x)});return o},l=m(L[k]),c=m(C[k]),b=m(B[k]),r=[];
+   new Set([...l.keys(),...c.keys()]).forEach(id=>{const lx=l.get(id),cx=c.get(id),bx=b.get(id);
+    if(lx&&cx){r.push(bx&&S(lx)===S(bx)?cx:lx);return}
+    if(lx){if(bx&&S(lx)===S(bx))return;r.push(lx);return}/* 다른 기기에서 지움 */
+    if(cx){if(bx&&S(cx)===S(bx))return;r.push(cx)}});/* 이 기기에서 지움 */
+   if(r.length)out[k]=r.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))});
+  const s=S(out);
+  if(s!==S(L)){localStorage.setItem(LK,s);try{window.grRecRender&&grRecRender()}catch(e){}try{window.dispatchEvent(new StorageEvent('storage',{key:LK}))}catch(e){}}
+  if(s!==S(C)){localStorage.setItem(CK,s);try{window.dispatchEvent(new CustomEvent('family-data-changed',{detail:{key:CK}}))}catch(e){}}
+  localStorage.setItem(BK,s)}
+ let last='';const tick=()=>{const v=(localStorage.getItem(LK)||'')+'\u0001'+(localStorage.getItem(CK)||'');if(v===last)return;try{merge()}catch(e){console.error(e)}last=(localStorage.getItem(LK)||'')+'\u0001'+(localStorage.getItem(CK)||'')};
+ setTimeout(tick,4000);setInterval(tick,3000);window.addEventListener('storage',e=>{if(e.key===CK||e.key===LK)setTimeout(tick,50)})})();
