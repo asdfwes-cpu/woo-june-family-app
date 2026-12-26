@@ -590,12 +590,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 사진이 일정 글씨를 가리지 않게: 글씨가 사진 자리까지 내려오면 사진을 글씨 아래로 내리고 칸을 그만큼 늘림 */
 function famStkFit(){document.querySelectorAll('#monthCalendar .cal-stk').forEach(st=>{const c=st.parentElement;st.style.top='';c.style.minHeight='';const cr=c.getBoundingClientRect();let lb=0;c.querySelectorAll('.cal-entry-label:not(.calendar-multiday-spacer)').forEach(l=>{const r=l.getBoundingClientRect();if(r.height)lb=Math.max(lb,r.bottom-cr.top)});const top=st.offsetTop;if(lb+2>top){const nt=Math.ceil(lb+3);st.style.top=nt+'px';c.style.minHeight=(nt+st.offsetHeight+4)+'px'}})}
 window.famStkFit=famStkFit;
-/* 여러 날 일정 이름이 칸보다 길면 '…'로 자르지 않고 줄바꿈해서 다 보여 줌(최대 3줄). 같은 주·같은 줄의 칸 높이를 함께 맞춰 막대가 어긋나지 않게 함 */
+/* 여러 날 일정 이름이 칸보다 길면 '…'로 자르지 않고 줄바꿈해서 다 보여 줌(최대 3줄). 같은 일정의 칸만 높이를 함께 맞춰(옆 일정은 한 줄 그대로) 막대가 어긋나지 않게 함 */
 function famFitBars(){const g=$('monthCalendar');if(!g)return;const H={};
  g.querySelectorAll('[data-wk][data-lane]').forEach(el=>{el.style.height='';el.style.minHeight=''});
  g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
-  sp.classList.add('wrap');const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane;H[k]=Math.max(H[k]||14,Math.min(sp.scrollHeight,40))});
- for(const k in H){const [wk,l]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}}
+  sp.classList.add('wrap');const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,Math.min(sp.scrollHeight,40))});
+ for(const k in H){const [wk,l,es,ee]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"][data-event-start="${es}"][data-event-end="${ee}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}}
 window.addEventListener('resize',()=>{clearTimeout(window.__famFitT);window.__famFitT=setTimeout(()=>{famFitBars();try{famStkFit()}catch(e){}},200)});try{document.fonts&&document.fonts.ready.then(()=>{try{famStkFit()}catch(e){}})}catch(e){}
 function calendarReadableText(hex){
  const h=hex.replace('#',''),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
