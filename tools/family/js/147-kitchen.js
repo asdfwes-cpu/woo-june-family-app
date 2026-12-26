@@ -94,8 +94,8 @@
   if(on()&&vis){if(f.parentElement!==R){if(!fHome)fHome={par:f.parentElement,nx:f.nextSibling};R.append(f);mark();R.scrollTop=0}}
   else if(fHome&&f.parentElement===R){const {par,nx}=fHome;fHome=null;try{if(nx&&nx.parentNode===par)par.insertBefore(f,nx);else par.append(f)}catch(e){document.body.append(f)}mark()}};
  /* 큰 창 → 오른쪽 칸, 작은 팝업은 그대로 */
- const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|db-full|family-history-screen/;
- const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body||/hw-wrap/.test(w.className))return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark();R.scrollTop=0;
+ const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|hw-wrap|db-full|family-history-screen/;
+ const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body)return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark();R.scrollTop=0;
   if(w.classList.contains('family-history-screen')&&!w.__ipo){w.__ipo=1;new MutationObserver(()=>{if(!w.hidden&&R.lastElementChild!==w){R.append(w);R.scrollTop=0}mark()}).observe(w,{attributes:true,attributeFilter:['hidden']})}};
  /* 왼쪽에서 다른 화면을 열면 오른쪽에 있던 것은 모두 닫아요 */
  const closeAll=()=>{back();Object.keys(PANES).forEach(k=>{const f=PANES[k].onClose;unpane(k);f&&f()});if(R){R.querySelectorAll('.ipr-sheet').forEach(w=>{if(w.classList.contains('family-history-screen'))w.hidden=true;else w.remove()})}

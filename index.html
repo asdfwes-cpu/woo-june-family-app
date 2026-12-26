@@ -1061,6 +1061,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
   let ks=[];try{ks=window.FamilyKids?FamilyKids.kids():[]}catch(e){}
   if(!ks.length)ks=[{k:'first',n:P.firstName||'첫째'},{k:'second',n:P.secondName||'둘째'}];
   return ks.filter(x=>!h['k_timeline_'+x.k])}
+ const T=(ic,l,v,t,none)=>`<div class="hb-tile${none?' hb-none':''}"><i>${ic}</i><small>${l}</small><b>${v}</b>${t?`<em>${t}</em>`:''}</div>`;
  function renderBaby(){
   const box=$('homeBabyBody'),panel=$('homeBabyPanel');if(!box||!panel)return;
   const P=(typeof familyProfile!=='undefined'?familyProfile:{})||{},h=P.hidden||{};
@@ -1072,18 +1073,18 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
    const last=t=>mine.filter(x=>x.type===t).map(x=>({x,at:dt(x.date,x.time)})).filter(v=>v.at&&v.at.getTime()<=now+60000).sort((p,q)=>q.at-p.at)[0];
    const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
    if(c.feed!==false&&!o.includes('milk')){const f=last('milk');
-    if(f)lines.push(`<div class="hb-line"><i>🍼</i><span>${f.x.sub==='breast'?'모유':'분유'} 먹은 지 <b>${dur((now-f.at)/60000)}</b> 지났어요 <small>${hm(f.at)}</small></span></div>`);
-    else lines.push('<div class="hb-line hb-none"><i>🍼</i><span>아직 수유 기록이 없어요</span></div>')}
+    if(f)lines.push(T('🍼',(f.x.sub==='breast'?'모유':'분유')+' 먹은 지',dur((now-f.at)/60000),hm(f.at)));
+    else lines.push(T('🍼','수유','기록 없음','',1))}
    if(c.food!==false&&!o.includes('food')){const f=last('food');
-    if(f)lines.push(`<div class="hb-line"><i>🥣</i><span>이유식 먹은 지 <b>${dur((now-f.at)/60000)}</b> 지났어요 <small>${hm(f.at)}</small></span></div>`);
-    else if(c.food===true)lines.push('<div class="hb-line hb-none"><i>🥣</i><span>아직 이유식 기록이 없어요</span></div>')}
+    if(f)lines.push(T('🥣','이유식 먹은 지',dur((now-f.at)/60000),hm(f.at)));
+    else if(c.food===true)lines.push(T('🥣','이유식','기록 없음','',1))}
    if(c.sleep!==false&&!o.includes('sleep')){
     const sl=mine.filter(x=>x.type==='sleep').map(x=>{const st=dt(x.date,x.time);let en=x.end?dt(x.date,x.end):null;if(st&&en&&en<st)en=new Date(en.getTime()+864e5);return {st,en}}).filter(v=>v.st&&v.st.getTime()<=now+60000).sort((a,b)=>b.st-a.st)[0];
-    if(sl&&!sl.en&&now-sl.st<864e5)lines.push(`<div class="hb-line"><i>😴</i><span>잠든 지 <b>${dur((now-sl.st)/60000)}</b> 됐어요 <small>${pad(sl.st.getHours())}:${pad(sl.st.getMinutes())}</small></span></div>`);
-    else if(sl&&sl.en&&sl.en.getTime()<=now+60000)lines.push(`<div class="hb-line"><i>☀️</i><span>자고 일어난 지 <b>${dur((now-sl.en)/60000)}</b> 지났어요 <small>${pad(sl.en.getHours())}:${pad(sl.en.getMinutes())}</small></span></div>`);
-    else lines.push('<div class="hb-line hb-none"><i>☀️</i><span>아직 수면 기록이 없어요</span></div>')}
+    if(sl&&!sl.en&&now-sl.st<864e5)lines.push(T('😴','자는 중',dur((now-sl.st)/60000),pad(sl.st.getHours())+':'+pad(sl.st.getMinutes())));
+    else if(sl&&sl.en&&sl.en.getTime()<=now+60000)lines.push(T('☀️','일어난 지',dur((now-sl.en)/60000),pad(sl.en.getHours())+':'+pad(sl.en.getMinutes())));
+    else lines.push(T('☀️','수면','기록 없음','',1))}
    if(c.today!==false){const parts=todayParts(mine.filter(x=>x.date===td),kd.k,td);lines.push(parts.length?`<div class="hb-line hb-today"><i>📋</i><span>오늘 ${parts.map(x=>`<em>${E(x)}</em>`).join('')}</span></div>`:'<div class="hb-line hb-none"><i>📋</i><span>오늘 기록이 아직 없어요</span></div>')}
-   return lines.length?`<div class="hb-kid"><b class="hb-name">${E(kd.n)}</b>${lines.join('')}</div>`:''}).filter(Boolean);
+   const tl=lines.filter(x=>x.startsWith('<div class="hb-tile')),ot=lines.filter(x=>!x.startsWith('<div class="hb-tile'));return lines.length?`<div class="hb-kid"><b class="hb-name">${E(kd.n)}</b>${tl.length?`<div class="hb-tiles">${tl.join('')}</div>`:''}${ot.join('')}</div>`:''}).filter(Boolean);
   const html=rows.join('')||'<div class="muted">육아 기록에서 수유·수면을 기록하면 여기에 보여요.</div>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
  }
@@ -1245,7 +1246,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
  }
  function stSheet(){const w=document.createElement('div');w.className='fvc-wrap';w.innerHTML=`<div class="fvc-card" role="dialog"><div class="fvc-ico">📺</div><div class="fvc-title">SmartThings 연결</div><p>SmartThings 연결은 아직 구현 중이에요.<b>준비되면 TV 시청 종료 시간에 TV가 자동으로 꺼지고, 앱에서 TV 리모컨도 쓸 수 있어요.</b></p><div class="fvc-act"><button type="button" class="fam-act" data-x>확인</button></div></div>`;document.body.append(w);w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
 
- function init(){babyPanel();renderBaby();widgets();babySetBlock();apply();wrapShow();const b=$('hwOpen');if(b)b.onclick=openPreview;const st=$('stConnect');if(st)st.onclick=stSheet}
+ function init(){babyPanel();renderBaby();widgets();babySetBlock();apply();wrapShow();const b=$('hwOpen');if(b)b.onclick=()=>{/* 설정 창을 닫고 미리보기를 열어요(패드에서 가리지 않게) */const m=$('familyProfileModal');if(m){m.style.display='none';m.classList.add('hidden')}openPreview()};const st=$('stConnect');if(st)st.onclick=stSheet}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.addEventListener('load',()=>{wrapShow();apply();renderBaby()});
  window.addEventListener('storage',e=>{if(e.key==='family_homeOrder'||e.key==='family_homePages')apply();if(e.key==='family_timeline')renderBaby();if(e.key==='family_ledger')renderLedgerW();if(e.key==='growthMeasurements')renderGrowthW()});
@@ -8580,7 +8581,7 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
  const NEWS={ver:'2026-12-27c',
-  groups:[['설정',['패드에서 ‘미리보기 · 순서’ 창이 설정 뒤에 가려져 안 눌리던 문제를 고쳤어요']],['성장발달',['패드에서는 키·몸무게·머리둘레를 한 줄에 나란히','키·몸무게 기록이 적은 기기에만 있던 문제: 이제 가족 기기끼리 같이 보여요(앱을 연 기기부터 차례로 합쳐져요)']],['놀이 기록',['놀이 칸 아래에 아이 개월 수에 맞는 놀이 추천(잼잼·두드리기·당겨 보기 등)이 나와요. 누르면 바로 들어가요','상세 기록을 같이 논 사람·반응으로 나눴어요','혼자 놀았어요 → 놀이 형태(혼자 놀이·지켜보기·평행 놀이), 같이 놀았어요 → 누구랑']],['패드 분할 화면',['화면을 반으로 접어 쓰다가 타임라인을 누르면 안 보이던 문제를 고쳤어요(접으면 한 페이지, 펴면 두 페이지로 바로 바뀌어요)']],['육아 1주일',['육아 기록 ‘설정’ 버튼을 오른쪽 위 타임라인 옆으로','먹기 상자에 이유식 하루 양·한 끼 양(이번 주 총량) 추가','상자 그림은 제목 오른쪽으로','밤잠·낮잠 막대는 양쪽으로 들여쓰기(점선 없앰)','잠 상자에 입면 · 기상 시각을 한 칸에 보여 줘요','먹기·잠 상자에 우유병·달 그림, 칸 제목은 더 진하게, 상자는 조금 더 작게']],['육아 기록 놀이',['기록 종류에 ‘놀이’ 칩: 시작·끝 시각(몇 분 놀았는지), 무슨 놀이, 혼자/같이, 반응(좋아해요 등)','1주일 막대그래프에도 놀이 시간이 나와요']],['색 동그라미',['앱의 색 동그라미를 대변 색 칩처럼 바꿨어요(막대바 색상, 색 이름표, 범례)','패드에서 막대바 색상 줄을 한 줄로','일정 시간 칸도 숫자 키패드']],['육아 통계',['밤잠·낮잠·각 막대의 하루 평균은 그 기록이 있는 날만으로 나눠요']],['날씨',['위치는 한 번 받으면 12시간 동안 다시 써서, 패드에서 열 때마다 허용 창이 뜨지 않아요']],['육아 기록',['하루 도넛을 더 크고 두껍게','계산기 그림을 우리 테마 그림으로 바꿨어요','막대그래프에 수면 아래 밤잠·낮잠을 따로 보여 줘요','1주일 보기에 잠 노란 상자를 따로 만들었어요(잠드는/깨는 시각, 제일 오래 잔 밤, 낮잠 한 번)']],['대변 기록',['색에 황녹색을 더했고, 색 칩마다 그 색 동그라미가 붙어요']],['입력',['시간 칸은 패드에서도 숫자 키패드가 나와요']],['음성 인식',['"연준이 5분 전에 일어났어"처럼 말하면 기록 화면에서 적은 잠든 기록에도 이어서 깬 시각을 넣어요','"오 분 전", "한 시간 전" 같은 한글 숫자도 알아들어요']],['되돌림',['색 동그라미 그림자는 원래대로(대변 색 칩만 유지)','하루 도넛은 6시간마다만 칸을 나누고 숫자는 그대로']]],
+  groups:[['설정',['‘미리보기 · 순서’를 누르면 설정 창이 닫히고 미리보기가 열려요(패드에서 가려지지 않아요)']],['홈 육아 기록',['수유·이유식·잠을 줄줄이 문장 대신 작은 칸으로 한눈에 보여 줘요']],['성장발달',['패드에서는 키·몸무게·머리둘레를 한 줄에 나란히','키·몸무게 기록이 적은 기기에만 있던 문제: 이제 가족 기기끼리 같이 보여요(앱을 연 기기부터 차례로 합쳐져요)']],['놀이 기록',['놀이 칸 아래에 아이 개월 수에 맞는 놀이 추천(잼잼·두드리기·당겨 보기 등)이 나와요. 누르면 바로 들어가요','상세 기록을 같이 논 사람·반응으로 나눴어요','혼자 놀았어요 → 놀이 형태(혼자 놀이·지켜보기·평행 놀이), 같이 놀았어요 → 누구랑']],['패드 분할 화면',['화면을 반으로 접어 쓰다가 타임라인을 누르면 안 보이던 문제를 고쳤어요(접으면 한 페이지, 펴면 두 페이지로 바로 바뀌어요)']],['육아 1주일',['육아 기록 ‘설정’ 버튼을 오른쪽 위 타임라인 옆으로','먹기 상자에 이유식 하루 양·한 끼 양(이번 주 총량) 추가','상자 그림은 제목 오른쪽으로','밤잠·낮잠 막대는 양쪽으로 들여쓰기(점선 없앰)','잠 상자에 입면 · 기상 시각을 한 칸에 보여 줘요','먹기·잠 상자에 우유병·달 그림, 칸 제목은 더 진하게, 상자는 조금 더 작게']],['육아 기록 놀이',['기록 종류에 ‘놀이’ 칩: 시작·끝 시각(몇 분 놀았는지), 무슨 놀이, 혼자/같이, 반응(좋아해요 등)','1주일 막대그래프에도 놀이 시간이 나와요']],['색 동그라미',['앱의 색 동그라미를 대변 색 칩처럼 바꿨어요(막대바 색상, 색 이름표, 범례)','패드에서 막대바 색상 줄을 한 줄로','일정 시간 칸도 숫자 키패드']],['육아 통계',['밤잠·낮잠·각 막대의 하루 평균은 그 기록이 있는 날만으로 나눠요']],['날씨',['위치는 한 번 받으면 12시간 동안 다시 써서, 패드에서 열 때마다 허용 창이 뜨지 않아요']],['육아 기록',['하루 도넛을 더 크고 두껍게','계산기 그림을 우리 테마 그림으로 바꿨어요','막대그래프에 수면 아래 밤잠·낮잠을 따로 보여 줘요','1주일 보기에 잠 노란 상자를 따로 만들었어요(잠드는/깨는 시각, 제일 오래 잔 밤, 낮잠 한 번)']],['대변 기록',['색에 황녹색을 더했고, 색 칩마다 그 색 동그라미가 붙어요']],['입력',['시간 칸은 패드에서도 숫자 키패드가 나와요']],['음성 인식',['"연준이 5분 전에 일어났어"처럼 말하면 기록 화면에서 적은 잠든 기록에도 이어서 깬 시각을 넣어요','"오 분 전", "한 시간 전" 같은 한글 숫자도 알아들어요']],['되돌림',['색 동그라미 그림자는 원래대로(대변 색 칩만 유지)','하루 도넛은 6시간마다만 칸을 나누고 숫자는 그대로']]],
   add:[],
   fix:[]};
 
@@ -10982,6 +10983,8 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 
 #tlPlaySug .det-h{font-size:12.5px;color:#8b6cc0;margin:8px 0 2px}#tlPlaySug .det-h small{display:block;font-size:11px;color:#b3a6c4}
 @media(min-width:760px){#growthManagementPane .growth-measure-grid,.growth-measure-grid{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}.growth-measure-grid .gw-cell{align-self:start;padding-top:22px}.growth-measure-grid .gw-cell .btn{white-space:nowrap}}
+
+.hb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 4px}.hb-tile{background:linear-gradient(135deg,#fff,#faf4fd);border:1px solid #efe5f6;border-radius:14px;padding:7px 8px 6px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:'i l' 'b b' 'e e';column-gap:4px;align-items:center;min-width:0}.hb-tile i{grid-area:i;font-style:normal;font-size:14px}.hb-tile small{grid-area:l;font-size:11px;color:#9a8aae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-tile b{grid-area:b;font-size:15px;color:#6a4f9a;margin-top:2px;white-space:nowrap}.hb-tile em{grid-area:e;font-style:normal;font-size:10.5px;color:#b8abc7}.hb-tile.hb-none b{font-size:12.5px;color:#b8abc7;font-weight:500}
 </style>
 <script id="kitchen-js">
 (()=>{
@@ -11079,8 +11082,8 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
   if(on()&&vis){if(f.parentElement!==R){if(!fHome)fHome={par:f.parentElement,nx:f.nextSibling};R.append(f);mark();R.scrollTop=0}}
   else if(fHome&&f.parentElement===R){const {par,nx}=fHome;fHome=null;try{if(nx&&nx.parentNode===par)par.insertBefore(f,nx);else par.append(f)}catch(e){document.body.append(f)}mark()}};
  /* 큰 창 → 오른쪽 칸, 작은 팝업은 그대로 */
- const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|db-full|family-history-screen/;
- const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body||/hw-wrap/.test(w.className))return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark();R.scrollTop=0;
+ const BIG=/tl-sheet|mh-sheet|rc-wrap|rc-book-wrap|md-my-sheet|lgh-sheet|news-wrap|hw-wrap|db-full|family-history-screen/;
+ const takeSheet=w=>{if(!on()||!w||w.parentElement!==document.body)return;const c=w.firstElementChild;const big=BIG.test(w.className)||(c&&c.offsetHeight>innerHeight*.62);if(!big)return;w.classList.add('ipr-sheet');R.append(w);mark();R.scrollTop=0;
   if(w.classList.contains('family-history-screen')&&!w.__ipo){w.__ipo=1;new MutationObserver(()=>{if(!w.hidden&&R.lastElementChild!==w){R.append(w);R.scrollTop=0}mark()}).observe(w,{attributes:true,attributeFilter:['hidden']})}};
  /* 왼쪽에서 다른 화면을 열면 오른쪽에 있던 것은 모두 닫아요 */
  const closeAll=()=>{back();Object.keys(PANES).forEach(k=>{const f=PANES[k].onClose;unpane(k);f&&f()});if(R){R.querySelectorAll('.ipr-sheet').forEach(w=>{if(w.classList.contains('family-history-screen'))w.hidden=true;else w.remove()})}

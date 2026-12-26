@@ -84,6 +84,7 @@
   let ks=[];try{ks=window.FamilyKids?FamilyKids.kids():[]}catch(e){}
   if(!ks.length)ks=[{k:'first',n:P.firstName||'첫째'},{k:'second',n:P.secondName||'둘째'}];
   return ks.filter(x=>!h['k_timeline_'+x.k])}
+ const T=(ic,l,v,t,none)=>`<div class="hb-tile${none?' hb-none':''}"><i>${ic}</i><small>${l}</small><b>${v}</b>${t?`<em>${t}</em>`:''}</div>`;
  function renderBaby(){
   const box=$('homeBabyBody'),panel=$('homeBabyPanel');if(!box||!panel)return;
   const P=(typeof familyProfile!=='undefined'?familyProfile:{})||{},h=P.hidden||{};
@@ -95,18 +96,18 @@
    const last=t=>mine.filter(x=>x.type===t).map(x=>({x,at:dt(x.date,x.time)})).filter(v=>v.at&&v.at.getTime()<=now+60000).sort((p,q)=>q.at-p.at)[0];
    const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
    if(c.feed!==false&&!o.includes('milk')){const f=last('milk');
-    if(f)lines.push(`<div class="hb-line"><i>🍼</i><span>${f.x.sub==='breast'?'모유':'분유'} 먹은 지 <b>${dur((now-f.at)/60000)}</b> 지났어요 <small>${hm(f.at)}</small></span></div>`);
-    else lines.push('<div class="hb-line hb-none"><i>🍼</i><span>아직 수유 기록이 없어요</span></div>')}
+    if(f)lines.push(T('🍼',(f.x.sub==='breast'?'모유':'분유')+' 먹은 지',dur((now-f.at)/60000),hm(f.at)));
+    else lines.push(T('🍼','수유','기록 없음','',1))}
    if(c.food!==false&&!o.includes('food')){const f=last('food');
-    if(f)lines.push(`<div class="hb-line"><i>🥣</i><span>이유식 먹은 지 <b>${dur((now-f.at)/60000)}</b> 지났어요 <small>${hm(f.at)}</small></span></div>`);
-    else if(c.food===true)lines.push('<div class="hb-line hb-none"><i>🥣</i><span>아직 이유식 기록이 없어요</span></div>')}
+    if(f)lines.push(T('🥣','이유식 먹은 지',dur((now-f.at)/60000),hm(f.at)));
+    else if(c.food===true)lines.push(T('🥣','이유식','기록 없음','',1))}
    if(c.sleep!==false&&!o.includes('sleep')){
     const sl=mine.filter(x=>x.type==='sleep').map(x=>{const st=dt(x.date,x.time);let en=x.end?dt(x.date,x.end):null;if(st&&en&&en<st)en=new Date(en.getTime()+864e5);return {st,en}}).filter(v=>v.st&&v.st.getTime()<=now+60000).sort((a,b)=>b.st-a.st)[0];
-    if(sl&&!sl.en&&now-sl.st<864e5)lines.push(`<div class="hb-line"><i>😴</i><span>잠든 지 <b>${dur((now-sl.st)/60000)}</b> 됐어요 <small>${pad(sl.st.getHours())}:${pad(sl.st.getMinutes())}</small></span></div>`);
-    else if(sl&&sl.en&&sl.en.getTime()<=now+60000)lines.push(`<div class="hb-line"><i>☀️</i><span>자고 일어난 지 <b>${dur((now-sl.en)/60000)}</b> 지났어요 <small>${pad(sl.en.getHours())}:${pad(sl.en.getMinutes())}</small></span></div>`);
-    else lines.push('<div class="hb-line hb-none"><i>☀️</i><span>아직 수면 기록이 없어요</span></div>')}
+    if(sl&&!sl.en&&now-sl.st<864e5)lines.push(T('😴','자는 중',dur((now-sl.st)/60000),pad(sl.st.getHours())+':'+pad(sl.st.getMinutes())));
+    else if(sl&&sl.en&&sl.en.getTime()<=now+60000)lines.push(T('☀️','일어난 지',dur((now-sl.en)/60000),pad(sl.en.getHours())+':'+pad(sl.en.getMinutes())));
+    else lines.push(T('☀️','수면','기록 없음','',1))}
    if(c.today!==false){const parts=todayParts(mine.filter(x=>x.date===td),kd.k,td);lines.push(parts.length?`<div class="hb-line hb-today"><i>📋</i><span>오늘 ${parts.map(x=>`<em>${E(x)}</em>`).join('')}</span></div>`:'<div class="hb-line hb-none"><i>📋</i><span>오늘 기록이 아직 없어요</span></div>')}
-   return lines.length?`<div class="hb-kid"><b class="hb-name">${E(kd.n)}</b>${lines.join('')}</div>`:''}).filter(Boolean);
+   const tl=lines.filter(x=>x.startsWith('<div class="hb-tile')),ot=lines.filter(x=>!x.startsWith('<div class="hb-tile'));return lines.length?`<div class="hb-kid"><b class="hb-name">${E(kd.n)}</b>${tl.length?`<div class="hb-tiles">${tl.join('')}</div>`:''}${ot.join('')}</div>`:''}).filter(Boolean);
   const html=rows.join('')||'<div class="muted">육아 기록에서 수유·수면을 기록하면 여기에 보여요.</div>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
  }
@@ -268,7 +269,7 @@
  }
  function stSheet(){const w=document.createElement('div');w.className='fvc-wrap';w.innerHTML=`<div class="fvc-card" role="dialog"><div class="fvc-ico">📺</div><div class="fvc-title">SmartThings 연결</div><p>SmartThings 연결은 아직 구현 중이에요.<b>준비되면 TV 시청 종료 시간에 TV가 자동으로 꺼지고, 앱에서 TV 리모컨도 쓸 수 있어요.</b></p><div class="fvc-act"><button type="button" class="fam-act" data-x>확인</button></div></div>`;document.body.append(w);w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
 
- function init(){babyPanel();renderBaby();widgets();babySetBlock();apply();wrapShow();const b=$('hwOpen');if(b)b.onclick=openPreview;const st=$('stConnect');if(st)st.onclick=stSheet}
+ function init(){babyPanel();renderBaby();widgets();babySetBlock();apply();wrapShow();const b=$('hwOpen');if(b)b.onclick=()=>{/* 설정 창을 닫고 미리보기를 열어요(패드에서 가리지 않게) */const m=$('familyProfileModal');if(m){m.style.display='none';m.classList.add('hidden')}openPreview()};const st=$('stConnect');if(st)st.onclick=stSheet}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.addEventListener('load',()=>{wrapShow();apply();renderBaby()});
  window.addEventListener('storage',e=>{if(e.key==='family_homeOrder'||e.key==='family_homePages')apply();if(e.key==='family_timeline')renderBaby();if(e.key==='family_ledger')renderLedgerW();if(e.key==='growthMeasurements')renderGrowthW()});
