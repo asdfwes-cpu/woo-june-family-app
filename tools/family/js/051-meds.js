@@ -89,7 +89,7 @@ const nd=new Set(wr.map(x=>x.date)).size;if(!nd)return '';const mm=v=>{const m=S
    const RS=[],srow=(k,v,sub,cls)=>RS.push(`<div class="tws-r ${cls||''}"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`);
    if(sl.length){const sd=nDay(sl),hs=L=>r1(L.reduce((a,x)=>a+n2(x.amount),0)/60/sd),nap=sl.filter(x=>sleepKindOf(x)!=='night'),nt=sl.filter(x=>sleepKindOf(x)==='night'),hm=v=>{v=Math.round(((v%1440)+1440)%1440);return FamilyTime.fmt(`${pad(Math.floor(v/60))}:${pad(v%60)}`)},avgT=(L,f,eve)=>{const v=L.map(f).filter(x=>x!=null).map(x=>eve&&x<12*60?x+1440:x);return v.length?hm(avg(v)):''};
     srow('하루 잠',`${hs(sl)}시간`,`${sd}일 기록`);
-    if(nt.length){srow('밤잠',`${hs(nt)}시간`,`하루 ${r1(nt.length/sd)}번`);const bt=avgT(nt,x=>mm(x.time),1),wt=avgT(nt.filter(x=>x.end),x=>mm(x.end));srow('보통 잠드는 시각',bt||'-','');srow('보통 깨는 시각',wt||'-','');
+    if(nt.length){srow('밤잠',`${hs(nt)}시간`,`하루 ${r1(nt.length/sd)}번`);const bt=avgT(nt,x=>mm(x.time),1),wt=avgT(nt.filter(x=>x.end),x=>mm(x.end));srow('보통 잠드는 시각',bt||'-',wt?`${wt}에 깨요`:'');
      const lg=nt.filter(x=>n2(x.amount)>0).sort((a,b)=>n2(b.amount)-n2(a.amount))[0];if(lg)srow('제일 오래 잔 밤',`${r1(n2(lg.amount)/60)}시간`,dl(lg.date))}
     if(nap.length){const na=nap.map(x=>n2(x.amount)).filter(v=>v>0);srow('낮잠',`${hs(nap)}시간`,`하루 ${r1(nap.length/sd)}번`);if(na.length)srow('낮잠 한 번',`${r1(avg(na)/60)}시간`,`최대 ${r1(Math.max(...na)/60)}시간`)}}
    const box=(t,L)=>L.length?`<div class="tl-ago tlw-one"><b>${t}</b><div class="tws">${L.join('')}</div></div>`:'';
