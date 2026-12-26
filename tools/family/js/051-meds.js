@@ -76,14 +76,18 @@ const nd=new Set(wr.map(x=>x.date)).size;if(!nd)return '';const mm=v=>{const m=S
    let nm='';try{nm=(typeof kidName==='function'?kidName(st.tlKid):'')||''}catch(e){}const fc=c=>{const k=c.charCodeAt(c.length-1);return k>=0xAC00&&k<=0xD7A3&&(k-0xAC00)%28!==0};const who=nm?(fc(nm)?nm+'이는':nm+'는'):'아이는';
    const out=[],milk=wr.filter(x=>x.type==='milk'),food=wr.filter(x=>x.type==='food'),sl=wr.filter(x=>x.type==='sleep'),n2=v=>parseFloat(v)||0;
    const NI=sl.filter(x=>sleepKindOf(x)==='night').map(x=>{const a=ab(x),em=mm(x.end);if(a==null)return null;let e;if(em!=null){e=new Date(x.date+'T00:00:00').getTime()/60000+em;if(e<=a)e+=1440}else e=a+12*60;return [a,e]}).filter(Boolean),inN=x=>{const t=ab(x);return t!=null&&NI.some(([a,e])=>t>a&&t<e)};
-   if(milk.length){const dm=milk.filter(x=>!inN(x)),nm2=milk.filter(inN);
-    /* 낮 수유 간격: 같은 날 밤잠 전 기록끼리만 */const g=(()=>{const by={};dm.forEach(x=>{const t=ab(x);if(t!=null)(by[x.date]=by[x.date]||[]).push(t)});const G=[];Object.values(by).forEach(L=>{L.sort((a,b)=>a-b);for(let i=1;i<L.length;i++){const d=L[i]-L[i-1];if(d>20&&d<=8*60)G.push(d)}});return G.length?G.reduce((a,b)=>a+b,0)/G.length/60:null})();
-    if(dm.length)out.push(g?`낮에는 ${r1(g)}시간마다 수유해요.`:`낮에 하루 ${r1(dm.length/nd)}번 수유해요.`);
-    if(nm2.length){const ml=nm2.reduce((a,x)=>a+n2(x.amount),0);out.push(`밤중수유는 하루 ${r1(nm2.length/nd)}번${ml?`, ${Math.round(ml/nd)}ml`:''} 먹어요.`)}}
-   if(food.length)out.push(`이유식은 하루 ${r1(food.length/nd)}끼 먹어요.`);
-   if(sl.length){const tot=sl.reduce((a,x)=>a+n2(x.amount),0)/60,nap=sl.filter(x=>sleepKindOf(x)!=='night'),nt=sl.filter(x=>sleepKindOf(x)==='night'),h=L=>r1(L.reduce((a,x)=>a+n2(x.amount),0)/60/nd);
-    out.push(`하루 ${r1(tot/nd)}시간 자요.`);if(nap.length)out.push(`낮잠은 ${r1(nap.length/nd)}번, ${h(nap)}시간 자요.`);if(nt.length)out.push(`밤잠은 ${h(nt)}시간 자요.`)}
-   return out.length?`<div class="tl-ago tlw-one"><b>${esc(nm||'아이')} 이번 주</b>${out.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:''}
+   const W='일월화수목금토',dl=d=>{const x=new Date(d+'T12:00:00');return `${x.getDate()}일(${W[x.getDay()]})`},avg=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0,nDay=L=>new Set(L.map(x=>x.date)).size||1,R=[],row=(k,v,sub,cls)=>R.push(`<div class="tws-r ${cls||''}"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`);
+   if(milk.length){const NI2=sl.filter(x=>sleepKindOf(x)==='night').map(x=>{const a=ab(x),em=mm(x.end);if(a==null)return null;let e;if(em!=null){e=new Date(x.date+'T00:00:00').getTime()/60000+em;if(e<=a)e+=1440}else e=a+12*60;return [a,e,x.date]}).filter(Boolean),nOf=x=>{const t=ab(x);const f=t==null?null:NI2.find(([a,e])=>t>a&&t<e);return f?f[2]:null};
+    const dm=milk.filter(x=>!nOf(x)),nm2=milk.filter(x=>nOf(x)),ml=milk.map(x=>n2(x.amount)).filter(v=>v>0);
+    /* 낮 수유 간격: 같은 날 밤잠 전 기록끼리만 */const g=(()=>{const by={};dm.forEach(x=>{const t=ab(x);if(t!=null)(by[x.date]=by[x.date]||[]).push(t)});const G=[];Object.values(by).forEach(L=>{L.sort((a,b)=>a-b);for(let i=1;i<L.length;i++){const d=L[i]-L[i-1];if(d>20&&d<=8*60)G.push(d)}});return G.length?avg(G)/60:null})();
+    row('낮 수유',g?`${r1(g)}시간마다`:`하루 ${r1(dm.length/nDay(dm))}번`,g?`하루 ${r1(dm.length/nDay(dm))}번`:'');
+    if(ml.length){row('한 번 최대',`${Math.max(...ml)}ml`,`평균 ${Math.round(avg(ml))}ml`);
+     const by={};milk.forEach(x=>{by[x.date]=(by[x.date]||0)+n2(x.amount)});const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>0)row('제일 많이 먹은 날',`${Math.round(top[1])}ml`,dl(top[0]))}
+    if(nm2.length){const nd2=[...new Set(nm2.map(nOf))].sort(),nml=nm2.map(x=>n2(x.amount)).filter(v=>v>0);row('밤중수유',`${nd2.length}일`,nd2.map(dl).join(', '),'tws-w');if(nml.length)row('밤중 한 번',`${Math.round(avg(nml))}ml`,`최대 ${Math.max(...nml)}ml`)}}
+   if(food.length)row('이유식',`하루 ${r1(food.length/nDay(food))}끼`,'','tws-f');
+   if(sl.length){const sd=nDay(sl),hs=L=>r1(L.reduce((a,x)=>a+n2(x.amount),0)/60/sd),nap=sl.filter(x=>sleepKindOf(x)!=='night'),nt=sl.filter(x=>sleepKindOf(x)==='night');
+    row('하루 잠',`${hs(sl)}시간`,'');if(nap.length)row('그중 낮잠',`${hs(nap)}시간`,`하루 ${r1(nap.length/sd)}번`,'tws-in');if(nt.length)row('그중 밤잠',`${hs(nt)}시간`,`하루 ${r1(nt.length/sd)}번`,'tws-in')}
+   return R.length?`<div class="tl-ago tlw-one"><b>${esc(nm||'아이')} 이번 주</b><div class="tws">${R.join('')}</div></div>`:''}
  function tlAgo(){const h=$('tlAgo');if(!h)return;const on=st.tlMode==='view';h.hidden=!on;if(!on)return;
   const a=read('timeline',[]).filter(x=>x.child===st.tlKid&&(x.type==='milk'||x.type==='food')&&x.date&&x.time).sort((p,q)=>(q.date+q.time).localeCompare(p.date+p.time))[0];
   if(!a){h.textContent='아직 수유 기록이 없어요.';return}
