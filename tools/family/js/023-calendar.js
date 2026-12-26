@@ -250,7 +250,11 @@ document.querySelectorAll('[data-growth-child]').forEach(b=>b.onclick=()=>{if(do
 
 const dayKey=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.year}-${v.month}-${v.day}`};
 function menstrualRecords(){return read('menstrualRecords',[])}
-function menstrualRecordForDate(date){return menstrualRecords().find(r=>r.start<=date&&(!r.end||r.end>=date))}
+/* 끝난 날을 아직 안 적은 생리는 지난 기록의 평균 기간(없으면 5일)만큼만 표시 */
+let _pLenC={k:'',v:5};
+function famPeriodLen(){const raw=localStorage.getItem('family_menstrualRecords')||'';if(_pLenC.k===raw)return _pLenC.v;const L=menstrualRecords().filter(r=>r.start&&r.end).map(r=>Math.round((new Date(r.end+'T12:00:00')-new Date(r.start+'T12:00:00'))/86400000)+1).filter(n=>n>=2&&n<=10).slice(-6);const v=L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):5;_pLenC={k:raw,v};return v}
+function famPeriodEnd(r){if(r.end)return r.end;const x=new Date(r.start+'T12:00:00');x.setDate(x.getDate()+famPeriodLen()-1);return famDK(x)}
+function menstrualRecordForDate(date){return menstrualRecords().find(r=>r.start<=date&&famPeriodEnd(r)>=date)}
 /* 배란일·가임기 예상(마지막 생리 시작일 기준 다음 한 주기만): 다음 생리 예정일 14일 전을 배란일, 그 3일 전~2일 뒤를 가임기로 계산 (평균 주기, 기록이 하나면 28일) */
 let _fertC={k:'',v:null};
 /* 주기 계산: 20~45일 사이 정상 범위 주기만, 최근 6번까지 평균. 3번(약 3개월) 미만이면 low=true로 '참고용' 표시 */
@@ -261,7 +265,9 @@ function famFert(){const raw=localStorage.getItem('family_menstrualRecords')||''
  const rows=menstrualRecords().slice().sort((a,b)=>a.start.localeCompare(b.start));
  if(on&&rows.length){const st=rows.map(r=>r.start),CI=famCycleInfo(rows),avg=CI.avg,fert=new Set(),ovu=new Set(),ov=[];
   const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return famDK(x)};
-  for(let i=0;i<1;i++){const o=add(st[st.length-1],avg*(i+1)-14);ovu.add(o);ov.push(o);for(let j=-3;j<=2;j++)fert.add(add(o,j))}
+  /* 지난 주기마다: 다음 생리 시작 14일 전이 배란일 → 지난 가임기도 다시 계산해서 남겨 둠 */
+  for(let i=1;i<st.length;i++){const c=Math.round((new Date(st[i]+'T12:00:00')-new Date(st[i-1]+'T12:00:00'))/86400000);if(c<20||c>45)continue;const o=add(st[i],-14);ovu.add(o);ov.push(o);for(let j=-3;j<=2;j++)fert.add(add(o,j))}
+  {const o=add(st[st.length-1],avg-14);ovu.add(o);ov.push(o);for(let j=-3;j<=2;j++)fert.add(add(o,j))}
   v={fert,ovu,ov,avg,n:CI.n,low:CI.low}}
  _fertC={k,v};return v}
 function renderMenstrualSummary(){

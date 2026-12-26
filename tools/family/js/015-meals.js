@@ -21,7 +21,7 @@
   const last=Math.max(...fresh.map(a=>a.at)),mi=Math.round((Date.now()-last)/60000);document.getElementById('famActTm').textContent=mi<1?'방금':mi<60?mi+'분 전':Math.round(mi/60)+'시간 전';
   pop.hidden=false;requestAnimationFrame(()=>pop.classList.add('show'));clearTimeout(tm);tm=setTimeout(hide,7000)}
  function hide(){const pop=document.getElementById('famActPop');if(!pop)return;localStorage.removeItem('famActPend');pop.classList.remove('show');setTimeout(()=>{pop.hidden=true},380)}
- window.famActRecv=function(acts,dev){if(localStorage.getItem('famPopOff')==='1')return;const seen=+localStorage.getItem('famActSeen')||0;const mine=String(localStorage.getItem('famMyRole')||'');const nw=(acts||[]).filter(a=>a&&a.at>seen&&a.dev!==dev);const top=(acts||[]).reduce((m,a)=>Math.max(m,a&&a.at||0),seen);localStorage.setItem('famActSeen',String(top));if(!nw.length)return;const pend=(J(localStorage.getItem('famActPend'))||[]).concat(nw.reverse());localStorage.setItem('famActPend',JSON.stringify(pend.slice(-10)));show()};
+ window.famActRecv=function(acts,dev){if(localStorage.getItem('famPopOff')==='1')return;const seen=+localStorage.getItem('famActSeen')||0;const mine=String(localStorage.getItem('famMyRole')||'');const myUid=window.__famUid||'';const nw=(acts||[]).filter(a=>a&&a.at>seen&&a.dev!==dev&&!(mine&&a.role===mine)&&!(myUid&&a.uid===myUid));const top=(acts||[]).reduce((m,a)=>Math.max(m,a&&a.at||0),seen);localStorage.setItem('famActSeen',String(top));if(!nw.length)return;const pend=(J(localStorage.getItem('famActPend'))||[]).concat(nw.reverse());localStorage.setItem('famActPend',JSON.stringify(pend.slice(-10)));show()};
  window.famActShow=show;
  document.addEventListener('click',e=>{if(e.target.closest('#famActX'))hide()});
  // role settings
