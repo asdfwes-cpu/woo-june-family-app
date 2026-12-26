@@ -118,7 +118,7 @@
    document.body.classList.add('ipad2')}
   else{closeAll();document.body.classList.remove('ipad2')}
   syncForm();try{window.dispatchEvent(new Event('resize'))}catch(e){}};
- const go=()=>{apply();setTimeout(apply,800);
+ const go=()=>{apply();setTimeout(apply,800);/* 화면을 반으로 접거나 펼 때(분할 화면) 바로 한 페이지/두 페이지로 바꿈 */try{mq.addEventListener('change',()=>{apply();setTimeout(()=>{try{tlSync()}catch(e){}},50)})}catch(e){try{mq.addListener(apply)}catch(_){}}
   const f=document.getElementById('calendarEntryForm');if(f)new MutationObserver(syncForm).observe(f,{attributes:true,attributeFilter:['class','style']});setInterval(syncForm,800);
   new MutationObserver(ms=>{if(!on())return;ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&/fvc-wrap|db-ov|family-history-screen/.test(n.className||''))requestAnimationFrame(()=>takeSheet(n))}))}).observe(document.body,{childList:true});
   const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(T)new MutationObserver(tlSync).observe(T,{attributes:true,attributeFilter:['class']});if(B)new MutationObserver(tlSync).observe(B,{childList:true,characterData:true,subtree:true});
