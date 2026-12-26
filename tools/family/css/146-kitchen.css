@@ -351,3 +351,4 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 #tlDetBox .det-h{font-size:12.5px;color:#8b6cc0;margin:8px 0 2px}#tlDetBox .det-h small{display:block;font-size:11px;color:#b3a6c4;margin-top:1px;line-height:1.4}
 
 #tlPlaySug .det-h{font-size:12.5px;color:#8b6cc0;margin:8px 0 2px}#tlPlaySug .det-h small{display:block;font-size:11px;color:#b3a6c4}
+@media(min-width:760px){#growthManagementPane .growth-measure-grid,.growth-measure-grid{grid-template-columns:repeat(3,minmax(0,1fr)) auto!important}.growth-measure-grid .gw-cell{align-self:start;padding-top:22px}.growth-measure-grid .gw-cell .btn{white-space:nowrap}}
