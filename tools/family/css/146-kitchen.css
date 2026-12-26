@@ -350,3 +350,4 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 #tlWeekList .tlw-one{padding:8px 10px}#tlWeekList .tlw-one>b{display:flex;align-items:center;gap:5px;font-size:13px}#tlWeekList .tws-ic{width:24px;height:24px;flex:none}#tlWeekList .tws{gap:4px;margin-top:4px}#tlWeekList .tws-r{padding:4px 8px}#tlWeekList .tws-r span{font-size:10.5px;font-weight:700;color:#8b6cc0}#tlWeekList .tws-r b{font-size:13.5px;color:#4f3e6a}#tlWeekList .tws-r small{font-size:10px;color:#bcaec9}
 
 #tlWeekList .tlw-one>b .tws-ic{margin-left:2px}
+#timeline .tl-hbtns{display:inline-flex;gap:8px;align-items:center}#tlCfg{background:linear-gradient(135deg,#fbe9f2,#efc9dd)!important;color:#514765}

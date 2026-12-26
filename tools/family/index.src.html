@@ -125,7 +125,7 @@
 <div id="calendarEntryFormHost" class="hidden"></div><div id="calendarDayModal" class="hidden" style="position:fixed;inset:0;background:#0008;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;pointer-events:auto;touch-action:pan-y"><div style="position:relative;z-index:1;background:#fffdf9;border-radius:20px;padding:18px;width:min(440px,100%);max-height:80vh;overflow:auto;box-shadow:0 12px 40px #0003;pointer-events:auto"><div class="row" style="justify-content:space-between;align-items:center"><b id="calendarModalTitle">날짜 기록</b><button class="tab" id="calendarModalClose" type="button">닫기 ✕</button></div><div id="calendarModalContent" style="margin-top:12px"></div></div></div>
 
 <section id="timeline" class="panel hidden">
-<div class="row cp-head"><h2>🍼 육아 기록</h2><button class="btn" type="button" id="tlModeBtn">타임라인</button></div>
+<div class="row cp-head"><h2>🍼 육아 기록</h2><span class="tl-hbtns"><button class="btn" type="button" id="tlCfg">설정</button><button class="btn" type="button" id="tlModeBtn">타임라인</button></span></div>
 <div id="tlKids" class="cp-chips"></div>
 <div id="tlViews" class="cp-chips"></div>
 <div id="tlMonthNav"></div>
@@ -142,7 +142,7 @@
 <div id="tlHospWrap" hidden><label class="muted">방문 목적</label><div id="tlHospR" class="cp-chips"></div><div id="tlDxWrap" hidden><label class="muted" id="tlDxL">증상·진단 내용</label><input id="tlHospDx" class="field" maxlength="60" placeholder="예: 기침·콧물, 감기 진단 · 해열제 처방"></div><div id="tlChkWrap" hidden><label class="muted">검진 결과</label><div class="tl-chk-btns"><button type="button" class="btn" id="tlChkCam">결과지 촬영</button><button type="button" class="btn" id="tlChkAlb">앨범에서 선택</button></div><div class="md-hint" id="tlChkMsg">결과지를 찍으면 키·몸무게·머리둘레를 읽어서 성장발달에 기록해요.</div><div class="tl-chk3" hidden><div><label class="muted">키 (cm)</label><input id="tlChkH" class="field" inputmode="decimal" placeholder="예: 85.3"></div><div><label class="muted">몸무게 (kg)</label><input id="tlChkW" class="field" inputmode="decimal" placeholder="예: 12.1"></div><div><label class="muted">머리둘레</label><input id="tlChkC" class="field" inputmode="decimal" placeholder="예: 47"></div></div><input type="file" id="tlChkCamF" accept="image/*" capture="environment" hidden><input type="file" id="tlChkAlbF" accept="image/*" hidden></div><div id="tlVacWrap" hidden><label class="muted">맞은 접종</label><div id="tlVacList"><input class="field" data-vac maxlength="30" placeholder="예: DTaP 3차"></div><button type="button" class="btn" id="tlVacAdd">접종 추가</button></div><label class="muted">병원 이름</label><input id="tlHospN" class="field" maxlength="30" placeholder="예: 우리소아과"><label class="muted">다음 진료일 (선택)</label><div class="cp-two"><div><input id="tlHospNext" class="field"></div><div><input id="tlHospT" class="field" placeholder="시간 (선택)"></div></div><div class="md-hint">다음 진료일을 넣으면 캘린더에 일정으로 저장돼요.</div></div>
 <div id="tlDetWrap" hidden><button type="button" class="btn tl-tb" id="tlDetBtn">상세 기록</button><div id="tlDetBox" hidden></div></div>
 <label class="muted">메모</label><input id="tlMemo" class="field" maxlength="40" placeholder="예: 잘 먹음, 묽은 변">
-<div class="cp-save"><button class="btn" type="button" id="tlCfg">설정</button><button class="btn" type="button" id="tlSave">저장</button></div>
+<div class="cp-save"><button class="btn" type="button" id="tlSave">저장</button></div>
 <div id="tlSumH" class="cp-check-h">오늘 기록</div>
 <div id="tlSummary" class="cp-summary"></div>
 <div id="tlAgo" class="tl-ago" hidden></div><div id="tlList"></div>
