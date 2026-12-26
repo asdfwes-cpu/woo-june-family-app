@@ -39,8 +39,12 @@ self.addEventListener('push',e=>{
   let d={};
   try{const j=e.data?e.data.json():{};d=j.data||j.notification||j}catch(x){}
   const title=d.title||'우리가족AI비서';
-  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+  /* 내가(같은 역할·같은 계정) 다른 기기에서 올린 일정 알림은 내 폰에 띄우지 않음 */
+  const mine=()=>caches.open('fam-me').then(c=>c.match('/__me')).then(r=>r?r.json():{}).catch(()=>({}));
+  e.waitUntil(Promise.all([self.clients.matchAll({type:'window',includeUncontrolled:true}),mine()]).then(([cs,me])=>{
     if(cs.some(c=>c.visibilityState==='visible'))return; // 앱 화면이 켜져 있으면 앱이 직접 울림
+    if(me&&((me.uid&&d.uid&&d.uid===me.uid)||(me.role&&d.role&&d.role===me.role)))return;
+    if(me&&me.role){const t=(title+' '+(d.body||'')).replace(/\s+/g,' ');const R=me.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(new RegExp('(^|\\s|\\[)'+R+'(가|이|님이|님|께서)?\\s*[^ ]*\\s*(일정|기록|등록|추가|수정|바꿨|지웠|올렸|적었)').test(t)&&!/약|알람|복용|투약/.test(t))return}
     return self.registration.showNotification(title,{
       body:d.body||'',tag:d.tag||undefined,renotify:!!d.tag,
       icon:'/icon-192.png',badge:'/icon-192.png',
