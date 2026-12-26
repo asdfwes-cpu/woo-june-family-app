@@ -346,3 +346,5 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .ccm-u i,.ccm-t i,.ccmh-n i,.ccm-in i{width:14px!important;height:14px!important;flex:none}
 #calendarColorSwatches button,.ics-cols button,.cpk-sws button{box-shadow:inset 0 -3px 0 rgba(0,0,0,.13),0 0 0 2px #fff,0 1px 4px rgba(120,90,150,.2)!important}
 @media(min-width:760px){label.muted:has(+#calendarColorSwatches){display:block}#calendarColorSwatches{display:inline-flex!important;flex-wrap:nowrap!important;vertical-align:middle}#calendarColorSwatches+.row{display:inline-flex!important;vertical-align:middle;margin:7px 0 0 10px!important;flex-wrap:nowrap}#calendarColorSwatches+.row #calendarEntryColor{max-width:110px!important}}
+
+#tlWeekList .tlw-one{padding:8px 10px}#tlWeekList .tlw-one>b{display:flex;align-items:center;gap:5px;font-size:13px}#tlWeekList .tws-ic{width:24px;height:24px;flex:none}#tlWeekList .tws{gap:4px;margin-top:4px}#tlWeekList .tws-r{padding:4px 8px}#tlWeekList .tws-r span{font-size:10.5px;font-weight:700;color:#8b6cc0}#tlWeekList .tws-r b{font-size:13.5px;color:#4f3e6a}#tlWeekList .tws-r small{font-size:10px;color:#bcaec9}
