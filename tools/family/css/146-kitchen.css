@@ -362,3 +362,4 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .fvs-card .fvs-row input{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:40px;line-height:24px;padding:7px 10px;font-size:14px;background:#fbf7fd;text-align:left}
 .fvs-card .fvs-row input::-webkit-date-and-time-value{text-align:left}
 .fvs-card label.fvs-chk{display:flex;align-items:center;gap:6px}
+#growthChartNav{display:none!important}
