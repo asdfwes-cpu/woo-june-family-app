@@ -82,3 +82,11 @@
 #fridge .fz-tile .n b{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden!important;font-size:12px;line-height:1.22;min-height:2.44em;display:-webkit-box!important;align-content:center}
 #fridge .fz-tile .m{font-size:10px}
 @media (min-width:760px){#fridge .fr-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}}
+/* 정렬 칩 · 분류별 제목 */
+#fridge .fr-sort{display:flex;gap:6px;justify-content:flex-end;margin:-2px 0 8px}
+#fridge .fr-sort button{height:28px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#6d5a8c;font-size:12px;font-weight:600}
+#fridge .fr-sort button.on{background:linear-gradient(135deg,#efe6fb,#f8dcea);border-color:#d9c9ef;color:#5a3f8a}
+#fridge .fr-gh{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:8px 4px 2px;color:#5a4a7a;font-size:13px}
+#fridge .fr-gh:first-child{padding-top:0}
+#fridge .fr-gh svg{width:20px;height:20px}#fridge .fr-gh small{color:#a99bbd;font-size:11px}
+#fridge .fr-gh::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#eadff5,transparent);margin-left:4px}

@@ -203,12 +203,17 @@
  let fcat='';
  function boxRender(){const d=data(),cnt=k=>d.items.filter(x=>x.place===k).length,urg=k=>d.items.filter(x=>x.place===k&&urgent(x)).length,t=TD();
   const ckey=x=>x.kimchi?'kimchi':(x.cat||catOf(x.name)||'etc'),all=d.items.filter(x=>x.place===cur),cks=catList().map(c=>c[0]).filter(k=>all.some(x=>ckey(x)===k));if(fcat&&!cks.includes(fcat))fcat='';
-  const list=all.filter(x=>!fcat||ckey(x)===fcat).sort(order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
-  let cells=[];list.forEach((x,i)=>{cells.push(tile(x,t));const last=i%3===2||i===list.length-1;if(last&&!mv){const row=list.slice(i-(i%3),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}});
+  let srt='exp';try{srt=localStorage.getItem('famFrSort')||'exp'}catch(e){}
+  const cord=catList().map(c=>c[0]),byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko');
+  const list=all.filter(x=>!fcat||ckey(x)===fcat).sort(srt==='name'?byName:srt==='cat'?((a,b)=>(cord.indexOf(ckey(a))-cord.indexOf(ckey(b)))||order(a,b)):order);if(openId&&!list.some(x=>x.id===openId))openId=null;sel=sel.filter(id=>list.some(x=>x.id===id));
+  const COLS=matchMedia('(min-width:760px)').matches?5:4;
+  const groups=[];if(srt==='cat'&&!fcat){list.forEach(x=>{const k=ckey(x);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,a:[]};groups.push(g)}g.a.push(x)})}else groups.push({k:'',a:list});
+  let cells=[];groups.forEach(g=>{if(g.k)cells.push(`<div class="fr-gh">${IC[g.k]||IC.etc}<b>${E(CN(g.k)[1])}</b><small>${g.a.length}</small></div>`);g.a.forEach((x,i)=>{cells.push(tile(x,t));const last=i%COLS===COLS-1||i===g.a.length-1;if(last&&!mv){const row=g.a.slice(i-(i%COLS),i+1).find(y=>y.id===openId);if(row)cells.push(moreHTML(row,t))}})});
   sec.innerHTML=`<div class="fr-head"><h2>${BACK}냉장고</h2><div class="fr-hbtn">${list.length?`<button type="button" class="btn${mv?' on':''}" data-fr="move">${mv?'완료':'옮기기'}</button>`:''}<button type="button" class="btn" data-fr="add">+ 추가</button></div></div>
   <div class="fr-tabs">${PL.map(([k,n])=>`<button type="button" class="fr-tab${cur===k?' on':''}" data-frtab="${k}">${IC[k]}${n}<small>${cnt(k)}개${urg(k)?' · 곧 '+urg(k):''}</small></button>`).join('')}</div>
   ${cks.length>1&&!mv?`<div class="fr-cf${fcat?' pick':''}"><button type="button" class="fr-cfc all${fcat?'':' on'}" data-frcf="">전체</button>${cks.map(k=>`<button type="button" class="fr-cfc${fcat===k?' on':''}" data-frcf="${k}" aria-label="${E(CN(k)[1])}" title="${E(CN(k)[1])}">${IC[k]||IC.etc}<em>${all.filter(x=>ckey(x)===k).length}</em></button>`).join('')}</div>${fcat?`<div class="fr-cfn">${E(CN(fcat)[1])} ${list.length}개</div>`:''}`:''}
   <div class="fr-div"><i></i><span>✦</span><i></i></div>
+  ${list.length>1&&!mv?`<div class="fr-sort">${[['exp','기한 임박순'],['name','이름순'],['cat','분류별']].map(([k,n])=>`<button type="button" data-frsort="${k}" class="${srt===k?'on':''}">${n}</button>`).join('')}</div>`:''}
   ${mv?'':askHTML(d)}
   ${list.length?`<div class="fr-grid">${cells.join('')}</div>`:`<div class="fr-empty">비어 있어요. + 추가로 넣거나, 장보기에서 산 걸 체크하면 바로 넣을 수 있어요.</div>`}
   ${mv?`<div class="fr-mvbar">${sel.length?`${sel.length}개를 어디로 옮길까요?`:'옮길 음식을 눌러 골라 주세요'}${sel.length?`<div class="fr-seg">${PL.filter(p=>p[0]!==cur).map(([k,n])=>`<button type="button" data-frmv="${k}">${n}</button>`).join('')}</div>`:''}</div>`:''}
@@ -232,6 +237,7 @@
   if(t.closest('[data-fr="move"]')){mv=!mv;sel=[];openId=null;return render()}
   if(b=t.closest('[data-frmv]')){const d=data();let n=0;d.items.forEach(y=>{if(sel.includes(y.id)){y.place=b.dataset.frmv;if(y.auto&&y.exp)y.exp=AD(y.in||TD(),sugg(y.name,y.cat,y.place).days);n++}});put(d);T(`${n}개를 ${RO(PN(b.dataset.frmv))} 옮겼어요`);sel=[];mv=false;render();homeRender();return}
   if(b=t.closest('[data-frt]')){const id=b.dataset.frt;if(mv){sel=sel.includes(id)?sel.filter(x=>x!==id):sel.concat(id)}else openId=openId===id?null:id;return render()}
+  if(b=t.closest('[data-frsort]')){try{localStorage.setItem('famFrSort',b.dataset.frsort)}catch(e){}openId=null;return render()}
   if(b=t.closest('[data-frext]')){window.__frExt=window.__frExt===b.dataset.frext?'':b.dataset.frext;return render()}
   if(b=t.closest('[data-frextd]')){const d=data(),y=d.items.find(i=>i.id===b.dataset.id),n=+b.dataset.frextd;if(y){const base=y.exp&&y.exp>TD()?y.exp:TD();y.exp=AD(base,n);y.auto=false;put(d);window.__frExt='';T(`기한을 ${n}일 늘렸어요 (${MD(y.exp)}까지)`)}return render()}
   if(b=t.closest('[data-fra]')){const a=b.dataset.fra,id=b.dataset.id;if(a==='edit'){e.preventDefault();e.stopPropagation();const x=data().items.find(i=>i.id===id);if(x)setTimeout(()=>{try{openForm(x)}catch(er){console.error(er);T('수정 창을 못 열었어요')}},0);return}return act(a,id)}
