@@ -229,8 +229,8 @@ function renderGrowth(){
   <path d="${actual}" fill="none" stroke="#5269bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
   ${pts.map(p=>`<circle cx="${X(p.day)}" cy="${Y(p.v)}" r="5.5" fill="#fff" stroke="#5269bd" stroke-width="3"/><circle class="gr-hit" cx="${X(p.day)}" cy="${Y(p.v)}" r="16" fill="transparent" data-gp="${field}|${p.day}|${p.v}|${p.date}|${unit}|${label}"/>`).join('')}
   ${pts.map(p=>`<text x="${X(p.day)}" y="${Y(p.v)-10}" text-anchor="middle" font-size="11" fill="#3f4f9c">${p.v}</text>`).join('')}
-  <text x="${L}" y="${H-12}" font-size="11" fill="#666">생후 ${xMin}일</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#666">생후 ${xMax}일</text>
-  ${gaps.map(([a,b])=>{const x=(X(a)+X(b))/2,mo=Math.round((b-a)/30.44);return `<g><rect x="${x-26}" y="${H-B-7}" width="52" height="14" rx="7" fill="#fff"/><path d="M${x-22} ${H-B+5} l5 -10 M${x-16} ${H-B+5} l5 -10" stroke="#b9a3e8" stroke-width="1.6"/><text x="${x+5}" y="${H-B+4}" text-anchor="middle" font-size="10.5" fill="#8a76ad">${mo}개월</text></g>`}).join('')}
+  
+  ${gaps.map(([a,b])=>{const x=(X(a)+X(b))/2,mo=Math.round((b-a)/30.44);return `<g><rect x="${x-8}" y="${H-B-7}" width="16" height="14" rx="5" fill="#fff"/><path d="M${x-5} ${H-B+5} l4 -10 M${x+1} ${H-B+5} l4 -10" stroke="#b9a3e8" stroke-width="1.6"/><title>${mo}개월 건너뜀</title></g>`}).join('')}${(()=>{/* x축: 측정한 때의 나이(왼쪽→오른쪽 커짐), 겹치면 건너뜀 */const ag=d=>{const m=Math.floor(d/30.44);return m<24?m+'개월':Math.floor(m/12)+'살'+(m%12?' '+m%12+'개월':'')};const L2=[];pts.forEach((p,k)=>{const x=X(p.day),pv=L2[L2.length-1];const tt=ag(p.day);if(pv&&pv.t===tt&&k!==pts.length-1)return;if(!pv||x-pv.x>=48)L2.push({x,t:tt});else if(k===pts.length-1)L2[L2.length-1]={x,t:ag(p.day)}});return L2.map(l=>`<text x="${l.x}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#8a76ad">${l.t}</text>`).join('')})()}
   <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div></div>`;
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
