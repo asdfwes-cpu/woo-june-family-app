@@ -98,3 +98,6 @@
 #fridge .fr-pladd input,#fridge .fr-pled input{font-size:14px;padding:8px 12px;border:1px solid #eadfed;border-radius:12px;background:#fff;min-width:0}
 .kt-chips .kt-plan{background:linear-gradient(135deg,#fff3cf,#fde3ee)!important;color:#7a5a2c!important;border-color:#f3dcb0!important}
 .kt-chips .kt-plan small{color:#a68a5c;font-size:10.5px}
+#fridge .fr-plan .g span{position:relative;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+#fridge .fr-plan .g small.pl{font-size:10px;color:#8fa7c9;background:#eef4fc;border-radius:6px;padding:0 4px}
+#fridge .fr-plan .plx{border:0;background:transparent;color:#c98aa5;font-size:14px;line-height:1;min-height:0;height:auto;padding:0 0 0 2px;margin-left:1px}
