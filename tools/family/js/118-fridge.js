@@ -372,16 +372,17 @@
  /* ---------- 음성: “냉장고에 계란, 우유, 두부 넣어 줘” ---------- */
  const VPL=[[/김치\s*냉장고|김냉|김치통/,'kc'],[/냉동\s*(실|시|씰|질|칸|고)|냉동(?=\s*(에|엔|에다|에는|안|으로))/,'fz'],[/실온|찬장|팬트리/,'rt'],[/냉장\s*(고|실|시|씰|칸)|냉장(?=\s*(에|엔|에다|에는|안|으로))/,'fr'],[/냉동/,'fz']];
  const VPLACE=/(김치\s*냉장고|김냉|김치통|냉장\s*고|(냉장|냉동)\s*(실|시|씰|질|칸|고)|(냉장|냉동)(?=\s*(에|엔|에다|에는|안|으로))|실온|찬장|팬트리)/;
- function fridgeVoice(t){t=String(t||'').trim();/* “계란이랑 감자 샀어”처럼 장소 없이 샀다고 하면 분류대로 냉장고에 */const bought=/(샀|사\s*왔|사옴)\S*\s*$/.test(t)&&!/(사야|살\s*거|사러|살게|사자)/.test(t);if(!VPLACE.test(t)&&!bought)return false;if(VPLACE.test(t)&&!/(넣|추가|담|보관|채워|있어|있다|있음|있는|있고|샀|사\s*왔)/.test(t))return false;if(off())return false;
+ function fridgeVoice(t){t=String(t||'').trim();/* “언제 샀는지 모르는 ~”, “산 날 모르는 ~” → 넣은 날 모름 · “어제 샀어/넣었어” → 어제 */const UNK=/언제\s*(샀|산|넣었|넣은|사\s*왔|들어왔|들어온)\S*\s*(지|는지|건지)?\s*(잘\s*)?모르\S*|(산|넣은|들어온)\s*(날|날짜|때)\s*(는|을|를|도)?\s*모르\S*|날짜\s*(는|를|도)?\s*모르\S*|언제\s*(건지|껀지|것인지)\s*모르\S*/;let dIn=null;if(UNK.test(t)){dIn='';t=t.replace(UNK,' ').replace(/\s+/g,' ').trim()}else if(/어제/.test(t)&&/(샀|사\s*왔|넣었|넣어\s*놨)/.test(t)){dIn='Y';t=t.replace(/어제/,' ').replace(/\s+/g,' ').trim()}const unkAny=dIn==='';/* “계란이랑 감자 샀어”처럼 장소 없이 샀다고 하면 분류대로 냉장고에 */const bought=/(샀|사\s*왔|사옴)\S*\s*$/.test(t)&&!/(사야|살\s*거|사러|살게|사자)/.test(t);if(!VPLACE.test(t)&&!bought&&!(unkAny&&/(있어|있다|있음|있는|넣어|넣었)/.test(t)))return false;if(VPLACE.test(t)&&!/(넣|추가|담|보관|채워|있어|있다|있음|있는|있고|샀|사\s*왔)/.test(t))return false;if(off())return false;
   let pl=null;for(const [re,k] of VPL){if(re.test(t)){pl=k;break}}
   let body=t.replace(/(김치\s*냉장고|김냉|김치통|냉장\s*고|(냉장|냉동)\s*(실|시|씰|질|칸|고)|(냉장|냉동)(?=\s*(에|엔|에다|에는|안|으로))|실온|찬장|팬트리)\s*(안에|에다가|에다|에는|에|엔|으로|로|칸에)?/g,' ').replace(/(좀|다|전부|모두)?\s*(추가|넣어|넣|담아|담|보관|채워|있어|있다|있음|있는|있고|샀|사\s*왔)\S*/g,' ').replace(/꽃이|꼬지/g,'꼬치').replace(/[.。]/g,' ').replace(/(해\s*줘|줘|했어|할게|해)\s*$/,' ');
   const UNIT=/^(\d+|한|두|세|네|다섯|여섯)?\s*(개|팩|봉지|봉|병|모|통|캔|줄|판|마리|근|g|kg|키로|그램|알|송이|단|포기)$/;
   let names=body.split(/\s*[,，、]\s*|\s+(?:이랑|랑|하고|그리고|및)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+|\s+/).map(x=>x.trim().replace(/(을|를|이랑|랑|하고|도|은|는)$/,'')).filter(x=>x&&!UNIT.test(x)&&!/^(그리고|및|또|오늘|방금|지금|나|내가|우리)$/.test(x));
   {const PRE=/^(냉동|칵테일|꼬마|미니|훈제|양념|크림|오징어|새우|감자|치즈|해시|고구마|김치|소고기|돼지|닭|떡|어묵)$/,SUF=/^(꼬치|튀김|볶음밥|피자|돈가스|돈까스|새우|만두|브라운|볶음|구이|너겟|어묵|오뎅|소시지|떡볶이|핫도그|볶음밥|맛탕)$/,o=[];names.forEach(w=>{const p=o[o.length-1];if(p&&PRE.test(p)&&SUF.test(w))o[o.length-1]=p+w;else o.push(w)});names=o.filter(x=>!/^(냉동|냉장|있|있어)$/.test(x))}
   names=[...new Set(names)].slice(0,20);if(!names.length)return false;
-  if(names.length>1){window.show&&show('fridge');setTimeout(()=>bulkSheet(names,pl),120);return true}
+  const DIN=dIn===null?TD():dIn==='Y'?AD(TD(),-1):'';
+  if(names.length>1){window.show&&show('fridge');setTimeout(()=>bulkSheet(names,pl,DIN),120);return true}
   const d=data(),added=[];names.forEach(n=>{const cat=catOf(n),k=pl||placeFor(cat,n)||'fr',kim=k==='kc'&&cat==='kimchi';const g=sugg(n,cat||'etc',k);
-   const it=kim?{id:uid(),name:n,cat,place:k,in:TD(),exp:'',memo:'',auto:false,kimchi:true}:{id:uid(),name:n,cat,place:k,in:TD(),exp:AD(TD(),g.days),memo:'',auto:true};d.items.push(it);added.push(it)});
+   const it=kim?{id:uid(),name:n,cat,place:k,in:DIN,exp:'',memo:'',auto:false,kimchi:true}:{id:uid(),name:n,cat,place:k,in:DIN,exp:AD(DIN||TD(),g.days),memo:'',auto:true};d.items.push(it);added.push(it)});
   put(d);homeRender();try{if(!sec.classList.contains('hidden'))render()}catch(e){}
   const by={};added.forEach(x=>(by[x.place]=by[x.place]||[]).push(x.name));
   bar(`<b>냉장고에 넣었어요</b><br>${Object.entries(by).map(([k,a])=>`${PN(k)}: ${E(a.join(', '))}`).join('<br>')}<br><small style="color:var(--muted)">기한은 분류에 맞춰 넣었어요</small>`,[['냉장고 보기',1,()=>{window.show&&show('fridge')}],['되돌리기',0,()=>{const dd=data(),ids=added.map(x=>x.id);dd.items=dd.items.filter(x=>!ids.includes(x.id));put(dd);homeRender();try{render()}catch(e){}T('넣은 걸 취소했어요')}]]);
@@ -473,7 +474,7 @@
   <div class="fr-hint" style="font-size:11px;color:#a79bb3;line-height:1.5;margin:2px 0 8px">⤒ 누르면 위 줄과 이름을 합쳐요 (예: 칵테일 + 새우). 날짜를 비우면 ‘넣은 날 모름’</div>
   <div class="fr-save"><button type="button" class="btn sub" data-bk="cancel">취소</button><button type="button" class="btn pri" data-bk="save">${rows.filter(r=>r.n.trim()).length}개 넣기</button></div>`}
  function bulkDraw(){const sh=ov&&ov.querySelector('.fr-sheet');if(!sh)return;const y=sh.scrollTop;sh.innerHTML='<div class="fr-grab"></div>'+bulkHTML();sh.scrollTop=y}
- function bulkSheet(names,pl){BK={pl:pl||'',rows:(names&&names.length?names:['','','']).map(n=>({n,d:TD()}))};
+ function bulkSheet(names,pl,din){const D0=din===undefined?TD():din;BK={pl:pl||'',rows:(names&&names.length?names:['','','']).map(n=>({n,d:D0}))};
   sheet('',e=>{const t=e.target;let b;
    if(b=t.closest('[data-bkic]')){const i=+b.dataset.bkic;BK.ic=BK.ic===i?null:i;return bulkDraw()}
    if(b=t.closest('[data-bkcat]')){if(BK.ic!=null&&BK.rows[BK.ic])BK.rows[BK.ic].c=b.dataset.bkcat;BK.ic=null;return bulkDraw()}
