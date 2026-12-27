@@ -18,6 +18,7 @@
   egg:SV(`<path d="M24 7c7 0 12 10 12 18a12 12 0 0 1-24 0c0-8 5-18 12-18z" fill="${W}" transform="rotate(-8 24 26)"/><circle cx="24.5" cy="28" r="5.5" fill="${Y}" stroke="none"/><path d="M18 17q1.5-3 4-4" stroke="${L}"/>`),
   dairy:SV(`<path d="M15 17l3-8h12l3 8v23H15z" fill="${W}"/><path d="M15 25h18v15H15z" fill="${L}" stroke="none"/><path d="M15 17l3-8h12l3 8v23H15zM15 17h18"/><path d="M24 33.5c-2.5-2-4-3.2-4-4.7 0-1.3 1-2.1 2-2.1.9 0 1.6.5 2 1.2.4-.7 1.1-1.2 2-1.2 1 0 2 .8 2 2.1 0 1.5-1.5 2.7-4 4.7z" fill="${P}" stroke="none"/>`),
   meat:SV(`<path d="M19 26l-8.5 8.5" stroke="#8b6fc9" stroke-width="8.5"/><path d="M19 26l-8.5 8.5" stroke="#fff8ec" stroke-width="5"/><circle cx="7.5" cy="34" r="3.6" fill="#fff8ec"/><circle cx="11" cy="39.5" r="3.6" fill="#fff8ec"/><path d="M24 7c8-3.5 18 2 18 11 0 7-6 12-12 13-3 .5-6 2-8 4l-6-6c2-2 3.5-5 4-8 .5-6 1.5-12 4-14z" fill="#f4b49c"/><path d="M28 12c4-1.5 8 1 8.5 5" stroke="#fff" stroke-width="2.6"/><path d="M33 24c2 0 3.5-1 4-2.5" stroke="#e58f78" stroke-width="2"/>`),
+  proc:SV(`<path d="M24 4v40" stroke="#c9a77a" stroke-width="2.6"/><path d="M16 10q4-2 8 0t8 0v8q-4 2-8 0t-8 0z" fill="#fbe6a8"/><path d="M16 21q4-2 8 0t8 0v8q-4 2-8 0t-8 0z" fill="${P}"/><path d="M16 32q4-2 8 0t8 0v6q-4 2-8 0t-8 0z" fill="#fbe6a8"/>`),
   sea:SV(`<path d="M7 24c5-7 13-9 21-5l9-6v22l-9-6c-8 4-16 2-21-5z" fill="${L}"/><circle cx="15" cy="22.5" r="1.6" fill="#8b6fc9" stroke="none"/><path d="M21 24q3 3 6 0" stroke="${P}" stroke-width="2.6"/>`),
   veg:SV(`<path d="M30 17C36 22 23 40 11 42 12 30 24 14 30 17z" fill="${Y}"/><path d="M21 28l4 1.5M18 34l4 1" stroke="${W}" stroke-width="2.6"/><path d="M31 15c-1-6 3-9 8-9 0 4-3 8-8 9z" fill="${G}"/><path d="M31 15c-5-5-4-9-1-11 3 3 3 7 1 11z" fill="${G}"/>`),
   fruit:SV(`<path d="M24 15c-6-4-15 0-15 9s6 17 11 17c2 0 2.5-1 4-1s2 1 4 1c5 0 11-8 11-17s-9-13-15-9z" fill="${P}"/><path d="M24 15q0-5 4-8" /><path d="M28 11c3-3 7-3 9-1-3 3-6 3-9 1z" fill="${G}"/><path d="M15 22q1-3 4-4" stroke="${W}" stroke-width="2.6"/>`),
@@ -54,8 +55,9 @@
   ['baby','이유식',[2,14,2,0],/이유식|죽$|미음|퓨레|퓌레|아기 ?반찬|유아식/],
   ['egg','계란',[21,0,21,7],/계란|달걀|메추리/],
   ['dairy','유제품',[7,30,7,0],/우유|두유|요거트|요구르트|요플레|치즈|버터|생크림|크림치즈/],
-  ['meat','고기',[3,90,4,0],/소고기|돼지|삼겹|목살|갈비|불고기|등심|안심|차돌|고기|닭|오리|햄|소시지|베이컨|스팸|육포/],
-  ['sea','해산물',[2,90,2,0],/연어|고등어|갈치|생선|오징어|새우|조개|굴$|낙지|문어|어묵|맛살|회$|전복|멸치|명태|동태|게$|꽃게/],
+  ['meat','고기',[3,90,4,0],/소고기|돼지|삼겹|목살|갈비|불고기|등심|안심|차돌|고기|닭|오리|육포/],
+  ['sea','해산물',[2,90,2,0],/연어|고등어|갈치|생선|오징어|새우|조개|굴$|낙지|문어|회$|전복|멸치|명태|동태|게$|꽃게/],
+  ['proc','가공식품',[5,60,5,0],/어묵|오뎅|맛살|햄$|햄\s|소시지|비엔나|베이컨|스팸/],
   ['veg','채소',[7,30,10,5],/상추|깻잎|시금치|부추|청경채|쌈|샐러드|양상추|애호박|호박|오이|가지|파프리카|피망|고추|버섯|브로콜리|양배추|배추|무$|당근|연근|우엉|파$|대파|쪽파|마늘|생강|양파|감자|고구마|콩나물|숙주|두부|채소|야채/],
   ['fruit','과일',[7,60,10,4],/딸기|블루베리|체리|포도|샤인|사과|배$|귤|오렌지|한라봉|레몬|바나나|수박|참외|멜론|토마토|아보카도|키위|복숭아|망고|과일/],
   ['kimchi','김치·절임',[60,0,180,2],/김치|깍두기|섞박지|동치미|열무|총각|장아찌|젓갈|피클|단무지/],
@@ -83,7 +85,7 @@
   [/딸기|블루베리|체리|산딸기/,3,60,3,1],[/사과|배$/,30,0,30,7],[/귤|오렌지|한라봉|레몬/,14,0,14,10],[/바나나/,0,30,0,5],[/수박|참외|멜론/,5,0,5,2],
   [/상추|깻잎|시금치|부추|청경채|쌈|샐러드|양상추/,4,0,4,0],[/버섯|브로콜리/,5,30,5,0],[/양배추|배추|무$/,14,0,21,3],[/당근|연근|우엉/,14,30,14,3],[/대파|쪽파|파$/,10,60,10,0],[/마늘|생강/,14,90,14,7],[/양파|감자|고구마/,30,0,30,21]];
  const PI={fr:0,fz:1,kc:2,rt:3};
- const catOf=n=>{n=(n||'').trim();if(/^(오뎅|어묵)/.test(n))return 'side';if(/김치|깍두기|섞박지|동치미|소박이|묵은지/.test(n)&&!/볶음밥|만두|전$/.test(n))return 'kimchi';if(/튀김|볶음밥|피자|돈가스|돈까스|너겟|해시\s*브라운|핫도그|만두|동그랑땡|떡갈비|크로켓|고로케|호떡|붕어빵|치킨|군고구마|아이스크림|칵테일\s*새우|꼬치/.test(n))return 'frozen';const c=CATS.find(c=>c[3]&&c[3].test(n));return c?c[0]:''};
+ const catOf=n=>{n=(n||'').trim();if(/^(오뎅|어묵|맛살)$/.test(n))return 'proc';if(/김치|깍두기|섞박지|동치미|소박이|묵은지/.test(n)&&!/볶음밥|만두|전$/.test(n))return 'kimchi';if(/튀김|볶음밥|피자|돈가스|돈까스|너겟|해시\s*브라운|핫도그|만두|동그랑땡|떡갈비|크로켓|고로케|호떡|붕어빵|치킨|군고구마|아이스크림|칵테일\s*새우|꼬치/.test(n))return 'frozen';const c=CATS.find(c=>c[3]&&c[3].test(n));return c?c[0]:''};
  function sugg(name,cat,place){const n=(name||'').trim(),i=PI[place]||0;let d=0,src='';
   const r=n&&SHELF.find(x=>x[0].test(n));if(r&&r[i+1]){d=r[i+1];src='name'}
   if(!d){const c=CN(cat||catOf(n)||'etc');d=c[2][i];src=cat||catOf(n)?'cat':'etc'}
@@ -91,7 +93,7 @@
  const placeFor=(cat,name)=>{const n=name||'';if(/라면|과자|통조림|참치캔|시리얼|쌀$|잡곡|감자|고구마|양파|바나나|국수|파스타|분유|생수/.test(n))return 'rt';return cat==='frozen'?'fz':cat==='kimchi'?'kc':cat==='can'?'rt':null};
  const NOTFOOD=/기저귀|물티슈|휴지|화장지|세제|샴푸|린스|치약|칫솔|비누|건전지|배터리|봉투|비닐|랩$|호일|키친타[월올]|로션|크림$|수세미|고무장갑|마스크|면봉|생리대|섬유유연제|락스|방향제|양말|속옷|장난감|약$|밴드|테이프/;
  /* ---------- 저장 ---------- */
- const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.log=Array.isArray(d.log)?d.log:[];return d};
+ const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.items.forEach(x=>{if(x&&x.cat==='side'&&/^(오뎅|어묵|맛살)$/.test(String(x.name||'').trim()))x.cat='proc'});d.log=Array.isArray(d.log)?d.log:[];return d};
  const put=d=>{d.log=d.log.slice(-600);S('fridge',d)};
  const off=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_fridge}catch(e){return false}};
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
