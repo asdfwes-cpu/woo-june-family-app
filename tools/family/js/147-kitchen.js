@@ -19,7 +19,7 @@
 
  const meals=()=>{try{const d=mealsForDate(dayKey())||{},out=[];Object.keys(d).forEach(n=>{const p=d[n];if(!p||typeof p!=='object')return;const r=['아침','점심','저녁','간식'].map(t=>[t,String(p[t]||'').trim()]).filter(x=>x[1]);if(r.length)out.push([n,r])});return out}catch(e){return []}};
  const shop=()=>(RD('shopping',[])||[]).filter(x=>x&&!x.done&&String(x.text||'').trim()).map(x=>String(x.text).trim());
- const card=(go,cls,ic,title,n,body)=>`<div class="kt-card ${cls}"><button type="button" class="kt-h" data-kgo="${go}"><span class="ic">${ic}</span><span class="tt">${title}</span>${n?`<span class="n">${n}</span>`:''}<span class="ar">›</span></button>${body}</div>`;
+ const card=(go,cls,ic,title,n,body)=>`<div class="kt-card ${cls}" data-kgo="${go}" role="button" tabindex="0"><button type="button" class="kt-h" data-kgo="${go}"><span class="ic">${ic}</span><span class="tt">${title}</span>${n?`<span class="n">${n}</span>`:''}<span class="ar">›</span></button>${body}</div>`;
  function render(){
   const S=subOn().map(k=>k[0]),h=[];
   if(S.includes('meals')){const m=meals(),n=m.length;
@@ -29,7 +29,7 @@
   if(hasS){const a=shop();
    h.push(card('shopping','pink'+half,ICO('shopping'),'장볼 것',a.length?a.length+'개':'',a.length?`<div class="kt-chips">${a.slice(0,6).map(x=>`<span>${E(x)}</span>`).join('')}${a.length>6?`<span>+${a.length-6}</span>`:''}</div>`:'<div class="kt-empty">살 게 없어요</div>'))}
   if(hasF){const pl=(window.famFridgePlans?famFridgePlans():[]).slice(0,3),r=(window.famFridgeRecs?famFridgeRecs():[]).filter(x=>!pl.some(p=>p.n===x.n)).slice(0,Math.max(1,4-pl.length));
-   h.push(card('rec','lav'+half,POT,'뭐 해 먹지?',pl.length?'계획 '+pl.length:'',(pl.length||r.length)?`<div class="kt-chips">${pl.map(x=>{const ok=x.m.filter(v=>v.have).length;return `<span class="kt-plan">★ ${E(x.n)}${x.m.length?` <small>${ok}/${x.m.length}</small>`:''}</span>`}).join('')}${r.map(x=>`<span>${E(x.n)}</span>`).join('')}</div>`:'<div class="kt-empty">냉장고에 재료를 넣으면 골라 드려요</div>'));
+   h.push(card('rec','lav'+half,POT,'뭐 해 먹지?','',(pl.length||r.length)?`<div class="kt-chips">${pl.map(x=>{const ok=x.m.filter(v=>v.have).length;return `<span class="kt-plan">★ ${E(x.n)}${x.m.length?` <small>${ok}/${x.m.length}</small>`:''}</span>`}).join('')}${r.map(x=>`<span>${E(x.n)}</span>`).join('')}</div>`:'<div class="kt-empty">냉장고에 재료를 넣으면 골라 드려요</div>'));
    const a=window.famFridgeSoon?famFridgeSoon():[];
    h.push(card('fridge','pink',ICO('fridge'),'냉장고 · 곧 먹을 것',a.length?a.length+'개':'',a.length?`<div class="kt-chips">${a.slice(0,6).map(x=>`<span>${E(x.name)}${x.left!=null?`<i>${x.left<0?'지남':x.left===0?'D-day':'D-'+x.left}</i>`:x.old?'<i>오래됨</i>':''}</span>`).join('')}</div>`:'<div class="kt-empty">급한 음식이 없어요</div>'))}
   sec.innerHTML=`<h2>${POT}작은부엌</h2><div class="kt-sub">오늘 우리 집 부엌을 한눈에 봐요</div><div class="kt-grid">${h.join('')}</div>`}

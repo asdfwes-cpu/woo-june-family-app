@@ -373,3 +373,4 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .fvs-r input{font-size:14px;padding:8px 10px;border:1px solid #eadfed;border-radius:12px;width:100%;box-sizing:border-box;background:#fbf7fd}
 .fvs-r button{height:36px;min-height:0;border:0;border-radius:10px;background:#fdeef3;color:#d0577f;font-size:18px;line-height:1;padding:0}
 .fvs-add{justify-self:start;height:32px;min-height:0;padding:0 14px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#6d5a8c;font-size:12.5px}
+.kt-card[data-kgo]{cursor:pointer}.kt-card[data-kgo]:active{transform:scale(.985)}
