@@ -76,3 +76,9 @@
 #fridge .fz-tile .m>*{display:inline-flex!important;align-items:center;gap:3px;white-space:nowrap!important;flex-direction:row!important}
 .fr-ext:empty{display:none}
 .fr-more .fr-seg4,.fr-more .fr-ext,.fr-more>.i{grid-column:1/-1!important}
+/* 재료 칸: 폰 4개(냉장실·냉동실·김치냉장고·실온 칸과 줄 맞춤), 패드 5개 · 칸 높이 모두 같게 */
+#fridge .fr-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#fridge .fz-tile{height:112px!important;min-height:0!important;padding:9px 3px 7px!important;box-sizing:border-box}
+#fridge .fz-tile .n b{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden!important;font-size:12px;line-height:1.22;min-height:2.44em;display:-webkit-box!important;align-content:center}
+#fridge .fz-tile .m{font-size:10px}
+@media (min-width:760px){#fridge .fr-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}}
