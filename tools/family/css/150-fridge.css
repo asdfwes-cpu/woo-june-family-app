@@ -101,3 +101,9 @@
 #fridge .fr-plan .g span{position:relative;display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
 #fridge .fr-plan .g small.pl{font-size:10px;color:#8fa7c9;background:#eef4fc;border-radius:6px;padding:0 4px}
 #fridge .fr-plan .plx{border:0;background:transparent;color:#c98aa5;font-size:14px;line-height:1;min-height:0;height:auto;padding:0 0 0 2px;margin-left:1px}
+#fridge .fr-pladdbox{margin-top:10px}
+#fridge .fr-pladdbox .fr-pladd{margin-top:4px}
+#fridge .fr-addb{height:38px;min-height:0;padding:0 14px;border-radius:12px;border:1px solid #e3d6f2;background:linear-gradient(135deg,#efe6fb,#f8dcea);color:#5a3f8a;font-size:13.5px;font-weight:600}
+#fridge .fr-rc{position:relative}
+#fridge .fr-rcx{position:absolute;top:8px;right:8px;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#fdeef3;color:#d0577f;font-size:16px;line-height:1}
+#fridge .fr-rc .t{padding-right:30px}

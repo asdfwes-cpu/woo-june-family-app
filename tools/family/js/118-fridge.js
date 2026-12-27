@@ -147,7 +147,8 @@
   mine.forEach(r=>{if(usedRc.has(r.id||r.title))return;const txt=r.title+' '+(r.ing||'');const ks=Object.keys(ING).filter(k=>ING[k].test(txt)||txt.includes(k));if(!ks.length)return;const s=score(ks,[],3);if(s)out.push({n:r.title,rc:r,...s})});
   out.forEach(x=>{x.re=reacts.filter(r=>sameDish(r.menu,x.n)).slice(0,2);if(x.re.some(r=>/맛있게/.test(r.r)))x.sc+=2;if(x.re.length&&x.re.every(r=>/안 먹/.test(r.r)))x.sc-=2;
    x.alg=[...new Set(ings.filter(g=>g&&g.allergy&&x.used.concat(x.miss.map(k=>({k}))).some(u=>ING[u.k]&&ING[u.k].test(g.name||''))).map(g=>g.name))]});
-  return out.sort((a,b)=>b.sc-a.sc).slice(0,6)}
+  const hid=(()=>{try{const h=(R('fridge',{})||{}).recHide||{},lim=AD(TD(),-14);return new Set(Object.keys(h).filter(k=>h[k]>=lim))}catch(e){return new Set()}})();
+  return out.filter(x=>!hid.has(x.n)).sort((a,b)=>b.sc-a.sc).slice(0,6)}
 
  /* ---- 내가 해 먹기로 한 요리: 재료 중 냉장고에 있는 것 맞춰 보기 ---- */
  function planIngs(pl){const txt=String(pl.n||'');if(pl.ingSet||(pl.ing&&String(pl.ing).trim()))return String(pl.ing||'').split(/[,，、\n]|\s+(?:그리고|랑|이랑|하고)\s+/).map(x=>x.trim()).filter(Boolean);
@@ -164,14 +165,15 @@
    ${m.length?`<div class="g">${ok.map(v=>`<span class="ok">${E(v.k)}${v.have.x.name!==v.k?` <small>(${E(v.have.x.name)})</small>`:''} <small class="pl">${E(PN(v.have.x.place))}</small>${v.have.x.exp&&v.have.u<=7?` <em class="${v.have.u<=3?'r':'g'}">${v.have.u<0?'지남':v.have.u===0?'오늘':'D-'+v.have.u}</em>`:''}<button type="button" class="plx" data-plx="${E(pl.id)}|${E(v.k)}" aria-label="빼기">×</button></span>`).join('')}${no.map(v=>`<span class="no">${E(v.k)} 없음<button type="button" class="plx" data-plx="${E(pl.id)}|${E(v.k)}" aria-label="빼기">×</button></span>`).join('')}</div>`:`<div class="fr-say">재료를 몰라서 맞춰 보지 못했어요. ‘재료 적기’로 넣어 주세요.</div>`}
    ${pl.editing?`<div class="fr-pled"><input data-plingv="${E(pl.id)}" value="${E(pl.ing||planIngs(pl).join(', '))}" placeholder="예) 감자, 간장, 양파"><button type="button" class="fr-link" data-plings="${E(pl.id)}">저장</button></div>`:''}
    <div class="fr-acts">${no.length?`<button type="button" class="fr-link" data-frshop="${E(no.map(v=>v.k).join(','))}">없는 재료 장보기에 넣기</button>`:''}<button type="button" class="fr-link" data-pling="${E(pl.id)}">${pl.editing?'닫기':'재료 적기'}</button><button type="button" class="fr-link" data-pldone="${E(pl.id)}">다 만들었어요</button></div></div>`}).join('')}
-  <div class="fr-pladd"><input id="frPlanN" placeholder="해 먹을 요리 예) 감자조림" enterkeyhint="done"><button type="button" class="fr-link" data-planadd>＋ 추가</button></div></div>`}
+  ${pls.length?'':'<div class="fr-empty" style="padding:6px 0">아래 칸에 해 먹을 요리를 넣어 보세요.</div>'}</div>
+  <div class="fr-pn fr-pladdbox"><div class="fr-pnh">해 먹을 요리 추가</div><div class="fr-pladd"><input id="frPlanN" placeholder="예) 감자조림" enterkeyhint="done"><button type="button" class="fr-addb" data-planadd>＋ 추가</button></div></div>`}
  setTimeout(()=>{try{sec.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='frPlanN'){e.preventDefault();const b=sec.querySelector('[data-planadd]');b&&b.click()}})}catch(e){}},0);
  window.famFridgePlans=()=>{try{const d=data();return (d.plans||[]).map(p=>({n:p.n,m:planMatch(p,d.items)}))}catch(e){return []}};
  let rcOpen=null;
  function recHTML(d){return planHTML(d)+recHTML0(d)}
  function recHTML0(d){const r=recs(d.items);if(!r.length)return `<div class="fr-pn"><div class="fr-pnh">오늘 뭐 해 먹지?</div><div class="fr-empty" style="padding:8px 0">냉장고에 넣은 재료로 만들 수 있는 요리를 찾지 못했어요. 계란·두부·감자 같은 재료를 넣어 두면 추천해 드려요.</div></div>`;
   return `<div class="fr-pn"><div class="fr-pnh">오늘 뭐 해 먹지? <small>기한이 가까운 재료를 먼저 쓰는 요리부터</small></div>${r.map((x,i)=>{const key=x.rc?(x.rc.id||x.rc.title):'';const ing=x.rc&&x.rc.ing?String(x.rc.ing).split('\n').filter(Boolean):[],st=x.rc&&x.rc.steps?String(x.rc.steps).split('\n').filter(Boolean):[];
-   return `<div class="fr-rc"><div class="t"><b>${E(x.n)}</b>${x.rc?'<span class="fr-d mine">내 레시피</span>':''}${x.used.some(u=>u.u<=3)?'<span class="fr-chip2 soon">곧</span>':''}${x.used.some(u=>u.x.first)?'<span class="fr-chip2 first">먼저</span>':''}</div>
+   return `<div class="fr-rc"><button type="button" class="fr-rcx" data-rchide="${E(x.n)}" aria-label="이 추천 빼기">×</button><div class="t"><b>${E(x.n)}</b>${x.rc?'<span class="fr-d mine">내 레시피</span>':''}${x.used.some(u=>u.u<=3)?'<span class="fr-chip2 soon">곧</span>':''}${x.used.some(u=>u.x.first)?'<span class="fr-chip2 first">먼저</span>':''}</div>
    <div class="g">${x.used.map(u=>`<span class="ok">${E(u.k)}${u.x.exp&&u.u<=7?` <em class="${u.u<=3?'r':'g'}">${u.u<0?'지남':u.u===0?'오늘':'D-'+u.u}</em>`:''}</span>`).join('')}${x.miss.map(k=>`<span class="no">${E(k)} 없음</span>`).join('')}</div>
    ${x.alg.length?`<div class="fr-alg">${E(x.alg.join(', '))}에 알레르기 반응 기록이 있어요</div>`:''}
    ${x.re.map(r=>`<div class="fr-say">${E(reactLine(r))}</div>`).join('')}
@@ -254,6 +256,7 @@
   if(b=t.closest('[data-frfirst]')){const d=data(),y=d.items.find(i=>i.id===b.dataset.frfirst);if(y){y.first=!y.first;put(d);T(y.first?'먼저 먹기로 맨 앞에 두었어요':'먼저 먹기를 풀었어요')}return render()}
   if(b=t.closest('[data-planadd]')){const i=document.getElementById('frPlanN'),n=(i&&i.value||'').trim();if(!n){i&&i.focus();return}const d=data();d.plans=Array.isArray(d.plans)?d.plans:[];if(!d.plans.some(p=>p.n===n))d.plans.push({id:uid(),n,ing:'',at:TD()});put(d);try{homeRender()}catch(e){}T(`‘${n}’ 계획에 넣었어요`);return render()}
   if(b=t.closest('[data-plx]')){const [id,k]=b.dataset.plx.split('|');const d=data();(d.plans||[]).forEach(p=>{if(p.id===id){p.ing=planIngs(p).filter(x=>x!==k).join(', ');p.ingSet=true}});put(d);try{homeRender()}catch(e){}return render()}
+  if(b=t.closest('[data-rchide]')){const d=data();d.recHide=d.recHide||{};d.recHide[b.dataset.rchide]=TD();put(d);try{homeRender()}catch(e){}T(`‘${b.dataset.rchide}’ 추천을 뺐어요. 다른 요리를 골라 드릴게요`);return render()}
   if(b=t.closest('[data-pldone]')){const d=data();d.plans=(d.plans||[]).filter(p=>p.id!==b.dataset.pldone);put(d);try{homeRender()}catch(e){}T('맛있게 드세요!');return render()}
   if(b=t.closest('[data-pling]')){const d=data();(d.plans||[]).forEach(p=>{if(p.id===b.dataset.pling)p.editing=!p.editing});put(d);return render()}
   if(b=t.closest('[data-plings]')){const d=data(),v=(sec.querySelector(`[data-plingv="${b.dataset.plings}"]`)||{}).value||'';(d.plans||[]).forEach(p=>{if(p.id===b.dataset.plings){p.ing=v.trim();p.ingSet=!!v.trim();p.editing=false}});put(d);try{homeRender()}catch(e){}return render()}
