@@ -218,11 +218,11 @@ function renderGrowth(){
   const kn=[...new Set(pts.map(p=>p.day))].sort((a,b)=>a-b),eg=g=>g>90?90+(g-90)*.2:Math.max(g,Math.min(30,g*3)),pos=[0];for(let i=1;i<kn.length;i++)pos.push(pos[i-1]+eg(kn[i]-kn[i-1]));
   const M=d=>{if(d<=kn[0])return d-kn[0];for(let i=1;i<kn.length;i++)if(d<=kn[i])return pos[i-1]+(d-kn[i-1])/(kn[i]-kn[i-1])*(pos[i]-pos[i-1]);return pos[pos.length-1]+(d-kn[kn.length-1])};
   const gaps=[];for(let i=1;i<kn.length;i++)if(kn[i]-kn[i-1]>90)gaps.push([kn[i-1],kn[i]]);
-  const FX=1,W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,m0=M(xMin),m1=Math.max(M(xMax),m0+1),X=d=>L+(M(d)-m0)/(m1-m0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  /* 측정이 8번보다 많으면 한 화면에 8개쯤만 보이게 옆으로 넓히고, 처음엔 최근(오른쪽)부터 */const FX=Math.max(1,kn.length/8),W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,m0=M(xMin),m1=Math.max(M(xMax),m0+1),X=d=>L+(M(d)-m0)/(m1-m0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
   const ticks=5,grid=Array.from({length:ticks+1},(_,i)=>lo+(hi-lo)*i/ticks);
   const reference=path(ref),actual=path(pts);
-  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})<span class="gr-swipe">두 손가락으로 확대 · 확대하면 옆으로 밀기</span></div><div class="gr-cw"><div class="gr-sc"><svg viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
+  return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})<span class="gr-swipe">${FX>1?'옆으로 밀면 예전 기록 · 두 손가락으로 확대':'두 손가락으로 확대 · 확대하면 옆으로 밀기'}</span></div><div class="gr-cw"><div class="gr-sc"><svg data-fx="${FX.toFixed(3)}" viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
   ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}
   <line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#aaa"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#aaa"/>
   <path d="${reference}" fill="none" stroke="#28a9b7" stroke-width="3" stroke-dasharray="7 5"/>
@@ -235,14 +235,14 @@ function renderGrowth(){
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
  /* 두 손가락으로 벌리면 확대(손 놓아도 그대로 유지)·오므리면 축소, 확대한 뒤엔 옆으로 밀어서 보기 — 예전 방식 */
- window.grZoomM=window.grZoomM||{};$('growthChart').querySelectorAll('.gr-sc').forEach((wrap,gi)=>{const svg=wrap.querySelector('svg'),zk=['height','weight','head'][gi];let d0=0,s0=1,sc=grZoomM[zk]||1;
+ window.grZoomM=window.grZoomM||{};$('growthChart').querySelectorAll('.gr-sc').forEach((wrap,gi)=>{const svg=wrap.querySelector('svg'),zk=['height','weight','head'][gi];let d0=0,s0=1,sc=grZoomM[zk]||1;const fx=+svg.dataset.fx||1;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  svg.style.width=(sc*100)+'%';svg.style.maxWidth='none';
+  svg.style.width=(sc*fx*100)+'%';svg.style.maxWidth='none';requestAnimationFrame(()=>{wrap.scrollLeft=wrap.scrollWidth});
   wrap.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);s0=sc}},{passive:true});
   wrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const r=wrap.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,ratio=(wrap.scrollLeft+mx)/wrap.scrollWidth;
-   sc=Math.max(1,Math.min(6,s0*dist(e.touches)/d0));svg.style.width=(sc*100)+'%';wrap.scrollLeft=ratio*wrap.scrollWidth-mx;grZoomM[zk]=sc}},{passive:false});
+   sc=Math.max(1,Math.min(6,s0*dist(e.touches)/d0));svg.style.width=(sc*fx*100)+'%';wrap.scrollLeft=ratio*wrap.scrollWidth-mx;grZoomM[zk]=sc}},{passive:false});
   wrap.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});wrap.addEventListener('touchcancel',()=>{d0=0},{passive:true});
-  let lt=0;wrap.addEventListener('click',e=>{if(e.target.closest('[data-gp]'))return;const n=Date.now();if(n-lt<350){sc=1;grZoomM[zk]=1;svg.style.width='100%'}lt=n});
+  let lt=0;wrap.addEventListener('click',e=>{if(e.target.closest('[data-gp]'))return;const n=Date.now();if(n-lt<350){sc=1;grZoomM[zk]=1;svg.style.width=(fx*100)+'%';wrap.scrollLeft=wrap.scrollWidth}lt=n});
  })
 }
 window.grSel=[];
