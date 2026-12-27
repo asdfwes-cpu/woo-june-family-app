@@ -31,8 +31,8 @@
   const ty={};let type='calendar',text=rest;
   const mealM=t.match(/(아침|점심|저녁)\s*(?:은|에|으로)?\s*(.+?)\s*(?:먹었|먹을|먹어|먹자|먹기|식단|이야|예요|로|으로)?\s*(?:$|먹)/);
   if(/(샀|사\s*왔|사옴)\S*\s*$/.test(t)&&!/(사야|살\s*거|사러|살게|사자|일정)/.test(t)){type='fridge';text=rest.replace(/\s*(을|를|도)?\s*(샀|사\s*왔|사옴)\S*\s*$/,'').trim()}
-  else if(/사야|사자|사와|사다|구매|장보기|떨어졌|살게|주문/.test(t)&&!/일정/.test(t)){
-   type='shopping';text=rest.replace(/(좀|을|를|도)?\s*(사야\s*(해|돼|함|겠다|지)?|사자|사와야?\s*(해|돼)?|사다\s*놔|구매\s*(해야\s*해|하기)?|장보기\s*(에)?\s*(추가|등록)?|떨어졌어?|살게|주문(해야\s*해)?)\s*\.?$/,'').replace(/(을|를)\s*$/,'').trim();
+  else if(/사야|사자|사와|사다|구매|장보기|떨어졌|살게|살\s*거|살래|사러|사려고|산다|사요|주문/.test(t)&&!/일정/.test(t)){
+   type='shopping';text=rest.replace(/(좀|을|를|도)?\s*(사야\s*(해|돼|함|겠다|지)?|사자|사와야?\s*(해|돼)?|사다\s*놔|구매\s*(해야\s*해|하기)?|장보기\s*(에)?\s*(추가|등록)?|떨어졌어?|살게|살\s*거(야|예요|에요)?|살래|사러\s*(가야\s*(해|돼))?|사려고|산다|사요|주문(해야\s*해)?)\s*\.?$/,'').replace(/(을|를)\s*$/,'').trim();
    text=text.replace(/(장바구니|장보기)에?\s*/,'').trim();
   }else if(/(?:아침|점심|저녁)/.test(rest)&&(/(먹|식단|메뉴)/.test(t)||!time)&&!allDay&&!/일정|약속|예약|모임/.test(t)){
    type='meal';
@@ -67,7 +67,7 @@
   document.body.appendChild(w);
   w.querySelector('[data-fvs-mic]').onclick=()=>{w.remove();setTimeout(()=>{const b=document.getElementById('familyVoiceInputBtn');b&&b.click()},120)};w.querySelector('[data-fvs-ex]').onclick=()=>{window.famVoiceHelp&&famVoiceHelp()};
   const sync=()=>{const fr=w.querySelector('.fvs-row');if(fr)fr.style.display=p.type==='feed'?'none':'';w.querySelector('.fvs-time').style.display=p.type==='calendar'?'':'none';if(fr)fr.style.display=p.type==='feed'||p.type==='fridge'?'none':'';w.querySelector('.fvs-chk').style.display=p.type==='calendar'?'':'none';
-   $q('fvsMealInfo').style.cssText=p.type==='feed'||p.type==='fridge'?'font-size:11.5px;color:#a79bb3':'';   $q('fvsMealInfo').textContent=p.type==='meal'?`${p.person} · ${p.slot}`:p.type==='fridge'?'분류에 맞춰 냉장고 · 냉동실 · 실온에 넣어요 · 예) 계란이랑 두부 샀어':p.type==='feed'?'육아 기록 수유로 넣어요 · 예) 둘째 분유 40 남았어 / 연준 분유 160':'';
+   $q('fvsMealInfo').style.cssText=p.type==='feed'||p.type==='fridge'||p.type==='shopping'?'font-size:11.5px;color:#a79bb3':'';   $q('fvsMealInfo').textContent=p.type==='meal'?`${p.person} · ${p.slot}`:p.type==='shopping'?'“랑 · 하고 · 쉼표”로 나눠서 하나씩 따로 넣어요':p.type==='fridge'?'분류에 맞춰 냉장고 · 냉동실 · 실온에 넣어요 · 예) 계란이랑 두부 샀어':p.type==='feed'?'육아 기록 수유로 넣어요 · 예) 둘째 분유 40 남았어 / 연준 분유 160':'';
    w.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===p.type))};sync();
   w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.type=b.dataset.t;sync()});
   w.onclick=e=>{if(e.target===w)w.remove()};
@@ -87,10 +87,10 @@
    save('calendarEntries',a);
    try{selectedCalendarDate=p.date;shownPageMonth=new Date(p.date+'T12:00:00');renderMonthPage()}catch{}
   }else if(p.type==='task'){const a=read('tasks',[]);a.push({text:p.text,done:false,date:p.date});save('tasks',a);try{renderTasks();renderHomeTasks()}catch{}}
-  else if(p.type==='shopping'){const a=read('shopping',[]);a.push({text:p.text,done:false,date:p.date});save('shopping',a);try{renderShop()}catch{}}
+  else if(p.type==='shopping'){const a=read('shopping',[]);/* “기저귀랑 아기 로션”, “우유, 두부 그리고 계란” → 하나씩 따로 */const its=p.text.split(/\s*[,，、]\s*|\s+(?:그리고|및|또)\s+|(?<=[가-힣])(?:이랑|랑|하고)\s+/).map(x=>x.trim().replace(/(을|를|도)$/,'').trim()).filter(Boolean);const have=new Set(a.filter(x=>!x.done).map(x=>x.text));(its.length?its:[p.text]).forEach(t=>{if(!have.has(t))a.push({text:t,done:false,date:p.date})});save('shopping',a);try{renderShop()}catch{}p.text=(its.length?its:[p.text]).join(', ')}
   else{const all=read('mealsByDate',{}),d=mealsForDate(p.date);d[p.person]=d[p.person]||{};d[p.person][p.slot]=p.text;all[p.date]=d;save('mealsByDate',all);if(p.date===dayKey())save('meals',d);try{renderHomeMeals()}catch{}}
   if(st){st.textContent=`등록했어요: ${LABEL[p.type]} ${p.text}`;setTimeout(()=>{if(st.textContent.startsWith('등록했어요'))st.textContent=''},4000)}
  }
  window.FamilyVoiceRegister={parse,open:t=>sheet(parse(t))};
- window.addEventListener('family-voice-command',e=>{const t=e.detail&&e.detail.text;if(!t)return;if(window.FamilyVoiceExtra&&FamilyVoiceExtra.handle(t))return;sheet(parse(t))});
+ window.addEventListener('family-voice-command',e=>{const t=e.detail&&e.detail.text;if(!t)return;/* 사야·살 거·산다 → 수유·냉장고보다 장보기 먼저 */const buy=/사야|사자|살게|살\s*거|살래|사러|사려고|산다|사요|사\s*와야|구매|장보기|떨어졌/.test(t)&&!/(샀|사\s*왔)/.test(t);if(!buy&&window.FamilyVoiceExtra&&FamilyVoiceExtra.handle(t))return;sheet(parse(t))});
 })();

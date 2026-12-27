@@ -363,3 +363,7 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .fvs-card .fvs-row input::-webkit-date-and-time-value{text-align:left}
 .fvs-card label.fvs-chk{display:flex;align-items:center;gap:6px}
 #growthChartNav{display:none!important}
+/* 음성 확인창: 고른 칩이 또렷하게 */
+.fvs-types button{border:1.5px solid transparent!important;transition:transform .12s}
+.fvs-types button.on{background:linear-gradient(135deg,#e9dcfb,#f8d7e8)!important;border-color:#c9b2ee!important;color:#4f3688!important;font-weight:700;box-shadow:0 3px 8px rgba(150,120,200,.25)}
+.fvs-types button:active{transform:scale(.95)}
