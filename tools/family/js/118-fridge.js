@@ -57,8 +57,8 @@
   ['dairy','유제품',[7,30,7,0],/우유|두유|요거트|요구르트|요플레|치즈|버터|생크림|크림치즈/],
   ['meat','고기',[3,90,4,0],/소고기|돼지|삼겹|목살|갈비|불고기|등심|안심|차돌|고기|닭|오리|육포/],
   ['sea','해산물',[2,90,2,0],/연어|고등어|갈치|생선|오징어|새우|조개|굴$|낙지|문어|회$|전복|멸치|명태|동태|게$|꽃게/],
-  ['proc','가공식품',[5,60,5,0],/어묵|오뎅|맛살|햄$|햄\s|소시지|비엔나|베이컨|스팸/],
-  ['veg','채소',[7,30,10,5],/상추|깻잎|시금치|부추|청경채|쌈|샐러드|양상추|애호박|호박|오이|가지|파프리카|피망|고추|버섯|브로콜리|양배추|배추|무$|당근|연근|우엉|파$|대파|쪽파|마늘|생강|양파|감자|고구마|콩나물|숙주|두부|채소|야채/],
+  ['proc','가공식품',[5,60,5,0],/어묵|오뎅|맛살|햄$|햄\s|소시지|비엔나|베이컨|스팸|두부|유부|곤약|묵$/],
+  ['veg','채소',[7,30,10,5],/상추|깻잎|시금치|부추|청경채|쌈|샐러드|양상추|애호박|호박|오이|가지|파프리카|피망|고추|버섯|브로콜리|양배추|배추|무$|당근|연근|우엉|파$|대파|쪽파|마늘|생강|양파|감자|고구마|콩나물|숙주|채소|야채/],
   ['fruit','과일',[7,60,10,4],/딸기|블루베리|체리|포도|샤인|사과|배$|귤|오렌지|한라봉|레몬|바나나|수박|참외|멜론|토마토|아보카도|키위|복숭아|망고|과일/],
   ['kimchi','김치·절임',[60,0,180,2],/김치|깍두기|섞박지|동치미|열무|총각|장아찌|젓갈|피클|단무지/],
   ['side','반찬',[4,30,5,0],/반찬|볶음|무침|조림|나물|전$|부침|잡채|계란말이/],
@@ -93,7 +93,7 @@
  const placeFor=(cat,name)=>{const n=name||'';if(/라면|과자|통조림|참치캔|시리얼|쌀$|잡곡|감자|고구마|양파|바나나|국수|파스타|분유|생수/.test(n))return 'rt';return cat==='frozen'?'fz':cat==='kimchi'?'kc':cat==='can'?'rt':null};
  const NOTFOOD=/기저귀|물티슈|휴지|화장지|세제|샴푸|린스|치약|칫솔|비누|건전지|배터리|봉투|비닐|랩$|호일|키친타[월올]|로션|크림$|수세미|고무장갑|마스크|면봉|생리대|섬유유연제|락스|방향제|양말|속옷|장난감|약$|밴드|테이프/;
  /* ---------- 저장 ---------- */
- const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.items.forEach(x=>{if(x&&x.cat==='side'&&/^(오뎅|어묵|맛살)$/.test(String(x.name||'').trim()))x.cat='proc'});d.log=Array.isArray(d.log)?d.log:[];return d};
+ const data=()=>{const d=R('fridge',null)||{};d.items=Array.isArray(d.items)?d.items:[];d.items.forEach(x=>{{const nm=String(x&&x.name||'').trim();if(x&&(x.cat==='side'&&/^(오뎅|어묵|맛살)$/.test(nm)||x.cat==='veg'&&/두부|유부|곤약|묵$/.test(nm)))x.cat='proc'}});d.log=Array.isArray(d.log)?d.log:[];return d};
  const put=d=>{d.log=d.log.slice(-600);S('fridge',d)};
  const off=()=>{try{const h=(typeof familyProfile!=='undefined'&&familyProfile&&familyProfile.hidden)||{};return !!h.t_fridge}catch(e){return false}};
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
