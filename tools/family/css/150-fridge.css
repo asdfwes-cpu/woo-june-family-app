@@ -107,3 +107,25 @@
 #fridge .fr-rc{position:relative}
 #fridge .fr-rcx{position:absolute;top:8px;right:8px;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#fdeef3;color:#d0577f;font-size:16px;line-height:1}
 #fridge .fr-rc .t{padding-right:30px}
+/* 뭐 해 먹지: 칩 버튼 · 빼기 모션 · 누가 먹었나요 */
+#fridge .fr-chips,.fr-sheet .fr-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+#fridge .fr-cp,.fr-sheet .fr-cp{height:30px;min-height:0;padding:0 12px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#6d5a8c;font-size:12.5px;font-weight:600;line-height:1}
+#fridge .fr-cp.on,.fr-sheet .fr-cp.on{background:linear-gradient(135deg,#efe6fb,#f8dcea);border-color:#d9c9ef;color:#5a3f8a}
+#fridge .fr-cp.done{background:linear-gradient(135deg,#fff3cf,#fde3ee);border-color:#f3dcb0;color:#7a5a2c}
+#fridge .fr-rcx{background:transparent!important;width:24px;height:24px;color:#c58aa3!important;font-size:18px!important}
+#fridge .fr-rc[data-rcate]{cursor:pointer}
+#fridge .fr-rc.out{animation:rcOut .32s ease forwards;overflow:hidden}
+@keyframes rcOut{to{opacity:0;transform:translateX(40px);height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;border-width:0}}
+#fridge .fr-rc.in{animation:rcIn .45s ease both}
+@keyframes rcIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+#fridge .fr-plc{background:linear-gradient(180deg,#fffaf0,#fff);border-color:#f0e2c8!important}
+#fridge .fr-plc .t .fr-d.mine{margin-right:6px}
+#fridge .fr-chip2.cnt{background:#efe6fb;color:#6a4fa0}
+#fridge .fr-pled{grid-template-columns:1fr!important}
+.fr-sheet .fr-sh-t{font-size:17px;font-weight:700;color:#4f3b6e;margin:2px 0 4px}
+.fr-sheet .fr-ate-m{font-size:14px;color:#8a76ad;margin-bottom:6px}
+.fr-sheet .fr-lb{font-size:12px;color:#9a8bb0;margin-top:10px}
+.fr-sheet .fr-atd{height:30px;border:1px solid #e6dcf0;border-radius:10px;padding:0 8px;font-size:12.5px;background:#fff;color:#5a4a7a}
+.fr-sheet .fr-sh-b{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.fr-sheet .fr-sh-b .fr-cp{height:38px;padding:0 18px;font-size:14px}
+.fr-sheet .fr-atd{width:auto!important;max-width:170px;flex:0 0 auto}
