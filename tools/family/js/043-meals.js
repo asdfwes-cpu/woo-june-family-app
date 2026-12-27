@@ -30,7 +30,8 @@
   rest=rest.replace(/\s+/g,' ').trim();
   const ty={};let type='calendar',text=rest;
   const mealM=t.match(/(아침|점심|저녁)\s*(?:은|에|으로)?\s*(.+?)\s*(?:먹었|먹을|먹어|먹자|먹기|식단|이야|예요|로|으로)?\s*(?:$|먹)/);
-  if(/사야|사자|사와|사다|구매|장보기|떨어졌|살게|주문/.test(t)&&!/일정/.test(t)){
+  if(/(샀|사\s*왔|사옴)\S*\s*$/.test(t)&&!/(사야|살\s*거|사러|살게|사자|일정)/.test(t)){type='fridge';text=rest.replace(/\s*(을|를|도)?\s*(샀|사\s*왔|사옴)\S*\s*$/,'').trim()}
+  else if(/사야|사자|사와|사다|구매|장보기|떨어졌|살게|주문/.test(t)&&!/일정/.test(t)){
    type='shopping';text=rest.replace(/(좀|을|를|도)?\s*(사야\s*(해|돼|함|겠다|지)?|사자|사와야?\s*(해|돼)?|사다\s*놔|구매\s*(해야\s*해|하기)?|장보기\s*(에)?\s*(추가|등록)?|떨어졌어?|살게|주문(해야\s*해)?)\s*\.?$/,'').replace(/(을|를)\s*$/,'').trim();
    text=text.replace(/(장바구니|장보기)에?\s*/,'').trim();
   }else if(/(?:아침|점심|저녁)/.test(rest)&&(/(먹|식단|메뉴)/.test(t)||!time)&&!allDay&&!/일정|약속|예약|모임/.test(t)){
@@ -52,7 +53,7 @@
   }
   return out;
  }
- const LABEL={calendar:'📅 일정',task:'📝 할 일',shopping:'🛒 장보기',meal:'🍚 식단',feed:'🍼 수유'};
+ const LABEL={calendar:'📅 일정',task:'📝 할 일',shopping:'🛒 장보기',fridge:'🧊 냉장고',meal:'🍚 식단',feed:'🍼 수유'};
  function sheet(p){
   document.querySelector('.family-voice-sheet')?.remove();
   const w=document.createElement('div');w.className='family-voice-sheet';
@@ -65,8 +66,8 @@
   <div class="fvs-act"><button type="button" id="fvsCancel">취소</button><button type="button" id="fvsOk" class="pri">등록</button></div></div>`;
   document.body.appendChild(w);
   w.querySelector('[data-fvs-mic]').onclick=()=>{w.remove();setTimeout(()=>{const b=document.getElementById('familyVoiceInputBtn');b&&b.click()},120)};w.querySelector('[data-fvs-ex]').onclick=()=>{window.famVoiceHelp&&famVoiceHelp()};
-  const sync=()=>{const fr=w.querySelector('.fvs-row');if(fr)fr.style.display=p.type==='feed'?'none':'';w.querySelector('.fvs-time').style.display=p.type==='calendar'?'':'none';w.querySelector('.fvs-chk').style.display=p.type==='calendar'?'':'none';
-   $q('fvsMealInfo').style.cssText=p.type==='feed'?'font-size:11.5px;color:#a79bb3':'';   $q('fvsMealInfo').textContent=p.type==='meal'?`${p.person} · ${p.slot}`:p.type==='feed'?'육아 기록 수유로 넣어요 · 예) 둘째 분유 40 남았어 / 연준 분유 160':'';
+  const sync=()=>{const fr=w.querySelector('.fvs-row');if(fr)fr.style.display=p.type==='feed'?'none':'';w.querySelector('.fvs-time').style.display=p.type==='calendar'?'':'none';if(fr)fr.style.display=p.type==='feed'||p.type==='fridge'?'none':'';w.querySelector('.fvs-chk').style.display=p.type==='calendar'?'':'none';
+   $q('fvsMealInfo').style.cssText=p.type==='feed'||p.type==='fridge'?'font-size:11.5px;color:#a79bb3':'';   $q('fvsMealInfo').textContent=p.type==='meal'?`${p.person} · ${p.slot}`:p.type==='fridge'?'분류에 맞춰 냉장고 · 냉동실 · 실온에 넣어요 · 예) 계란이랑 두부 샀어':p.type==='feed'?'육아 기록 수유로 넣어요 · 예) 둘째 분유 40 남았어 / 연준 분유 160':'';
    w.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===p.type))};sync();
   w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{p.type=b.dataset.t;sync()});
   w.onclick=e=>{if(e.target===w)w.remove()};
@@ -74,6 +75,7 @@
   $q('fvsOk').onclick=()=>{p.text=$q('fvsText').value.trim();p.date=$q('fvsDate').value||p.date;p.time=$q('fvsTime').value;p.allDay=$q('fvsAll').checked;
    if(!p.text){$q('fvsText').focus();return}
    if(p.type==='feed'){let t=p.text;if(!/(분유|모유|이유식|젖병)/.test(t))t=t.replace(/(^|\s)(분|부뉴|분우)(?=\s|$)/,'$1분유');if(!/(분유|모유|이유식|젖병)/.test(t))t='분유 '+t;if(/\d/.test(t)&&!/남|먹|마셨|먹였|탔/.test(t))t+=' 먹었어';w.remove();if(!(window.FamilyVoiceExtra&&FamilyVoiceExtra.handle(t)))(()=>{const st=$q('familyVoiceStatus');if(st)st.textContent='수유 기록으로 바꾸지 못했어요. 육아 기록에서 직접 넣어 주세요.'})();return}
+   if(p.type==='fridge'){w.remove();const t=/(냉장|냉동|실온|김치)/.test(p.text)?p.text+' 넣어':p.text+' 샀어';if(!(window.FamilyVoiceExtra&&FamilyVoiceExtra.handle(t))){const st=$q('familyVoiceStatus');if(st)st.textContent='냉장고에 넣지 못했어요. 냉장고에서 직접 넣어 주세요.'}return}
    commit(p);w.remove()};
   setTimeout(()=>$q('fvsText').focus(),50);
  }
