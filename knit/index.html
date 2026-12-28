@@ -126,7 +126,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261228140956';
+const VER='20261228141330';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 
@@ -808,7 +808,7 @@ const A={newp:askNew,
  note:k=>{let i,o=null;if(k){[i,o]=k.split('|').map(Number)}else{i=ed.rows[rf]&&'t'in ed.rows[rf]?rf:ed.rows.length-1;while(i>0&&!('t'in ed.rows[i]&&rtxt(ed.rows[i])))i--}
   const x=ed.rows[i];if(!('t'in x)||!rtxt(x))return toast('먼저 단을 적어 주세요');rowsTo();const L=$('#rl'+i),nm=L?L.textContent:'',a=+(nm.match(/^\d+/)||[0])[0],m=x.m||1,e=a+m-1,old=o!=null&&x.nt?x.nt[o]:o==null&&m===1&&x.nt?x.nt[0]:'';
   nv_={m:old||'',n:o!=null?String(a+o):''};
-  pop(`<h2>${m>1&&o!=null?a+o+'단':nm} 표시</h2>${m>1&&o==null?`<label class="f" style="margin-top:8px"><span>몇 단에 넣을까요? (${a}~${e})</span><input class="field" id="ntn" maxlength="40" inputmode="text" placeholder="예: ${a+Math.min(2,m-1)}, ${e}"></label>`:''}<label class="f" style="margin:8px 0 0"><span>표시할 말</span><input class="field" id="ntx" maxlength="30" value="${esc(nv_.m)}" placeholder="예: 여기서 색 바꾸기"></label><div class="nqs">${['색 바꾸기','실 바꾸기','길이 재기','단수 세기'].map(q=>`<button type="button" class="btn sub" data-a="nq" data-k="${q}">${q}</button>`).join('')}</div>`,[['no','취소'],...(old?[['del','지우기','org']]:[]),['ok','넣기','pri']],c=>{if(c==='no'||!c||!ed)return;const v=nv_.m.trim();let q=[o==null?0:o];
+  pop(`<h2>${m>1&&o!=null?a+o+'단':nm} 표시</h2>${m>1&&o==null?`<label class="f" style="margin-top:8px"><span>몇 단에 넣을까요? (${a}~${e})</span><input class="field" id="ntn" maxlength="40" inputmode="text" placeholder="예: ${a+Math.min(2,m-1)}, ${e}"></label>`:''}<label class="f" style="margin:8px 0 0"><span>표시할 말</span><input class="field" id="ntx" maxlength="30" value="${esc(nv_.m)}" placeholder="예: 여기서 색 바꾸기"></label><div class="nqs">${['색 바꾸기','실 바꾸기','길이 재기','단수 세기','실 1cm 당겨 빼기'].map(q=>`<button type="button" class="btn sub" data-a="nq" data-k="${q}">${q}</button>`).join('')}</div>`,[['no','취소'],...(old?[['del','지우기','org']]:[]),['ok','넣기','pri']],c=>{if(c==='no'||!c||!ed)return;const v=nv_.m.trim();let q=[o==null?0:o];
    if(c==='ok'&&!v)return toast('표시할 말을 적어 주세요');
    if(m>1&&o==null){q=[];for(const z of nv_.n.matchAll(/(\d+)(?:\s*[-~～]\s*(\d+))?/g))for(let w=+z[1];w<=Math.min(+(z[2]||z[1]),e);w++)if(w>=a)q.push(w-a);if(!q.length)return toast(`${a}에서 ${e} 사이의 단을 적어 주세요`)}
    x.nt={...x.nt};for(const w of q)if(c==='del')delete x.nt[w];else x.nt[w]=v;if(!Object.keys(x.nt).length)delete x.nt;liveRows();draft();toast(c==='del'?'표시를 지웠어요':'표시를 넣었어요')});
