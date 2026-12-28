@@ -36,6 +36,8 @@ h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:16px}b,h1,h
 .bar{height:11px;border-radius:9px;background:rgba(255,255,255,.75);overflow:hidden;margin:7px 0 4px;box-shadow:inset 0 1px 3px rgba(130,110,80,.22)}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(#cbe7f7,#a4d1ed)}
 .fin .bar i{background:linear-gradient(#d3ebae,#b1d780)}
 .pages,.pg{display:grid;gap:14px;align-items:start;align-content:start;min-width:0}.pg>*{min-width:0}
+/* 휴대폰: 도안 네 개가 아래 메뉴 위로 한 화면에 들어오게 화면 높이에 맞춘다 */
+@media(max-width:470px){.pl4{gap:6px}.pl4 .pat{padding:15px 26px;gap:12px;min-height:clamp(100px,calc((100vh - 236px)/4),152px);min-height:clamp(100px,calc((100dvh - 236px)/4),152px)}.pl4 .pat .th{width:76px;height:76px;border-radius:17px}.pl4 .pat .th img{width:74px}.pl4 .pat h2{line-height:1.25}}
 @media(max-width:799px){.pages.rf>.pg:last-child{order:-1}}
 @media(min-width:800px){html,body{height:100%;overflow:hidden}#app{max-width:1500px;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}.top{flex:none;margin-bottom:10px}
 .pages{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch;position:relative;background:rgba(255,254,249,.85);border-radius:26px 26px 0 0;box-shadow:0 -2px 14px rgba(150,125,90,.14)}
@@ -105,7 +107,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261228092104';
+const VER='20261228105810';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 
@@ -570,7 +572,7 @@ function render(keep){const y=scrollY,[r,a]=route(),here=r+'-'+a,L=$('#pgL'),R=$
 const top_=(t,b='',back,mid='')=>`<header class="top">${back!=null?`<button class="btn sub sq" data-a="go" data-k="${back}" aria-label="뒤로">‹</button>`:BALL()}${mid}<h1>${t}</h1>${b}</header>`;
 function vList(){const all=inOrder().reverse(),L=all.filter(p=>filt==='all'||(filt==='fin'?p.fin:!p.fin)),n=k=>all.filter(p=>k==='all'||(k==='fin'?p.fin:!p.fin)).length;
  return top_(esc(brand()),'<button class="btn pri" data-a="newp">도안 추가</button>')+pages(`<div class="chips" style="margin:0">${[['ing','뜨는 중'],['fin','완성'],['all','전체']].map(([k,t])=>`<button class="btn sub ${filt===k?'on':''}" data-a="filt" data-k="${k}">${t} ${n(k)}</button>`).join('')}</div>`+
- (L.length?`<div class="grid">${L.map(p=>{const i=pcol(p),t=total(p),w=p.fin?100:t?p.done/t*100:0;return`<button class="card pat k${i} ${p.fin?'fin':''}" data-a="go" data-k="p/${p.id}">${face(p)?`<img class="th" data-ph="${face(p)}" alt="">`:`<span class="th">${BALL(i)}</span>`}<span class="in"><h2>${esc(p.title)}</h2>${t||p.fin?`<span class="bar" style="display:block"><i style="width:${w}%"></i></span>`:''}<span style="font-size:14px">${p.fin?`${kd(p.fin)} 완성`:t?p.done?`${tn(p)}단 중 ${dn(p)}단까지 떴어요`:`전체 ${tn(p)}단, 아직 시작 전`:`${p.done}단까지 떴어요`}</span></span></button>`}).join('')}</div>`
+ (L.length?`<div class="grid pl4">${L.map(p=>{const i=pcol(p),t=total(p),w=p.fin?100:t?p.done/t*100:0;return`<button class="card pat k${i} ${p.fin?'fin':''}" data-a="go" data-k="p/${p.id}">${face(p)?`<img class="th" data-ph="${face(p)}" alt="">`:`<span class="th">${BALL(i)}</span>`}<span class="in"><h2>${esc(p.title)}</h2>${t||p.fin?`<span class="bar" style="display:block"><i style="width:${w}%"></i></span>`:''}<span style="font-size:14px">${p.fin?`${kd(p.fin)} 완성`:t?p.done?`${tn(p)}단 중 ${dn(p)}단까지 떴어요`:`전체 ${tn(p)}단, 아직 시작 전`:`${p.done}단까지 떴어요`}</span></span></button>`}).join('')}</div>`
  :`<div class="card empty k1">${BALL()}<h2>${filt==='fin'?'아직 완성한 작품이 없어요':'뜨는 중인 도안이 없어요'}</h2><p class="mute" style="margin:6px 0 14px">${filt==='fin'?'도안을 열고 완성 체크를 하면 여기에 모여요':'도안을 추가하고 첫 단을 시작해 보세요'}</p>${filt==='fin'?'':'<button class="btn pri" data-a="newp">도안 추가</button>'}</div>`),vCal())}
 /* 뜨개 달력: 하루에 몇 단을 떴는지, 언제 완성했는지 */
 function vCal(){const now=new Date();if(!cm)cm=[now.getFullYear(),now.getMonth()];const[y,m]=cm,M={},F={};let sum=0;for(const p of S.pats){for(const[d,n]of Object.entries(p.days))(M[d]=M[d]||[]).push([p,n]);if(p.fin)(F[p.fin]=F[p.fin]||[]).push(p)}
