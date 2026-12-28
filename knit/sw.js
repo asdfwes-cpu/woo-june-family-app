@@ -1,5 +1,5 @@
 /* 인터넷이 없어도 열리게. 화면은 새 것을 먼저 받고, 안 되면 받아 둔 것을 보여 준다 */
-const C='mongsil-knit-v6',F=['./','gowun.ttf','manifest.json','icon-192.png','icon-512.png',...[0,1,2,'3o',4,5,6,7,8].map(i=>`yarn-${i}.webp`),...[0,1,2,'3o',4,7,8].map(i=>`ball-${i}.webp`)];
+const C='mongsil-knit-v7',F=['./','gowun.ttf','manifest.json','icon-192.png','icon-512.png','ball-s.webp',...[0,1,2,'3o',4,5,6,7,8].map(i=>`yarn-${i}.webp`),...[0,1,2,'3o',4,7,8].map(i=>`ball-${i}.webp`)];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('mongsil-knit')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||/^\?v=/.test(new URL(r.url).search))return;

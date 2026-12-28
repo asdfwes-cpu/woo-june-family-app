@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="몽실 뜨개방">
 <style>
 @font-face{font-family:"Gowun Dodum";src:url(gowun.ttf) format("truetype");font-display:swap}
-:root{color-scheme:only light;--sel:inset 0 3px 5px rgba(255,255,255,.8),0 0 0 2px #fff,0 0 0 4.5px #f9a9c3,0 4px 12px rgba(247,140,175,.45);--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15.5 2.5 12 2.5 8.300A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z' fill='%23f57fa6' stroke='%23fff' stroke-width='2.200' stroke-linejoin='round'/%3E%3C/svg%3E");--lime:#dff0bd;--lime2:#c9e59b;--lemon:#fde5bd;--lemon2:#fbd38d;--sky:#d5ecfa;--sky2:#b4dbf3;--pink:#fddde8;--pink2:#f8c3d5;--ink:#574f63;--mute:#7d7488;--paper:#fffdf8;
+:root{color-scheme:only light;--sel:inset 0 3px 5px rgba(255,255,255,.8),0 0 0 2px #fff,0 0 0 4.5px #f9a9c3,0 4px 12px rgba(247,140,175,.45);--heart:url(ball-s.webp);--lime:#dff0bd;--lime2:#c9e59b;--lemon:#fde5bd;--lemon2:#fbd38d;--sky:#d5ecfa;--sky2:#b4dbf3;--pink:#fddde8;--pink2:#f8c3d5;--ink:#574f63;--mute:#7d7488;--paper:#fffdf8;
 --felt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .66 0 0 0 0 .58 0 0 0 0 .5 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -118,6 +118,9 @@ label.f.in{display:flex;align-items:center;gap:10px}label.f.in>span{flex:none;ma
 .kp button{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #app .kp button.fv{box-shadow:inset 0 0 0 2px #f29ab7}.kp button.fv::after{content:'';position:absolute;right:-3px;top:-5px;width:15px;height:15px;background:var(--heart) center/contain no-repeat}
 .fvp{display:grid;place-items:center;margin-bottom:8px}.fvp span{width:68px;height:68px;border-radius:14px;background:var(--b);display:grid;place-items:center}.fvp svg{width:46px;height:46px}
+/* 고른 버튼과 자주 쓰는 기호에는 작은 실뭉치가 앉는다 */
+.btn[aria-pressed=true]::before,.chips .btn.on::before,.kp button.fv::after{width:21px!important;height:21px!important;right:-6px!important;top:-9px!important}
+nav button.on::before{width:24px!important;height:24px!important;right:-5px!important;top:-11px!important}
 </style>
 </head>
 <body>
@@ -140,7 +143,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261228144154';
+const VER='20261228144415';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 

@@ -1,5 +1,6 @@
 # 털실 그림 만들기: 테두리 yarn-0~8.webp, 실뭉치 ball-0~3.webp, 앱 아이콘
 # yarn-3o, ball-3o는 노랑(3번)을 귤색 쪽으로 조금 돌린 것. 다시 만들면 색도 다시 맞추기
+# ball-s는 ball-1을 작게 줄여 진하게 한 것(고른 버튼, 자주 쓰는 기호 표시)
 from playwright.sync_api import sync_playwright
 import base64,os
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','knit')
