@@ -72,7 +72,7 @@
  function restore(){const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(e){}
   if(!d||d.app!=='woojun-family'||!d.ls){toast2('우준앱 백업 파일이 아니에요');return}
   const when=(d.at||'').slice(0,16).replace('T',' '),n=Object.keys(d.ls).length,pc=Object.keys(d.photos||{}).length;
-  const go=async()=>{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('family_')&&!SKIP.has(k)&&!(k in d.ls))localStorage.removeItem(k)}Object.entries(d.ls).forEach(([k,v])=>{if(!SKIP.has(k))localStorage.setItem(k,v)});await putPhotos(d.photos);toast2('백업을 불러왔어요. 가족 기기에도 맞춰져요');setTimeout(()=>location.reload(),1600)};
+  const go=async()=>{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('family_')&&!SKIP.has(k)&&!(k in d.ls))localStorage.removeItem(k)}Object.entries(d.ls).forEach(([k,v])=>{if((k.startsWith('family_')||EXTRA.includes(k))&&typeof v==='string'&&!SKIP.has(k))localStorage.setItem(k,v)});await putPhotos(d.photos);toast2('백업을 불러왔어요. 가족 기기에도 맞춰져요');setTimeout(()=>location.reload(),1600)};
   if(window.FamilyConfirm)FamilyConfirm({title:'백업 불러오기',msg:`${when} 백업으로 되돌릴까요?`,lines:[`기록 ${n}가지 · 일기 사진 ${pc}장`,'지금 기록은 백업 내용으로 바뀌고, 가족 기기에도 똑같이 맞춰져요'],okText:'불러오기',noText:'취소',onOk:go});else if(confirm(`${when} 백업으로 되돌릴까요?`))go()};inp.click()}
  const bind=()=>{const b=document.getElementById('famBackupBtn'),r=document.getElementById('famRestoreBtn');if(b&&!b.__bk){b.__bk=1;b.onclick=()=>backup().catch(e=>toast2('백업하지 못했어요'))}if(r&&!r.__bk){r.__bk=1;r.onclick=restore}};
  bind();setTimeout(bind,1000);window.famBackup={backup,restore};
