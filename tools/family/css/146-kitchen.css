@@ -374,3 +374,8 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .fvs-r button{height:36px;min-height:0;border:0;border-radius:10px;background:#fdeef3;color:#d0577f;font-size:18px;line-height:1;padding:0}
 .fvs-add{justify-self:start;height:32px;min-height:0;padding:0 14px;border-radius:999px;border:1px solid #e6dcf0;background:linear-gradient(180deg,#fff,#f6f2fb);color:#6d5a8c;font-size:12.5px}
 .kt-card[data-kgo]{cursor:pointer}.kt-card[data-kgo]:active{transform:scale(.985)}
+/* ‹ › 넘김 버튼: 날짜 칸 높이에 맞춰 작게, 앱 전체 같은 크기 */
+.tl-dn-wrap{align-items:stretch!important}
+.tl-dn-wrap input,.tl-dn-wrap .field{height:40px!important;min-height:40px!important;box-sizing:border-box}
+.tl-dn-b,#timeline #tlMonthNav .fam-mb,#timeline #tlWHead .btn,#timeline .tl-dn-wrap .tl-dn-b,.fam-mnav .fam-mb,.fam-mb{width:40px!important;height:40px!important;min-height:40px!important;min-width:40px!important;border-radius:13px!important;font-size:20px!important;padding:0!important}
+.tl-dn-wrap .tl-dn.sm{display:flex;align-items:center}
