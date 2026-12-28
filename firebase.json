@@ -9,6 +9,7 @@
       "**/*.apk",
       "android/**",
       "android-village/**",
+      "android-knit/**",
       "tools/**"
     ],
     "headers": [
@@ -23,6 +24,24 @@
       },
       {
         "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/knit/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/knit/",
         "headers": [
           {
             "key": "Cache-Control",
