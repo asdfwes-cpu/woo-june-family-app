@@ -104,7 +104,7 @@ label.f.in{display:flex;align-items:center;gap:10px}label.f.in>span{flex:none;ma
 /* 다 적은 단은 글자만. 누르면 다시 입력칸이 된다 */
 .rw:not(:has(#kpbox)) .rt:not(:focus):not(:placeholder-shown){background:none;box-shadow:none;padding-left:2px;padding-right:2px;min-height:0;margin:-7px 0 -13px;display:block}.rw:not(:has(#kpbox)) .rh .field:not(:focus):not([value=""]){background:none;box-shadow:none;width:42px;padding-inline:2px}
 .sgb{display:block;flex:0 0 100%;font-size:13.5px;font-weight:400;color:var(--mute);margin:7px 0 1px;padding-top:6px;border-top:1.5px dashed #e2d6c3}.sgb b{color:var(--ink);margin-left:3px}.sgb:first-child{margin-top:0;padding-top:0;border-top:0}
-.rd.cur .ck{position:relative}.rd.cur .ck::after{content:'';position:absolute;inset:-11px}#app .rs .pth{display:inline-flex;width:auto;align-items:center;gap:9px;padding:3px 8px 3px 4px;margin:-3px 0 -3px -4px;background:none;box-shadow:none;font-weight:700;color:#5f7f33}#app .rs .pth.done{opacity:1}
+[data-a=st]{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.rd.cur .ck{position:relative}.rd.cur .ck::after{content:'';position:absolute;inset:-11px}#app .rs .pth{display:inline-flex;width:auto;align-items:center;gap:9px;padding:3px 8px 3px 4px;margin:-3px 0 -3px -4px;background:none;box-shadow:none;font-weight:700;color:#5f7f33}#app .rs .pth.done{opacity:1}
 /* 화면 전체는 움직이지 않고 #app 안에서만 스크롤한다. 그래야 아래 메뉴가 화면 가운데로 떠오르지 않는다 */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{position:relative;min-height:0;height:100vh;height:100dvh}nav,#toast{position:absolute}
 @media(max-width:799px){#app{box-sizing:border-box;height:100%;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:0}#app::before{content:'';display:block;height:calc(14px + env(safe-area-inset-top))}}
@@ -144,7 +144,7 @@ nav button.on::before{width:26px!important;height:26px!important;right:0!importa
 /* ===== 소식: 하루에 하나. 날이 바뀌면 전날 것은 NEWS_HIST 맨 앞으로 옮긴다 ===== */
 const NEWS={d:'12월 29일',id:'2026-12-29',g:[
 ['단 반복하기',['몇 단부터 몇 단까지를 얼마나 반복할지 정해서 한 번에 넣어요','한 단만 반복해도 되고, 헤링본처럼 두 단이 한 세트여도 돼요','쓰는 화면에서는 한 칸으로 묶여서 길어지지 않아요','뜰 때는 이번 단이 어느 단과 똑같은지 알려 줘요']],
-['바닥과 바디처럼 나눠 쓰기',['‘부분 나누기’를 누르면 부분마다 이름을 적고 1단부터 다시 세요','부분 이름은 1단 박스 안에 보이고, 누르면 고칠 수 있어요','코수를 7+30+8+30처럼 적어도 더해서 세요','한 단 안에서 ‘다음 면’을 누르면 1번 면, 2번 면으로 나뉘고 면마다 코수가 보여요','쓰는 화면에서 다른 단 상자를 누르면 바로 고치고, 빈 곳을 누르면 자판이 접혀요','아래 메뉴가 화면 가운데로 떠오르지 않게 맨 아래에 고정했어요','단별로 보기에서 단을 누르면 이제 그 단부터 시작해요','바닥, 바디 같은 부분 이름 옆의 체크를 누르면 그 부분을 한 번에 다 뜬 걸로 표시해요','빼뜨기 뒤에 단수링을 누르면 ‘코이동’이 들어가요','풀이에서도 ‘9번 반복’을 그림처럼 뒤에 적어요','단 표시를 여러 개 넣고, 몇 번 면에 붙일지 고를 수 있어요','단 끝에 ‘돌기’나 ‘뒤집기’를 직접 누를 수 있어요','자판을 줄여서 스크롤하지 않아도 ‘＋ 다음 단’까지 한 화면에 보여요']]]};
+['바닥과 바디처럼 나눠 쓰기',['‘부분 나누기’를 누르면 부분마다 이름을 적고 1단부터 다시 세요','부분 이름은 1단 박스 안에 보이고, 누르면 고칠 수 있어요','코수를 7+30+8+30처럼 적어도 더해서 세요','한 단 안에서 ‘다음 면’을 누르면 1번 면, 2번 면으로 나뉘고 면마다 코수가 보여요','쓰는 화면에서 다른 단 상자를 누르면 바로 고치고, 빈 곳을 누르면 자판이 접혀요','아래 메뉴가 화면 가운데로 떠오르지 않게 맨 아래에 고정했어요','코수의 +1을 꾹 누르고 있으면 숫자가 계속 올라가요. −도 똑같아요','단별로 보기에서 단을 누르면 이제 그 단부터 시작해요','바닥, 바디 같은 부분 이름 옆의 체크를 누르면 그 부분을 한 번에 다 뜬 걸로 표시해요','빼뜨기 뒤에 단수링을 누르면 ‘코이동’이 들어가요','풀이에서도 ‘9번 반복’을 그림처럼 뒤에 적어요','단 표시를 여러 개 넣고, 몇 번 면에 붙일지 고를 수 있어요','단 끝에 ‘돌기’나 ‘뒤집기’를 직접 누를 수 있어요','자판을 줄여서 스크롤하지 않아도 ‘＋ 다음 단’까지 한 화면에 보여요']]]};
 const NEWS_HIST=[{d:'12월 28일',id:'2026-12-28',g:[
 ['몽실 뜨개방이 문을 열었어요',['도안을 1단, 2단, 3단 차례로 보고 어디까지 떴는지 체크해요','지금 뜰 단에 그림 기호, 약어, 쉬운 풀이가 같이 나와요','단마다 기둥코와 첫 코에 하는 빼뜨기도 보여 줘요','단수링을 어느 코에 걸지 알려 주고, 원하는 코에 직접 표시할 수 있어요','단을 소리로 읽어 줘요']],
 ['도안 넣기',['도안 사진을 앱 안에서 해석해요(클로드 앱에서 열었을 때)','단마다 칸에 말로 쓰면 기호와 약어로 바꿔 줘요','기호나 약어를 눌러서 쓰거나 영어 도안을 붙여 넣어도 돼요','똑같은 단이 이어지면 6~12단처럼 한 칸으로 묶을 수 있어요','‘단 표시’로 색 바꾸기처럼 기억할 말을 원하는 단에 적어 둬요','단 넘어가기에서 뒤집기나 계속 돌기를 고르면 단 끝마다 기호가 저절로 붙고, 자판의 뒤집기로 원하는 자리에 넣을 수도 있어요','자판의 기호를 꾹 누르면 그 도안에서 자주 쓰는 기호로 앞에 옮겨져요','지금 뜰 단의 줄과 반복 횟수를 눌러 체크하며 뜰 수 있어요','미리 보기를 코마다 번호를 붙여 순서대로 보여 줘요','저장하기 전에 쓰던 도안도 폰과 아이패드가 서로 맞춰져요','도안 추가를 누르면 새로 쓸지, 쓰던 도안이나 예전 도안을 이어 쓸지 고를 수 있어요','저장한 도안은 글, 그림기호, 약어 세 가지로 볼 수 있어요','자판에서 단수링을 끼워 넣고, 한 코에 여러 번 뜨는 것도 묶어 쓸 수 있어요','글 도안을 그림 도안으로 그려 줘요']],
@@ -158,7 +158,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261228162728';
+const VER='20261228162953';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 
@@ -662,6 +662,13 @@ function ins(t,pos,k){let a=t.slice(0,pos),b=t.slice(pos);
 const NC=k=>/^(.lo|bump|mark|turn|seg|go)$/.test(k),kname=k=>k==='go'?'돌기':k==='mark'?'단수링':k==='turn'?'뒤집기':k==='sc2'?'dec':ka(k);
 let rp=null;/* 마지막 커서 자리 {i:칸, p:자리} */
 document.addEventListener('selectionchange',()=>{const e=document.activeElement;if(e&&e.dataset&&e.dataset.r==='t')rp={i:+e.dataset.i,p:e.selectionStart};else if(e&&e.dataset&&e.dataset.f==='raw')rp={i:-1,p:e.selectionStart}});
+/* 코수의 +1, −를 꾹 누르면 뗄 때까지 계속 바뀐다. 누르는 동안에는 숫자만 바꾸고, 떼면 저장한다 */
+let hT=0,hP=null;
+function hEnd(){clearTimeout(hT);hT=0;if(!hP)return;const p=hP;hP=null;lpAt=Date.now();if(curP()===p)A.st(0);else{p.at=Date.now();save()}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-a=st]');hEnd();if(!b||e.button)return;const d=+b.dataset.k,o=b.parentElement.querySelector('b');let n=0;
+ const step=()=>{const p=curP();if(!p||!o.isConnected)return hEnd();const c=(rounds(p)[p.done]||{}).c,mx=c||Infinity,v=Math.max(0,Math.min(mx,Math.min(p.st,mx)+d));hP=p;if(v===p.st){if(d>0&&c)toast(`${c}코를 다 떴어요. 분홍 버튼을 눌러 주세요`);return}p.st=v;o.textContent=v+(c?` / ${c}`:'')+'코';hT=setTimeout(step,++n<8?170:80)};hT=setTimeout(step,420)});
+for(const x of['pointerup','pointercancel','touchend','touchcancel','blur'])addEventListener(x,hEnd,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-a=st]'))e.preventDefault()});
 /* 자판 기호를 꾹 누르기 */
 let lp=0,lpAt=0,lpX=0,lpY=0;
 function favAsk(k){if(!ed)return;const nm=kn(k);if(KFIX.test(k))return toast('늘 맨 마지막 줄에 있는 기호예요');const on=favK().includes(k);
