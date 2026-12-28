@@ -2,7 +2,7 @@ name: Build Knit APK
 on:
   push:
     branches: [main]
-    paths: ['android-knit/**', '.github/workflows/android-knit.yml', 'knit/icon-512.png']
+    paths: ['android-knit/**', '.github/workflows/android-knit.yml', 'knit/icon-512.png', 'knit/icon-fg.png']
   workflow_dispatch:
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
             IFS=: read n s f <<< "$d"
             mkdir -p $R/mipmap-$n
             convert knit/icon-512.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
-            convert knit/icon-512.png -resize ${f}x${f} $R/mipmap-$n/ic_launcher_fg.png
+            convert knit/icon-fg.png -resize ${f}x${f} $R/mipmap-$n/ic_launcher_fg.png
           done
           mkdir -p $R/drawable-nodpi
           convert knit/icon-512.png -resize 256x256 $R/drawable-nodpi/splash.png

@@ -9,7 +9,7 @@ const col=(i,f,a)=>{const m=C[i].map((v,k)=>Math.round(f<0?v+(D[i][k]-v)*-f:v+(2
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};const out={};
 const hair=(x,X,Y,a,l,b,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l*.6,Y+Math.sin(a)*l*.6,X+Math.cos(a+b)*l,Y+Math.sin(a+b)*l);x.stroke()};
 // 테두리: 288px, 자르는 폭 96, 곧은 부분 한 주기 96
-for(let i=0;i<7;i++){const N=288,S=96,M=24,R=52,c=cv(N,N),x=c.getContext('..','..','knit');x.lineCap='round';seed=11;
+for(let i=0;i<7;i++){const N=288,S=96,M=24,R=52,c=cv(N,N),x=c.getContext('2d');x.lineCap='round';seed=11;
  const arc=Math.PI/2*R,strLen=N-2*M-2*R,puff=24,hs=[];
  for(let k=0;k<2100;k++)hs.push([rnd()*S,gs(),rnd()*6.28,rnd(),gs(),rnd()]);
  const side=(q,u,off)=>{// u: 변을 따라 왼쪽에서 잰 거리
@@ -28,10 +28,10 @@ for(let i=0;i<7;i++){const N=288,S=96,M=24,R=52,c=cv(N,N),x=c.getContext('..','.
   for(let k=0;k<1750;k++){const f=rnd(),a=-Math.PI/2+q*Math.PI/2+f*Math.PI/2,o=gs(),r=R-o*13;draw(cc[0]+Math.cos(a)*r,cc[1]+Math.sin(a)*r,0,0,[0,0,rnd()*6.28,rnd(),gs(),rnd()],tone(f*4*puff,o*(q===1?-1:1)*.6))}}
  out['yarn-'+i+'.webp']=c.toDataURL('image/webp',.9)}
 // 실뭉치
-const ball=(i,N)=>{const c=cv(N,N),x=c.getContext('..','..','knit'),k=N/240;x.scale(k,k);x.lineCap='round';seed=23;const cx=116,cy=112,R=84;
+const ball=(i,N,tl=1)=>{const c=cv(N,N),x=c.getContext('2d'),k=N/240;x.scale(k,k);x.lineCap='round';seed=23;const cx=116,cy=112,R=84;
  const tail=[];for(let t=0;t<=1;t+=.02){const a=1-t;tail.push([a*a*a*150+3*a*a*t*200+3*a*t*t*250+t*t*t*170,a*a*a*188+3*a*a*t*186+3*a*t*t*214+t*t*t*217])}
- for(const p of tail){x.fillStyle=col(i,-.25,1);x.beginPath();x.arc(p[0],p[1],6.5,0,7);x.fill()}
- for(let n=0;n<1500;n++){const p=tail[Math.floor(rnd()*tail.length)],o=gs()*7,h=rnd()*6.28;hair(x,p[0]+gs()*3,p[1]+o,h,3+rnd()*5,gs(),col(i,.3-o*.09+gs()*.3,.6),1)}
+ if(tl)for(const p of tail){x.fillStyle=col(i,-.25,1);x.beginPath();x.arc(p[0],p[1],6.5,0,7);x.fill()}
+ if(tl)for(let n=0;n<1500;n++){const p=tail[Math.floor(rnd()*tail.length)],o=gs()*7,h=rnd()*6.28;hair(x,p[0]+gs()*3,p[1]+o,h,3+rnd()*5,gs(),col(i,.3-o*.09+gs()*.3,.6),1)}
  let g=x.createRadialGradient(cx-26,cy-32,8,cx,cy,R);g.addColorStop(0,col(i,.45,1));g.addColorStop(.7,col(i,-.05,1));g.addColorStop(1,col(i,-.6,1));x.fillStyle=g;x.beginPath();x.arc(cx,cy,R-3,0,7);x.fill();
  for(let n=0;n<15000;n++){const a=rnd()*6.28,r=Math.sqrt(rnd())*R,X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r,dx=(X-cx)/R,dy=(Y-cy)/R;
   // 세 방향으로 감긴 실
@@ -44,9 +44,12 @@ const ball=(i,N)=>{const c=cv(N,N),x=c.getContext('..','..','knit'),k=N/240;x.sc
  for(const e of[-38,38]){g=x.createRadialGradient(cx+e,cy+23,1,cx+e,cy+23,13);g.addColorStop(0,'rgba(248,130,160,.6)');g.addColorStop(1,'rgba(248,130,160,0)');x.fillStyle=g;x.fillRect(cx+e-14,cy+9,28,28)}
  return c};
 for(let i=0;i<4;i++)out['ball-'+i+'.webp']=ball(i,240).toDataURL('image/webp',.9);
-const big=ball(1,720);for(const n of[192,512]){const c=cv(n,n),x=c.getContext('..','..','knit'),g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,'#fff6c4');g.addColorStop(.5,'#eef8d8');g.addColorStop(1,'#d5ecfa');x.fillStyle=g;x.fillRect(0,0,n,n);x.imageSmoothingQuality='high';const s=n*.7;x.drawImage(big,(n-s)/2+n*.005,(n-s)/2+n*.01,s,s);out['icon-'+n+'.png']=c.toDataURL('image/png')}
+// 아이콘: 하늘색 털뭉치만 크게(꼬리 실 없음). r = 그림 크기에 대한 뭉치 반지름, bg = 배경이 꼭 필요한 곳에서 모서리에 비치는 색
+const N0=1440,big=ball(0,N0,0),icon=(n,r,bg)=>{const c=cv(n,n),x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,n,n)}x.imageSmoothingQuality='high';const k=r*n/84,z=240*k;x.drawImage(big,n/2-116*k,n/2-112*k,z,z);return c.toDataURL('image/png')};
+out['icon-192.png']=icon(192,.435);out['icon-512.png']=icon(512,.435);
+out['icon-apple.png']=icon(180,.52,'#d9eefb');out['icon-maskable.png']=icon(512,.52,'#d9eefb');out['icon-fg.png']=icon(432,.36);
 return out}"""
 with sync_playwright() as p:
     b=p.chromium.launch();g=b.new_page();g.set_default_timeout(90000)
     for k,v in g.evaluate(JS).items():
-        d=base64.b64decode(v.split(',')[1]);open(os.path.join(OUT,k),'..','..','knit').write(d);print(k,len(d))
+        d=base64.b64decode(v.split(',')[1]);open(os.path.join(OUT,k),'wb').write(d);print(k,len(d))
