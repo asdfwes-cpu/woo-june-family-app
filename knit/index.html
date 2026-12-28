@@ -102,8 +102,16 @@ label.f.in{display:flex;align-items:center;gap:10px}label.f.in>span{flex:none;ma
 .sv{display:flex;gap:8px;flex:none;margin-left:auto}.sv .btn{min-width:64px}@media(max-width:799px){.top:has(.sv){position:sticky;top:0;z-index:20;background:#faf6ea;margin-inline:-16px;padding-inline:16px;margin-top:calc(-4px - env(safe-area-inset-top));padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px;box-shadow:0 3px 8px rgba(150,125,90,.12)}}
 .rns{text-align:left;margin-top:14px;font-size:14px}.rns ul{margin:4px 0 0;padding-left:22px}.rns ol{margin:4px 0 0;padding-left:22px}.rns li{padding:3px 0}.rns small{display:block;font-size:13px;color:var(--mute)}
 .r4 .btn{min-width:0}@media(max-width:470px){.r4{gap:5px!important}#app .r4 .btn{flex:1 1 auto;padding:5px 3px;font-size:12.5px;letter-spacing:-.3px;white-space:nowrap}.r4 .lg_{display:none}}
-/* 기본 버튼은 하늘색 하나. 분홍(.pri)은 화면마다 제일 중요한 버튼에만, 여러 색은 기호 분류에만 쓴다 */
-.btn.sky,.btn.lime,.btn.lem,.btn.org{background:linear-gradient(135deg,#edf8fe,#d2eafa)}
+/* 버튼은 납작하고 작게: 하얀 빛과 그림자를 두지 않는다. 기본색은 --bt 하나, 분홍(.pri)은 화면마다 제일 중요한 버튼에만, 여러 색은 기호 분류에만 쓴다 */
+:root{--bt:#ebe5dc;--sel:inset 0 0 0 2px #f29ab7}
+.btn,.btn.sub,.btn.sky,.btn.lime,.btn.lem,.btn.org{background:var(--bt);box-shadow:none;border-radius:10px;min-height:36px;padding:5px 13px;font-size:14.5px}
+.btn.pri,.btn:not(.sub):not(.sky):not(.lime):not(.lem):not(.org){background:#fbd3df}
+.btn.on,.btn[aria-pressed=true]{box-shadow:var(--sel);background:#fff}
+.btn.sq{width:36px;min-height:36px;padding:0;font-size:17px}
+.btn[aria-pressed=true]::before{width:15px!important;height:15px!important;right:-4px!important;top:-6px!important}
+#app .kp{gap:5px}#app .kp button{box-shadow:none;border-radius:10px;padding:3px 1px 4px}#app .kpw .kg{gap:5px;margin-top:8px}#app .kpw .kg .btn{min-height:34px;padding:3px 2px;font-size:13px}#app .kpw .kg .btn.brk{min-height:38px;padding:1px 2px 3px}#app .kpw .kg .btn.brk b{font-size:17px}#app .kpw .kg .btn.brk small{font-size:11.5px}#app .kpw .kg .ring{width:16px;height:16px;margin:0}
+#app .gi button,#app .gi .gb{box-shadow:none}#app .gi .mg{box-shadow:none}
+#app .now .btn.go{min-height:42px;font-size:15.5px}
 </style>
 </head>
 <body>
@@ -126,7 +134,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261228141330';
+const VER='20261228141520';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 
