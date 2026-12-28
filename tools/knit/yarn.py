@@ -1,15 +1,15 @@
-# 털실 그림 만들기: 테두리 yarn-0~6.webp, 실뭉치 ball-0~3.webp, 앱 아이콘
+# 털실 그림 만들기: 테두리 yarn-0~8.webp, 실뭉치 ball-0~3.webp, 앱 아이콘
 from playwright.sync_api import sync_playwright
 import base64,os
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','knit')
 JS=r"""()=>{
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},gs=()=>(rnd()+rnd()+rnd()-1.5)/1.5;
-const C=[[196,228,248],[253,208,223],[212,236,170],[253,234,150],[255,214,182],[180,232,216],[243,226,201]],D=[[146,196,228],[238,160,186],[168,206,112],[236,203,88],[240,170,118],[112,200,174],[214,186,146]];
+const C=[[196,228,248],[253,208,223],[212,236,170],[253,234,150],[255,214,182],[180,232,216],[243,226,201],[158,176,216],[221,208,244]],D=[[146,196,228],[238,160,186],[168,206,112],[236,203,88],[240,170,118],[112,200,174],[214,186,146],[104,126,178],[180,158,222]];
 const col=(i,f,a)=>{const m=C[i].map((v,k)=>Math.round(f<0?v+(D[i][k]-v)*-f:v+(255-v)*f));return`rgba(${m},${a})`};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};const out={};
 const hair=(x,X,Y,a,l,b,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+Math.cos(a)*l*.6,Y+Math.sin(a)*l*.6,X+Math.cos(a+b)*l,Y+Math.sin(a+b)*l);x.stroke()};
 // 테두리: 288px, 자르는 폭 96, 곧은 부분 한 주기 96
-for(let i=0;i<7;i++){const N=288,S=96,M=24,R=52,c=cv(N,N),x=c.getContext('2d');x.lineCap='round';seed=11;
+for(let i=0;i<9;i++){const N=288,S=96,M=24,R=52,c=cv(N,N),x=c.getContext('2d');x.lineCap='round';seed=11;
  const arc=Math.PI/2*R,strLen=N-2*M-2*R,puff=24,hs=[];
  for(let k=0;k<2100;k++)hs.push([rnd()*S,gs(),rnd()*6.28,rnd(),gs(),rnd()]);
  const side=(q,u,off)=>{// u: 변을 따라 왼쪽에서 잰 거리
@@ -43,7 +43,7 @@ const ball=(i,N,tl=1)=>{const c=cv(N,N),x=c.getContext('2d'),k=N/240;x.scale(k,k
  x.strokeStyle='#4f434e';x.lineWidth=3.6;x.beginPath();x.moveTo(cx-8,cy+21);x.quadraticCurveTo(cx-4,cy+27,cx,cy+21);x.quadraticCurveTo(cx+4,cy+27,cx+8,cy+21);x.stroke();
  for(const e of[-38,38]){g=x.createRadialGradient(cx+e,cy+23,1,cx+e,cy+23,13);g.addColorStop(0,'rgba(248,130,160,.6)');g.addColorStop(1,'rgba(248,130,160,0)');x.fillStyle=g;x.fillRect(cx+e-14,cy+9,28,28)}
  return c};
-for(let i=0;i<4;i++)out['ball-'+i+'.webp']=ball(i,240).toDataURL('image/webp',.9);
+for(const i of[0,1,2,3,4,7,8])out['ball-'+i+'.webp']=ball(i,240).toDataURL('image/webp',.9);
 // 아이콘: 하늘색 털뭉치만 크게(꼬리 실 없음). r = 그림 크기에 대한 뭉치 반지름, bg = 배경이 꼭 필요한 곳에서 모서리에 비치는 색
 const N0=1440,big=ball(0,N0,0),icon=(n,r,bg)=>{const c=cv(n,n),x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,n,n)}x.imageSmoothingQuality='high';const k=r*n/84,z=240*k;x.drawImage(big,n/2-116*k,n/2-112*k,z,z);return c.toDataURL('image/png')};
 out['icon-192.png']=icon(192,.435);out['icon-512.png']=icon(512,.435);
