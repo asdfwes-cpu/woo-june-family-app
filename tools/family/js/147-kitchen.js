@@ -177,7 +177,8 @@
  const go=()=>{mk();setTimeout(mk,1200);setTimeout(mk,3000);setInterval(()=>{mk();const n=document.getElementById('tlDayNav'),wv=document.getElementById('tlWeekView');if(n&&wv){n.style.display=wv.hidden?'':'none';const mn=document.getElementById('tlMonthNav'),wh=document.getElementById('tlWHead');if(mn)mn.style.display=(wv.hidden||(wh&&wh.style.display!=='none'))?'none':''}},1000)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 /* ===== 아이패드: 숫자 칸에서 작은 떠 있는 숫자 키패드 대신 큰 키보드 ===== */
-(()=>{const iPad=/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);if(!iPad)return;
+/* 숫자 칸은 숫자 키패드가 바로 뜨게: 아이패드 강제 글자 키보드는 끔 */
+(()=>{const iPad=false;if(!iPad)return;
  const fix=r=>{(r||document).querySelectorAll('input[inputmode="numeric"],input[inputmode="decimal"],input[inputmode="tel"],input[type="tel"]').forEach(i=>{if(i.dataset.numpad)return;i.dataset.im=i.getAttribute('inputmode')||'';i.setAttribute('inputmode','text');if(i.type==='tel')i.type='text'})};
  const go=()=>{fix();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input'))fix(n.parentNode);else fix(n)}}).observe(document.body,{childList:true,subtree:true});new MutationObserver(ms=>{for(const m of ms){const i=m.target;if(i.tagName==='INPUT'&&!i.dataset.numpad&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')}}).observe(document.body,{attributes:true,attributeFilter:['inputmode'],subtree:true});
   document.addEventListener('focusin',e=>{const i=e.target;if(i&&i.tagName==='INPUT'&&!i.dataset.numpad&&/numeric|decimal|tel/.test(i.getAttribute('inputmode')||''))i.setAttribute('inputmode','text')},true)};
