@@ -458,10 +458,10 @@ function ins(t,pos,k){let a=t.slice(0,pos),b=t.slice(pos);
  const sep=x=>!x||/[(<]$/.test(x)?'':/,$/.test(x)||PRE.test(x)?' ':', ',join=(x,y)=>{y=y.replace(/^[\s,]+/,'');x=x.replace(/[\s,]+$/,'');if(!y)return[x,x.length];const s=!x||/[(<]$/.test(x)||/^[)>]/.test(y)?'':PRE.test(x)?' ':', ';return[x+s+y,x.length]};
  if(k==='del'){a=a.replace(/[\s,]+$/,'');if(!a)return join('',b);const m=a.match(/[)>]\s*x\s*\d+$|[()<>]$/);if(m)a=a.slice(0,m.index);else{const g=a.match(/[^,()<>]+$/)[0],p=g.match(/^\s*(?:mr|flo|blo|매직링에|앞 고리만|뒤 고리만|코산에)(?=\s+\S)/i);a=a.slice(0,a.length-g.length)+(p?p[0]:'')}return join(a,b)}
  if(k==='('||k==='<'){const h=a+sep(a)+k;return join(h,b)}
- const cnt=(s,c)=>s.split(c).length-1,over=()=>{const m=b.match(/^[)>](?:\s*x\s*\d+)?/)[0];return[a+b,a.length+m.length]};
+ const over=()=>{const m=b.match(/^[)>](?:\s*x\s*\d+)?/)[0];return[a+b,a.length+m.length]};
  if(k==='x'||k==='xm'){const y=b.match(/^x\s*\d+/);if(y&&/[)>]$/.test(a)){a+=' '+y[0];b=b.slice(y[0].length)}const m=a.match(/([)>])\s*x\s*(\d+)$/);if(m){const n=+m[2]+(k==='x'?1:-1);return join(a.slice(0,m.index)+m[1]+(n>1?' x '+n:''),b)}return k==='x'&&/[)>]$/.test(a)?join(a+' x 2',b):null}
- if(k===')'||k==='>'){a=a.replace(/[\s,]+$/,'');if(!a||/[(<]$/.test(a))return null;const p=cnt(a,'(')>cnt(a,')'),lt=cnt(a,'<')>cnt(a,'>');
-  if(k===')'?p:lt){if(p&&k==='>'&&a.lastIndexOf('(')>a.lastIndexOf('<'))return null;return b[0]===k?over():join(a+k,b)}
+ if(k===')'||k==='>'){a=a.replace(/[\s,]+$/,'');if(!a||/[(<]$/.test(a))return null;const O=[];for(const c of a)if(c==='('||c==='<')O.push(c);else if((c===')'||c==='>')&&O.length)O.pop();const top=O[O.length-1],p=O.includes('('),lt=O.includes('<');
+  if(k===')'?p:lt){if(top!==(k===')'?'(':'<'))return null;return b[0]===k?over():join(a+k,b)}
   if(new RegExp('\\'+k+'(?:\\s*x\\s*\\d+)?$').test(a))return ins(a+(b?', '+b:''),a.length,'x');if(k===')')return null;
   /* < 없이 눌렀으면 바로 앞의 것을 묶는다 */
   const g=a.match(/\([^()]*\)(?:\s*x\s*\d+)?$/)||a.match(/[^,()<>]+$/);if(!g)return null;const s=g.index+g[0].match(/^\s*(?:(?:mr|flo|blo|매직링에|앞 고리만|뒤 고리만|코산에)\s+)?/i)[0].length;return join(a.slice(0,s)+'<'+a.slice(s)+'>',b)}
