@@ -106,7 +106,7 @@
     if(sl&&!sl.en&&now-sl.st<864e5)lines.push(T('😴','자는 중',dur((now-sl.st)/60000),pad(sl.st.getHours())+':'+pad(sl.st.getMinutes())));
     else if(sl&&sl.en&&sl.en.getTime()<=now+60000)lines.push(T('☀️','일어난 지',dur((now-sl.en)/60000),pad(sl.en.getHours())+':'+pad(sl.en.getMinutes())));
     else lines.push(T('☀️','수면','기록 없음','',1))}
-   if(c.today!==false){const parts=todayParts(mine.filter(x=>x.date===td),kd.k,td);lines.push(parts.length?`<div class="hb-line hb-today"><i>📋</i><span>오늘 ${parts.map(x=>`<em>${E(x)}</em>`).join('')}</span></div>`:'<div class="hb-line hb-none"><i>📋</i><span>오늘 기록이 아직 없어요</span></div>')}
+   if(c.today!==false){const parts=todayParts((window.famNightJoin?famNightJoin(mine):mine).filter(x=>x.date===td),kd.k,td);lines.push(parts.length?`<div class="hb-line hb-today"><i>📋</i><span>오늘 ${parts.map(x=>`<em>${E(x)}</em>`).join('')}</span></div>`:'<div class="hb-line hb-none"><i>📋</i><span>오늘 기록이 아직 없어요</span></div>')}
    const tl=lines.filter(x=>x.startsWith('<div class="hb-tile')),ot=lines.filter(x=>!x.startsWith('<div class="hb-tile'));return lines.length?`<div class="hb-kid"><b class="hb-name">${E(kd.n)}</b>${tl.length?`<div class="hb-tiles">${tl.join('')}</div>`:''}${ot.join('')}</div>`:''}).filter(Boolean);
   const html=rows.join('')||'<div class="muted">육아 기록에서 수유·수면을 기록하면 여기에 보여요.</div>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
