@@ -8,7 +8,7 @@
 .family-date-title { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: rgb(155, 130, 167); margin-bottom: 9px; }
 .family-date-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0px 2px; }
 .family-date-month strong { font-size: 17px; color: rgb(89, 75, 104); }
-.family-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 3px; text-align: center; }
+.family-date-grid { display: grid; grid-template-rows: auto repeat(6, 32px); grid-template-columns: repeat(7, minmax(0px, 1fr)); gap: 3px; text-align: center; }
 .family-date-week { padding: 5px 0px; color: rgb(161, 141, 169); font-size: 11px; font-weight: 800; }
 .family-date-grid button { height: 32px; min-width: 0px; border: 0px; border-radius: 8px; background: transparent; color: rgb(101, 89, 110); font-size: 13px; }
 .family-date-grid button:nth-child(7n+1) { color: rgb(196, 125, 155); }

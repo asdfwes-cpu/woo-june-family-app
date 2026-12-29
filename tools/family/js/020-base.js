@@ -12,6 +12,7 @@
   let h=['일','월','화','수','목','금','토'].map(x=>`<span class="family-date-week">${x}</span>`).join('');
   for(let i=0;i<off;i++)h+='<span></span>';
   for(let d=1;d<=days;d++){const v=iso(new Date(shown.getFullYear(),shown.getMonth(),d));h+=`<button type="button" data-date="${v}" class="${cls(v)}">${d}</button>`}
+  for(let i=off+days;i<42;i++)h+='<span></span>'; /* 늘 여섯 줄: 달을 넘겨도 창 크기와 버튼 자리가 그대로 */
   modal.querySelector('[data-grid]').innerHTML=h;
  }
  function nav(modal,get,set,paint,close,ok){
