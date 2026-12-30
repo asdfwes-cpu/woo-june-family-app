@@ -2415,7 +2415,7 @@ function permSheet(){
 $('syncPermBtn').onclick=permSheet;
 /* ===== 함께 쓰는 가족: 누가 어떤 역할(엄마·아빠·할머니…)로 쓰는지 =====
    기기마다 families/{id}/shared/people 의 devices.{기기} 에 이름·역할·마지막 사용 시각을 적어 둠 */
-const devName=()=>{const u=navigator.userAgent||'';const m=u.match(/;\s*([^;)]+)\s+Build\//);return m?m[1].trim():(/iPhone/.test(u)?'iPhone':/Android/.test(u)?'안드로이드':'PC')};
+const devName=()=>{const u=navigator.userAgent||'';const m=u.match(/;\s*([^;)]+)\s+Build\//);return m?m[1].trim():(/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?'안드로이드':'PC')};
 /* 이미 가족 공간이 있으면(초대 코드를 만들었거나 동기화 중) '가족 공간 만들기'·코드 입력 줄은 숨기고 초대 코드만 보여 줌 */
 function createVis(){const btn=$('syncCreateFamily');if(!btn)return;const row=btn.closest('.sync-row'),sub=row&&row.previousElementSibling;
  const code=localStorage.getItem('family_inviteCode')||'',has=!!familyId||!!code;
