@@ -45,15 +45,15 @@
   const geo={lat:x.latitude,lon:x.longitude};m[region]=geo;wr(GEO_KEY,m);return geo;
  }
  async function fetchW(lat,lon){
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&wind_speed_unit=ms&forecast_days=3`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&wind_speed_unit=ms&forecast_days=3`;
   const j=await (await fetch(u)).json();
   let pm=null;try{const aq=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10`)).json();if(aq&&aq.current&&aq.current.pm10!=null)pm=aq.current.pm10}catch(e){}
-  return {rain:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[0]:null,pm10:pm,cur:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],tom:{code:j.daily.weather_code[1],max:j.daily.temperature_2m_max[1],min:j.daily.temperature_2m_min[1]},d2:j.daily.weather_code.length>2?{code:j.daily.weather_code[2],max:j.daily.temperature_2m_max[2],min:j.daily.temperature_2m_min[2]}:null};
+  return {hr:j.hourly?j.hourly.time.map((t,i)=>[t,j.hourly.temperature_2m[i],j.hourly.weather_code[i]]).slice(0,48):[],rain:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[0]:null,pm10:pm,cur:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],tom:{code:j.daily.weather_code[1],max:j.daily.temperature_2m_max[1],min:j.daily.temperature_2m_min[1]},d2:j.daily.weather_code.length>2?{code:j.daily.weather_code[2],max:j.daily.temperature_2m_max[2],min:j.daily.temperature_2m_min[2]}:null};
  }
  /* 아이패드 사파리는 열 때마다 위치 허용을 물어서, 한 번 받은 위치를 12시간 동안 다시 씀 */const getPos=()=>new Promise(ok=>{if(!navigator.geolocation||localStorage.getItem('famPermOff_geo')==='1')return ok(null);try{const c=JSON.parse(localStorage.getItem('famGeoCache')||'null');if(c&&Date.now()-c.at<12*3600e3)return ok({lat:c.lat,lon:c.lon});if(c&&c.deny&&Date.now()-c.at<24*3600e3)return ok(null)}catch(e){}navigator.geolocation.getCurrentPosition(p=>{const v={lat:p.coords.latitude,lon:p.coords.longitude};try{localStorage.setItem('famGeoCache',JSON.stringify({...v,at:Date.now()}))}catch(e){}ok(v)},er=>{try{if(er&&er.code===1){const o=JSON.parse(localStorage.getItem('famGeoCache')||'null');localStorage.setItem('famGeoCache',JSON.stringify(o&&o.lat?{...o,at:o.at}:{deny:1,at:Date.now()}))}}catch(e){}let o=null;try{o=JSON.parse(localStorage.getItem('famGeoCache')||'null')}catch(e){}ok(o&&o.lat?{lat:o.lat,lon:o.lon}:null)},{timeout:9000,maximumAge:1800000})});
  async function placeName(lat,lon){try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`)).json();return j.locality||j.city||j.principalSubdivision||'현재 위치'}catch(e){return '현재 위치'}}
- let slides=[];
- function render(){
+ let slides=[];window.famWxNow=()=>{const x=slides.find(s=>s.w);return x?x.w:null};
+ function render(){try{setTimeout(()=>window.famPcWx&&famPcWx(),0)}catch(e){}
   const body=$('familyWeatherBody');if(!slides.length){msg('⚙️ 설정에서 날씨 지역을 입력하거나 위치 권한을 허용해 주세요.');return}
   const prev=body.querySelector('.wx-track'),at=prev?Math.round(prev.scrollLeft/Math.max(1,prev.clientWidth)):0;
   body.className='';
@@ -64,7 +64,7 @@
  async function fill(x,force){
   const cache=rd(CACHE_KEY)||{},c=cache[x.key];
   if(c){x.w=c.w;if(c.name)x.name=c.name}
-  if(!force&&c&&c.w.tom&&c.w.d2&&Date.now()-c.at<1800000)return;
+  if(!force&&c&&c.w.tom&&c.w.d2&&c.w.hr&&Date.now()-c.at<1800000)return;
   try{let lat,lon;if(x.here){lat=x.lat;lon=x.lon;if(!c||!c.name||force)x.name=await placeName(lat,lon)}else{const g=await geocode(x.name);if(!g){x.err=1;return}lat=g.lat;lon=g.lon}
    x.w=await fetchW(lat,lon);const m=rd(CACHE_KEY)||{};m[x.key]={at:Date.now(),w:x.w,name:x.name};wr(CACHE_KEY,m)}catch(e){}
  }

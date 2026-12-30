@@ -65,6 +65,13 @@
   const mv=new Map();S.filter(x=>slM(x.time)<720).sort((p,q)=>(p.date+String(slM(p.time)).padStart(4,'0')).localeCompare(q.date+String(slM(q.time)).padStart(4,'0'))).forEach(x=>{const pd=dayAdd(x.date,-1),k=key(x,pd),a=slM(x.time)+1440,e=slM(x.end);if(!(k in ends)||a<ends[k]||a-ends[k]>180)return;mv.set(x,{...x,date:pd,_rd:x.date});if(e!=null)ends[k]=e+1440<=a?e+2880:e+1440});
   return mv.size?all.map(x=>mv.get(x)||x):all}
  window.famNightJoin=nightJoin;
+ /* 컴퓨터 '오늘 하루': 그날 기록을 아이마다 시간순 한 줄로. 밤잠은 일어난 시각에 */
+ window.famDayRows=d=>{const y=dayAdd(d,-1),y2=dayAdd(d,-2),all=nightJoin(read('timeline',[]).filter(x=>x&&[d,y,y2].includes(x.date))),out=[];
+  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
+   slept=x=>{const m=parseFloat(x.amount)||(slM(x.end)-slM(x.time)+1440)%1440,w=wkL(x).length;return '밤잠 '+durTxt(m)+(w?`, ${w}번 깸`:'')};
+   of(y).forEach(x=>{if(x.type==='sleep'&&slM(x.end)!=null&&slM(x.time)!=null&&sleepKindOf(x)==='night'&&slM(x.end)<slM(x.time))put(x.end,x,'일어남',slept(x))});
+   of(d).forEach(x=>{if(x.type==='sleep'){const nt=sleepKindOf(x)==='night',e=slM(x.end),s=slM(x.time);if(nt&&e!=null&&s!=null&&e>=s)return put(x.end,x,'일어남',slept(x));if(nt)return put(x.time,x,'밤잠 시작','');return put(x.time,x,'낮잠',e!=null&&s!=null?durTxt(parseFloat(x.amount)||(e-s+1440)%1440):'자는 중')}
+    const o=rowCols(x),q=document.createElement('div');q.innerHTML=o.c.join(' · ');put(x.time,x,(o.k+(o.a?' '+o.a:'')).trim(),q.textContent.trim())})});return out};
  const tShort=(v,n)=>(n&&slM(v)>=1080?'밤 ':'')+FamilyTime.fmt(v).replace(/^오[전후] /,'');
  /* 하룻밤은 한 줄로: 깼다가 다시 잔 조각(사이 3시간 안)을 묶은 보기용 기록. _ids=저장된 조각들, _w=깬 구간들(다시 잠든 시각을 모르면 b가 빈칸) */
  function nightGroup(L){const N=L.filter(x=>x.type==='sleep'&&slM(x.time)!=null&&slM(x.end)!=null&&sleepKindOf(x)==='night').map(x=>{const o=slM(x.time)+(x._rd?1440:0);return {x,o,e:o+(slM(x.end)-slM(x.time)+1440)%1440}}).sort((a,b)=>a.o-b.o),G=[];
@@ -752,7 +759,7 @@ window.famScanParse=function(texts){
  const PT={1:['08:00'],2:['08:00','19:00'],3:['08:00','13:00','19:00'],4:['08:00','12:00','16:00','20:00'],5:['07:00','10:00','13:00','16:00','19:00']};
  const plans=()=>read('medPlans',[]),savePlans=a=>save('medPlans',a);
  const addD=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number),x=new Date(y,m-1,d+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
- const WD=['일','월','화','수','목','금','토'],planEnd=p=>p.end!==undefined?(p.end||'9999-12-31'):addD(p.start,(p.days||1)-1),planOn=(p,t)=>t>=p.start&&t<=planEnd(p)&&(!p.wd||!p.wd.length||p.wd.includes(new Date(t+'T12:00:00').getDay())),planRep=p=>(p.wd&&p.wd.length===6?WD.filter((x,i)=>!p.wd.includes(i)).join('')+' 제외 매일':p.wd&&p.wd.length?p.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join('·'):'매일'),planPer=p=>`${p.start.slice(5).replace('-','.')} ~ ${planEnd(p)==='9999-12-31'?'계속':planEnd(p).slice(5).replace('-','.')}`;
+ setTimeout(()=>{window.famPlanOn=planOn},0);const WD=['일','월','화','수','목','금','토'],planEnd=p=>p.end!==undefined?(p.end||'9999-12-31'):addD(p.start,(p.days||1)-1),planOn=(p,t)=>t>=p.start&&t<=planEnd(p)&&(!p.wd||!p.wd.length||p.wd.includes(new Date(t+'T12:00:00').getDay())),planRep=p=>(p.wd&&p.wd.length===6?WD.filter((x,i)=>!p.wd.includes(i)).join('')+' 제외 매일':p.wd&&p.wd.length?p.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join('·'):'매일'),planPer=p=>`${p.start.slice(5).replace('-','.')} ~ ${planEnd(p)==='9999-12-31'?'계속':planEnd(p).slice(5).replace('-','.')}`;
  const alarmOn=()=>!(typeof familyProfile!=='undefined'&&familyProfile.hidden&&familyProfile.hidden.medalarm);
  function renderHomeMed(){try{const box=$('homeMedPanel'),h=$('homeMedList');if(!box||!h)return;const t=today(),rows=[];
   if(alarmOn())plans().forEach(p=>{if(planOn(p,t))p.times.forEach((tm,i)=>rows.push({p,i,tm,on:!!(p.done&&p.done[t+'_'+i])}))});

@@ -1040,12 +1040,10 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 
  /* 위젯을 정해진 페이지·순서로 배치 */
  function apply(){
-  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');let mid=0;if(pcA)cur=1;
-  getOrder().forEach(k=>{const b=hb(k),dst=pcA?P[k]===2&&k!=='cal'?(b.el.some(id=>{const e=$(id);return e&&e.style.display!=='none'&&!e.hidden&&!e.classList.contains('hidden')})&&mid++<2?$('pcM'):$('pcW')):p1:P[k]===2?p2:p1;
+  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');if(pcA)cur=1;
+  getOrder().forEach(k=>{const b=hb(k),dst=pcA?(k==='menu'?$('pcTiles'):k==='weather'?$('pcTR'):k==='cal'?p1:$('pcW')):P[k]===2?p2:p1;
    if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')(pcA||dst).appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
-  /* 컴퓨터: 캘린더는 왼쪽에 고정, 가운데는 메뉴 아래에 한눈에 보기 또는 누른 화면 */
-  if(pcA){const m=$('pcM');p1.appendChild(m);[...p1.querySelectorAll(':scope>section')].forEach(x=>p1.appendChild(x))}
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));
   if(empty){empty.hidden=vis;p2.appendChild(empty)}
   paint(false);
@@ -2665,15 +2663,15 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
   const geo={lat:x.latitude,lon:x.longitude};m[region]=geo;wr(GEO_KEY,m);return geo;
  }
  async function fetchW(lat,lon){
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&wind_speed_unit=ms&forecast_days=3`;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&wind_speed_unit=ms&forecast_days=3`;
   const j=await (await fetch(u)).json();
   let pm=null;try{const aq=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10`)).json();if(aq&&aq.current&&aq.current.pm10!=null)pm=aq.current.pm10}catch(e){}
-  return {rain:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[0]:null,pm10:pm,cur:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],tom:{code:j.daily.weather_code[1],max:j.daily.temperature_2m_max[1],min:j.daily.temperature_2m_min[1]},d2:j.daily.weather_code.length>2?{code:j.daily.weather_code[2],max:j.daily.temperature_2m_max[2],min:j.daily.temperature_2m_min[2]}:null};
+  return {hr:j.hourly?j.hourly.time.map((t,i)=>[t,j.hourly.temperature_2m[i],j.hourly.weather_code[i]]).slice(0,48):[],rain:j.daily.precipitation_probability_max?j.daily.precipitation_probability_max[0]:null,pm10:pm,cur:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,max:j.daily.temperature_2m_max[0],min:j.daily.temperature_2m_min[0],tom:{code:j.daily.weather_code[1],max:j.daily.temperature_2m_max[1],min:j.daily.temperature_2m_min[1]},d2:j.daily.weather_code.length>2?{code:j.daily.weather_code[2],max:j.daily.temperature_2m_max[2],min:j.daily.temperature_2m_min[2]}:null};
  }
  /* 아이패드 사파리는 열 때마다 위치 허용을 물어서, 한 번 받은 위치를 12시간 동안 다시 씀 */const getPos=()=>new Promise(ok=>{if(!navigator.geolocation||localStorage.getItem('famPermOff_geo')==='1')return ok(null);try{const c=JSON.parse(localStorage.getItem('famGeoCache')||'null');if(c&&Date.now()-c.at<12*3600e3)return ok({lat:c.lat,lon:c.lon});if(c&&c.deny&&Date.now()-c.at<24*3600e3)return ok(null)}catch(e){}navigator.geolocation.getCurrentPosition(p=>{const v={lat:p.coords.latitude,lon:p.coords.longitude};try{localStorage.setItem('famGeoCache',JSON.stringify({...v,at:Date.now()}))}catch(e){}ok(v)},er=>{try{if(er&&er.code===1){const o=JSON.parse(localStorage.getItem('famGeoCache')||'null');localStorage.setItem('famGeoCache',JSON.stringify(o&&o.lat?{...o,at:o.at}:{deny:1,at:Date.now()}))}}catch(e){}let o=null;try{o=JSON.parse(localStorage.getItem('famGeoCache')||'null')}catch(e){}ok(o&&o.lat?{lat:o.lat,lon:o.lon}:null)},{timeout:9000,maximumAge:1800000})});
  async function placeName(lat,lon){try{const j=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`)).json();return j.locality||j.city||j.principalSubdivision||'현재 위치'}catch(e){return '현재 위치'}}
- let slides=[];
- function render(){
+ let slides=[];window.famWxNow=()=>{const x=slides.find(s=>s.w);return x?x.w:null};
+ function render(){try{setTimeout(()=>window.famPcWx&&famPcWx(),0)}catch(e){}
   const body=$('familyWeatherBody');if(!slides.length){msg('⚙️ 설정에서 날씨 지역을 입력하거나 위치 권한을 허용해 주세요.');return}
   const prev=body.querySelector('.wx-track'),at=prev?Math.round(prev.scrollLeft/Math.max(1,prev.clientWidth)):0;
   body.className='';
@@ -2684,7 +2682,7 @@ if(localStorage.getItem('family_inviteCode'))$('syncFamilyInfo').innerHTML='초�
  async function fill(x,force){
   const cache=rd(CACHE_KEY)||{},c=cache[x.key];
   if(c){x.w=c.w;if(c.name)x.name=c.name}
-  if(!force&&c&&c.w.tom&&c.w.d2&&Date.now()-c.at<1800000)return;
+  if(!force&&c&&c.w.tom&&c.w.d2&&c.w.hr&&Date.now()-c.at<1800000)return;
   try{let lat,lon;if(x.here){lat=x.lat;lon=x.lon;if(!c||!c.name||force)x.name=await placeName(lat,lon)}else{const g=await geocode(x.name);if(!g){x.err=1;return}lat=g.lat;lon=g.lon}
    x.w=await fetchW(lat,lon);const m=rd(CACHE_KEY)||{};m[x.key]={at:Date.now(),w:x.w,name:x.name};wr(CACHE_KEY,m)}catch(e){}
  }
@@ -3712,6 +3710,13 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
   const mv=new Map();S.filter(x=>slM(x.time)<720).sort((p,q)=>(p.date+String(slM(p.time)).padStart(4,'0')).localeCompare(q.date+String(slM(q.time)).padStart(4,'0'))).forEach(x=>{const pd=dayAdd(x.date,-1),k=key(x,pd),a=slM(x.time)+1440,e=slM(x.end);if(!(k in ends)||a<ends[k]||a-ends[k]>180)return;mv.set(x,{...x,date:pd,_rd:x.date});if(e!=null)ends[k]=e+1440<=a?e+2880:e+1440});
   return mv.size?all.map(x=>mv.get(x)||x):all}
  window.famNightJoin=nightJoin;
+ /* 컴퓨터 '오늘 하루': 그날 기록을 아이마다 시간순 한 줄로. 밤잠은 일어난 시각에 */
+ window.famDayRows=d=>{const y=dayAdd(d,-1),y2=dayAdd(d,-2),all=nightJoin(read('timeline',[]).filter(x=>x&&[d,y,y2].includes(x.date))),out=[];
+  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
+   slept=x=>{const m=parseFloat(x.amount)||(slM(x.end)-slM(x.time)+1440)%1440,w=wkL(x).length;return '밤잠 '+durTxt(m)+(w?`, ${w}번 깸`:'')};
+   of(y).forEach(x=>{if(x.type==='sleep'&&slM(x.end)!=null&&slM(x.time)!=null&&sleepKindOf(x)==='night'&&slM(x.end)<slM(x.time))put(x.end,x,'일어남',slept(x))});
+   of(d).forEach(x=>{if(x.type==='sleep'){const nt=sleepKindOf(x)==='night',e=slM(x.end),s=slM(x.time);if(nt&&e!=null&&s!=null&&e>=s)return put(x.end,x,'일어남',slept(x));if(nt)return put(x.time,x,'밤잠 시작','');return put(x.time,x,'낮잠',e!=null&&s!=null?durTxt(parseFloat(x.amount)||(e-s+1440)%1440):'자는 중')}
+    const o=rowCols(x),q=document.createElement('div');q.innerHTML=o.c.join(' · ');put(x.time,x,(o.k+(o.a?' '+o.a:'')).trim(),q.textContent.trim())})});return out};
  const tShort=(v,n)=>(n&&slM(v)>=1080?'밤 ':'')+FamilyTime.fmt(v).replace(/^오[전후] /,'');
  /* 하룻밤은 한 줄로: 깼다가 다시 잔 조각(사이 3시간 안)을 묶은 보기용 기록. _ids=저장된 조각들, _w=깬 구간들(다시 잠든 시각을 모르면 b가 빈칸) */
  function nightGroup(L){const N=L.filter(x=>x.type==='sleep'&&slM(x.time)!=null&&slM(x.end)!=null&&sleepKindOf(x)==='night').map(x=>{const o=slM(x.time)+(x._rd?1440:0);return {x,o,e:o+(slM(x.end)-slM(x.time)+1440)%1440}}).sort((a,b)=>a.o-b.o),G=[];
@@ -4399,7 +4404,7 @@ window.famScanParse=function(texts){
  const PT={1:['08:00'],2:['08:00','19:00'],3:['08:00','13:00','19:00'],4:['08:00','12:00','16:00','20:00'],5:['07:00','10:00','13:00','16:00','19:00']};
  const plans=()=>read('medPlans',[]),savePlans=a=>save('medPlans',a);
  const addD=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number),x=new Date(y,m-1,d+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
- const WD=['일','월','화','수','목','금','토'],planEnd=p=>p.end!==undefined?(p.end||'9999-12-31'):addD(p.start,(p.days||1)-1),planOn=(p,t)=>t>=p.start&&t<=planEnd(p)&&(!p.wd||!p.wd.length||p.wd.includes(new Date(t+'T12:00:00').getDay())),planRep=p=>(p.wd&&p.wd.length===6?WD.filter((x,i)=>!p.wd.includes(i)).join('')+' 제외 매일':p.wd&&p.wd.length?p.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join('·'):'매일'),planPer=p=>`${p.start.slice(5).replace('-','.')} ~ ${planEnd(p)==='9999-12-31'?'계속':planEnd(p).slice(5).replace('-','.')}`;
+ setTimeout(()=>{window.famPlanOn=planOn},0);const WD=['일','월','화','수','목','금','토'],planEnd=p=>p.end!==undefined?(p.end||'9999-12-31'):addD(p.start,(p.days||1)-1),planOn=(p,t)=>t>=p.start&&t<=planEnd(p)&&(!p.wd||!p.wd.length||p.wd.includes(new Date(t+'T12:00:00').getDay())),planRep=p=>(p.wd&&p.wd.length===6?WD.filter((x,i)=>!p.wd.includes(i)).join('')+' 제외 매일':p.wd&&p.wd.length?p.wd.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>WD[i]).join('·'):'매일'),planPer=p=>`${p.start.slice(5).replace('-','.')} ~ ${planEnd(p)==='9999-12-31'?'계속':planEnd(p).slice(5).replace('-','.')}`;
  const alarmOn=()=>!(typeof familyProfile!=='undefined'&&familyProfile.hidden&&familyProfile.hidden.medalarm);
  function renderHomeMed(){try{const box=$('homeMedPanel'),h=$('homeMedList');if(!box||!h)return;const t=today(),rows=[];
   if(alarmOn())plans().forEach(p=>{if(planOn(p,t))p.times.forEach((tm,i)=>rows.push({p,i,tm,on:!!(p.done&&p.done[t+'_'+i])}))});
@@ -8736,8 +8741,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-30m',
-  groups:[['육아 기록',['메모가 길어지면 저절로 줄이 바뀌고 칸이 아래로 늘어나요. 엔터로 줄을 바꿀 수도 있어요','날짜와 시간 칸의 높이를 맞추고 시간 칸을 넓혔어요','깬 시각만 적은 밤잠은 타임라인에 깬 시각이 옆으로 나란히 보여요']],['컴퓨터',['넓은 화면에서는 캘린더가 왼쪽에 늘 보이고, 옆의 두 페이지에서 메뉴와 내용을 봐요','글씨를 크게 하고 제목 줄을 얇게 줄였어요','초대 코드로 참여가 안 되던 것을 고치고, 안 될 때는 까닭을 알려 줘요','오른쪽 화면이 마우스 휠로 안 내려가던 것을 고쳤어요']],['성장발달',['그래프를 옆으로 밀거나 확대해도 왼쪽 숫자와 축은 제자리에 있어요']],['캘린더',['여러 날 이어진 일정도 날짜마다 내용을 따로 적을 수 있어요. 날짜를 누르고 ‘수정’을 누른 다음 ‘이날에만 기록’을 누르세요','‘하루종일’을 누르면 시작 날짜와 시각, 끝 날짜와 시각을 적을 수 있어요. 시각을 비우면 하루종일이에요','적은 내용은 달력 칸의 막대 아래에 보여요']],['냉장고',['칸을 옮기면 오늘부터 기한을 다시 정해요. 뜯어서 냉장실로, 남아서 냉동실로 옮길 때 쓰면 돼요','재료를 누르면 나오는 상자에 ‘옮기기’가 생겼어요','수정에서 칸을 바꿔도 기한이 다시 잡혀요']],['달력 창',['달을 넘겨도 창 크기가 그대로라 › 버튼을 이어서 누를 수 있어요']],['수면 기록',['새벽에 깼다가 다시 잔 잠은 전날 밤잠에 저절로 이어져서 같이 더해요','밤잠을 수정할 때 ‘중간에 깼어요’를 누르면 깬 시각과 다시 잠든 시각으로 나눠져요. 여러 번 깼으면 줄을 더 넣을 수 있어요','다시 잠든 시각을 몰라도 깬 시각만 적어 저장할 수 있어요. 도넛 그래프에 작게 표시돼요','타임라인에서 하룻밤은 한 줄로 보이고, 깬 시각은 작은 칩으로 모았어요','타임라인을 칸으로 나눠서 한눈에 보여요. 분류마다 그림이 붙고, 그날 몇 번째 낮잠인지도 보여요','낮잠의 수정 창에 ‘낮잠 연장’이 생겼어요. 다시 잔 시각과 내용을 적으면 낮잠에 더해져요']],['간식 기록',['갯수를 1/2, 1과 1/2처럼 직접 적을 수 있어요','간식 이름과 갯수를 한 줄에 놓고, 수정 창도 짧게 줄였어요','갯수로 저장한 간식은 수정할 때도 갯수로 나와요. 수정에서 양과 갯수를 바꿀 수도 있어요']]],
+ const NEWS={ver:'2026-12-30n',
+  groups:[['육아 기록',['메모가 길어지면 저절로 줄이 바뀌고 칸이 아래로 늘어나요. 엔터로 줄을 바꿀 수도 있어요','날짜와 시간 칸의 높이를 맞추고 시간 칸을 넓혔어요','깬 시각만 적은 밤잠은 타임라인에 깬 시각이 옆으로 나란히 보여요']],['컴퓨터',['넓은 화면의 배치와 색을 새로 바꿨어요. 왼쪽은 캘린더, 가운데는 오늘 하루, 오른쪽은 위젯이에요','‘오늘 하루’에 기록, 일정, 약, 식단, 할 일이 시간 순서로 보이고, 적은 메모는 바로 밑에 보여요','앱 버튼을 누르면 위젯 자리에 열려요. ‘닫기’를 누르면 위젯으로 돌아가요','날씨가 시간별로 보여요. 누르면 옷차림과 미세먼지도 나와요','초대 코드로 참여가 안 되던 것을 고치고, 안 될 때는 까닭을 알려 줘요','오른쪽 화면이 마우스 휠로 안 내려가던 것을 고쳤어요']],['성장발달',['그래프를 옆으로 밀거나 확대해도 왼쪽 숫자와 축은 제자리에 있어요']],['캘린더',['여러 날 이어진 일정도 날짜마다 내용을 따로 적을 수 있어요. 날짜를 누르고 ‘수정’을 누른 다음 ‘이날에만 기록’을 누르세요','‘하루종일’을 누르면 시작 날짜와 시각, 끝 날짜와 시각을 적을 수 있어요. 시각을 비우면 하루종일이에요','적은 내용은 달력 칸의 막대 아래에 보여요']],['냉장고',['칸을 옮기면 오늘부터 기한을 다시 정해요. 뜯어서 냉장실로, 남아서 냉동실로 옮길 때 쓰면 돼요','재료를 누르면 나오는 상자에 ‘옮기기’가 생겼어요','수정에서 칸을 바꿔도 기한이 다시 잡혀요']],['달력 창',['달을 넘겨도 창 크기가 그대로라 › 버튼을 이어서 누를 수 있어요']],['수면 기록',['새벽에 깼다가 다시 잔 잠은 전날 밤잠에 저절로 이어져서 같이 더해요','밤잠을 수정할 때 ‘중간에 깼어요’를 누르면 깬 시각과 다시 잠든 시각으로 나눠져요. 여러 번 깼으면 줄을 더 넣을 수 있어요','다시 잠든 시각을 몰라도 깬 시각만 적어 저장할 수 있어요. 도넛 그래프에 작게 표시돼요','타임라인에서 하룻밤은 한 줄로 보이고, 깬 시각은 작은 칩으로 모았어요','타임라인을 칸으로 나눠서 한눈에 보여요. 분류마다 그림이 붙고, 그날 몇 번째 낮잠인지도 보여요','낮잠의 수정 창에 ‘낮잠 연장’이 생겼어요. 다시 잔 시각과 내용을 적으면 낮잠에 더해져요']],['간식 기록',['갯수를 1/2, 1과 1/2처럼 직접 적을 수 있어요','간식 이름과 갯수를 한 줄에 놓고, 수정 창도 짧게 줄였어요','갯수로 저장한 간식은 수정할 때도 갯수로 나와요. 수정에서 양과 갯수를 바꿀 수도 있어요']]],
   add:[],
   fix:[]};
 
@@ -11291,6 +11296,54 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 .tl-dn-b,#timeline #tlMonthNav .fam-mb,#timeline #tlWHead .btn,#timeline .tl-dn-wrap .tl-dn-b,.fam-mnav .fam-mb,.fam-mb{width:40px!important;height:40px!important;min-height:40px!important;min-width:40px!important;border-radius:13px!important;font-size:20px!important;padding:0!important}
 .tl-dn-wrap .tl-dn.sm{display:flex;align-items:center}
 </style>
+<script id="pc-day-js">/* 넓은 컴퓨터(body.pc3)에서만: 위쪽 반반(제목·날짜 | 앱 버튼·날씨), 가운데 '오늘 하루' 시간순 */
+(()=>{
+ const $=id=>document.getElementById(id),E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const pad=n=>String(n).padStart(2,'0'),DK=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+ const RD=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('family_'+k)||'null');return v==null?d:v}catch(e){return d}};
+ const mn=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},hm=m=>`${Math.floor(m/60)}:${pad(m%60)}`;
+ const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+'시간'+(r?' '+r+'분':''):r+'분'};
+ const on=()=>document.body.classList.contains('pc3'),hid=()=>{try{return (familyProfile&&familyProfile.hidden)||{}}catch(e){return {}}};
+ const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18z" fill="#fbdc7c" stroke="#b98a9c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+ /* ---- 틀 ---- */
+ const build=()=>{if($('pcT'))return;const L=$('ipadLeft');if(!L)return;
+  const t=document.createElement('div');t.id='pcT';t.innerHTML='<div id="pcTL"></div><div id="pcTR"><div id="pcTiles"></div><button type="button" id="pcWx" aria-label="날씨 자세히 보기"></button></div>';
+  const d=document.createElement('div');d.id='pcD';d.innerHTML='<h3>오늘 하루</h3><div id="pcDay"></div>';
+  L.before(t,d);const x=document.createElement('button');x.type='button';x.id='pcX';x.textContent='닫기';x.onclick=()=>window.show&&show('calendar');L.prepend(x);
+  $('pcWx').onclick=()=>$('pcTR').classList.toggle('wxo');
+  document.addEventListener('click',e=>{if(!e.target.closest('#pcTR'))$('pcTR').classList.remove('wxo')});
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-pgo]');if(!b)return;const g=b.dataset.pgo;if(g==='calendar'){try{selectedCalendarDate=DK();show('calendar')}catch(x){}return}show(g)});
+ };
+ /* 제목 줄은 컴퓨터에서만 왼쪽 위 칸으로, 아니면 원래 자리로 */
+ window.famPcFrame=want=>{build();const h=$('familyMainHeader');if(!h||!$('pcT'))return;if(want)$('pcTL').append(h);else if($('pcTL').contains(h))document.body.prepend(h);if(want){wx();day(1)}};
+ /* ---- 날씨 한 줄 ---- */
+ const G=(b)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`,CL=(y=0)=>`<path d="M7 ${18.5-y}a4 4 0 0 1 0-8 5.2 5.2 0 0 1 10-1 4.5 4.5 0 0 1 0 9z" fill="#f0e4f3" stroke="#b99ac0" stroke-width="1.5" stroke-linejoin="round"/>`;
+ const SUN='<circle cx="12" cy="12" r="5" fill="#fbdc7c" stroke="#d9a84a" stroke-width="1.5"/><path d="M12 2.5v2.4M12 19v2.5M2.5 12h2.4M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#d9a84a" stroke-width="1.6" stroke-linecap="round"/>';
+ const ic=(c,h)=>[71,73,75,77,85,86].includes(c)?G(CL(4)+'<path d="M8 18.5h.01M12 20.5h.01M16 18.5h.01" stroke="#b99ac0" stroke-width="2.8" stroke-linecap="round"/>'):c>=51?G(CL(4)+'<path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#9db7dd" stroke-width="1.8" stroke-linecap="round"/>'):[3,45,48].includes(c)?G(CL()):[1,2].includes(c)?G('<circle cx="16" cy="8" r="4" fill="#fbdc7c" stroke="#d9a84a" stroke-width="1.4"/>'+CL()):h!=null&&(h<6||h>=19)?G('<path d="M19 14.5A7.8 7.8 0 0 1 9.5 5 7.8 7.8 0 1 0 19 14.5z" fill="#fbe9ae" stroke="#d9a84a" stroke-width="1.5" stroke-linejoin="round"/>'):G(SUN);
+ const nm=c=>c>=95?'천둥번개':[71,73,75,77,85,86].includes(c)?'눈':c>=51?'비':[3,45,48].includes(c)?'흐림':[1,2].includes(c)?'구름 조금':'맑음',R=n=>Math.round(n);
+ const wx=()=>{const b=$('pcWx');if(!b)return;const w=window.famWxNow&&famWxNow();if(!w){b.innerHTML='<span class="wn">날씨를 보려면 설정에서 지역을 넣어 주세요</span>';return}
+  const now=Date.now(),hr=(w.hr||[]).filter(x=>new Date(x[0]).getTime()>now).filter((x,i)=>i%2===0).slice(0,4);
+  const day=(l,x)=>x?`<span class="wi"><small>${l}</small>${ic(x.code)}${R(x.min)}~${R(x.max)}도</span>`:'';
+  b.innerHTML=`<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>`+hr.map(x=>{const h=+x[0].slice(11,13);return `<span class="wi"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`}).join('')+day('내일',w.tom)+day('모레',w.d2)};
+ window.famPcWx=()=>{if(on())wx()};
+ /* ---- 오늘 하루 ---- */
+ const items=()=>{const T=DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done)=>out.push({m,t,c,a,b,memo:String(memo||'').trim(),go,done});
+  if(!H.t_timeline)try{(window.famDayRows?famDayRows(T):[]).forEach(r=>add(mn(r.t)??1439,mn(r.t)!=null?hm(mn(r.t)):'',{milk:'y',food:'l',sleep:'l',poop:'p',pee:'p'}[r.type]||'y',r.a,r.b,r.memo,'timeline'))}catch(e){console.error(e)}
+  if(!H.t_calendar)try{calendarEntriesForDate(T).forEach(x=>{if(x.type==='period')return;const s=x.allDay?null:mn(x.startTime||x.time),note=typeof famDayNote==='function'?famDayNote(x,T):'';add(s??-1,s!=null?hm(s):'종일','y',x.text||x.title||'일정',[s!=null&&mn(x.endTime)!=null?'~ '+hm(mn(x.endTime)):'',x.location||''].filter(Boolean).join(' · '),[note,x.memo].filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n'),'calendar')})}catch(e){}
+  if(!H.medalarm)try{RD('medPlans',[]).forEach(p=>{if(window.famPlanOn&&famPlanOn(p,T))(p.times||[]).forEach((tm,i)=>{const dn=!!(p.done&&p.done[T+'_'+i]);add(mn(tm)??1438,mn(tm)!=null?hm(mn(tm)):'','p',`${window.famKidName?famKidName(p.kid):''} ${p.name||'투약'}`.trim(),[p.dose,dn?'먹었어요':''].filter(Boolean).join(' · '),p.memo,'meds',dn)})})}catch(e){}
+  if(!H.t_meals)try{const d=mealsForDate(T)||{},by={};Object.keys(d).forEach(n=>{const p=d[n];if(p&&typeof p==='object')['아침','점심','저녁','간식'].forEach(k=>{const v=String(p[k]||'').trim();if(v){(by[k]=by[k]||[]);if(!by[k].includes(v))by[k].push(v)}})});Object.entries({아침:480,점심:720,간식:930,저녁:1080}).forEach(([k,m])=>{if(by[k])add(m,k,'l',by[k].join(' / '),'오늘 식단','','meals')})}catch(e){}
+  if(!H.t_tasks)try{RD('tasks',[]).forEach(x=>{if(!x||x.done||x.date!==T)return;const s=mn(x.time);add(s??1440,s!=null?hm(s):'할 일','y',x.text,'',x.memo,'tasks')})}catch(e){}
+  return out};
+ const since=()=>{const now=Date.now(),L=RD('timeline',[]),seen=new Set(),o=[];(Array.isArray(L)?L:[]).filter(x=>x&&x.type==='milk'&&x.date&&mn(x.time)!=null).map(x=>({x,at:new Date(x.date+'T'+hm(mn(x.time)).padStart(5,'0')+':00').getTime()})).filter(v=>v.at<=now&&now-v.at<864e5).sort((a,b)=>b.at-a.at).forEach(v=>{if(seen.has(v.x.child))return;seen.add(v.x.child);o.push(`${window.famKidName?famKidName(v.x.child)+' ':''}${v.x.sub==='breast'?'모유':'분유'} 먹은 지 ${dur((now-v.at)/60000)}`)});return hid().t_timeline?[]:o};
+ let last='',seen=0;
+ const day=first=>{const b=$('pcDay');if(!b||!on())return;const n=new Date(),nm2=n.getHours()*60+n.getMinutes(),L=items().sort((a,b)=>a.m-b.m),i=L.findIndex(x=>x.m>nm2),nowRow={now:1,t:hm(nm2),c:'p',a:'지금',b:since().join('\n')};L.splice(i<0?L.length:i,0,nowRow);
+  const h=`<div class="pd">${L.map(x=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}"${x.go?` data-pgo="${x.go}" role="button" tabindex="0"`:''}><em>${E(x.t)}</em><u class="k${x.c}"></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}</div>`).join('')}</div>${L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
+  if(h!==last){last=h;b.innerHTML=h}
+  if(first||!seen){seen=1;requestAnimationFrame(()=>{const D=$('pcD'),c=b.querySelector('.now');if(D&&c&&c.offsetTop+c.offsetHeight>D.clientHeight*.8)D.scrollTop=Math.max(0,c.offsetTop-D.clientHeight*.45)})}};
+ window.famPcDay=day;let tm=0;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>day(),250)};
+ window.addEventListener('family-data-changed',soon);window.addEventListener('storage',soon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});setInterval(()=>day(),30000);
+})();
+</script>
 <script id="kitchen-js">
 (()=>{
  /* 작은부엌: 한눈에(요약 카드) + 식단표·장보기·냉장고를 위 탭으로 오가기 */
@@ -11404,11 +11457,11 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
   if(PANES[k]){e.stopImmediatePropagation();e.preventDefault();unpane(k);b.textContent=b.dataset.label||b.textContent;return}
   setTimeout(()=>{Object.keys(PANES).filter(x=>x.startsWith('gr-')).forEach(unpane);const el=grView(v);if(!el)return;el.classList.add('active');pane(k,b.dataset.label||(v==='chart'?'성장 그래프':'타임라인'),[el],()=>{document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.textContent=x.dataset.label||x.textContent})});
    const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
- /* 넓은 컴퓨터: 세 페이지. 왼쪽 캘린더 고정(pcA), 가운데 메뉴·누른 화면(ipadLeft, 안 눌렀을 때 pcM), 오른쪽 한눈에(pcW, 무언가 열면 그 내용) */
+ /* 넓은 컴퓨터: 세 페이지. 위는 제목·앱 버튼(pcT), 아래는 캘린더(pcA) | 오늘 하루(pcD) | 위젯(pcW). 버튼을 누르면 위젯 자리에 그 화면(ipadLeft) */
  const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
  const pc=()=>{const b=document.body,want=mq3.matches&&on();if(want===b.classList.contains('pc3'))return;
-  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w);const m=document.createElement('div');m.id='pcM';document.querySelector('#famPager .fp-page[data-p="1"]').append(m)}
-  b.classList.toggle('pc3',want);try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
+  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w);}
+  b.classList.toggle('pc3',want);try{window.famPcFrame&&famPcFrame(want)}catch(e){console.error(e)}try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
  try{mq3.addEventListener('change',()=>pc())}catch(e){}
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;
   if(mq.matches){if(!R){L=document.createElement('div');L.id='ipadLeft';M.insertBefore(L,P);L.append(P);const ft=M.querySelector(':scope>.foot');if(ft)L.append(ft);
@@ -11785,37 +11838,111 @@ body.ipad2 #ipadRight *,body.ipad2 #ipadLeft *{overscroll-behavior-y:auto!import
 @media(hover:hover) and (pointer:fine){body.ipad2 #ipadLeft,body.ipad2 #ipadRight{scrollbar-width:thin!important;scrollbar-color:#d9cdec transparent}}
 
 /* ===== 컴퓨터: 글씨를 키우고, 넓으면 세 페이지로 ===== */
-#pcA,#pcW,#pcM{display:none}
+#pcA,#pcW,#pcT,#pcD,#pcX{display:none}
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){
 body.ipad2:not(.pc3) #ipadLeft>*,body.ipad2:not(.pc3) #ipadRight>*{zoom:1.12}
 body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}
 }
-body.pc3{--z:1.2}
-body.pc3 main{grid-template-columns:minmax(0,42fr) minmax(0,29fr) minmax(0,29fr);column-gap:14px}
-body.pc3 #pcA{display:block;grid-column:1!important;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;padding:0 4px 40px;scrollbar-width:thin;scrollbar-color:#d9cdec transparent}
-body.pc3 #pcA>#home{display:block!important;margin-top:0!important}
-body.pc3 #ipadLeft{grid-column:2}body.pc3 #ipadRight{grid-column:3}
-body.pc3 #ipadLeft,body.pc3 #ipadRight{padding-bottom:40px}
-body.pc3 #pcA>*{zoom:var(--z)}body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:1.12}
-body.pc3 #ipadRight:not(.has)>#pcW{display:block!important}
-body.pc3 #ipadLeft:not(:has(.fp-page>section:not(.hidden))) #pcM{display:block;margin-top:12px}
-body.pc3 #pcM>:first-child,body.pc3 #pcW>:first-child{margin-top:0!important}body.pc3 #pcM>.panel+.panel,body.pc3 #pcW>.panel+.panel{margin-top:10px!important}
-body.pc3 #famPager .fp-dots{display:none}body.pc3 #famPager .fp-page>:first-child{margin-top:0!important}
-body.pc3 .foot{display:none}
-/* 제목 줄은 한 줄로 얇게 */
-body.pc3 #familyMainHeader{padding:9px 0;margin-bottom:12px}
-body.pc3 #familyMainHeader .wrap{max-width:none;padding:0 24px;margin:0}
-body.pc3 #familyMainHeader .family-header-layout{display:flex;gap:14px}
-body.pc3 #familyMainHeader .fh-widget{margin:0;padding-top:0;padding-bottom:0}body.pc3 #familyMainHeader .fh-dt{padding:4px 16px}
-body.pc3 #familyMainHeader .fh-title{order:1}body.pc3 #familyMainHeader .fh-dt{order:2}body.pc3 #familyMainHeader .fh-daycount{order:3}body.pc3 #familyMainHeader .fh-tagline{order:4;flex:1;justify-content:center}body.pc3 #familyMainHeader .fh-voice{order:5}body.pc3 #familyMainHeader .fh-settings{order:6}
-body.pc3 #familyMainHeader #familyDayCounts{display:flex;gap:0 14px;flex-wrap:wrap;font-size:14px;line-height:1.4}
-body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:58px}
-/* 메뉴와 달력 글씨 */
-body.pc3 #ipadLeft .tile strong{font-size:14.5px}body.pc3 #ipadLeft .home-group-label{font-size:17px}
-body.pc3 #monthCalendar .cal-cell b{font-size:15px}body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
-body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(86px,calc((100dvh - 300px)/6/var(--z)))}
-body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
-@media(min-width:1750px){body.pc3{--z:1.35}body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:1.28}}
-body.pc3 #monthCalendar .cal-entry-label{font-size:11px}
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){#familyProfileModal>div{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}}
+</style>
+<style id="pc-theme">/* ===== 넓은 컴퓨터 (body.pc3) ===== 위: 제목·날짜 | 앱 버튼·날씨, 아래: 캘린더 1.5 | 오늘 하루 0.7 | 위젯 1.5 */
+html:has(body.pc3),body.pc3{background:#fffcf6}
+body.pc3{--z:1.08;--ink:#5b4852;--muted:#a58b97;color:#5b4852}
+body.pc3>.wrap{max-width:none!important;padding:10px 20px 0!important}
+body.pc3 main{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.5fr)!important;grid-template-rows:auto minmax(0,1fr);gap:12px 16px!important}
+body.pc3 main>#pcT{display:grid;grid-column:1/-1!important;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+body.pc3 main>#pcA,body.pc3 main>#pcD,body.pc3 #ipadLeft,body.pc3 #ipadRight{grid-row:2;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;scrollbar-width:thin!important;scrollbar-color:#eadfd6 transparent!important}
+body.pc3 main>#pcA{display:block;grid-column:1!important;padding:0 2px 20px}
+body.pc3 main>#pcD{display:block;grid-column:2!important;position:relative;padding:0 6px 20px 0}
+body.pc3 #ipadRight,body.pc3 #ipadLeft{grid-column:3!important;padding:0 2px 20px}
+body.pc3 #ipadLeft{display:none}
+body.pc3 #ipadRight:not(.has)>#pcW{display:block!important}
+/* 앱 버튼을 누르면 위젯 자리에 그 화면 */
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #ipadLeft{display:block}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #ipadRight:not(.has){display:none}
+/* 거기서 하나 더 열면 두 칸으로 */
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has){grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.1fr)!important}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has)>#pcD{display:none}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has) #ipadLeft{grid-column:2!important}
+body.pc3 #pcA>*,body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:var(--z)}
+body.pc3 #pcX{display:block;width:fit-content;margin:0 0 8px auto;min-height:32px;padding:0 16px;border:0;border-radius:16px;background:#fdeaf0;color:#5b4852;font:inherit;font-size:14px;cursor:pointer}
+body.pc3 #famPager .fp-dots,body.pc3 .foot{display:none}body.pc3 #famPager .fp-page>:first-child,body.pc3 #famPager .fp-page>section{margin-top:0!important}
+/* 왼쪽 위 */
+body.pc3 #familyMainHeader{padding:0;margin:0;background:none;border-radius:0;box-shadow:none}
+body.pc3 #familyMainHeader .wrap{max-width:none!important;padding:0 6px;margin:0}
+body.pc3 #familyMainHeader .family-header-layout{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 8px;align-items:center}
+body.pc3 #familyMainHeader .fh-widget{margin:0;padding:0;border:0;background:none;justify-self:start}
+body.pc3 #familyMainHeader .fh-title{grid-area:1/1}body.pc3 #familyMainHeader .fh-voice{grid-area:1/2}body.pc3 #familyMainHeader .fh-settings{grid-area:1/3}
+body.pc3 #familyMainHeader .fh-tagline{grid-area:2/1/auto/4;justify-self:stretch;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+body.pc3 #familyMainHeader .fh-dt{grid-area:3/1/auto/4}body.pc3 #familyMainHeader .fh-daycount{grid-area:4/1/auto/4}
+body.pc3 #familyMainHeader #familyMainTitle{font-size:25px;color:#5b4852}
+body.pc3 #familyMainHeader #familyTagline{width:100%;max-width:none;font-size:15.5px;line-height:1.5}
+body.pc3 #familyMainHeader #familyTagline .tg-text{background:none;color:#5b4852;-webkit-text-fill-color:#5b4852;filter:none}
+body.pc3 #familyMainHeader #today,body.pc3 #familyMainHeader #currentClock{font-size:27px}
+body.pc3 #familyMainHeader #familyDayCounts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14.5px;line-height:1.5;color:#5b4852}
+body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:60px;background:#f8cfdc;color:#5b4852;border:0;box-shadow:none}
+body.pc3 #familyMainHeader #familyVoiceInputBtn{background:#fdeaf0;border:0;box-shadow:none}
+/* 오른쪽 위: 앱 버튼 */
+#pcTR{position:relative;min-width:0}
+#pcTR .home-group-label{display:none!important}
+#pcTiles{display:flex;margin-bottom:9px}
+body.pc3 #pcTiles>.grid{display:contents!important}
+body.pc3 #pcTiles .tile{flex:1 1 0;min-width:0;min-height:0;margin:0;padding:3px 0 0;gap:4px;background:none!important;border:0!important;box-shadow:none!important;transform:none;color:#5b4852}
+body.pc3 #pcTiles .tile strong{font-size:14px;font-weight:400;margin:0;letter-spacing:-.4px;color:#5b4852;-webkit-text-stroke:0}
+body.pc3 #pcTiles .tile .ico{width:50px;height:50px;margin:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;background:var(--tc,#f3e2ee)!important}
+body.pc3 #pcTiles .tile .ico svg{width:28px;height:28px}
+#pcTiles [data-open="calendar"]{--tc:#ecd9f0}#pcTiles [data-open="tasks"]{--tc:#f8cfdc}#pcTiles #kitchenTile{--tc:#fbd9c0}#pcTiles [data-open="pmeds"],#pcTiles [data-open="meds"]{--tc:#fce8a2}#pcTiles [data-open="growth"]{--tc:#dcebc2}#pcTiles [data-open="ingredients"]{--tc:#fbe3cf}#pcTiles [data-open="timeline"]{--tc:#cfe9dd}
+body.pc3 #pcTiles .tile:hover .ico{filter:brightness(.97)}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected .ico,body.pc3 main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] .ico{outline:2px solid #dd94ab;outline-offset:2px}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected strong,body.pc3 main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] strong{font-weight:700}
+/* 날씨 */
+#pcWx{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:35px;padding:2px 20px;border:0;border-radius:18px;background:linear-gradient(90deg,#fff6d8,#fdeaf0,#f7effb);color:#5b4852;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap;overflow:hidden}
+#pcWx b{font-size:20px;font-weight:500}#pcWx .wi{display:flex;align-items:center;gap:4px}#pcWx svg{width:21px;height:21px}#pcWx small{font-size:13px;color:#a58b97}
+@media(max-width:1420px){#pcWx .wi:nth-child(4),#pcWx .wi:nth-child(5){display:none}}
+#pcTR:has(#familyWeather[data-fam-off]) #pcWx{display:none}
+body.pc3 #pcTR>#familyWeather{position:absolute;z-index:50;right:0;top:calc(100% + 6px);width:420px;margin:0;box-shadow:0 8px 26px rgba(150,110,125,.18)!important}
+body.pc3 #pcTR:not(.wxo)>#familyWeather{display:none}
+/* 오늘 하루 */
+#pcD h3{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:6px 0 7px;font-size:18px;color:#5b4852;background:#fffcf6;border-bottom:1.5px solid #e9dcd2}
+.pd{position:relative;padding-left:64px;color:#5b4852}.pd::before{content:'';position:absolute;left:49px;top:14px;bottom:16px;width:3px;border-radius:3px;background:#eee2d8}
+.pdr{position:relative;padding:4px 0 9px 2px;font-size:16px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}.pdr.now{cursor:default}
+.pdr em{position:absolute;left:-65px;top:5px;width:43px;font-style:normal;font-size:13.5px;letter-spacing:-.4px;text-align:right;color:#a58b97}
+.pdr u{position:absolute;left:-19px;top:9px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px #fffcf6;background:#f7d978}.pdr u.kl{background:#dcbfe4}.pdr u.kp{background:#f2b3c6}
+.pdr small{display:block;font-size:13.5px;color:#a58b97;white-space:pre-line}.pdr p{display:flex;gap:5px;margin:3px 0 0;font-size:14px;color:#93727f;white-space:pre-line}.pdr p svg{flex:none;width:14px;height:14px;margin-top:2px}.pdr p span{min-width:0}
+.pdr.now{margin:2px 0 8px;padding:8px 12px;border-radius:14px;background:#fdeaf0;font-weight:700}.pdr.now small{font-weight:400}.pdr.now em{top:8px}.pdr.now u{top:12px;left:-21px}.pdr.done span{opacity:.6}
+.pdr[data-pgo]:hover>span{text-decoration:underline;text-decoration-color:#f2b3c6;text-underline-offset:4px}
+.pdn{font-size:14px;line-height:1.55;color:#a58b97;padding:6px 2px;word-break:keep-all}
+/* 캘린더: 흰 바탕 */
+body.pc3 #pcA>#home{display:block!important;margin-top:0!important}
+body.pc3 .panel,body.pc3 main section.panel{background:#fff!important;border:1.5px solid #f3e6df!important;box-shadow:none!important;color:#5b4852}
+body.pc3 #monthCalendar .cal-cell{background:none}
+body.pc3 #monthCalendar .cal-cell b,body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
+body.pc3 #monthCalendar .cal-cell b[style*="829FB8"],body.pc3 #monthCalendar .cal-weekday:nth-child(7) b{color:#b77a3e!important}
+body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(72px,calc((100dvh - 330px)/6/var(--z)))}
+/* 일정 제목: 여섯 글자와 띄어쓰기 두 칸까지 한 줄 */
+body.pc3 #monthCalendar .cal-entry-label{font-size:11px}
+body.pc3 #monthCalendar .cal-entry-label.calendar-single-entry.calendar-all-day-entry:not(.cal-task){white-space:nowrap!important;display:block!important;overflow:hidden;letter-spacing:-.6px;font-size:10.4px;padding-left:2px!important;padding-right:0!important;text-align:center}
+/* 위젯: 흰 종이 한 장에 줄로 나눔 */
+body.pc3 #pcW{background:#fff;border:1.5px solid #f3e6df;border-radius:22px;padding:5px 17px;box-sizing:border-box}
+body.pc3 #pcW>.panel{background:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:12px 0!important}
+body.pc3 #pcW>.panel+.panel{border-top:1.5px solid #f3e6df!important}
+body.pc3 #pcW #homeBabyBody,body.pc3 #pcW .tw-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+body.pc3 #pcW .hb-kid,body.pc3 #pcW .tw-kid{background:none!important;border:0!important;margin:0!important;padding:0!important}
+/* 새 테마 글씨와 버튼 */
+body.pc3 main .panel>b,body.pc3 main h2,body.pc3 #monthLabel,body.pc3 .cal-navmid *{color:#5b4852!important}
+body.pc3 #monthLabel{background:none!important;-webkit-text-fill-color:#5b4852!important}
+body.pc3 #home .btn,body.pc3 #home .tab,body.pc3 #home .cv-mode{background:#fdeaf0!important;color:#5b4852!important;border-color:transparent!important;box-shadow:none!important}
+body.pc3 #home .cv-mode{background:#ecd9f0!important}body.pc3 #home #prevMonth,body.pc3 #home #nextMonth{background:#f9f1ea!important}body.pc3 #home #calendarAddFromDetail{background:#f8cfdc!important}
+body.pc3 #home .meal-card{background:#fffaf4!important;border-color:transparent!important}
+body.pc3 .hb-name,body.pc3 #pcW .tw-kid .tw-name,body.pc3 .home-clothes-child-chip,body.pc3 .home-clothes-child-chip b{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;color:#5b4852!important;font-weight:700!important}
+/* 눌러서 연 화면 안쪽도 새 테마로 */
+body.pc3 main .btn{background:#fbe0e8!important;color:#5b4852!important;border-color:transparent!important;box-shadow:none!important}
+body.pc3 main .tab,body.pc3 main .fam-act{box-shadow:none!important}
+body.pc3 main .cp-chip,body.pc3 main .chip{background:#fff!important;border-color:#eadfd6!important;color:#5b4852!important;box-shadow:none!important}
+body.pc3 main .cp-chip.on,body.pc3 main .cp-chip.active,body.pc3 main .cp-chip.selected,body.pc3 main .cp-chip[aria-pressed="true"]{background:#fce8a2!important;border-color:#f3d980!important}
+body.pc3 main .field,body.pc3 main input.field,body.pc3 main select.field,body.pc3 main textarea{background:#fffdf9!important;border-color:#eadfd6!important;color:#5b4852}
+body.pc3 main .meal-card,body.pc3 main .fg-kid,body.pc3 main .fg-quick,body.pc3 main .hb-tile,body.pc3 #ipadRight #calendarEntryForm{background:#fffaf4!important;border-color:#f3e6df!important}
+body.pc3 #pcW .hb-tile,body.pc3 #pcW .home-family-box{background:#fff!important;border-color:#f3e6df!important}
+body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
+@media(min-width:1750px){body.pc3{--z:1.25}body.pc3 #pcD>*{zoom:1.12}body.pc3 #pcT{zoom:1.1}}
 </style>
