@@ -76,10 +76,10 @@
  /* 수면 한 줄: 얼마나 잤는지 크게, 언제 깼는지는 작은 칩으로 */
  /* 타임라인 한 줄을 표처럼: 시간 | 분류(그림) | 내용 | 양 | 메모. 빈칸은 비워 두어 세로로 훑어볼 수 있게 한다 */
  const TLMED='<rect x="2.6" y="5.4" width="10.8" height="5.2" rx="2.6" transform="rotate(-38 8 8)" fill="#fde3ef" stroke="#d08aa8"/><path d="M6.4 6.2l3.3 3.9" stroke="#d08aa8"/>';
- function rowCols(x,no){const ty=x.type,am=String(x.amount||''),low=s=>`<small>${esc(s)}</small>`,O={k:ty==='med'?'투약':ty==='milk'?SUB[x.sub||'formula'].n:ty==='tv'?'TV':(TL[ty]||{n:'기타'}).n,k2:'',c:[],a:'',a2:'',m:[]};
+ function rowCols(x,no){const ty=x.type,am=String(x.amount||''),low=s=>`<small>${esc(s)}</small>`,O={k:ty==='med'?'투약':ty==='milk'?SUB[x.sub||'formula'].n:ty==='tv'?'TV':(TL[ty]||{n:'기타'}).n,k2:'',c:[],a:'',m:[]};
   const L=s=>{if(s)O.c.push(`<span>${esc(s)}</span>`)};
   if(ty==='med'){L(x.memo);return O}
-  if(ty==='milk')L(am?am+SUB[x.sub||'formula'].u:'');
+  if(ty==='milk')O.a=am?am+SUB[x.sub||'formula'].u:'';
   else if(ty==='food'){if(x.foods&&x.foods.length>1)x.foods.forEach(o=>L(o.m+(o.a?' '+o.a+'g':'')));else L(x.foodMenu);O.a=am?(x.foods&&x.foods.length>1?'모두 ':'')+am+'g':''}
   else if(ty==='snack'){L(x.item);O.a=am?cntTxt(am)+(x.unit||'g'):''}
   else if(ty==='sleep'){const nt=sleepKindOf(x)==='night',w=wkL(x);O.k2=nt?'밤잠':'낮잠'+(no||'');O.a=am?durTxt(am):'';if(w.length)O.c.push(`<span class="tl-wks"><b>깸</b><span>${w.map(o=>`<i>${esc(tShort(o.a,1)+(o.b?'~'+tShort(o.b,1):''))}</i>`).join('')}</span></span>`);if(x._rd)O.m.push(low('깼다가 다시 잠'))}
@@ -88,11 +88,11 @@
   else if(ty==='study')O.a=am?durTxt(am):'중';
   else O.a=am&&(TL[ty]||{}).u?am+TL[ty].u:'';
   L(rowDet(x).replace(/^ · /,''));
-  if(x.prep){const u=ty==='food'?'g':'ml',p=parseFloat(x.prep),m=parseFloat(x.amount);O.a2=(low(`${ty==='food'?'준비':'탄 양'} ${x.prep}${u}`)+low(`${x.left==null||x.left===''?'남은 양 아직':'남김 '+(!isNaN(p)&&!isNaN(m)&&m<=p?String(+(p-m).toFixed(1)):x.left)+u}`))}
+  if(x.prep){const u=ty==='food'?'g':'ml',p=parseFloat(x.prep),m=parseFloat(x.amount);O.c.push(low(`${ty==='food'?'준비':'탄 양'} ${x.prep}${u}`)+low(`${x.left==null||x.left===''?'남은 양 아직':'남김 '+(!isNaN(p)&&!isNaN(m)&&m<=p?String(+(p-m).toFixed(1)):x.left)+u}`))}
   if(x.next)O.m.push(low(`다음 진료 ${x.next.slice(5).replace('-','.')}${x.nextT?' '+FamilyTime.fmt(x.nextT):''}`));
   if(x.memo)O.m.push(low(x.memo));return O}
  function tlRow(x,no){const o=rowCols(x,no),ic=x.type==='med'?TLMED:TLI[x.type]||'';
-  return `<div class="cp-row tl-r"><span class="tl-t"><b>${esc(FamilyTime.fmt(x.time)||'--')}</b>${x.end?`<i>~ ${esc(FamilyTime.fmt(x.end))}</i>`:''}</span><span class="tl-k"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><em>${esc(o.k)}${o.k2?`<small>(${esc(o.k2)})</small>`:''}</em></span><span class="tl-x"><span class="tl-c">${o.c.join('')}</span><span class="tl-a">${o.a?`<span>${esc(o.a)}</span>`:''}${o.a2}</span><span class="tl-m">${o.m.join('')}</span></span>${x.ro?'<span class="tl-acts"></span>':`<span class="tl-acts"><button type="button" class="btn" data-tl-edit="${x.id}">수정</button><button type="button" class="btn" data-tl-del="${x.id}"${x._ids?` data-ids="${x._ids.join(',')}"`:''}>삭제</button></span>`}</div>`}
+  return `<div class="cp-row tl-r"><span class="tl-t"><b>${esc(FamilyTime.fmt(x.time)||'--')}</b>${x.end?`<i>~ ${esc(FamilyTime.fmt(x.end))}</i>`:''}</span><span class="tl-k"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><em>${esc(o.k)}${o.k2?`<small>(${esc(o.k2)})</small>`:''}</em></span><span class="tl-x"><span class="tl-a">${esc(o.a)}</span><span class="tl-c">${o.c.join('')}</span><span class="tl-m">${o.m.join('')}</span></span>${x.ro?'<span class="tl-acts"></span>':`<span class="tl-acts"><button type="button" class="btn" data-tl-edit="${x.id}">수정</button><button type="button" class="btn" data-tl-del="${x.id}"${x._ids?` data-ids="${x._ids.join(',')}"`:''}>삭제</button></span>`}</div>`}
  const njSay=id=>{const x=nightJoin(read('timeline',[])).find(y=>y.id===id&&y._rd);if(x)setTimeout(()=>toast(`${x.date.slice(5).replace('-','.')} 밤잠에 이어 붙였어요`),900)};
  const partsFor=(rows,meds)=>{
   const out=[],f=rows.filter(x=>x.type==='milk'&&(x.sub||'formula')==='formula'),b=rows.filter(x=>x.type==='milk'&&x.sub==='breast'),fo=rows.filter(x=>x.type==='food'),sl=rows.filter(x=>x.type==='sleep');
@@ -182,7 +182,7 @@ const nd=new Set(wr.map(x=>x.date)).size;if(!nd)return '';const mm=v=>{const m=S
   const parts=partsFor(all,md);
   tlAgo();$('tlSumH').textContent=date===today()?'오늘 기록':date.slice(5).replace('-','.')+' 기록';
   $('tlSummary').innerHTML=parts.length?parts.map(x=>`<span>${x}</span>`).join(''):'<span class="cp-empty">이 날의 기록이 아직 없어요.</span>';{let rb=$('tlDayRing');if(!rb){rb=document.createElement('div');rb.id='tlDayRing';$('tlSummary').after(rb)}st.tlRingDay=date;const h=tlRing(read('timeline',[]).filter(x=>x.child===st.tlKid),[date]);rb.innerHTML=h;rb.hidden=!h}
-  $('tlList').innerHTML=(rows.length?'<div class="tl-th" aria-hidden="true"><span>시간</span><span>분류</span><span>내용/양상</span><span>양/시간</span><span>메모</span><span></span></div>':'')+rows.map(x=>`${tlRow(x,napNo[x.id])}${st.tlEdit===x.id?tlEditor(x._rd?{...x,date:x._rd}:x):''}`).join('')+(moved.length?`<div class="tl-nj">어젯밤 잠은 ${esc(moved[0].date.slice(5).replace('-','.'))} 기록에 있어요${(e=>e?' · '+esc(FamilyTime.fmt(e))+'에 일어남':'')(moved.slice().sort((a,b)=>slM(a.time)-slM(b.time)).pop().end)}</div>`:'');$('tlList').querySelectorAll('.tl-ed [data-e=time],.tl-ed [data-e=end],.tl-ed [data-e=wk],.tl-ed [data-e=rs],.tl-ed [data-e=xa],.tl-ed [data-e=xb]').forEach(tAt);$('tlList').querySelectorAll('.ef-3').forEach(b=>{const q=k=>b.querySelector(`[data-e="${k}"]`),n=v=>parseFloat(String(v).replace(/[^\d.]/g,''));b.oninput=e=>{if(!['prep','left'].includes(e.target.dataset.e))return;const p=n(q('prep').value),l=n(q('left').value)||0;if(p&&l<=p)q('amount').value=Math.round((p-l)*10)/10}});
+  $('tlList').innerHTML=(rows.length?'<div class="tl-th" aria-hidden="true"><span>시간</span><span>분류</span><span>양/시간</span><span>내용/양상</span><span>메모</span><span></span></div>':'')+rows.map(x=>`${tlRow(x,napNo[x.id])}${st.tlEdit===x.id?tlEditor(x._rd?{...x,date:x._rd}:x):''}`).join('')+(moved.length?`<div class="tl-nj">어젯밤 잠은 ${esc(moved[0].date.slice(5).replace('-','.'))} 기록에 있어요${(e=>e?' · '+esc(FamilyTime.fmt(e))+'에 일어남':'')(moved.slice().sort((a,b)=>slM(a.time)-slM(b.time)).pop().end)}</div>`:'');$('tlList').querySelectorAll('.tl-ed [data-e=time],.tl-ed [data-e=end],.tl-ed [data-e=wk],.tl-ed [data-e=rs],.tl-ed [data-e=xa],.tl-ed [data-e=xb]').forEach(tAt);$('tlList').querySelectorAll('.ef-3').forEach(b=>{const q=k=>b.querySelector(`[data-e="${k}"]`),n=v=>parseFloat(String(v).replace(/[^\d.]/g,''));b.oninput=e=>{if(!['prep','left'].includes(e.target.dataset.e))return;const p=n(q('prep').value),l=n(q('left').value)||0;if(p&&l<=p)q('amount').value=Math.round((p-l)*10)/10}});
  }
 
  /* 하루 24시간 도넛: 시각별로 무엇을 했는지 (3시간 눈금, 기록 없는 시간은 흰색) */
