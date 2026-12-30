@@ -17,6 +17,7 @@
   setColor(b.dataset.calendarColor);
  };
  document.addEventListener('pointerup',h,true);document.addEventListener('click',h,true);window.famCalSetColor=setColor;
+ /* 창을 새로 열 때: 앞에서 고른 색은 잊고, 칸에 적힌 색으로 미리보기만 맞춘다 */window.famCalColorFresh=()=>{chosen='';const i=$('calendarEntryColor');if(i){i.dispatchEvent(new Event('input',{bubbles:true}));const c=i.value.toUpperCase();document.querySelectorAll('#calendarColorSwatches [data-calendar-color]').forEach(b=>{b.style.borderColor=b.dataset.calendarColor.toUpperCase()===c?'#594765':'transparent'})}};
  const pk=$('calendarEntryColorPicker');
  if(pk){['input','change'].forEach(t=>pk.addEventListener(t,()=>setColor(pk.value)))}
  const inp=$('calendarEntryColor');
