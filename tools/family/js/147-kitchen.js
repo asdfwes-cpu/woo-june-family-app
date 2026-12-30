@@ -111,10 +111,10 @@
   if(PANES[k]){e.stopImmediatePropagation();e.preventDefault();unpane(k);b.textContent=b.dataset.label||b.textContent;return}
   setTimeout(()=>{Object.keys(PANES).filter(x=>x.startsWith('gr-')).forEach(unpane);const el=grView(v);if(!el)return;el.classList.add('active');pane(k,b.dataset.label||(v==='chart'?'성장 그래프':'타임라인'),[el],()=>{document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.textContent=x.dataset.label||x.textContent})});
    const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
- /* 넓은 컴퓨터: 세 페이지. 왼쪽 메뉴(pcA), 가운데 캘린더·누른 화면(ipadLeft), 오른쪽 한눈에(pcW, 무언가 열면 그 내용) */
+ /* 넓은 컴퓨터: 세 페이지. 왼쪽 캘린더 고정(pcA), 가운데 메뉴·누른 화면(ipadLeft, 안 눌렀을 때 pcM), 오른쪽 한눈에(pcW, 무언가 열면 그 내용) */
  const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
  const pc=()=>{const b=document.body,want=mq3.matches&&on();if(want===b.classList.contains('pc3'))return;
-  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w)}
+  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w);const m=document.createElement('div');m.id='pcM';document.querySelector('#famPager .fp-page[data-p="1"]').append(m)}
   b.classList.toggle('pc3',want);try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
  try{mq3.addEventListener('change',()=>pc())}catch(e){}
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;

@@ -60,10 +60,12 @@
 
  /* 위젯을 정해진 페이지·순서로 배치 */
  function apply(){
-  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');if(pcA)cur=1;
-  getOrder().forEach(k=>{const b=hb(k),dst=pcA?k==='cal'?p1:P[k]===2?$('pcW'):pcA:P[k]===2?p2:p1;
-   if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')dst.appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
+  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');let mid=0;if(pcA)cur=1;
+  getOrder().forEach(k=>{const b=hb(k),dst=pcA?P[k]===2&&k!=='cal'?(b.el.some(id=>{const e=$(id);return e&&e.style.display!=='none'&&!e.hidden&&!e.classList.contains('hidden')})&&mid++<2?$('pcM'):$('pcW')):p1:P[k]===2?p2:p1;
+   if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')(pcA||dst).appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
+  /* 컴퓨터: 캘린더는 왼쪽에 고정, 가운데는 메뉴 아래에 한눈에 보기 또는 누른 화면 */
+  if(pcA){const m=$('pcM');p1.appendChild(m);[...p1.querySelectorAll(':scope>section')].forEach(x=>p1.appendChild(x))}
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));
   if(empty){empty.hidden=vis;p2.appendChild(empty)}
   paint(false);
