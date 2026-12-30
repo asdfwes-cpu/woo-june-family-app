@@ -158,6 +158,7 @@ nav button.on::before{width:26px!important;height:26px!important;right:0!importa
 @media(max-width:799px){#app.pt .cnt{--rz:210px;--bz:58px}#app.pt .now .btn.go{margin-bottom:11px}}@media(max-width:470px){#app.pt .cnt{--rz:150px;--bz:45px;gap:0 12px;margin:9px 0 10px}#app.pt .cnt .ch .btn:nth-child(odd){transform:none!important}#app.pt .rgw small{font-size:12.5px;margin-top:3px}#app.pt .nhd h2{font-size:21px}#app.pt .now .btn.go{min-height:48px;font-size:17px;margin:0 0 9px}#app.pt .nln{font-size:12px;letter-spacing:-.4px}#app.pt .b3{gap:5px;margin-top:8px}#app.pt .b3 .btn{font-size:12.5px;padding:4px 2px}#app.pt .big{font-size:15.5px}#app.pt .ibx{padding:10px 11px}}
 /* 아래 메뉴: 지금 보는 메뉴에만 저마다의 색 */
 #nav button{background:none}#nav button.on{box-shadow:none}#nav button.on::before{display:none}#nav button.on:nth-child(1){background:#fbd3df}#nav button.on:nth-child(2){background:#ffd9b8}#nav button.on:nth-child(3){background:#fdeaa6}#nav button.on:nth-child(4){background:#dcefb8}#nav button.on:nth-child(5){background:#cfe8f8}
+.nwh{margin:18px 0 6px;font-weight:700;color:var(--mute);font-size:14px}.nwo{border-top:1px solid #eee4d8}.nwo summary{padding:10px 2px;cursor:pointer;font-size:14.5px;list-style:none;display:flex;justify-content:space-between}.nwo summary::-webkit-details-marker{display:none}.nwo summary::after{content:'펼치기';font-size:12.5px;color:var(--mute)}.nwo[open] summary::after{content:'접기'}.nwo>:not(summary):first-of-type{margin-top:0}
 </style>
 </head>
 <body>
@@ -167,9 +168,10 @@ nav button.on::before{width:26px!important;height:26px!important;right:0!importa
 'use strict';
 /* ===== 소식: 하루에 하나. 날이 바뀌면 전날 것은 NEWS_HIST 맨 앞으로 옮긴다 ===== */
 const NEWS={d:'12월 30일',id:'2026-12-30',g:[
-['고친 것',['단수링 그림 윗부분이 잘리지 않고, ‘이렇게 떠요’의 글씨 상자가 겹치지 않아요','단수링 거는 곳을 한 줄로 작게 줄였어요','‘뜬 기록 지우기’를 눌러도 기록이 다시 살아나던 문제를 고쳤어요','헤링본 가방의 ‘코수 세던 단수링 제거’는 18단에만 남겼어요']],
-['뜨는 화면이 새로워졌어요',['작품마다 색이 달라요. 빨강, 분홍, 귤, 노랑, 연두, 초록, 하늘, 남색, 보라 차례예요','큰 동그라미가 뜬 코만큼 차올라요. 단수링을 건 자리도 보여요','한 번에 10코씩 넘기는 버튼이 생겼어요','뜨는 법, 약어, 그림 기호, ‘이렇게 떠요’를 한곳에 모았어요']],['뜨는 화면',['작품을 완성하면 맨 위의 ‘완성!!’을 눌러요. 한 단을 뜨면 ‘다음 단’을 눌러요','‘실 추가’를 누르면 실을 몇 개 썼는지 세어 줘요. 맨 위의 실과 바늘을 누르면 이름과 개수를 고칠 수 있어요','다 뜬 바닥은 저절로 접혀요. ‘펼치기’와 ‘접기’로 바꿀 수 있어요','단 표시는 단 이름 바로 옆에 보여요','‘단수링 걸기’를 누르면 세고 있는 코에 바로 걸려요. 걸어 둔 곳은 아래에 ‘10코 메모’처럼 쌓여요','뒤집기 색을 연보라로 바꿔서 버튼과 헷갈리지 않아요']],
-['단 반복',['반복한 단 가운데 한 단에만 단 표시를 넣을 수 있어요. 수정에서 반복 상자의 ‘한 단에만 표시’를 누르세요']]]};
+['뜨는 화면이 새로워졌어요',['작품마다 색이 달라요. 빨강, 분홍, 귤, 노랑, 연두, 초록, 하늘, 남색, 보라 차례예요','큰 동그라미가 뜬 코만큼 차올라요. 단수링을 건 자리도 보여요','한 번에 10코씩 넘기는 버튼이 생겼어요','약어, 그림 기호, ‘이렇게 떠요’를 한곳에 모았어요','한 단을 뜨면 ‘다음 단’을, 작품을 완성하면 맨 위의 ‘완성!!’을 눌러요']],
+['실과 단수링',['‘실 추가’를 누르면 실을 몇 개 썼는지 세어 줘요','‘단수링 걸기’를 누르면 세고 있는 코에 바로 걸리고, 아래에 메모와 함께 쌓여요']],
+['단 반복과 접기',['반복한 단 가운데 한 단에만 단 표시를 넣을 수 있어요','다 뜬 부분은 저절로 접혀요. ‘펼치기’로 다시 볼 수 있어요']],
+['고친 것',['‘뜬 기록 지우기’를 눌러도 기록이 다시 살아나던 문제를 고쳤어요','소식 창에는 오늘 소식만 보여요. 지난 소식은 날짜를 누르면 펼쳐져요']]]};
 const NEWS_HIST=[{d:'12월 29일',id:'2026-12-29',g:[
 ['단 반복하기',['몇 단부터 몇 단까지를 얼마나 반복할지 정해서 한 번에 넣어요','한 단만 반복해도 되고, 헤링본처럼 두 단이 한 세트여도 돼요','쓰는 화면에서는 한 칸으로 묶여서 길어지지 않아요','뜰 때는 이번 단이 어느 단과 똑같은지 알려 줘요']],
 ['바닥과 바디처럼 나눠 쓰기',['‘부분 나누기’를 누르면 부분마다 이름을 적고 1단부터 다시 세요','부분 이름은 1단 박스 안에 보이고, 누르면 고칠 수 있어요','코수를 7+30+8+30처럼 적어도 더해서 세요','한 단 안에서 ‘다음 면’을 누르면 1번 면, 2번 면으로 나뉘고 면마다 코수가 보여요','쓰는 화면에서 다른 단 상자를 누르면 바로 고치고, 빈 곳을 누르면 자판이 접혀요','아래 메뉴가 화면 가운데로 떠오르지 않게 맨 아래에 고정했어요','칩과 버튼 색을 밝게 하고, 뜨는 방법은 기호를 누르면 보이게 했어요','단 반복을 하면 단 표시에 적은 말도 같이 들어가요','코수를 5코씩 넘기는 −5, +5가 생겼어요','코수의 +1을 꾹 누르고 있으면 숫자가 계속 올라가요. −도 똑같아요','단별로 보기에서 단을 누르면 이제 그 단부터 시작해요','바닥, 바디 같은 부분 이름 옆의 체크를 누르면 그 부분을 한 번에 다 뜬 걸로 표시해요','빼뜨기 뒤에 단수링을 누르면 ‘코이동’이 들어가요','풀이에서도 ‘9번 반복’을 그림처럼 뒤에 적어요','단 표시를 여러 개 넣고, 몇 번 면에 붙일지 고를 수 있어요','단 끝에 ‘돌기’나 ‘뒤집기’를 직접 누를 수 있어요','자판을 줄여서 스크롤하지 않아도 ‘＋ 다음 단’까지 한 화면에 보여요']]]},
@@ -186,7 +188,7 @@ const SEEDS=[
 {id:'seed-basket',title:'미니 바구니',yarn:'도톰한 털실, 코바늘 6호',memo:'7단에서 뒤 고리만 걸어 뜨면 바닥과 옆면 사이에 각이 생겨요. 더 깊게 하려면 8단부터의 짧은뜨기 단을 늘리세요.',raw:'1단: 매직링에 짧은뜨기 6 (6)\n2단: 늘리기 6번 (12)\n3단: (짧은뜨기 1, 늘리기 1) x 6 (18)\n4단: (짧은뜨기 2, 늘리기 1) x 6 (24)\n5단: (짧은뜨기 3, 늘리기 1) x 6 (30)\n6단: (짧은뜨기 4, 늘리기 1) x 6 (36)\n7단: 뒤 고리만 짧은뜨기 36 (36)\n8-14단: 짧은뜨기 36 (36)\n15단: 빼뜨기 36 (36)'}];
 
 const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VER='20261230014515';
+const VER='20261230042950';
 const KEY='knit.v1',DK='knit.draft',dk=id=>id==='new'?DK:DK+'.'+id,dGet=id=>{try{const d=JSON.parse(localStorage.getItem(dk(id)));return d&&d.id===id?d:null}catch(e){return null}};
 try{const d=JSON.parse(localStorage.getItem(DK));if(d&&d.id!=='new'){localStorage.setItem(dk(d.id),JSON.stringify(d));localStorage.removeItem(DK)}}catch(e){}
 
@@ -770,7 +772,7 @@ function pickDate(title,cur,cb){let v=cur||today(),[y,m]=v.split('-').map(Number
  pop(`<h2>${title}</h2><div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn sq" data-a="cm" data-k="-1" aria-label="이전 달">‹</button><b style="min-width:120px;text-align:center">${y}년 ${m}월</b><button class="btn sq" data-a="cm" data-k="1" aria-label="다음 달">›</button></div><div class="cal">${g}</div>`,[['no','취소'],['ok','저장','pri']],k=>{if(k==='ok')cb(v)})};
  pickDate.on={cd:k=>{v=k;draw()},cm:k=>{m+=+k;if(m<1){m=12;y--}if(m>12){m=1;y++}draw()}};draw()}
 function news(){const li=n=>`<p style="margin:8px 0 4px"><b class="tag" style="background:var(--pink);font-size:13px">${n.d}</b></p>`+n.g.map(([t,a])=>`<h3>${t}</h3><ul class="tips">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
- pop('<h2>새로워진 점</h2>'+li(NEWS)+(NEWS_HIST.length?'<h3 style="margin-top:16px">지난 소식</h3>'+NEWS_HIST.map(li).join(''):''),[['ok','확인','pri']])}
+ pop('<h2>새로워진 점</h2>'+li(NEWS)+(NEWS_HIST.length?'<p class="nwh">지난 소식</p>'+NEWS_HIST.map(n=>`<details class="nwo"><summary>${n.d}</summary>${li(n).replace(/^<p.*?<\/p>/,'')}</details>`).join(''):''),[['ok','확인','pri']])}
 
 /* ===== 화면 ===== */
 let filt='all',sq='',sg='전체',ed=null,wl=null;

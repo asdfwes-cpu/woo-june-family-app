@@ -185,3 +185,6 @@ html body textarea.field.tl-gm.tl-gm{display:block;width:100%;box-sizing:border-
 /* 깬 시각만 있으면 옆으로 나란히 */
 #tlList .tl-c .tl-wks.h{min-width:0}#tlList .tl-c .tl-wks.h>span{flex-flow:row wrap;gap:3px 4px;min-width:0}
 @media(max-width:480px){#tlList .tl-c .tl-wks.h{margin-left:0!important;gap:4px}#tlList .tl-wks.h i{padding:1px 6px}}
+/* 컴퓨터: 창 안쪽이 휠을 붙잡아 화면이 안 내려가던 것 막기, 마우스를 쓰면 얇은 막대 보이기 */
+body.ipad2 #ipadRight *,body.ipad2 #ipadLeft *{overscroll-behavior-y:auto!important}
+@media(hover:hover) and (pointer:fine){body.ipad2 #ipadLeft,body.ipad2 #ipadRight{scrollbar-width:thin!important;scrollbar-color:#d9cdec transparent}}
