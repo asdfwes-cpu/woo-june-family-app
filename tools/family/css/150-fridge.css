@@ -219,3 +219,5 @@ body.pc3 #monthCalendar .cal-cell b{font-size:15px}body.pc3 #monthCalendar .cal-
 body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(86px,calc((100dvh - 300px)/6/var(--z)))}
 body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
 @media(min-width:1750px){body.pc3{--z:1.35}body.pc3 #pcA>*{zoom:1.25}body.pc3 #pcW>*{zoom:1.3}}
+body.pc3 #monthCalendar .cal-entry-label{font-size:11px}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){#familyProfileModal>div{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}}
