@@ -171,3 +171,13 @@
 .cf-day #calendarEntryText{opacity:.65}.cf-day #calendarAllDay,.cf-day div:has(>#calendarColorSwatches),.cf-day #calStickerPad,.cf-day #dyToggle,.cf-day #calendarRepeat~.fam-sel,.cf-day label:has(+#calendarRepeat),.cf-day #calRepBox,.cf-day #calendarEntryType,.cf-day .vis-btn,.cf-day #calOcrBtn,.cf-day #calSmsBtn{display:none!important}
 
 .gr-ax{position:absolute;left:0;top:0;pointer-events:none;border-radius:12px 0 0 12px;display:block}
+/* 육아 기록 날짜·시간: 같은 높이, ‹ ›는 작게, 시간 칸은 넓게 */
+#timeline #tlDayView .tl-dn-wrap{align-items:center!important;height:36px;gap:5px;max-width:none}
+#timeline #tlDayView .tl-dn-wrap #tlDatePicker,#timeline #tlDayView .tl-dn-wrap #tlDate,#timeline #tlDayView .cp-two #tlTime{height:36px!important;min-height:36px!important;margin:0!important;box-sizing:border-box}
+#timeline #tlDayView .tl-dn-wrap .tl-dn.sm .tl-dn-b{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:10px!important;font-size:16px!important}
+#timeline:not(.tl-view) #tlDayView .cp-two:has(.tl-dn-wrap):has(>div:not([hidden]) #tlTime){grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:8px;align-items:end}
+/* 육아 기록 메모: 자동 줄바꿈, 아래로 늘어나는 칸 */
+html body textarea.field.tl-gm.tl-gm{display:block;width:100%;box-sizing:border-box;field-sizing:content;height:auto;min-height:38px;padding:9px 13px;line-height:1.5;font-size:13.5px;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl-m>small{white-space:pre-line}
+@media(max-width:480px){.tl-ed .ef-m{flex:1 1 100%}.tl-ed .ef-s .cp-save{margin-left:auto}}
+.tl-c:not(.wide):empty{display:none}.tl-c:not(.wide):empty+.tl-m{grid-column:span 2}
