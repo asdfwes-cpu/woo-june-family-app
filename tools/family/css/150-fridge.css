@@ -169,3 +169,5 @@
 .cf-period .cf-time .cf-db{display:block}.cf-period .cf-time .cf-g input{flex:1 1 0;padding-left:6px;padding-right:6px;text-align:center}
 @media(max-width:480px){.cf-dl:has(#cfDay:not([hidden])){flex:1 1 100%}.cf-period .cf-time{flex-wrap:wrap}.cf-period .cf-time .cf-g{flex:0 0 auto}.cf-period .cf-time .cf-g input{flex:0 0 84px;width:84px}}
 .cf-day #calendarEntryText{opacity:.65}.cf-day #calendarAllDay,.cf-day div:has(>#calendarColorSwatches),.cf-day #calStickerPad,.cf-day #dyToggle,.cf-day #calendarRepeat~.fam-sel,.cf-day label:has(+#calendarRepeat),.cf-day #calRepBox,.cf-day #calendarEntryType,.cf-day .vis-btn,.cf-day #calOcrBtn,.cf-day #calSmsBtn{display:none!important}
+
+.gr-ax{position:absolute;left:0;top:0;pointer-events:none;border-radius:12px 0 0 12px;display:block}

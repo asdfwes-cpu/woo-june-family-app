@@ -218,26 +218,26 @@ function renderGrowth(){
   const kn=[...new Set(pts.map(p=>p.day))].sort((a,b)=>a-b),eg=g=>g>90?90+(g-90)*.2:Math.max(g,Math.min(30,g*3)),pos=[0];for(let i=1;i<kn.length;i++)pos.push(pos[i-1]+eg(kn[i]-kn[i-1]));
   const M=d=>{if(d<=kn[0])return d-kn[0];for(let i=1;i<kn.length;i++)if(d<=kn[i])return pos[i-1]+(d-kn[i-1])/(kn[i]-kn[i-1])*(pos[i]-pos[i-1]);return pos[pos.length-1]+(d-kn[kn.length-1])};
   const gaps=[];for(let i=1;i<kn.length;i++)if(kn[i]-kn[i-1]>90)gaps.push([kn[i-1],kn[i]]);
-  /* 측정이 8번보다 많으면 한 화면에 8개쯤만 보이게 옆으로 넓히고, 처음엔 최근(오른쪽)부터 */const FX=Math.max(1,kn.length/8),W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,m0=M(xMin),m1=Math.max(M(xMax),m0+1),X=d=>L+(M(d)-m0)/(m1-m0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  /* 측정이 8번보다 많으면 한 화면에 8개쯤만 보이게 옆으로 넓히고, 처음엔 최근(오른쪽)부터 */const FX=Math.max(1,kn.length/8),W=Math.round(680*FX),H=300,L=55,R=18,T=18,B=42,m0=M(xMin),m1=Math.max(M(xMax),m0+1),L0=L+16,X=d=>L0+(M(d)-m0)/(m1-m0)*(W-L0-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
   const ticks=5,grid=Array.from({length:ticks+1},(_,i)=>lo+(hi-lo)*i/ticks);
   const reference=path(ref),actual=path(pts);
   return `<div style="font-weight:800;margin:12px 0 4px">${label} (${unit})<span class="gr-swipe">${FX>1?'옆으로 밀면 예전 기록 · 두 손가락으로 확대':'두 손가락으로 확대 · 확대하면 옆으로 밀기'}</span></div><div class="gr-cw"><div class="gr-sc"><svg data-fx="${FX.toFixed(3)}" viewBox="0 0 ${W} ${H}" style="width:${(FX*100).toFixed(2)}%;min-width:310px;background:#fff;border-radius:12px;display:block">
-  ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}
-  <line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#aaa"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#aaa"/>
+  ${grid.map(v=>`<line x1="${L}" y1="${Y(v)}" x2="${W-R}" y2="${Y(v)}" stroke="#dedbe4" stroke-width="1"/>`).join('')}
+  <line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#aaa"/>
   <path d="${reference}" fill="none" stroke="#28a9b7" stroke-width="3" stroke-dasharray="7 5"/>
   <path d="${actual}" fill="none" stroke="#5269bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
   ${pts.map(p=>`<circle cx="${X(p.day)}" cy="${Y(p.v)}" r="5.5" fill="#fff" stroke="#5269bd" stroke-width="3"/><circle class="gr-hit" cx="${X(p.day)}" cy="${Y(p.v)}" r="16" fill="transparent" data-gp="${field}|${p.day}|${p.v}|${p.date}|${unit}|${label}"/>`).join('')}
   ${pts.map(p=>`<text x="${X(p.day)}" y="${Y(p.v)-10}" text-anchor="middle" font-size="11" fill="#3f4f9c">${p.v}</text>`).join('')}
   
   ${gaps.map(([a,b])=>{const x=(X(a)+X(b))/2,mo=Math.round((b-a)/30.44);return `<g><rect x="${x-8}" y="${H-B-7}" width="16" height="14" rx="5" fill="#fff"/><path d="M${x-5} ${H-B+5} l4 -10 M${x+1} ${H-B+5} l4 -10" stroke="#b9a3e8" stroke-width="1.6"/><title>${mo}개월 건너뜀</title></g>`}).join('')}${(()=>{/* x축: 측정한 때의 나이(왼쪽→오른쪽 커짐), 겹치면 건너뜀 */const ag=d=>{const m=Math.floor(d/30.44);return m<24?m+'개월':Math.floor(m/12)+'살'+(m%12?' '+m%12+'개월':'')};const L2=[];pts.forEach((p,k)=>{const x=X(p.day),pv=L2[L2.length-1];const tt=ag(p.day);if(pv&&pv.t===tt&&k!==pts.length-1)return;if(!pv||x-pv.x>=48)L2.push({x,t:tt});else if(k===pts.length-1)L2[L2.length-1]={x,t:ag(p.day)}});return L2.map(l=>`<text x="${l.x}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#8a76ad">${l.t}</text>`).join('')})()}
-  <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div></div>`;
+  <text x="${W-R-3}" y="${T+12}" text-anchor="end" font-size="12" fill="#168d9a">- - 50백분위수</text></svg></div>${/* 세로축: 옆으로 밀어도 제자리에 있게 따로 얹는다 */''}<svg class="gr-ax" data-w="${W}" viewBox="0 0 ${L+1} ${H}" aria-hidden="true"><rect width="${L+1}" height="${H}" fill="#fff"/>${grid.map(v=>`<text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#666">${v.toFixed(1)}</text>`).join('')}<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B+.5}" stroke="#aaa"/></svg></div>`;
  };
  $('growthChart').innerHTML=draw('height','키','cm')+draw('weight','몸무게','kg')+(activeGrowthChild!=='yeonwoo'?draw('head','머리둘레','cm'):'');
  /* 두 손가락으로 벌리면 확대(손 놓아도 그대로 유지)·오므리면 축소, 확대한 뒤엔 옆으로 밀어서 보기 — 예전 방식 */
  window.grZoomM=window.grZoomM||{};$('growthChart').querySelectorAll('.gr-sc').forEach((wrap,gi)=>{const svg=wrap.querySelector('svg'),zk=['height','weight','head'][gi];let d0=0,s0=1,sc=grZoomM[zk]||1;const fx=+svg.dataset.fx||1;
   const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  svg.style.width=(sc*fx*100)+'%';svg.style.maxWidth='none';requestAnimationFrame(()=>{wrap.scrollLeft=wrap.scrollWidth});
+  svg.style.width=(sc*fx*100)+'%';svg.style.maxWidth='none';{const ax=wrap.parentElement.querySelector('.gr-ax'),fit=()=>{const w=svg.getBoundingClientRect().width;if(w)ax.style.width=(w*ax.viewBox.baseVal.width/+ax.dataset.w)+'px'};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(svg);else requestAnimationFrame(fit)}requestAnimationFrame(()=>{wrap.scrollLeft=wrap.scrollWidth});
   wrap.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);s0=sc}},{passive:true});
   wrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const r=wrap.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,ratio=(wrap.scrollLeft+mx)/wrap.scrollWidth;
    sc=Math.max(1,Math.min(6,s0*dist(e.touches)/d0));svg.style.width=(sc*fx*100)+'%';wrap.scrollLeft=ratio*wrap.scrollWidth-mx;grZoomM[zk]=sc}},{passive:false});
