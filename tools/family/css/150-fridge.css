@@ -167,6 +167,7 @@
 .ci-formrow{flex-wrap:wrap}.cf-dl{display:flex;align-items:center;gap:8px;margin-right:auto}.cf-dl b{font-weight:700;font-size:15px;color:#5d4a78;white-space:nowrap}.cf-dl .tl-ut{padding:5px 11px;font-size:12px}.cf-dl .tl-ut.on{background:linear-gradient(135deg,#e9dcff,#f9d3e6);color:#5d3f86;border-color:#d9c4f2}
 .cf-dates{display:none;margin-top:5px;align-items:center;gap:7px}.cf-period .cf-dates{display:flex}.cf-dates .cf-db.cf-db{flex:1 1 0;height:34px;min-height:34px;min-width:0;margin:0;padding:0 6px!important;text-align:center;white-space:nowrap;font-size:14px;background:linear-gradient(135deg,#fffafd,#f3ecfb);color:#5d4a78}
 .cf-period .cf-time input{text-align:center}
+#dateDetailContent [data-ci] .cr-day{cursor:pointer}.cr-dayed{flex:none;border:0;background:none;padding:3px 6px;margin-left:4px;font:inherit;font-size:12px;color:#8a6fb0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:480px){.cf-dl:has(#cfDay:not([hidden])){flex:1 1 100%}}
 
 .gr-ax{position:absolute;left:0;top:0;pointer-events:none;border-radius:12px 0 0 12px;display:block}

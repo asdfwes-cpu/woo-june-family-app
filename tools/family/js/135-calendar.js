@@ -41,5 +41,6 @@
  document.addEventListener('click',()=>setTimeout(()=>{if(!f.classList.contains('hidden'))sync()},0));
  ['calendarEntryStartDate','calendarEntryEndDate'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(sync,0)));
  new MutationObserver(()=>setTimeout(sync,0)).observe(f,{attributes:true,attributeFilter:['class']});
+ /* 그날 적은 내용이 있으면 '이날에만 기록'이 눌린 채로 연다 */window.famDayOn=()=>{sync();if(D&&D.had&&!D.on){flip();sync()}};
  const _e=window.editCalendarEntry;if(typeof _e==='function')editCalendarEntry=window.editCalendarEntry=function(){D=null;const r=_e.apply(this,arguments);try{famCalColorFresh()}catch(_){}sync();return r};
 })();
