@@ -80,7 +80,7 @@
   const L=s=>{if(s)O.c.push(`<span>${esc(s)}</span>`)};
   if(ty==='med'){L(x.memo);return O}
   if(ty==='milk')O.a=am?am+SUB[x.sub||'formula'].u:'';
-  else if(ty==='food'){if(x.foods&&x.foods.length>1)x.foods.forEach(o=>L(o.m+(o.a?' '+o.a+'g':'')));else L(x.foodMenu);if(x.foods&&x.foods.length>1){if(am)O.c.push(low('모두 '+am+'g'))}else O.a=am?am+'g':''}
+  else if(ty==='food'){if(x.foods&&x.foods.length>1)x.foods.forEach(o=>L(o.m+(o.a?' '+o.a+'g':'')));else L(x.foodMenu);if(x.foods&&x.foods.length>1){O.c=[`<span class="tl-ml">${O.c.join('')}</span>`];if(am)O.c.push(low('모두 '+am+'g'))}else O.a=am?am+'g':''}
   else if(ty==='snack'){L(x.item);O.a=am?cntTxt(am)+(x.unit||'g'):''}
   else if(ty==='sleep'){const nt=sleepKindOf(x)==='night',w=wkL(x);O.k2=nt?'밤잠':'낮잠'+(no||'');O.a=am?durTxt(am):'';if(w.length)O.c.push(`<span class="tl-wks"><b>깸</b><span>${w.map(o=>`<i>${esc(tShort(o.a,1)+(o.b?'~'+tShort(o.b,1):''))}</i>`).join('')}</span></span>`);if(x._rd)O.m.push(low('깼다가 다시 잠'))}
   else if(ty==='hosp')L(rowLabel(x).replace(/^병원\s*(· )?/,''));
@@ -92,7 +92,7 @@
   if(x.next)O.m.push(low(`다음 진료 ${x.next.slice(5).replace('-','.')}${x.nextT?' '+FamilyTime.fmt(x.nextT):''}`));
   if(x.memo)O.m.push(low(x.memo));return O}
  function tlRow(x,no){const o=rowCols(x,no),ic=x.type==='med'?TLMED:TLI[x.type]||'';
-  return `<div class="cp-row tl-r"><span class="tl-t"><b>${esc(FamilyTime.fmt(x.time)||'--')}</b>${x.end?`<i>~ ${esc(FamilyTime.fmt(x.end))}</i>`:''}</span><span class="tl-k"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><em>${esc(o.k)}${o.k2?`<small>(${esc(o.k2)})</small>`:''}</em></span><span class="tl-x"><span class="tl-c${['food','snack','tv','play','med','hosp'].includes(x.type)?'':' af'}">${o.a?`<span class="tl-a">${esc(o.a)}</span>`:''}${o.c.join('')}</span><span class="tl-m">${o.m.join('')}</span></span>${x.ro?'<span class="tl-acts"></span>':`<span class="tl-acts"><button type="button" class="btn" data-tl-edit="${x.id}">수정</button><button type="button" class="btn" data-tl-del="${x.id}"${x._ids?` data-ids="${x._ids.join(',')}"`:''}>삭제</button></span>`}</div>`}
+  return `<div class="cp-row tl-r"><span class="tl-t"><b>${esc(FamilyTime.fmt(x.time)||'--')}</b>${x.end?`<i>~ ${esc(FamilyTime.fmt(x.end))}</i>`:''}</span><span class="tl-k"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><em>${esc(o.k)}${o.k2?`<small>(${esc(o.k2)})</small>`:''}</em></span><span class="tl-x"><span class="tl-c${['food','snack','tv','play','med','hosp'].includes(x.type)?'':' af'}${o.m.length?'':' wide'}">${o.a?`<span class="tl-a">${esc(o.a)}</span>`:''}${o.c.join('')}</span><span class="tl-m">${o.m.join('')}</span></span>${x.ro?'<span class="tl-acts"></span>':`<span class="tl-acts"><button type="button" class="btn" data-tl-edit="${x.id}">수정</button><button type="button" class="btn" data-tl-del="${x.id}"${x._ids?` data-ids="${x._ids.join(',')}"`:''}>삭제</button></span>`}</div>`}
  const njSay=id=>{const x=nightJoin(read('timeline',[])).find(y=>y.id===id&&y._rd);if(x)setTimeout(()=>toast(`${x.date.slice(5).replace('-','.')} 밤잠에 이어 붙였어요`),900)};
  const partsFor=(rows,meds)=>{
   const out=[],f=rows.filter(x=>x.type==='milk'&&(x.sub||'formula')==='formula'),b=rows.filter(x=>x.type==='milk'&&x.sub==='breast'),fo=rows.filter(x=>x.type==='food'),sl=rows.filter(x=>x.type==='sleep');
