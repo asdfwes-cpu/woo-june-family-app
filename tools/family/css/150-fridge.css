@@ -182,3 +182,6 @@ html body textarea.field.tl-gm.tl-gm{display:block;width:100%;box-sizing:border-
 .tl-m>small{white-space:pre-line}
 @media(max-width:480px){.tl-ed .ef-m{flex:1 1 100%}.tl-ed .ef-s .cp-save{margin-left:auto}}
 .tl-c:not(.wide):empty{display:none}.tl-c:not(.wide):empty+.tl-m{grid-column:span 2}
+/* 깬 시각만 있으면 옆으로 나란히 */
+#tlList .tl-c .tl-wks.h{min-width:0}#tlList .tl-c .tl-wks.h>span{flex-flow:row wrap;gap:3px 4px;min-width:0}
+@media(max-width:480px){#tlList .tl-c .tl-wks.h{margin-left:0!important;gap:4px}#tlList .tl-wks.h i{padding:1px 6px}}

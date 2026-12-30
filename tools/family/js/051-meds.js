@@ -82,7 +82,7 @@
   if(ty==='milk')O.a=am?am+SUB[x.sub||'formula'].u:'';
   else if(ty==='food'){if(x.foods&&x.foods.length>1)x.foods.forEach(o=>L(o.m+(o.a?' '+o.a+'g':'')));else L(x.foodMenu);if(x.foods&&x.foods.length>1){O.c=[`<span class="tl-ml">${O.c.join('')}</span>`];if(am)O.c.push(low('모두 '+am+'g'))}else O.a=am?am+'g':''}
   else if(ty==='snack'){L(x.item);O.a=am?cntTxt(am)+(x.unit||'g'):''}
-  else if(ty==='sleep'){const nt=sleepKindOf(x)==='night',w=wkL(x);O.k2=nt?'밤잠':'낮잠'+(no||'');O.a=am?durTxt(am):'';if(w.length)O.c.push(`<span class="tl-wks"><b>깸</b><span>${w.map(o=>`<i>${esc(tShort(o.a,1)+(o.b?'~'+tShort(o.b,1):''))}</i>`).join('')}</span></span>`);if(x._rd)O.m.push(low('깼다가 다시 잠'))}
+  else if(ty==='sleep'){const nt=sleepKindOf(x)==='night',w=wkL(x);O.k2=nt?'밤잠':'낮잠'+(no||'');O.a=am?durTxt(am):'';if(w.length)O.c.push(`<span class="tl-wks${w.some(o=>o.b)?'':' h'}"><b>깸</b><span>${w.map(o=>`<i>${esc(tShort(o.a,1)+(o.b?'~'+tShort(o.b,1):''))}</i>`).join('')}</span></span>`);if(x._rd)O.m.push(low('깼다가 다시 잠'))}
   else if(ty==='hosp')L(rowLabel(x).replace(/^병원\s*(· )?/,''));
   else if(ty==='tv'||ty==='play'){L(x.prog);O.a=am?durTxt(am):''}
   else if(ty==='study')O.a=am?durTxt(am):'중';
