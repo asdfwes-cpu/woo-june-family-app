@@ -15,17 +15,19 @@
  let D=null; /* {i,d,on,day,all}: 이날 값과 전체 값을 따로 들고 있다가 칩을 누르면 바꿔 끼운다 */
  const ed=()=>{try{return editingCalendarEntry}catch(e){return null}},sel=()=>{try{return selectedCalendarDate||''}catch(e){return ''}},kd=d=>d?`${+d.slice(5,7)}월 ${+d.slice(8)}일`:'날짜';
  function ensure(){const r=f.querySelector('.ci-formrow');if(r&&!$('cfDate')){r.insertAdjacentHTML('afterbegin','<span class="cf-dl"><b id="cfDate"></b><button type="button" class="tl-ut" id="cfDay" hidden>이날에만 기록</button></span>')}
-  const ad=$('calendarAllDay'),row=ad.parentElement;if(!row.classList.contains('cf-time')){row.classList.add('cf-time');const s=$(F.s),e=$(F.e);[['cfS',s],['cfE',e]].forEach(([id,inp])=>{const g=document.createElement('span');g.className='cf-g';inp.before(g);g.innerHTML=`<button type="button" class="field cf-db" id="${id}"></button>`;g.append(inp)});const lb=row.previousElementSibling;if(lb&&lb.tagName==='LABEL')lb.id='cfTimeL'}}
+  const ad=$('calendarAllDay'),row=ad.parentElement;if(!row.classList.contains('cf-time')){row.classList.add('cf-time');const lb=row.previousElementSibling;if(lb&&lb.tagName==='LABEL')lb.id='cfTimeL';row.insertAdjacentHTML('beforebegin','<div class="row cf-dates"><button type="button" class="field cf-db" id="cfS"></button><span>~</span><button type="button" class="field cf-db" id="cfE"></button></div>')}}
  function sync(){if(f.classList.contains('hidden')){D=null;cls('cf-day',0);cls('cf-period',0);$('calendarEntryText').readOnly=false;return}ensure();
   const i=ed(),d=i!==null?sel():$('calendarEntryStartDate').value||sel(),x=i!==null?(read('calendarEntries',[])||[])[i]:null,multi=!!(x&&famMultiDay(x,d)),per=$('calendarAllDay').dataset.active==='true';
   if(D&&(D.i!==i||D.d!==d||!multi))D=null;
   if(multi&&!D){const o=famDayRec(x,d)||{};D={i,d,on:false,had:!!famDayRec(x,d),day:{s:raw(o.s),e:raw(o.e),m:o.m||'',l:o.l||''},all:null}}
   const on=!!(D&&D.on);if($('cfDate')){$('cfDate').textContent=d;$('cfDay').hidden=!multi;$('cfDay').classList.toggle('on',on);$('cfDay').setAttribute('aria-pressed',on)}
-  cls('cf-day',on);cls('cf-period',per&&!on);$('calendarEntryText').readOnly=on;
+  cls('cf-day',on);cls('cf-period',per);$('calendarEntryText').readOnly=on;
   const h=f.querySelector('.calendar-entry-heading > b');if(h)h.textContent=i!==null?'기록 수정':'새 기록 추가';
-  if($('cfTimeL'))$('cfTimeL').textContent=per&&!on?'날짜 및 시간':'시간';if($('cfS')){$('cfS').textContent=kd($('calendarEntryStartDate').value);$('cfE').textContent=kd($('calendarEntryEndDate').value||$('calendarEntryStartDate').value)}
+  if($('cfTimeL'))$('cfTimeL').textContent=per?'날짜 및 시간':'시간';if($('cfS')){$('cfS').textContent=kd($('calendarEntryStartDate').value);$('cfE').textContent=kd($('calendarEntryEndDate').value||$('calendarEntryStartDate').value)}
   $(F.m).placeholder=on?`${+d.slice(8)}일에만 남기는 내용`:''}
  const flip=()=>{if(!D)return;if(D.on){D.day=get();put(D.all);D.on=false}else{D.all=get();put(D.day);D.on=true}};
+ /* '이날에만 기록'이 눌린 동안: 창은 그대로, 제목·날짜는 모든 날이 함께 쓰는 값이라 안내만. 하루종일은 이날 시각만 비운다 */
+ document.addEventListener('click',e=>{if(!(D&&D.on))return;const t=e.target.closest&&e.target.closest('#calendarEntryText,#cfS,#cfE,#calOcrBtn,#calSmsBtn,#calendarAllDay');if(!t||!f.contains(t))return;e.preventDefault();e.stopImmediatePropagation();if(t.id==='calendarAllDay'){$(F.s).value='';$(F.e).value='';return}toast('제목과 날짜는 모든 날에 같이 쓰여요. ‘이날에만 기록’을 한 번 더 누르면 고칠 수 있어요')},true);
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cfDay,#cfS,#cfE,#saveCalendarEntry');
   if(t&&t.id==='cfDay'){flip();sync();return}
   if(t&&(t.id==='cfS'||t.id==='cfE')){openCalendarRangePicker();return}

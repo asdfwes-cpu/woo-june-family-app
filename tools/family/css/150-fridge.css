@@ -165,10 +165,9 @@
 
 #dateDetailContent .cr-day{display:flex;gap:7px;align-items:baseline;padding-left:21px;margin-top:4px}.cr-day>b{flex:none;font-weight:400;font-size:11.5px;color:#6f5a9c;background:#f1eafc;border-radius:9px;padding:1px 8px}.cr-day .cr-dayt{white-space:pre-wrap;overflow-wrap:anywhere;color:#5d4a78;line-height:1.5}.cr-day small{display:block;color:#8d849d;font-size:12px}
 .ci-formrow{flex-wrap:wrap}.cf-dl{display:flex;align-items:center;gap:8px;margin-right:auto}.cf-dl b{font-weight:700;font-size:15px;color:#5d4a78;white-space:nowrap}.cf-dl .tl-ut{padding:5px 11px;font-size:12px}.cf-dl .tl-ut.on{background:linear-gradient(135deg,#e9dcff,#f9d3e6);color:#5d3f86;border-color:#d9c4f2}
-.cf-time .cf-g{flex:1 1 0;min-width:0;display:flex;gap:5px}.cf-time .cf-g .field{margin:0;min-width:0}.cf-time .cf-db.cf-db{background:linear-gradient(135deg,#fffafd,#f3ecfb);color:#5d4a78}.cf-db{display:none;flex:none;width:86px;padding:0 6px!important;text-align:center;white-space:nowrap;font-size:13px}
-.cf-period .cf-time .cf-db{display:block}.cf-period .cf-time .cf-g input{flex:1 1 0;padding-left:6px;padding-right:6px;text-align:center}
-@media(max-width:480px){.cf-dl:has(#cfDay:not([hidden])){flex:1 1 100%}.cf-period .cf-time{flex-wrap:wrap}.cf-period .cf-time .cf-g{flex:0 0 auto}.cf-period .cf-time .cf-g input{flex:0 0 84px;width:84px}}
-.cf-day #calendarEntryText{opacity:.65}.cf-day #calendarAllDay,.cf-day div:has(>#calendarColorSwatches),.cf-day #calStickerPad,.cf-day #dyToggle,.cf-day #calendarRepeat~.fam-sel,.cf-day label:has(+#calendarRepeat),.cf-day #calRepBox,.cf-day #calendarEntryType,.cf-day .vis-btn,.cf-day #calOcrBtn,.cf-day #calSmsBtn{display:none!important}
+.cf-dates{display:none;margin-top:5px;align-items:center;gap:7px}.cf-period .cf-dates{display:flex}.cf-dates .cf-db.cf-db{flex:1 1 0;height:34px;min-height:34px;min-width:0;margin:0;padding:0 6px!important;text-align:center;white-space:nowrap;font-size:14px;background:linear-gradient(135deg,#fffafd,#f3ecfb);color:#5d4a78}
+.cf-period .cf-time input{text-align:center}
+@media(max-width:480px){.cf-dl:has(#cfDay:not([hidden])){flex:1 1 100%}}
 
 .gr-ax{position:absolute;left:0;top:0;pointer-events:none;border-radius:12px 0 0 12px;display:block}
 /* 육아 기록 날짜·시간: 같은 높이, ‹ ›는 작게, 시간 칸은 넓게 */
