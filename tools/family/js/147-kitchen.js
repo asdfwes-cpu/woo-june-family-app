@@ -81,7 +81,7 @@
 /* ===== 패드: 왼쪽은 폰과 똑같이, 왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 (두 칸은 따로 스크롤) ===== */
 (()=>{const mq=matchMedia('(min-width:760px)');let R=null,L=null,cur=null,busy=0,fHome=null;const PANES={};
  const on=()=>!!R&&document.body.classList.contains('ipad2');
- const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x'));let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
+ const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x')&&x.id!=='pcW');let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
  const back=()=>{if(!cur)return;const {s,par,nx}=cur;cur=null;try{if(nx&&nx.parentNode===par)par.insertBefore(s,nx);else par.append(s)}catch(e){}s.classList.add('hidden');s.classList.remove('kt-rec');mark()};
  const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(!(cur&&cur.s===s)){back();cur={s,par:s.parentElement,nx:s.nextSibling};}R.append(s);s.classList.remove('hidden');mark();R.scrollTop=0;return true};
  /* 섹션 안의 한 부분(타임라인·성장 그래프)을 오른쪽 칸으로 */
@@ -111,12 +111,18 @@
   if(PANES[k]){e.stopImmediatePropagation();e.preventDefault();unpane(k);b.textContent=b.dataset.label||b.textContent;return}
   setTimeout(()=>{Object.keys(PANES).filter(x=>x.startsWith('gr-')).forEach(unpane);const el=grView(v);if(!el)return;el.classList.add('active');pane(k,b.dataset.label||(v==='chart'?'성장 그래프':'타임라인'),[el],()=>{document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.textContent=x.dataset.label||x.textContent})});
    const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
+ /* 넓은 컴퓨터: 세 페이지. 왼쪽 메뉴(pcA), 가운데 캘린더·누른 화면(ipadLeft), 오른쪽 한눈에(pcW, 무언가 열면 그 내용) */
+ const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
+ const pc=()=>{const b=document.body,want=mq3.matches&&on();if(want===b.classList.contains('pc3'))return;
+  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w)}
+  b.classList.toggle('pc3',want);try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
+ try{mq3.addEventListener('change',()=>pc())}catch(e){}
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;
   if(mq.matches){if(!R){L=document.createElement('div');L.id='ipadLeft';M.insertBefore(L,P);L.append(P);const ft=M.querySelector(':scope>.foot');if(ft)L.append(ft);
     R=document.createElement('div');R.id='ipadRight';R.innerHTML='<button type="button" class="ipr-x" aria-label="닫기">✕</button>';L.after(R);R.querySelector('.ipr-x').onclick=back;
     new MutationObserver(()=>{if(cur&&!R.contains(cur.s))cur=null;mark()}).observe(R,{childList:true})}
-   document.body.classList.add('ipad2')}
-  else{closeAll();document.body.classList.remove('ipad2')}
+   document.body.classList.add('ipad2');pc()}
+  else{closeAll();document.body.classList.remove('ipad2');pc()}
   syncForm();try{window.dispatchEvent(new Event('resize'))}catch(e){}};
  const go=()=>{apply();setTimeout(apply,800);/* 화면을 반으로 접거나 펼 때(분할 화면) 바로 한 페이지/두 페이지로 바꿈 */try{mq.addEventListener('change',()=>{apply();setTimeout(()=>{try{tlSync()}catch(e){}},50)})}catch(e){try{mq.addListener(apply)}catch(_){}}
   const f=document.getElementById('calendarEntryForm');if(f)new MutationObserver(syncForm).observe(f,{attributes:true,attributeFilter:['class','style']});setInterval(syncForm,800);

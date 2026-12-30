@@ -188,3 +188,34 @@ html body textarea.field.tl-gm.tl-gm{display:block;width:100%;box-sizing:border-
 /* 컴퓨터: 창 안쪽이 휠을 붙잡아 화면이 안 내려가던 것 막기, 마우스를 쓰면 얇은 막대 보이기 */
 body.ipad2 #ipadRight *,body.ipad2 #ipadLeft *{overscroll-behavior-y:auto!important}
 @media(hover:hover) and (pointer:fine){body.ipad2 #ipadLeft,body.ipad2 #ipadRight{scrollbar-width:thin!important;scrollbar-color:#d9cdec transparent}}
+
+/* ===== 컴퓨터: 글씨를 키우고, 넓으면 세 페이지로 ===== */
+#pcA,#pcW{display:none}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){
+body.ipad2:not(.pc3) #ipadLeft>*,body.ipad2:not(.pc3) #ipadRight>*{zoom:1.12}
+body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}
+}
+body.pc3{--z:1.2}
+body.pc3 main{grid-template-columns:minmax(370px,25fr) minmax(0,41fr) minmax(0,34fr);column-gap:16px}
+body.pc3 #pcA{display:block;grid-column:1!important;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;padding:0 4px 40px;scrollbar-width:thin;scrollbar-color:#d9cdec transparent}
+body.pc3 #ipadLeft{grid-column:2}body.pc3 #ipadRight{grid-column:3}
+body.pc3 #ipadLeft,body.pc3 #ipadRight{padding-bottom:40px}
+body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:var(--z)}body.pc3 #pcA>*{zoom:1.1}
+body.pc3 #ipadRight:not(.has)>#pcW{display:block!important;zoom:1}body.pc3 #pcW>*{zoom:1.15}
+body.pc3 #pcA>:first-child,body.pc3 #pcW>:first-child{margin-top:0!important}body.pc3 #pcA>.panel+.panel,body.pc3 #pcW>.panel+.panel{margin-top:10px!important}
+body.pc3 #famPager .fp-dots{display:none}body.pc3 #famPager .fp-page>.panel{margin-top:0!important}
+body.pc3 .foot{display:none}
+/* 제목 줄은 한 줄로 얇게 */
+body.pc3 #familyMainHeader{padding:9px 0;margin-bottom:12px}
+body.pc3 #familyMainHeader .wrap{max-width:none;padding:0 24px;margin:0}
+body.pc3 #familyMainHeader .family-header-layout{display:flex;gap:14px}
+body.pc3 #familyMainHeader .fh-widget{margin:0;padding-top:0;padding-bottom:0}body.pc3 #familyMainHeader .fh-dt{padding:4px 16px}
+body.pc3 #familyMainHeader .fh-title{order:1}body.pc3 #familyMainHeader .fh-dt{order:2}body.pc3 #familyMainHeader .fh-daycount{order:3}body.pc3 #familyMainHeader .fh-tagline{order:4;flex:1;justify-content:center}body.pc3 #familyMainHeader .fh-voice{order:5}body.pc3 #familyMainHeader .fh-settings{order:6}
+body.pc3 #familyMainHeader #familyDayCounts{display:flex;gap:0 14px;flex-wrap:wrap;font-size:14px;line-height:1.4}
+body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:58px}
+/* 메뉴와 달력 글씨 */
+body.pc3 #pcA .tile strong{font-size:14.5px}body.pc3 #pcA .home-group-label{font-size:17px}
+body.pc3 #monthCalendar .cal-cell b{font-size:15px}body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
+body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(86px,calc((100dvh - 300px)/6/var(--z)))}
+body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
+@media(min-width:1750px){body.pc3{--z:1.35}body.pc3 #pcA>*{zoom:1.25}body.pc3 #pcW>*{zoom:1.3}}

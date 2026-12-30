@@ -40,7 +40,7 @@
  function paint(anim){const t=document.querySelector('#famPager .fp-track');if(!t)return;t.style.transition=anim===false?'none':'';t.style.marginLeft=(cur===2?'-100%':'0');
   document.querySelectorAll('#famPager .fp-dots [data-go]').forEach(b=>{const on=+b.dataset.go===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   document.querySelectorAll('#famPager .fp-page').forEach(p=>p.setAttribute('aria-hidden',+p.dataset.p!==cur));fit()}
- function go(n,opt){n=n===2?2:1;const ch=n!==cur;cur=n;paint();
+ function go(n,opt){n=n===2&&!document.body.classList.contains('pc3')?2:1;const ch=n!==cur;cur=n;paint();
   if(ch&&!(opt&&opt.keep)){const pg=$('famPager'),top=pg.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'})}}
  window.famHomeGo=go;
 
@@ -60,8 +60,8 @@
 
  /* 위젯을 정해진 페이지·순서로 배치 */
  function apply(){
-  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty');
-  getOrder().forEach(k=>{const b=hb(k),dst=P[k]===2?p2:p1;
+  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');if(pcA)cur=1;
+  getOrder().forEach(k=>{const b=hb(k),dst=pcA?k==='cal'?p1:P[k]===2?$('pcW'):pcA:P[k]===2?p2:p1;
    if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')dst.appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));

@@ -1020,7 +1020,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
  function paint(anim){const t=document.querySelector('#famPager .fp-track');if(!t)return;t.style.transition=anim===false?'none':'';t.style.marginLeft=(cur===2?'-100%':'0');
   document.querySelectorAll('#famPager .fp-dots [data-go]').forEach(b=>{const on=+b.dataset.go===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   document.querySelectorAll('#famPager .fp-page').forEach(p=>p.setAttribute('aria-hidden',+p.dataset.p!==cur));fit()}
- function go(n,opt){n=n===2?2:1;const ch=n!==cur;cur=n;paint();
+ function go(n,opt){n=n===2&&!document.body.classList.contains('pc3')?2:1;const ch=n!==cur;cur=n;paint();
   if(ch&&!(opt&&opt.keep)){const pg=$('famPager'),top=pg.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY>top)window.scrollTo({top,behavior:'smooth'})}}
  window.famHomeGo=go;
 
@@ -1040,8 +1040,8 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 
  /* 위젯을 정해진 페이지·순서로 배치 */
  function apply(){
-  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty');
-  getOrder().forEach(k=>{const b=hb(k),dst=P[k]===2?p2:p1;
+  const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');if(pcA)cur=1;
+  getOrder().forEach(k=>{const b=hb(k),dst=pcA?k==='cal'?p1:P[k]===2?$('pcW'):pcA:P[k]===2?p2:p1;
    if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')dst.appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));
@@ -2294,7 +2294,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function queuePush(e){if(applying)return;if(e&&e.detail&&e.detail.key){PEND.add(e.detail.key);pendSave()}if(!user||!familyId)return;if(e&&e.detail&&e.detail.key)CHG.add(e.detail.key);clearTimeout(timer);timer=setTimeout(push,800)}
 function listen(){if(stop)stop();createVis();if(!user||!familyId)return;window.__famUid=user.uid;try{caches.open('fam-me').then(c=>c.put('/__me',new Response(JSON.stringify({uid:user.uid,role:localStorage.getItem('famMyRole')||''}),{headers:{'content-type':'application/json'}})))}catch(e){}setTimeout(()=>pushReg(false),2500);setTimeout(()=>{peopleSave(false);peopleLoad()},3500);setTimeout(()=>widgetCheck(),5000);firstSnapshot=true;stop=onSnapshot(doc(db,'families',familyId,'shared','state'),async snap=>{if(!snap.exists()){notice('가족 공간의 첫 데이터 백업을 준비하고 있어요.');firstSnapshot=false;Object.keys(localData()).forEach(k=>PEND.add(k));await push();return}const cloud=snap.data().data||{};const prevCloud=cloudData;cloudData=cloud;cloudActs=Array.isArray(snap.data().acts)?snap.data().acts:[];if(window.famActRecv)window.famActRecv(cloudActs,DEV);if(firstSnapshot){firstSnapshot=false;const local=localData();const before={...local};const merged={...cloud};let changed=false;for(const k of ['family_studyState','family_studyLevels']){if(k in merged)delete merged[k]}for(const [k,v] of Object.entries(local)){if(!(k in merged)){merged[k]=v;PEND.add(k);changed=true}}{const mg=mergePending(null,merged,local);if(mg!==merged){Object.assign(merged,mg);changed=true}}applyData(merged);pendSave();if(changed||PEND.size)await push();if(Object.keys(merged).length)status('가족 데이터 연결됨','#32845b');notice('가족 데이터가 이 기기에 반영됐어요.');if(!sameData(before,localData()))safeReload();return}const before=localData();const mg=mergePending(prevCloud,cloud,before);applyData(mg);if(mg!==cloud){clearTimeout(timer);timer=setTimeout(push,500)}status('실시간 동기화 중','#32845b');if(!sameData(before,localData())&&snap.data().updatedBy!==user.uid)safeReload();},e=>{console.error(e);status('연결 오류','#bd5555');notice('Firestore 권한 오류: Firebase 규칙 게시가 필요합니다.');})}
 async function createFamily(){if(!user)return;const id=crypto.randomUUID().replaceAll('-','').slice(0,20);const bytes=crypto.getRandomValues(new Uint8Array(4));const code=Array.from(bytes).map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();try{const data=localData();await runTransaction(db,async tx=>{tx.set(doc(db,'families',id),{createdBy:user.uid,createdAt:serverTimestamp()});tx.set(doc(db,'families',id,'members',user.uid),{uid:user.uid,email:user.email||'',role:'owner',joinedAt:serverTimestamp()});tx.set(doc(db,'familyInvites',code),{familyId:id,createdBy:user.uid,createdAt:serverTimestamp()});tx.set(doc(db,'families',id,'shared','state'),{data,updatedAt:serverTimestamp(),updatedBy:user.uid})});familyId=id;localStorage.setItem('family_cloudFamilyId',id);localStorage.setItem('family_inviteCode',code);$('syncFamilyInfo').textContent='초대 코드: '+code+' · 가족에게 공유하세요.';$('syncShareInvite').style.display='block';listen();status('가족 공간 생성 완료','#32845b');notice('기존 기록을 가족 공간에 백업했어요. 초대 코드를 공유하세요.')}catch(e){console.error(e);alert('가족 공간 생성 실패: '+(e.code||e.message)+'\nFirestore 보안 규칙 게시 여부를 확인해 주세요.')}}
-async function joinFamily(){if(!user)return;const code=$('syncInviteInput').value.trim().toUpperCase();if(!/^[0-9A-F]{8}$/.test(code)){alert('초대 코드 8자리를 입력해 주세요.');return}try{const inv=await getDoc(doc(db,'familyInvites',code));if(!inv.exists())throw new Error('초대 코드를 찾을 수 없습니다.');const id=inv.data().familyId;await setDoc(doc(db,'families',id,'members',user.uid),{uid:user.uid,email:user.email||'',role:'member',inviteCode:code,joinedAt:serverTimestamp()});familyId=id;localStorage.setItem('family_cloudFamilyId',id);localStorage.setItem('family_inviteCode',code);localStorage.removeItem('famPendingInvite');$('syncFamilyInfo').textContent='가족 공간에 참여했습니다.';$('syncShareInvite').style.display='none';listen();status('가족 공간 참여 완료','#32845b');notice('클라우드 기록을 불러오는 중입니다. 기존 기록 중 클라우드에 없는 항목은 보존됩니다.')}catch(e){console.error(e);alert('가족 참여 실패: '+(e.code||e.message))}}
+/* 가족 참여: 이미 들어와 있는 계정(폰과 같은 계정)이면 다시 가입하지 않고 바로 연결한다. 안 될 때는 까닭을 알려 준다 */
+let joining=false;async function joinFamily(){if(joining)return;const code=$('syncInviteInput').value.toUpperCase().replace(/[^0-9A-F]/g,'');
+ if(!user){if(/^[0-9A-F]{8}$/.test(code))localStorage.setItem('famPendingInvite',code);notice('먼저 위의 Google 로그인을 눌러 주세요. 초대 코드는 적어 둘게요.');return}
+ if(!/^[0-9A-F]{8}$/.test(code)){notice('초대 코드 8자리를 입력해 주세요.');return}
+ joining=true;status('가족 공간에 연결하는 중…');let step='초대 코드 확인';const T=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),15000))]);
+ try{const inv=await T(getDoc(doc(db,'familyInvites',code)));if(!inv.exists())throw{code:'no-invite'};const id=inv.data().familyId;let mine=false;
+  step='가족 확인';try{mine=(await T(getDoc(doc(db,'families',id,'shared','state')))).exists()}catch(e){if(e.code!=='permission-denied')throw e}
+  if(!mine){step='가족 등록';await T(setDoc(doc(db,'families',id,'members',user.uid),{uid:user.uid,email:user.email||'',role:'member',inviteCode:code,joinedAt:serverTimestamp()}))}
+  familyId=id;localStorage.setItem('family_cloudFamilyId',id);localStorage.setItem('family_inviteCode',code);localStorage.removeItem('famPendingInvite');$('syncFamilyInfo').textContent='가족 공간에 참여했습니다.';$('syncShareInvite').style.display='none';listen();status('가족 공간 참여 완료','#32845b');notice('가족 기록을 불러오고 있어요. 이 기기에만 있던 기록도 그대로 남아요.')}
+ catch(e){console.error(e);const c=e.code||e.message||'오류',m={'no-invite':'이 초대 코드로 된 가족을 찾지 못했어요. 0과 O, 1과 I를 다시 봐 주세요.','timeout':'서버가 답하지 않아요. 인터넷을 확인하고, 광고 차단 프로그램이 있으면 이 앱에서만 꺼 주세요.','unavailable':'인터넷에 연결되지 않았어요. 연결한 뒤 다시 눌러 주세요.','permission-denied':'서버가 이 계정을 받아 주지 않았어요. 폰에서 쓰는 Google 계정과 같은지 확인해 주세요.'}[c]||'가족 공간에 연결하지 못했어요.';status('참여하지 못했어요','#b0506f');notice(m+' ('+step+' · '+c+')')}
+ finally{joining=false}}
 (()=>{try{const q=new URLSearchParams(location.search).get('invite');if(q&&/^[0-9A-Fa-f]{8}$/.test(q)){localStorage.setItem('famPendingInvite',q.toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}const p=localStorage.getItem('famPendingInvite');if(p&&!familyId){const i=$('syncInviteInput');if(i)i.value=p;notice('초대 코드 '+p+'가 입력돼 있어요. Google 로그인 후 「참여」를 눌러 주세요.')}else if(familyId)localStorage.removeItem('famPendingInvite')}catch(e){}})();
 $('syncGoogleLogin').onclick=()=>signInWithRedirect(auth,new GoogleAuthProvider());
 $('syncCreateFamily').onclick=createFamily;$('syncJoinFamily').onclick=joinFamily;
@@ -8724,8 +8734,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-30k',
-  groups:[['육아 기록',['메모가 길어지면 저절로 줄이 바뀌고 칸이 아래로 늘어나요. 엔터로 줄을 바꿀 수도 있어요','날짜와 시간 칸의 높이를 맞추고 시간 칸을 넓혔어요','깬 시각만 적은 밤잠은 타임라인에 깬 시각이 옆으로 나란히 보여요']],['컴퓨터',['오른쪽 화면이 마우스 휠로 안 내려가던 것을 고쳤어요']],['성장발달',['그래프를 옆으로 밀거나 확대해도 왼쪽 숫자와 축은 제자리에 있어요']],['캘린더',['여러 날 이어진 일정도 날짜마다 내용을 따로 적을 수 있어요. 날짜를 누르고 ‘수정’을 누른 다음 ‘이날에만 기록’을 누르세요','‘하루종일’을 누르면 시작 날짜와 시각, 끝 날짜와 시각을 적을 수 있어요. 시각을 비우면 하루종일이에요','적은 내용은 달력 칸의 막대 아래에 보여요']],['냉장고',['칸을 옮기면 오늘부터 기한을 다시 정해요. 뜯어서 냉장실로, 남아서 냉동실로 옮길 때 쓰면 돼요','재료를 누르면 나오는 상자에 ‘옮기기’가 생겼어요','수정에서 칸을 바꿔도 기한이 다시 잡혀요']],['달력 창',['달을 넘겨도 창 크기가 그대로라 › 버튼을 이어서 누를 수 있어요']],['수면 기록',['새벽에 깼다가 다시 잔 잠은 전날 밤잠에 저절로 이어져서 같이 더해요','밤잠을 수정할 때 ‘중간에 깼어요’를 누르면 깬 시각과 다시 잠든 시각으로 나눠져요. 여러 번 깼으면 줄을 더 넣을 수 있어요','다시 잠든 시각을 몰라도 깬 시각만 적어 저장할 수 있어요. 도넛 그래프에 작게 표시돼요','타임라인에서 하룻밤은 한 줄로 보이고, 깬 시각은 작은 칩으로 모았어요','타임라인을 칸으로 나눠서 한눈에 보여요. 분류마다 그림이 붙고, 그날 몇 번째 낮잠인지도 보여요','낮잠의 수정 창에 ‘낮잠 연장’이 생겼어요. 다시 잔 시각과 내용을 적으면 낮잠에 더해져요']],['간식 기록',['갯수를 1/2, 1과 1/2처럼 직접 적을 수 있어요','간식 이름과 갯수를 한 줄에 놓고, 수정 창도 짧게 줄였어요','갯수로 저장한 간식은 수정할 때도 갯수로 나와요. 수정에서 양과 갯수를 바꿀 수도 있어요']]],
+ const NEWS={ver:'2026-12-30l',
+  groups:[['육아 기록',['메모가 길어지면 저절로 줄이 바뀌고 칸이 아래로 늘어나요. 엔터로 줄을 바꿀 수도 있어요','날짜와 시간 칸의 높이를 맞추고 시간 칸을 넓혔어요','깬 시각만 적은 밤잠은 타임라인에 깬 시각이 옆으로 나란히 보여요']],['컴퓨터',['넓은 화면에서는 메뉴, 캘린더, 한눈에 보기 세 페이지로 보여요','글씨를 크게 하고 제목 줄을 얇게 줄였어요','초대 코드로 참여가 안 되던 것을 고치고, 안 될 때는 까닭을 알려 줘요','오른쪽 화면이 마우스 휠로 안 내려가던 것을 고쳤어요']],['성장발달',['그래프를 옆으로 밀거나 확대해도 왼쪽 숫자와 축은 제자리에 있어요']],['캘린더',['여러 날 이어진 일정도 날짜마다 내용을 따로 적을 수 있어요. 날짜를 누르고 ‘수정’을 누른 다음 ‘이날에만 기록’을 누르세요','‘하루종일’을 누르면 시작 날짜와 시각, 끝 날짜와 시각을 적을 수 있어요. 시각을 비우면 하루종일이에요','적은 내용은 달력 칸의 막대 아래에 보여요']],['냉장고',['칸을 옮기면 오늘부터 기한을 다시 정해요. 뜯어서 냉장실로, 남아서 냉동실로 옮길 때 쓰면 돼요','재료를 누르면 나오는 상자에 ‘옮기기’가 생겼어요','수정에서 칸을 바꿔도 기한이 다시 잡혀요']],['달력 창',['달을 넘겨도 창 크기가 그대로라 › 버튼을 이어서 누를 수 있어요']],['수면 기록',['새벽에 깼다가 다시 잔 잠은 전날 밤잠에 저절로 이어져서 같이 더해요','밤잠을 수정할 때 ‘중간에 깼어요’를 누르면 깬 시각과 다시 잠든 시각으로 나눠져요. 여러 번 깼으면 줄을 더 넣을 수 있어요','다시 잠든 시각을 몰라도 깬 시각만 적어 저장할 수 있어요. 도넛 그래프에 작게 표시돼요','타임라인에서 하룻밤은 한 줄로 보이고, 깬 시각은 작은 칩으로 모았어요','타임라인을 칸으로 나눠서 한눈에 보여요. 분류마다 그림이 붙고, 그날 몇 번째 낮잠인지도 보여요','낮잠의 수정 창에 ‘낮잠 연장’이 생겼어요. 다시 잔 시각과 내용을 적으면 낮잠에 더해져요']],['간식 기록',['갯수를 1/2, 1과 1/2처럼 직접 적을 수 있어요','간식 이름과 갯수를 한 줄에 놓고, 수정 창도 짧게 줄였어요','갯수로 저장한 간식은 수정할 때도 갯수로 나와요. 수정에서 양과 갯수를 바꿀 수도 있어요']]],
   add:[],
   fix:[]};
 
@@ -11362,7 +11372,7 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
 /* ===== 패드: 왼쪽은 폰과 똑같이, 왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 (두 칸은 따로 스크롤) ===== */
 (()=>{const mq=matchMedia('(min-width:760px)');let R=null,L=null,cur=null,busy=0,fHome=null;const PANES={};
  const on=()=>!!R&&document.body.classList.contains('ipad2');
- const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x'));let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
+ const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x')&&x.id!=='pcW');let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
  const back=()=>{if(!cur)return;const {s,par,nx}=cur;cur=null;try{if(nx&&nx.parentNode===par)par.insertBefore(s,nx);else par.append(s)}catch(e){}s.classList.add('hidden');s.classList.remove('kt-rec');mark()};
  const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(!(cur&&cur.s===s)){back();cur={s,par:s.parentElement,nx:s.nextSibling};}R.append(s);s.classList.remove('hidden');mark();R.scrollTop=0;return true};
  /* 섹션 안의 한 부분(타임라인·성장 그래프)을 오른쪽 칸으로 */
@@ -11392,12 +11402,18 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
   if(PANES[k]){e.stopImmediatePropagation();e.preventDefault();unpane(k);b.textContent=b.dataset.label||b.textContent;return}
   setTimeout(()=>{Object.keys(PANES).filter(x=>x.startsWith('gr-')).forEach(unpane);const el=grView(v);if(!el)return;el.classList.add('active');pane(k,b.dataset.label||(v==='chart'?'성장 그래프':'타임라인'),[el],()=>{document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.textContent=x.dataset.label||x.textContent})});
    const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
+ /* 넓은 컴퓨터: 세 페이지. 왼쪽 메뉴(pcA), 가운데 캘린더·누른 화면(ipadLeft), 오른쪽 한눈에(pcW, 무언가 열면 그 내용) */
+ const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
+ const pc=()=>{const b=document.body,want=mq3.matches&&on();if(want===b.classList.contains('pc3'))return;
+  if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w)}
+  b.classList.toggle('pc3',want);try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
+ try{mq3.addEventListener('change',()=>pc())}catch(e){}
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;
   if(mq.matches){if(!R){L=document.createElement('div');L.id='ipadLeft';M.insertBefore(L,P);L.append(P);const ft=M.querySelector(':scope>.foot');if(ft)L.append(ft);
     R=document.createElement('div');R.id='ipadRight';R.innerHTML='<button type="button" class="ipr-x" aria-label="닫기">✕</button>';L.after(R);R.querySelector('.ipr-x').onclick=back;
     new MutationObserver(()=>{if(cur&&!R.contains(cur.s))cur=null;mark()}).observe(R,{childList:true})}
-   document.body.classList.add('ipad2')}
-  else{closeAll();document.body.classList.remove('ipad2')}
+   document.body.classList.add('ipad2');pc()}
+  else{closeAll();document.body.classList.remove('ipad2');pc()}
   syncForm();try{window.dispatchEvent(new Event('resize'))}catch(e){}};
  const go=()=>{apply();setTimeout(apply,800);/* 화면을 반으로 접거나 펼 때(분할 화면) 바로 한 페이지/두 페이지로 바꿈 */try{mq.addEventListener('change',()=>{apply();setTimeout(()=>{try{tlSync()}catch(e){}},50)})}catch(e){try{mq.addListener(apply)}catch(_){}}
   const f=document.getElementById('calendarEntryForm');if(f)new MutationObserver(syncForm).observe(f,{attributes:true,attributeFilter:['class','style']});setInterval(syncForm,800);
@@ -11765,4 +11781,35 @@ html body textarea.field.tl-gm.tl-gm{display:block;width:100%;box-sizing:border-
 /* 컴퓨터: 창 안쪽이 휠을 붙잡아 화면이 안 내려가던 것 막기, 마우스를 쓰면 얇은 막대 보이기 */
 body.ipad2 #ipadRight *,body.ipad2 #ipadLeft *{overscroll-behavior-y:auto!important}
 @media(hover:hover) and (pointer:fine){body.ipad2 #ipadLeft,body.ipad2 #ipadRight{scrollbar-width:thin!important;scrollbar-color:#d9cdec transparent}}
+
+/* ===== 컴퓨터: 글씨를 키우고, 넓으면 세 페이지로 ===== */
+#pcA,#pcW{display:none}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){
+body.ipad2:not(.pc3) #ipadLeft>*,body.ipad2:not(.pc3) #ipadRight>*{zoom:1.12}
+body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}
+}
+body.pc3{--z:1.2}
+body.pc3 main{grid-template-columns:minmax(370px,25fr) minmax(0,41fr) minmax(0,34fr);column-gap:16px}
+body.pc3 #pcA{display:block;grid-column:1!important;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;padding:0 4px 40px;scrollbar-width:thin;scrollbar-color:#d9cdec transparent}
+body.pc3 #ipadLeft{grid-column:2}body.pc3 #ipadRight{grid-column:3}
+body.pc3 #ipadLeft,body.pc3 #ipadRight{padding-bottom:40px}
+body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:var(--z)}body.pc3 #pcA>*{zoom:1.1}
+body.pc3 #ipadRight:not(.has)>#pcW{display:block!important;zoom:1}body.pc3 #pcW>*{zoom:1.15}
+body.pc3 #pcA>:first-child,body.pc3 #pcW>:first-child{margin-top:0!important}body.pc3 #pcA>.panel+.panel,body.pc3 #pcW>.panel+.panel{margin-top:10px!important}
+body.pc3 #famPager .fp-dots{display:none}body.pc3 #famPager .fp-page>.panel{margin-top:0!important}
+body.pc3 .foot{display:none}
+/* 제목 줄은 한 줄로 얇게 */
+body.pc3 #familyMainHeader{padding:9px 0;margin-bottom:12px}
+body.pc3 #familyMainHeader .wrap{max-width:none;padding:0 24px;margin:0}
+body.pc3 #familyMainHeader .family-header-layout{display:flex;gap:14px}
+body.pc3 #familyMainHeader .fh-widget{margin:0;padding-top:0;padding-bottom:0}body.pc3 #familyMainHeader .fh-dt{padding:4px 16px}
+body.pc3 #familyMainHeader .fh-title{order:1}body.pc3 #familyMainHeader .fh-dt{order:2}body.pc3 #familyMainHeader .fh-daycount{order:3}body.pc3 #familyMainHeader .fh-tagline{order:4;flex:1;justify-content:center}body.pc3 #familyMainHeader .fh-voice{order:5}body.pc3 #familyMainHeader .fh-settings{order:6}
+body.pc3 #familyMainHeader #familyDayCounts{display:flex;gap:0 14px;flex-wrap:wrap;font-size:14px;line-height:1.4}
+body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:58px}
+/* 메뉴와 달력 글씨 */
+body.pc3 #pcA .tile strong{font-size:14.5px}body.pc3 #pcA .home-group-label{font-size:17px}
+body.pc3 #monthCalendar .cal-cell b{font-size:15px}body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
+body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(86px,calc((100dvh - 300px)/6/var(--z)))}
+body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
+@media(min-width:1750px){body.pc3{--z:1.35}body.pc3 #pcA>*{zoom:1.25}body.pc3 #pcW>*{zoom:1.3}}
 </style>
