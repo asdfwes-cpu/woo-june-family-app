@@ -455,6 +455,14 @@ function calendarEntryOccurs(entry,date){
   if(sd===30&&td===29){const n=new Date(target.getTime()+864e5),nl=L(`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`);return !!nl&&nl.split('.')[1]==='1'}return false}
  return false;
 }
+/* 여러 날 일정(막대 하나)의 날짜별 내용: entry.days={'2026-12-29':'아이스링크'} */
+function famDayNote(x,d){return x&&x.days&&typeof x.days==='object'&&typeof x.days[d]==='string'?x.days[d]:''}
+const famMultiDay=(x,d)=>{const s=x.date||x.startDate||'',e=x.endDate||s;return !!(s&&e>s&&d>=s&&d<=e)};
+document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);if(!q('.cr-day'))return;e.stopPropagation();const w=q('.cr-day'),i=+w.dataset.i,d=w.dataset.d;
+ if(q('[data-cday]')){const x=read('calendarEntries',[])[i];if(!x)return;w.innerHTML=`<textarea class="field" rows="2" maxlength="500" placeholder="${+d.slice(5,7)}월 ${+d.slice(8)}일에만 적는 내용">${escapeHtml(famDayNote(x,d))}</textarea><span class="cr-dayb"><button type="button" class="btn" data-cdayx>취소</button><button type="button" class="btn" data-cdays>저장</button></span>`;const a=w.querySelector('textarea');a.focus();a.setSelectionRange(a.value.length,a.value.length);return}
+ if(q('[data-cdayx]')){showDateDetailsPage(d);return}
+ if(q('[data-cdays]')){const L=read('calendarEntries',[]),x=L[i],v=w.querySelector('textarea').value.trim();if(!x||(x.text||'')!==w.dataset.t){toast('일정이 바뀌었어요. 다시 열어 주세요.');showDateDetailsPage(d);return}
+  const D={...(x.days||{})};if(v)D[d]=v;else delete D[d];if(Object.keys(D).length)x.days=D;else delete x.days;save('calendarEntries',L);renderMonthPage();showDateDetailsPage(d);toast(v?'이 날 내용을 저장했어요.':'이 날 내용을 지웠어요.')}});
 function calendarEntriesForDate(date){
  return read('calendarEntries',[]).map((x,i)=>({...x,_source:'calendarEntries',_index:i})).filter(x=>calendarEntryOccurs(x,date));
 }
@@ -565,6 +573,7 @@ function renderMonthPage(){
    const lanes=weekLanes(ws),CAP=3;
    const multi=[],others=[];
    dayEntries.forEach(x=>{if(!String(x.text||'').trim())return; /* 스티커만 있는 기록은 글씨·색 없이 스티커만 */(isMultiIn(x,ds)&&lanes[x._index])?multi.push(x):others.push(x)});
+   /* 여러 날 일정에 날짜마다 적은 내용은 막대 아래 그날 칸에 첫 줄만 */others.unshift(...multi.map(x=>[x,famDayNote(x,ds)]).filter(o=>o[1]).map(([x,n])=>({...x,text:n.split('\n')[0],type:'event',allDay:false})));
    const byLane={};multi.forEach(x=>{byLane[lanes[x._index].lane]=x});
    const rows=multi.length?Math.min(Math.max(...multi.map(x=>lanes[x._index].lane))+1,CAP):0;
    let hidden=multi.filter(x=>lanes[x._index].lane>=CAP).length,barHtml='';
@@ -575,7 +584,7 @@ function renderMonthPage(){
    hidden+=(others.length-shownOthers.length)+(legacy.length-shownLegacy.length);
    let labels=barHtml+shownOthers.map(renderEntry).join('')+shownLegacy.map(x=>`<small class="cal-entry-label calendar-legacy-entry">${x.emoji?escapeHtml(x.emoji)+' ':''}${escapeHtml(x.text)}</small>`).join('');
    /* 여러 날 일정의 사진은 첫날(또는 이 달 1일)에만 */const _pv=dateKey(prevDate),_pe=d===1?[]:calendarEntriesForDate(_pv),stkE=calendarEntriesForDate(ds).find(x=>x.sticker&&!(x.endDate&&x.endDate>x.date&&_pe.some(y=>y._index===x._index))),stk=stkE?`<img class="cal-stk" src="${escapeHtml(String(stkE.sticker))}" alt="">`:'';
-   let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')+' '+(x.memo||'')+' '+(x.location||'')+' '+Object.values(x.dy||{}).map(v=>(v&&v.text)||'').join(' ')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
+   let searchable=[...dayEntries,...legacy].map(x=>(x.text||'')+' '+(x.emoji||'')+' '+(x.memo||'')+' '+(x.location||'')+' '+famDayNote(x,ds)+' '+Object.values(x.dy||{}).map(v=>(v&&v.text)||'').join(' ')).join(' ').toLowerCase(),matches=!search||searchable.includes(search)||ds.includes(search);
    function famWkHol(x){const t=new Date(x+'T12:00:00');t.setDate(t.getDate()-t.getDay());for(let k=0;k<7;k++){const y=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;if(famHoliday(y))return true;t.setDate(t.getDate()+1)}return false}
    out+=matches?`<div class="cal-cell ${ds===dayKey()?'today':''} ${ds===selectedCalendarDate?'selected':''} ${periodDay?'period-day '+periodShape:''} ${fertCls} ${ovuCls}" data-page-date="${ds}"><b style="color:${dow===0||(holidaysOn()&&famHoliday(ds))?'#D65A5A':dow===6?'#829FB8':'inherit'}">${d}${holidaysOn()&&famHoliday(ds)?`<span class="cal-hol-name">${famHoliday(ds)}</span>`:''}</b>${lunarOn()&&lunarDay(ds)&&lunarOf(ds)?`<i class="cal-lunar" style="padding-left:calc(50% + ${d<10?-2:1}px)">${lunarOf(ds)}</i>`:''}${holidaysOn()&&famWkHol(ds)?`<small class="calendar-holiday-label" aria-hidden="true"></small>`:''}${labels}${stk}${hidden>0?'<small class="cal-entry-label calendar-more-entry">＋ 더보기</small>':''}</div>`:'<div></div>';
   }
@@ -641,7 +650,7 @@ function showDateDetailsPage(date,withActions=true){
   const ed=withActions&&x._source==='calendarEntries',ck=ed&&cdMode==='del'?`<input type="checkbox" class="cd-ck" data-cd-ck="${x._index}" aria-label="${title||'스티커'} 선택">`:'';
   const when=x.allDay?'하루종일':x.time?escapeHtml(x.time):'';
   const line=(ic,t)=>t?`<span class="cr-line"><i class="cr-ic" aria-hidden="true">${ic}</i><span>${t}</span></span>`:'';
-  const body=title?`<span class="cr-title"><i class="cr-bar" style="--event-color:${color}" aria-hidden="true"></i><span>${title}</span></span>${line(CR_IC.time,when)}${line(CR_IC.place,x.location?escapeHtml(x.location):'')}${x.memo?`<span class="cr-line cr-memo"><i class="cr-ic" aria-hidden="true">${CR_IC.memo}</i><span class="crm-t">${escapeHtml(x.memo)}</span><button type="button" class="crm-tg" data-crm aria-label="메모 펼치기">▼</button></span>`:''}`:`<span class="cr-title cr-stkonly"><span>스티커</span></span>`;
+  const body=title?`<span class="cr-title"><i class="cr-bar" style="--event-color:${color}" aria-hidden="true"></i><span>${title}</span></span>${line(CR_IC.time,when)}${line(CR_IC.place,x.location?escapeHtml(x.location):'')}${x.memo?`<span class="cr-line cr-memo"><i class="cr-ic" aria-hidden="true">${CR_IC.memo}</i><span class="crm-t">${escapeHtml(x.memo)}</span><button type="button" class="crm-tg" data-crm aria-label="메모 펼치기">▼</button></span>`:''}${famMultiDay(x,date)&&(famDayNote(x,date)||ed)?`<span class="cr-day" data-i="${x._index}" data-d="${date}" data-t="${escapeHtml(x.text||'')}">${famDayNote(x,date)?`<span class="cr-dayt">${escapeHtml(famDayNote(x,date))}</span>`:''}${ed&&!cdMode?`<button type="button" class="tl-ut" data-cday>${famDayNote(x,date)?'고치기':`＋ ${+date.slice(8)}일 내용 쓰기`}</button>`:''}</span>`:''}`:`<span class="cr-title cr-stkonly"><span>스티커</span></span>`;
   return `<div class="item calendar-record-row"${ed?` data-ci="${x._index}"`:''}>${ck}<span class="cr-main"><b class="cr-kind">${labels[x.type]||'일정'}</b><span class="cr-body">${body}</span></span><span class="calendar-record-side">${ed&&cdMode==='edit'?`<button type="button" class="btn cd-ed" data-cd-ed="${x._index}">수정</button>`:''}${x.sticker?`<img class="cal-stk-d" src="${escapeHtml(String(x.sticker))}" alt="스티커">`:''}</span></div>`;
  }).join(''):'<div class="muted" style="margin-top:8px">등록된 기록이 없어요.</div>';
  $('dateDetailContent').innerHTML=htmlOut;try{window.famMemoFit()}catch(e){}requestAnimationFrame(()=>{try{window.famMemoFit()}catch(e){}});
@@ -711,6 +720,7 @@ $('saveCalendarEntry').onclick=()=>{
  if(!startDate){alert('날짜를 선택해 주세요.');return;}if(!endDate)endDate=startDate;if(endDate<startDate){alert('종료일은 시작일과 같거나 이후로 설정해 주세요.');return;}if(repeat!=='none'&&repeatEnd&&repeatEnd<startDate){alert('반복 종료일은 시작일 이후로 설정해 주세요.');return;}
  let color=$('calendarEntryColor').value.trim();if(!/^#[0-9a-fA-F]{6}$/.test(color))color='#829FB8';if(!text)color=''; /* 스티커만: 색·내용 없이 스티커만 저장 */
  const record={type,text,date:startDate,endDate,time,startTime,endTime,allDay,color,memo:$('calendarEntryMemo').value.trim(),location:$('calendarEntryLocation').value.trim(),visibility:$('calendarVisibility').value||'private',repeat,repeatEnd:repeat==='none'?'':repeatEnd,sticker:calSticker||'',...(type==='anniversary'&&window.__calIcon?{icon:window.__calIcon}:{})};window.__calIcon='';window.__calIconSync&&__calIconSync();
+ /* 수정해도 날짜별 내용과 반복에서 뺀 날짜는 그대로 */{const o=editingCalendarEntry!==null&&a[editingCalendarEntry];if(o){if(o.days)record.days=o.days;if(repeat!=='none'&&Array.isArray(o.excludedDates))record.excludedDates=o.excludedDates}}
  if(editingCalendarEntry!==null&&a[editingCalendarEntry])a[editingCalendarEntry]=record;else a.push(record);editingCalendarEntry=null;selectedCalendarDate=startDate;shownPageMonth=new Date(startDate+'T12:00:00');$('saveCalendarEntry').textContent='저장';save('calendarEntries',a);if(color)rememberCalendarColor(color);setCalSticker('');
  ['calendarEntryText','calendarEntryMemo','calendarEntryLocation','calendarEntryTime','calendarEntryStartTime','calendarEntryEndTime','calendarEntryStartDate','calendarEntryEndDate'].forEach(id=>{if($(id))$(id).value=''});
  $('calendarAllDay').dataset.active='false';$('calendarAllDay').setAttribute('aria-pressed','false');$('calendarAllDay').classList.remove('active');$('calendarEntryColor').value='#829FB8';$('calendarEntryColorPicker').value='#829FB8';$('calendarRepeat').value='none';$('calendarRepeatEnd').value='';$('calendarEntryForm').classList.add('hidden');if(typeof closeEntryModal==='function')closeEntryModal();renderMonthPage();showDateDetailsPage(selectedCalendarDate,true);

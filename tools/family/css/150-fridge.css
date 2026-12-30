@@ -163,3 +163,5 @@
 #fridge .fr-plan .plx,#fridge .fr-plc .plx{border:0!important;background:transparent!important;color:#c58aa3!important;font-size:16px!important;line-height:1;min-height:0!important;height:auto!important;width:auto!important;padding:0 0 0 3px!important;box-shadow:none!important}
 #fridge .fr-plc .g span{display:inline-flex;align-items:center;gap:3px}
 #fridge .fr-alg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#dateDetailContent .cr-day{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-left:21px;margin-top:3px}.cr-day .cr-dayt{white-space:pre-wrap;overflow-wrap:anywhere;color:#5d4a78;line-height:1.5}.cr-day .tl-ut{padding:4px 11px;font-size:12px}.cr-day textarea.field{flex:1 1 100%;width:100%;min-height:58px;margin:0;box-sizing:border-box;resize:vertical}.cr-dayb{display:flex;gap:6px;margin-left:auto}.cr-dayb .btn{min-height:30px;height:30px;padding:0 13px;font-size:12.5px}
