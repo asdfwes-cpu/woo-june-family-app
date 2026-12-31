@@ -61,7 +61,7 @@ body.pc3 #pcTR:not(.wxo)>#familyWeather{display:none}
 .pdr{position:relative;padding:4px 0 9px 2px;font-size:16px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}.pdr.now{cursor:default}
 .pdr em{position:absolute;left:-65px;top:5px;width:43px;font-style:normal;font-size:13.5px;letter-spacing:-.4px;text-align:right;color:#a58b97}
 .pdr u{position:absolute;left:-19px;top:9px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px #fffcf6;background:#f7d978}.pdr u.kl{background:#dcbfe4}.pdr u.kp{background:#f2b3c6}
-.pdr small{display:block;font-size:13.5px;color:#a58b97;white-space:pre-line}.pdr p{display:flex;gap:5px;margin:3px 0 0;font-size:14px;color:#93727f;white-space:pre-line}.pdr p svg{flex:none;width:14px;height:14px;margin-top:2px}.pdr p span{min-width:0}
+.pdr small{display:block;font-size:13.5px;color:#a58b97;white-space:pre-line}.pdr p{display:flex;gap:3px;margin:3px 0 0 -4px;font-size:14px;color:#655d61;white-space:pre-line}.pdr p svg{flex:none;width:14px;height:14px;margin-top:2px}.pdr p span{min-width:0}
 .pdr.now{margin:2px 0 8px;padding:8px 12px;border-radius:14px;background:#fdeaf0;font-weight:700}.pdr.now small{font-weight:400}.pdr.now em{top:8px}.pdr.now u{top:12px;left:-21px}.pdr.done span{opacity:.6}
 .pdr[data-pgo]:hover>span{text-decoration:underline;text-decoration-color:#f2b3c6;text-underline-offset:4px}
 .pdn{font-size:14px;line-height:1.55;color:#a58b97;padding:6px 2px;word-break:keep-all}
@@ -232,3 +232,4 @@ body.pad:is(.pcal,.pv) #pcWx .p3 .pn,body.pad main:has(#ipadLeft .fp-page>sectio
 body.pad:is(.pcal,.pv) #pcWx .p4,body.pad main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcWx .p4,body.pad main:has(#ipadRight.has:not(.nw)) #pcWx .p4{grid-area:d;display:flex;justify-content:space-around;gap:10px;padding:1px 10px}
 body.pad:is(.pcal,.pv) #pcWx .p6,body.pad main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcWx .p6,body.pad main:has(#ipadRight.has:not(.nw)) #pcWx .p6{grid-area:f;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding-left:4px}
 body.pad #pcWx .p6 .wi{padding:4px 0}body.pad #pcWx .wi{font-size:13px}body.pad #pcWx .wi svg{width:19px;height:19px}body.pad #pcWx small{font-size:12px}
+body.pv #pcD .pdr.now em{left:-60px}
