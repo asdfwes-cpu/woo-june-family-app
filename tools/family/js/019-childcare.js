@@ -71,7 +71,7 @@
    if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home'&&!pcA)dst.appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
    if(pcA&&k!=='menu'&&k!=='weather')return;
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
-  if(pcA){const S=getSlots(pcMode()),box={a:pcA,b:$('pcD'),c:$('pcW')};['a','b','c'].forEach(q=>{S[q].forEach(k=>PCI(k).el.forEach(id=>{const e=$(id);if(e&&box[q])box[q].appendChild(e)}));if(box[q])box[q].dataset.first=S[q][0]||''});try{window.famPcDay&&famPcDay(1)}catch(x){}}
+  if(pcA){const S=getSlots(pcMode()),box={a:pcA,b:$('pcD'),c:$('pcW')};['a','b','c'].forEach(q=>{S[q].forEach(k=>PCI(k).el.forEach(id=>{const e=$(id);if(e&&box[q])box[q].appendChild(e)}));if(box[q])box[q].dataset.first=S[q][0]||''});try{window.famPcCalFix&&famPcCalFix();window.famPcDay&&famPcDay(1)}catch(x){}}
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));
   if(empty){empty.hidden=vis;p2.appendChild(empty)}
   paint(false);
