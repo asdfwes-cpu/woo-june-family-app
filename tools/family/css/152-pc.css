@@ -259,6 +259,8 @@ html.th-be body:not(.pc3){background:linear-gradient(180deg,rgba(255,252,246,0),
 html.th-be body:not(.pc3) #familyMainTitle,html.th-be body:not(.pc3) main h2,html.th-be body:not(.pc3) main .panel>b,html.th-be body:not(.pc3) .home-group-label{color:#5b4852}
 html.th-be body:not(.pc3) .panel{background:#fff;border-color:#f3e6df}
 html.th-be body:not(.pc3) .meal-card,html.th-be body:not(.pc3) .hb-tile{background:#fffaf4;border-color:#f3e6df}
+/* 캘린더 날짜 상세 상자: 바탕 크림색과 겹쳐 보여서 위젯의 할 일 상자와 같은 색·테두리로 */
+html.th-be body:not(.pc3) .meal-card:has(#detailDate){background:#fffafe!important;border:1px solid #f0e6e6!important}
 html.th-be body:not(.pc3) .field,html.th-be body:not(.pc3) textarea{background:#fffdf9;border-color:#eadfd6;color:#5b4852}
 html.th-be body:not(.pc3) .cp-chip:not(.on,.active,.selected),html.th-be body:not(.pc3) .chip{background:#fff;border-color:#eadfd6;color:#5b4852}
 html.th-be body:not(.pc3) .cp-chip:is(.on,.active,.selected){background:#fce8a2!important;border-color:#f3d980!important;color:#5b4852}
