@@ -594,12 +594,30 @@ function famMemoFit(){document.querySelectorAll('#dateDetailContent .cr-memo').f
 window.famMemoFit=famMemoFit;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crm]');if(!b)return;e.preventDefault();e.stopPropagation();const l=b.closest('.cr-memo'),o=l.classList.toggle('open');b.textContent=o?'▲':'▼';b.setAttribute('aria-label',o?'메모 접기':'메모 펼치기')},true);
 /* 사진이 일정 글씨를 가리지 않게: 글씨가 사진 자리까지 내려오면 사진을 글씨 아래로 내리고 칸을 그만큼 늘림 */
-function famStkFit(){document.querySelectorAll('#monthCalendar .cal-stk').forEach(st=>{const c=st.parentElement;st.style.top='';c.style.minHeight='';const cr=c.getBoundingClientRect();let lb=0;c.querySelectorAll('.cal-entry-label:not(.calendar-multiday-spacer)').forEach(l=>{const r=l.getBoundingClientRect();if(r.height)lb=Math.max(lb,r.bottom-cr.top)});const top=st.offsetTop;if(lb+2>top){const nt=Math.ceil(lb+3);st.style.top=nt+'px';c.style.minHeight=(nt+st.offsetHeight+4)+'px'}})}
+function famStkFit(){try{famCalFit()}catch(e){}document.querySelectorAll('#monthCalendar .cal-stk').forEach(st=>{const c=st.parentElement;st.style.top='';c.style.minHeight='';const cr=c.getBoundingClientRect();let lb=0;c.querySelectorAll('.cal-entry-label:not(.calendar-multiday-spacer)').forEach(l=>{const r=l.getBoundingClientRect();if(r.height)lb=Math.max(lb,r.bottom-cr.top)});const top=st.offsetTop;if(lb+2>top){const nt=Math.ceil(lb+3);st.style.top=nt+'px';c.style.minHeight=(nt+st.offsetHeight+4)+'px'}})}
 window.famStkFit=famStkFit;
+/* 넓은 화면(패드·컴퓨터) 캘린더 제목: 한 줄에 6글자(띄어쓰기는 안 셈)씩, 최대 3줄. 띄어쓴 자리에서 먼저 나누고, 붙여 쓴 긴 말은 비슷한 길이로 끊는다 */
+function famCalLines(t,N=6){const W=[...String(t).trim().split(/\s+/)].filter(Boolean),out=[];let cur='',cn=0;const len=w=>Array.from(w).reduce((n,c)=>n+(c.charCodeAt(0)<128?.55:1),0),push=()=>{if(cur)out.push(cur);cur='';cn=0};
+ W.forEach(w=>{const L=len(w);if(L<=N+.05){if(cur&&cn+L>N+.05)push();cur=cur?cur+' '+w:w;cn+=L;return}
+  push();const c=Array.from(w),k=Math.ceil(L/N),s=Math.ceil(c.length/k);for(let i=0;i<c.length;i+=s){push();cur=c.slice(i,i+s).join('');cn=len(cur)}});push();
+ if(out.length>3){const r=Array.from(out.slice(2).join(' '));out.length=2;out.push(r.slice(0,N-1).join('')+'…')}return out.length?out:['']}
+function famCalFit(){const g=$('monthCalendar');if(!g)return;const pcOn=document.body.classList.contains('pc3');
+ const S=[...g.querySelectorAll('.calendar-single-entry > span,.calendar-multiday-segment > span')];
+ if(!pcOn){S.forEach(s=>{if(s.dataset.t!=null){s.textContent=s.dataset.t;delete s.dataset.t;s.classList.remove('cl6');s.style.fontSize=s.style.letterSpacing=''}});return}
+ const cell=g.querySelector('.cal-cell[data-page-date]');if(!cell||!cell.clientWidth)return;
+ /* 여섯 글자 + 띄어쓰기 두 칸이 한 줄에 들어가는 글씨 크기 */
+ const m=document.createElement('span');m.className='cl6 clm';m.textContent='가나 다라 마바';cell.append(m);m.style.fontSize='10px';const w10=m.offsetWidth||60,cs=getComputedStyle(cell),av=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-6,f0=Math.max(7.8,Math.min(11.5,Math.floor(av/w10*100)/10));
+ const wid=(t,f)=>{m.textContent=t;m.style.fontSize=f+'px';return m.offsetWidth};
+ S.forEach(s=>{if(s.dataset.t==null)s.dataset.t=s.textContent;const t=s.dataset.t.trim(),multi=s.parentElement.classList.contains('calendar-multiday-segment'),box=multi?s.clientWidth-10:av;
+  const L=multi&&wid(t,f0)<=box?[t]:famCalLines(t,multi?Math.max(6,Math.floor(box/(f0*.92))):6);s.textContent=L.join('\n');s.classList.add('cl6');s.classList.remove('wrap');
+  const mx=Math.max(...L.map(x=>wid(x,f0)));let f=f0;if(mx>box)f=Math.max(7.4,Math.floor(f0*box/mx*10)/10);s.style.fontSize=f+'px';s.dataset.n=L.length});
+ m.remove()}
+window.famCalFit=famCalFit;let famCalW=0;try{new ResizeObserver(()=>{const g=$('monthCalendar'),w=g&&g.clientWidth;if(!w||Math.abs(w-famCalW)<2)return;famCalW=w;if(document.body.classList.contains('pc3'))requestAnimationFrame(()=>{famFitBars();try{famStkFit()}catch(e){}})}).observe($('monthCalendar'))}catch(e){}
 /* 여러 날 일정 이름이 칸보다 길면 '…'로 자르지 않고 줄바꿈해서 다 보여 줌(최대 3줄). 같은 일정의 칸만 높이를 함께 맞춰(옆 일정은 한 줄 그대로) 막대가 어긋나지 않게 함 */
 function famFitBars(){const g=$('monthCalendar');if(!g)return;const H={};
  g.querySelectorAll('[data-wk][data-lane]').forEach(el=>{el.style.height='';el.style.minHeight=''});
- g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
+ try{famCalFit()}catch(e){}
+ g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{if(sp.classList.contains('cl6')){if(+sp.dataset.n>1){const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,sp.offsetHeight)}return}sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
   sp.classList.add('wrap');const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,Math.min(sp.scrollHeight,40))});
  for(const k in H){const [wk,l,es,ee]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"][data-event-start="${es}"][data-event-end="${ee}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}}
 window.addEventListener('resize',()=>{clearTimeout(window.__famFitT);window.__famFitT=setTimeout(()=>{famFitBars();try{famStkFit()}catch(e){}},200)});try{document.fonts&&document.fonts.ready.then(()=>{try{famStkFit()}catch(e){}})}catch(e){}

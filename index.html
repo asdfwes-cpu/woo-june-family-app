@@ -1991,12 +1991,30 @@ function famMemoFit(){document.querySelectorAll('#dateDetailContent .cr-memo').f
 window.famMemoFit=famMemoFit;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-crm]');if(!b)return;e.preventDefault();e.stopPropagation();const l=b.closest('.cr-memo'),o=l.classList.toggle('open');b.textContent=o?'▲':'▼';b.setAttribute('aria-label',o?'메모 접기':'메모 펼치기')},true);
 /* 사진이 일정 글씨를 가리지 않게: 글씨가 사진 자리까지 내려오면 사진을 글씨 아래로 내리고 칸을 그만큼 늘림 */
-function famStkFit(){document.querySelectorAll('#monthCalendar .cal-stk').forEach(st=>{const c=st.parentElement;st.style.top='';c.style.minHeight='';const cr=c.getBoundingClientRect();let lb=0;c.querySelectorAll('.cal-entry-label:not(.calendar-multiday-spacer)').forEach(l=>{const r=l.getBoundingClientRect();if(r.height)lb=Math.max(lb,r.bottom-cr.top)});const top=st.offsetTop;if(lb+2>top){const nt=Math.ceil(lb+3);st.style.top=nt+'px';c.style.minHeight=(nt+st.offsetHeight+4)+'px'}})}
+function famStkFit(){try{famCalFit()}catch(e){}document.querySelectorAll('#monthCalendar .cal-stk').forEach(st=>{const c=st.parentElement;st.style.top='';c.style.minHeight='';const cr=c.getBoundingClientRect();let lb=0;c.querySelectorAll('.cal-entry-label:not(.calendar-multiday-spacer)').forEach(l=>{const r=l.getBoundingClientRect();if(r.height)lb=Math.max(lb,r.bottom-cr.top)});const top=st.offsetTop;if(lb+2>top){const nt=Math.ceil(lb+3);st.style.top=nt+'px';c.style.minHeight=(nt+st.offsetHeight+4)+'px'}})}
 window.famStkFit=famStkFit;
+/* 넓은 화면(패드·컴퓨터) 캘린더 제목: 한 줄에 6글자(띄어쓰기는 안 셈)씩, 최대 3줄. 띄어쓴 자리에서 먼저 나누고, 붙여 쓴 긴 말은 비슷한 길이로 끊는다 */
+function famCalLines(t,N=6){const W=[...String(t).trim().split(/\s+/)].filter(Boolean),out=[];let cur='',cn=0;const len=w=>Array.from(w).reduce((n,c)=>n+(c.charCodeAt(0)<128?.55:1),0),push=()=>{if(cur)out.push(cur);cur='';cn=0};
+ W.forEach(w=>{const L=len(w);if(L<=N+.05){if(cur&&cn+L>N+.05)push();cur=cur?cur+' '+w:w;cn+=L;return}
+  push();const c=Array.from(w),k=Math.ceil(L/N),s=Math.ceil(c.length/k);for(let i=0;i<c.length;i+=s){push();cur=c.slice(i,i+s).join('');cn=len(cur)}});push();
+ if(out.length>3){const r=Array.from(out.slice(2).join(' '));out.length=2;out.push(r.slice(0,N-1).join('')+'…')}return out.length?out:['']}
+function famCalFit(){const g=$('monthCalendar');if(!g)return;const pcOn=document.body.classList.contains('pc3');
+ const S=[...g.querySelectorAll('.calendar-single-entry > span,.calendar-multiday-segment > span')];
+ if(!pcOn){S.forEach(s=>{if(s.dataset.t!=null){s.textContent=s.dataset.t;delete s.dataset.t;s.classList.remove('cl6');s.style.fontSize=s.style.letterSpacing=''}});return}
+ const cell=g.querySelector('.cal-cell[data-page-date]');if(!cell||!cell.clientWidth)return;
+ /* 여섯 글자 + 띄어쓰기 두 칸이 한 줄에 들어가는 글씨 크기 */
+ const m=document.createElement('span');m.className='cl6 clm';m.textContent='가나 다라 마바';cell.append(m);m.style.fontSize='10px';const w10=m.offsetWidth||60,cs=getComputedStyle(cell),av=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-6,f0=Math.max(7.8,Math.min(11.5,Math.floor(av/w10*100)/10));
+ const wid=(t,f)=>{m.textContent=t;m.style.fontSize=f+'px';return m.offsetWidth};
+ S.forEach(s=>{if(s.dataset.t==null)s.dataset.t=s.textContent;const t=s.dataset.t.trim(),multi=s.parentElement.classList.contains('calendar-multiday-segment'),box=multi?s.clientWidth-10:av;
+  const L=multi&&wid(t,f0)<=box?[t]:famCalLines(t,multi?Math.max(6,Math.floor(box/(f0*.92))):6);s.textContent=L.join('\n');s.classList.add('cl6');s.classList.remove('wrap');
+  const mx=Math.max(...L.map(x=>wid(x,f0)));let f=f0;if(mx>box)f=Math.max(7.4,Math.floor(f0*box/mx*10)/10);s.style.fontSize=f+'px';s.dataset.n=L.length});
+ m.remove()}
+window.famCalFit=famCalFit;let famCalW=0;try{new ResizeObserver(()=>{const g=$('monthCalendar'),w=g&&g.clientWidth;if(!w||Math.abs(w-famCalW)<2)return;famCalW=w;if(document.body.classList.contains('pc3'))requestAnimationFrame(()=>{famFitBars();try{famStkFit()}catch(e){}})}).observe($('monthCalendar'))}catch(e){}
 /* 여러 날 일정 이름이 칸보다 길면 '…'로 자르지 않고 줄바꿈해서 다 보여 줌(최대 3줄). 같은 일정의 칸만 높이를 함께 맞춰(옆 일정은 한 줄 그대로) 막대가 어긋나지 않게 함 */
 function famFitBars(){const g=$('monthCalendar');if(!g)return;const H={};
  g.querySelectorAll('[data-wk][data-lane]').forEach(el=>{el.style.height='';el.style.minHeight=''});
- g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
+ try{famCalFit()}catch(e){}
+ g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{if(sp.classList.contains('cl6')){if(+sp.dataset.n>1){const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,sp.offsetHeight)}return}sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
   sp.classList.add('wrap');const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,Math.min(sp.scrollHeight,40))});
  for(const k in H){const [wk,l,es,ee]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"][data-event-start="${es}"][data-event-end="${ee}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}}
 window.addEventListener('resize',()=>{clearTimeout(window.__famFitT);window.__famFitT=setTimeout(()=>{famFitBars();try{famStkFit()}catch(e){}},200)});try{document.fonts&&document.fonts.ready.then(()=>{try{famStkFit()}catch(e){}})}catch(e){}
@@ -8783,8 +8801,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-31b',
-  groups:[['패드 화면',['컴퓨터와 같은 새 테마로 바꿨어요. 가로는 캘린더, 오늘 하루, 위젯 세 칸이에요','가로에서 앱 버튼을 누르면 왼쪽에 열리고, 타임라인처럼 더 여는 창은 오른쪽에 열려요','세로는 캘린더를 크게, 오른쪽에 오늘 하루를 두었어요. 나머지 위젯은 아래로 내리면 보여요']],['홈 화면 꾸미기',['패드와 컴퓨터에서 캘린더, 오늘 하루, 위젯의 자리를 바꿀 수 있어요. 가로와 세로를 따로 정해요. 설정의 홈 위젯에서 ‘미리보기 · 순서’를 누르세요']],['버튼 색',['나란히 있는 버튼은 옅은 색에서 진한 색으로 이어져요 (패드·컴퓨터)']],['육아 기록',['수면을 새로 쓸 때도 ‘중간에 깼어요’로 깬 시각을 적을 수 있어요','자는 중에 깬 시각만 먼저 저장해 두고, 일어나면 이어서 적어도 돼요']]],
+ const NEWS={ver:'2026-12-31c',
+  groups:[['패드 맨 위',['날짜와 시계를 제목 바로 밑 가운데로 옮기고, 앱 버튼은 오른쪽에 모았어요. 날씨는 디데이 아래에 있어요']],['캘린더 제목',['패드와 컴퓨터에서 한 줄에 6글자씩 보여요. 긴 제목은 두세 줄로 나눠서 다 보여요']],['오늘의 대표 한마디',['패드와 컴퓨터에서도 원래의 그라데이션 글씨로 보이고, 패드에서는 천천히 흘러가요']],['패드 화면',['컴퓨터와 같은 새 테마로 바꿨어요. 가로는 캘린더, 오늘 하루, 위젯 세 칸이에요','가로에서 앱 버튼을 누르면 왼쪽에 열리고, 타임라인처럼 더 여는 창은 오른쪽에 열려요','세로는 캘린더를 크게, 오른쪽에 오늘 하루를 두었어요. 나머지 위젯은 아래로 내리면 보여요']],['홈 화면 꾸미기',['패드와 컴퓨터에서 캘린더, 오늘 하루, 위젯의 자리를 바꿀 수 있어요. 가로와 세로를 따로 정해요. 설정의 홈 위젯에서 ‘미리보기 · 순서’를 누르세요']],['버튼 색',['나란히 있는 버튼은 옅은 색에서 진한 색으로 이어져요 (패드·컴퓨터)']],['육아 기록',['수면을 새로 쓸 때도 ‘중간에 깼어요’로 깬 시각을 적을 수 있어요','자는 중에 깬 시각만 먼저 저장해 두고, 일어나면 이어서 적어도 돼요']]],
   add:[],
   fix:[]};
 
@@ -11923,7 +11941,6 @@ body.pc3 #familyMainHeader .fh-tagline{grid-area:2/1/auto/4;justify-self:stretch
 body.pc3 #familyMainHeader .fh-dt{grid-area:3/1/auto/4}body.pc3 #familyMainHeader .fh-daycount{grid-area:4/1/auto/4}
 body.pc3 #familyMainHeader #familyMainTitle{font-size:25px;color:#5b4852}
 body.pc3 #familyMainHeader #familyTagline{width:100%;max-width:none;font-size:15.5px;line-height:1.5}
-body.pc3 #familyMainHeader #familyTagline .tg-text{background:none;color:#5b4852;-webkit-text-fill-color:#5b4852;filter:none}
 body.pc3 #familyMainHeader #today,body.pc3 #familyMainHeader #currentClock{font-size:27px}
 body.pc3 #familyMainHeader #familyDayCounts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14.5px;line-height:1.5;color:#5b4852}
 body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:60px;background:#f8cfdc;color:#5b4852;border:0;box-shadow:none}
@@ -11967,7 +11984,12 @@ body.pc3 #monthCalendar .cal-cell b[style*="829FB8"],body.pc3 #monthCalendar .ca
 body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(72px,calc((100dvh - 330px)/6/var(--z)))}
 /* 일정 제목: 여섯 글자와 띄어쓰기 두 칸까지 한 줄 */
 body.pc3 #monthCalendar .cal-entry-label{font-size:11px}
-body.pc3 #monthCalendar .cal-entry-label.calendar-single-entry.calendar-all-day-entry:not(.cal-task){white-space:nowrap!important;display:block!important;overflow:hidden;letter-spacing:-.6px;font-size:10.4px;padding-left:2px!important;padding-right:0!important;text-align:center}
+body.pc3 #monthCalendar .calendar-single-entry{padding:1.5px 1px;gap:2px;min-width:0;overflow:visible}
+body.pc3 #monthCalendar .calendar-single-entry.calendar-all-day-entry{padding:1.5px 3px}
+body.pc3 #monthCalendar .cl6{display:block!important;flex:1 1 auto!important;max-width:none!important;max-height:none!important;white-space:pre!important;word-break:normal!important;letter-spacing:-.5px;line-height:1.18!important;text-overflow:clip!important;overflow:visible!important;text-align:left}
+body.pc3 #monthCalendar .calendar-single-entry>.cl6{width:auto!important}
+body.pc3 #monthCalendar .calendar-multiday-segment>.cl6{height:auto!important;min-height:14px;padding:1.5px 5px!important}
+body.pc3 #monthCalendar .cl6.clm{position:absolute!important;visibility:hidden;width:max-content!important}
 /* 위젯: 흰 종이 한 장에 줄로 나눔 */
 body.pc3 #pcW{background:#fff;border:1.5px solid #f3e6df;border-radius:22px;padding:5px 17px;box-sizing:border-box}
 body.pc3 #pcW>.panel{background:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:12px 0!important}
@@ -12003,19 +12025,21 @@ body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:i
 body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(2 of .btn,.tab){background:linear-gradient(90deg,#fdebf0,#f9dbe5)!important}
 body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(3 of .btn,.tab){background:linear-gradient(90deg,#fff7f6,#fdebf0)!important}
 body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(n+4 of .btn,.tab){background:#fff7f6!important}
-/* ===== 패드 (body.pad) ===== 1줄 제목 가운데, 2줄 한마디 전체, 3줄 시간·디데이 | 앱 버튼·날씨 */
+/* ===== 패드 (body.pad) ===== 가운데: 제목, 바로 밑 날짜·시계 / 왼쪽: 디데이·날씨 / 오른쪽: 앱 버튼 / 마지막 줄 전체: 흘러가는 한마디 */
 body.pad{--z:1}
 body.pad>.wrap{padding:8px 18px 0!important}
-body.pad main{column-gap:14px!important;row-gap:10px!important}
-body.pad main>#pcT{grid-template-columns:minmax(0,.72fr) minmax(0,1fr);gap:2px 20px;align-items:center}
-body.pad #pcTL,body.pad #familyMainHeader,body.pad #familyMainHeader .wrap,body.pad #familyMainHeader .family-header-layout{display:contents}
-body.pad #familyMainHeader .fh-title{grid-area:1/1/auto/3;justify-self:center}
-body.pad #familyMainHeader .fh-settings{grid-area:1/2;justify-self:end}body.pad #familyMainHeader .fh-voice{grid-area:1/2;justify-self:end;margin-right:68px}
-body.pad #familyMainHeader .fh-tagline{grid-area:2/1/auto/3;width:100%}
-body.pad #familyMainHeader .fh-dt{grid-area:3/1;align-self:end;padding-left:6px}body.pad #familyMainHeader .fh-daycount{grid-area:4/1;align-self:start;padding-left:6px}
-body.pad #pcTR{grid-area:3/2/5/3}
-body.pad #pcTiles{margin-bottom:7px}
-@media(min-width:1000px){body.pad #pcWx .wi:nth-child(4){display:flex}}
+body.pad main{column-gap:14px!important;row-gap:8px!important}
+body.pad main>#pcT{position:relative;z-index:6;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 14px;align-items:center}
+body.pad #pcTL,body.pad #familyMainHeader,body.pad #familyMainHeader .wrap,body.pad #familyMainHeader .family-header-layout,body.pad #pcTR{display:contents}
+body.pad #familyMainHeader .fh-title{grid-area:1/1/auto/4;justify-self:center}
+body.pad #familyMainHeader .fh-settings{grid-area:1/3;justify-self:end}body.pad #familyMainHeader .fh-voice{grid-area:1/3;justify-self:end;margin-right:68px}
+body.pad #familyMainHeader .fh-dt{grid-area:2/2/4/3;justify-self:center;align-self:center}
+body.pad #familyMainHeader .fh-daycount{grid-area:2/1;align-self:end;padding-left:6px}
+body.pad #familyMainHeader .fh-tagline{grid-area:4/1/auto/4;width:100%;margin-top:3px}
+body.pad #pcWx{grid-area:3/1;align-self:start;margin-top:4px;padding:2px 14px;font-size:14px}body.pad #pcWx .wi:nth-child(4),body.pad #pcWx .wi:nth-child(5),body.pad #pcWx .wi:nth-child(7){display:none}
+body.pad #pcTiles{grid-area:2/3/4/4;margin:0;justify-content:flex-end}
+body.pad #pcTiles .tile{flex:0 1 51px;padding:3px 0 0}body.pad #pcTiles .tile .ico{width:44px;height:44px}body.pad #pcTiles .tile .ico svg{width:25px;height:25px}body.pad #pcTiles .tile strong{font-size:12.5px;letter-spacing:-.7px;white-space:nowrap}
+body.pad #pcTR>#familyWeather{left:0;right:auto;top:calc(100% - 26px)}
 /* 앱을 열면 두 페이지: 왼쪽은 연 화면, 오른쪽은 거기서 더 연 창(없으면 오늘 하루) */
 body.pad main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has),body.pad main:has(#ipadLeft .fp-page>section:not(.hidden)),body.pad main:has(#ipadRight.has){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;overflow:hidden}
 body.pad main:has(#ipadLeft .fp-page>section:not(.hidden))>#pcA{display:none}
@@ -12029,9 +12053,9 @@ body.pv main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRi
 body.pv main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has))>#pcA{height:auto;overflow:visible;padding-bottom:0}
 body.pv main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has))>#pcD{height:0;min-height:100%;padding-bottom:0}
 body.pv main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has)) #ipadRight{grid-row:3;grid-column:1/-1!important;height:auto;overflow:visible;padding-bottom:30px}
-body.pv main>#pcT{grid-template-columns:minmax(0,1fr) auto}
-body.pv #familyMainHeader .fh-daycount{grid-area:3/2;align-self:center;padding-right:6px}
-body.pv #pcTR{grid-area:4/1/auto/3;margin-top:6px}body.pv #pcWx .wi:nth-child(5){display:flex}
+body.pv #familyMainHeader .fh-dt{grid-area:2/2}body.pv #familyMainHeader .fh-daycount{grid-area:2/1;align-self:center}body.pv #familyMainHeader .fh-tagline{grid-area:3/1/auto/4}
+body.pv #pcTiles{grid-area:4/1/auto/4;margin-top:5px}body.pv #pcTiles .tile{flex:1 1 0}body.pv #pcTiles .tile .ico{width:50px;height:50px}body.pv #pcTiles .tile .ico svg{width:28px;height:28px}body.pv #pcTiles .tile strong{font-size:14px;letter-spacing:-.4px}
+body.pv #pcWx{grid-area:5/1/auto/4;margin-top:6px;padding:2px 20px}body.pv #pcWx .wi:nth-child(5),body.pv #pcWx .wi:nth-child(7){display:flex}body.pv #pcTR>#familyWeather{top:calc(100% + 6px)}
 body.pv #pcD{padding-right:2px}body.pv #pcD .pd{padding-left:55px}body.pv #pcD .pd::before{left:41px}body.pv #pcD .pdr{font-size:14.5px}body.pv #pcD .pdr em{left:-57px;width:34px;font-size:12px;letter-spacing:-.6px}body.pv #pcD .pdr small,body.pv #pcD .pdr p{font-size:12.5px}body.pv #pcD .pdr.now{padding:7px 9px}
 body.pv #monthCalendar .cal-cell:not(.cal-weekday){min-height:84px!important}
 body.pv #pcW{columns:2;column-gap:30px;column-rule:1.5px solid #f3e6df}body.pv #pcW>*{break-inside:avoid;border-top:0!important;border-bottom:1.5px solid #f3e6df!important}
@@ -12039,4 +12063,12 @@ body.pv #pcW{columns:2;column-gap:30px;column-rule:1.5px solid #f3e6df}body.pv #
 .hw-pc .hw-card.hw2{width:min(94vw,640px)}.hw-md{justify-content:center;margin:6px 0 2px}.hw-pc .hw-pages{align-items:start}.hw-pages.hw-h{grid-template-columns:1.2fr 1fr 1.2fr}.hw-pages.hw-v{grid-template-columns:1.7fr 1fr}.hw-v .hw-sc{grid-column:1/-1}.hw-v .hw-sc .hw-list{display:grid;grid-template-columns:1fr 1fr;align-content:start}
 .hw-pc .hw-card.hw2 .hw-h>span{white-space:normal;word-break:keep-all;line-height:1.3;font-size:12.5px}.hw-pc .hw-mv{width:30px!important;height:28px!important}
 #pcD .pdr em{white-space:nowrap}body.pad:not(.pv) #pcD .pd{padding-left:66px}body.pad:not(.pv) #pcD .pdr em{left:-68px}body.pad:not(.pv) #pcD .pd::before{left:51px}
+/* 한마디: 원래 그라데이션 글씨 그대로, 패드에서는 천천히 */
+body.pad #familyMainHeader .tg-track{animation-duration:calc(var(--tg-dur,12s)*1.6)!important}
+/* 패드 가로: 제목 여섯 글자가 읽히게 캘린더를 넓게, 가장자리 여백은 좁게 */
+body.pad:not(.pv) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has)){grid-template-columns:minmax(0,1.72fr) minmax(0,.7fr) minmax(0,1.36fr)!important}
+body.pad #pcA>#home{padding-left:7px!important;padding-right:7px!important}
+body.pad #monthCalendar .cal-cell[data-page-date]{padding-left:0!important;padding-right:0!important}
+body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{margin-left:0}body.pc3 #monthCalendar .calendar-multiday-segment.seg-r-round{margin-right:1px}
+body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{z-index:6!important}body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:3}
 </style>
