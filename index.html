@@ -3757,7 +3757,7 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  window.famNightJoin=nightJoin;
  /* 컴퓨터 '오늘 하루': 그날 기록을 아이마다 시간순 한 줄로. 밤잠은 일어난 시각에 */
  window.famDayRows=d=>{const y=dayAdd(d,-1),y2=dayAdd(d,-2),all=nightJoin(read('timeline',[]).filter(x=>x&&[d,y,y2].includes(x.date))),out=[];
-  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
+  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,e:t===x.time&&slM(x.end)!=null&&slM(x.end)!==slM(t)?x.end:'',type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
    slept=x=>{const m=parseFloat(x.amount)||(slM(x.end)-slM(x.time)+1440)%1440,w=wkL(x).length;return '밤잠 '+durTxt(m)+(w?`, ${w}번 깸`:'')};
    of(y).forEach(x=>{if(x.type==='sleep'&&slM(x.end)!=null&&slM(x.time)!=null&&sleepKindOf(x)==='night'&&slM(x.end)<slM(x.time))put(x.end,x,'일어남',slept(x))});
    of(d).forEach(x=>{if(x.type==='sleep'){const nt=sleepKindOf(x)==='night',e=slM(x.end),s=slM(x.time);if(nt&&e!=null&&s!=null&&e>=s)return put(x.end,x,'일어남',slept(x));if(nt)return put(x.time,x,'밤잠 시작','');return put(x.time,x,'낮잠',e!=null&&s!=null?durTxt(parseFloat(x.amount)||(e-s+1440)%1440):'자는 중')}
@@ -8801,8 +8801,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2026-12-31e',
-  groups:[['홈과 캘린더',['패드와 컴퓨터의 마이크 옆에 홈 버튼을 만들었어요. 세 칸 화면은 홈에서 보여요','홈 캘린더에서 날짜를 누르면 아래 상세 내용과 가운데 ‘오늘 하루’가 그 날짜로 함께 바뀌어요. ‘오늘로’를 누르면 돌아와요','패드 맨 위 가운데에 제목, 한마디, 날짜와 시각, 디데이가 차례로 있어요. 앱 버튼은 캘린더 위, 날씨는 위젯 위예요','하루에 일정이 여러 개여도 여섯 개까지는 ‘더보기’ 없이 다 보여요 (폰도 같아요)','감정 스티커가 옆 날짜에 붙어 보이던 것을 안쪽으로 옮겼어요','캘린더를 누르면 두 페이지로 열려요. 왼쪽은 캘린더, 오른쪽은 고른 날짜의 내용이에요','오늘 하루의 일정 동그라미는 일정에 고른 색으로 보여요']],['캘린더 제목',['패드와 컴퓨터에서 한 줄에 6글자씩 보여요. 긴 제목은 두세 줄로 나눠서 다 보여요']],['오늘의 대표 한마디',['패드와 컴퓨터에서도 원래의 그라데이션 글씨로 보이고, 패드에서는 천천히 흘러가요']],['패드 화면',['컴퓨터와 같은 새 테마로 바꿨어요. 가로는 캘린더, 오늘 하루, 위젯 세 칸이에요','가로에서 앱 버튼을 누르면 왼쪽에 열리고, 타임라인처럼 더 여는 창은 오른쪽에 열려요','세로는 캘린더를 크게, 오른쪽에 오늘 하루를 두었어요. 나머지 위젯은 아래로 내리면 보여요']],['홈 화면 꾸미기',['패드와 컴퓨터에서 캘린더, 오늘 하루, 위젯의 자리를 바꿀 수 있어요. 가로와 세로를 따로 정해요. 설정의 홈 위젯에서 ‘미리보기 · 순서’를 누르세요']],['버튼 색',['나란히 있는 버튼은 옅은 색에서 진한 색으로 이어져요 (패드·컴퓨터)']],['육아 기록',['수면을 새로 쓸 때도 ‘중간에 깼어요’로 깬 시각을 적을 수 있어요','자는 중에 깬 시각만 먼저 저장해 두고, 일어나면 이어서 적어도 돼요']]],
+ const NEWS={ver:'2026-12-31f',
+  groups:[['홈과 캘린더',['패드와 컴퓨터의 마이크 옆에 홈 버튼을 만들었어요. 세 칸 화면은 홈에서 보여요','홈 캘린더에서 날짜를 누르면 아래 상세 내용과 가운데 ‘오늘 하루’가 그 날짜로 함께 바뀌어요. ‘오늘로’를 누르면 돌아와요','오늘 하루에 끝난 시각도 보여요. 낮잠은 시작한 시각 밑에 일어난 시각이 세로 물결로 이어져요','패드 맨 위 가운데에 제목, 한마디, 날짜와 시각, 디데이가 차례로 있어요. 앱 버튼은 캘린더 위, 날씨는 위젯 위예요','하루에 일정이 여러 개여도 여섯 개까지는 ‘더보기’ 없이 다 보여요 (폰도 같아요)','패드와 컴퓨터에서 캘린더 박스 양옆 테두리가 잘리던 것을 고쳤어요','감정 스티커가 옆 날짜에 붙어 보이던 것을 안쪽으로 옮겼어요','캘린더를 누르면 두 페이지로 열려요. 왼쪽은 캘린더, 오른쪽은 고른 날짜의 내용이에요','오늘 하루의 일정 동그라미는 일정에 고른 색으로 보여요']],['캘린더 제목',['패드와 컴퓨터에서 한 줄에 6글자씩 보여요. 긴 제목은 두세 줄로 나눠서 다 보여요']],['오늘의 대표 한마디',['패드와 컴퓨터에서도 원래의 그라데이션 글씨로 보이고, 패드에서는 천천히 흘러가요']],['패드 화면',['컴퓨터와 같은 새 테마로 바꿨어요. 가로는 캘린더, 오늘 하루, 위젯 세 칸이에요','가로에서 앱 버튼을 누르면 왼쪽에 열리고, 타임라인처럼 더 여는 창은 오른쪽에 열려요','세로는 캘린더를 크게, 오른쪽에 오늘 하루를 두었어요. 나머지 위젯은 아래로 내리면 보여요']],['홈 화면 꾸미기',['패드와 컴퓨터에서 캘린더, 오늘 하루, 위젯의 자리를 바꿀 수 있어요. 가로와 세로를 따로 정해요. 설정의 홈 위젯에서 ‘미리보기 · 순서’를 누르세요']],['버튼 색',['나란히 있는 버튼은 옅은 색에서 진한 색으로 이어져요 (패드·컴퓨터)']],['육아 기록',['수면을 새로 쓸 때도 ‘중간에 깼어요’로 깬 시각을 적을 수 있어요','자는 중에 깬 시각만 먼저 저장해 두고, 일어나면 이어서 적어도 돼요']]],
   add:[],
   fix:[]};
 
@@ -11368,6 +11368,8 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
  const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+'시간'+(r?' '+r+'분':''):r+'분'};
  const on=()=>document.body.classList.contains('pc3'),hid=()=>{try{return (familyProfile&&familyProfile.hidden)||{}}catch(e){return {}}};
  const PEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2 2 0 0 1 3 3L9 18z" fill="#fbdc7c" stroke="#b98a9c" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+ /* 시작 시각과 끝난 시각 사이의 세로 물결 */
+ const WV='<svg class="wv" viewBox="0 0 8 14" role="img" aria-label="부터"><path d="M4 1.2C1.4 3.4 1.4 5 4 7s2.6 3.6 0 5.8"/></svg>';
  /* ---- 틀 ---- */
  const build=()=>{if($('pcT'))return;const L=$('ipadLeft');if(!L)return;
   const t=document.createElement('div');t.id='pcT';t.innerHTML='<div id="pcTL"></div><div id="pcTR"><div id="pcTiles"></div><button type="button" id="pcWx" aria-label="날씨 자세히 보기"></button></div>';
@@ -11404,9 +11406,9 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
   b.innerHTML=`<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>`+hr.map(x=>{const h=+x[0].slice(11,13);return `<span class="wi"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`}).join('')+day('내일',w.tom)+day('모레',w.d2)};
  window.famPcWx=()=>{if(on())wx()};
  /* ---- 오늘 하루 ---- */
- const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col)=>out.push({m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
-  if(!H.t_timeline)try{(window.famDayRows?famDayRows(T):[]).forEach(r=>add(mn(r.t)??1439,mn(r.t)!=null?hm(mn(r.t)):'',{milk:'y',food:'l',sleep:'l',poop:'p',pee:'p'}[r.type]||'y',r.a,r.b,r.memo,'timeline'))}catch(e){console.error(e)}
-  if(!H.t_calendar)try{calendarEntriesForDate(T).forEach(x=>{if(x.type==='period')return;const s=x.allDay?null:mn(x.startTime||x.time),note=typeof famDayNote==='function'?famDayNote(x,T):'';add(s??-1,s!=null?hm(s):'종일','y',x.text||x.title||'일정',[s!=null&&mn(x.endTime)!=null?'~ '+hm(mn(x.endTime)):'',x.location||''].filter(Boolean).join(' · '),[note,x.memo].filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n'),'calendar',false,x.color||'#829FB8')})}catch(e){}
+ const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col,e)=>out.push({e:mn(e)!=null&&t?hm(mn(e)):'',m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
+  if(!H.t_timeline)try{(window.famDayRows?famDayRows(T):[]).forEach(r=>add(mn(r.t)??1439,mn(r.t)!=null?hm(mn(r.t)):'',{milk:'y',food:'l',sleep:'l',poop:'p',pee:'p'}[r.type]||'y',r.a,r.b,r.memo,'timeline',false,'',r.e))}catch(e){console.error(e)}
+  if(!H.t_calendar)try{calendarEntriesForDate(T).forEach(x=>{if(x.type==='period')return;const s=x.allDay?null:mn(x.startTime||x.time),note=typeof famDayNote==='function'?famDayNote(x,T):'';add(s??-1,s!=null?hm(s):'종일','y',x.text||x.title||'일정',x.location||'',[note,x.memo].filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n'),'calendar',false,x.color||'#829FB8',s!=null&&mn(x.endTime)!==s?x.endTime:'')})}catch(e){}
   if(!H.medalarm)try{RD('medPlans',[]).forEach(p=>{if(window.famPlanOn&&famPlanOn(p,T))(p.times||[]).forEach((tm,i)=>{const dn=!!(p.done&&p.done[T+'_'+i]);add(mn(tm)??1438,mn(tm)!=null?hm(mn(tm)):'','p',`${window.famKidName?famKidName(p.kid):''} ${p.name||'투약'}`.trim(),[p.dose,dn?'먹었어요':''].filter(Boolean).join(' · '),p.memo,'meds',dn)})})}catch(e){}
   if(!H.t_meals)try{const d=mealsForDate(T)||{},by={};Object.keys(d).forEach(n=>{const p=d[n];if(p&&typeof p==='object')['아침','점심','저녁','간식'].forEach(k=>{const v=String(p[k]||'').trim();if(v){(by[k]=by[k]||[]);if(!by[k].includes(v))by[k].push(v)}})});Object.entries({아침:480,점심:720,간식:930,저녁:1080}).forEach(([k,m])=>{if(by[k])add(m,k,'l',by[k].join(' / '),pick?'식단':'오늘 식단','','meals')})}catch(e){}
   if(!H.t_tasks)try{RD('tasks',[]).forEach(x=>{if(!x||(x.done&&!pick)||x.date!==T)return;const s=mn(x.time);add(s??1440,s!=null?hm(s):'할 일','y',x.text,'',x.memo,'tasks',!!x.done)})}catch(e){}
@@ -11414,7 +11416,7 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
  const since=()=>{const now=Date.now(),L=RD('timeline',[]),seen=new Set(),o=[];(Array.isArray(L)?L:[]).filter(x=>x&&x.type==='milk'&&x.date&&mn(x.time)!=null).map(x=>({x,at:new Date(x.date+'T'+hm(mn(x.time)).padStart(5,'0')+':00').getTime()})).filter(v=>v.at<=now&&now-v.at<864e5).sort((a,b)=>b.at-a.at).forEach(v=>{if(seen.has(v.x.child))return;seen.add(v.x.child);o.push(`${window.famKidName?famKidName(v.x.child)+' ':''}${v.x.sub==='breast'?'모유':'분유'} 먹은 지 ${dur((now-v.at)/60000)}`)});return hid().t_timeline?[]:o};
  let last='',seen=0;
  const day=first=>{const b=$('pcDay');if(!b||!on())return;const n=new Date(),nm2=n.getHours()*60+n.getMinutes(),L=items().sort((a,b)=>a.m-b.m),i=L.findIndex(x=>x.m>nm2),nowRow={now:1,t:hm(nm2),c:'p',a:'지금',b:since().join('\n')};if(!pick)L.splice(i<0?L.length:i,0,nowRow);const pd=pick&&new Date(pick+'T12:00:00');$('pcDayT').textContent=pick?`${pd.getMonth()+1}월 ${pd.getDate()}일 (${'일월화수목금토'[pd.getDay()]})`:'오늘 하루';$('pcDayB').hidden=!pick;
-  const h=`<div class="pd">${L.map(x=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}"${x.go?` data-pgo="${x.go}" role="button" tabindex="0"`:''}><em>${E(x.t)}</em><u class="k${x.c}"${x.col?` style="background:${x.col}"`:''}></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}</div>`).join('')}</div>${pick?(L.length?'':'<div class="pdn">이날은 적은 내용이 없어요</div>'):L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
+  const h=`<div class="pd">${L.map(x=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}${x.e?' end':''}"${x.go?` data-pgo="${x.go}" role="button" tabindex="0"`:''}><em>${E(x.t)}${x.e?WV+E(x.e):''}</em><u class="k${x.c}"${x.col?` style="background:${x.col}"`:''}></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}</div>`).join('')}</div>${pick?(L.length?'':'<div class="pdn">이날은 적은 내용이 없어요</div>'):L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
   if(h!==last){last=h;b.innerHTML=h}
   if(pick){if(first)$('pcD').scrollTop=0}else if(first||!seen){seen=1;requestAnimationFrame(()=>{const D=$('pcD'),c=b.querySelector('.now');if(!D||!c||!D.contains(c)||D.clientHeight<50)return;const y=c.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop;if(y+c.offsetHeight>D.clientHeight*.8)D.scrollTop=Math.max(0,y-D.clientHeight*.45)})}};
  window.famPcDay=day;let tm=0;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>day(),250)};
@@ -11990,7 +11992,7 @@ body.pc3 #pcTR:not(.wxo)>#familyWeather{display:none}
 .pdr[data-pgo]:hover>span{text-decoration:underline;text-decoration-color:#f2b3c6;text-underline-offset:4px}
 .pdn{font-size:14px;line-height:1.55;color:#a58b97;padding:6px 2px;word-break:keep-all}
 /* 캘린더: 흰 바탕 */
-body.pc3 #pcA>#home{display:block!important;margin-top:0!important}
+body.pc3 #pcA>#home{display:block!important;margin:0!important}/* 양옆 -6px이면 칸 밖으로 나가 테두리가 잘림 */
 body.pc3 .panel,body.pc3 main section.panel{background:#fff!important;border:1.5px solid #f3e6df!important;box-shadow:none!important;color:#5b4852}
 body.pc3 #monthCalendar .cal-cell{background:none}
 body.pc3 #monthCalendar .cal-cell b,body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
@@ -12081,7 +12083,7 @@ body.pv #pcW{columns:2;column-gap:30px;column-rule:1.5px solid #f3e6df}body.pv #
 body.pad #familyMainHeader .tg-track{animation-duration:calc(var(--tg-dur,12s)*1.6)!important}
 /* 패드 가로: 제목 여섯 글자가 읽히게 캘린더를 넓게, 가장자리 여백은 좁게 */
 body.pad:not(.pv,.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has)){grid-template-columns:minmax(0,1.72fr) minmax(0,.7fr) minmax(0,1.36fr)!important}
-body.pad #pcA>#home{padding-left:7px!important;padding-right:7px!important}
+body.pad #pcA>#home{padding-left:5px!important;padding-right:5px!important}
 body.pad #monthCalendar .cal-cell[data-page-date]{padding-left:0!important;padding-right:0!important}
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{margin-left:0}body.pc3 #monthCalendar .calendar-multiday-segment.seg-r-round{margin-right:1px}
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{z-index:6!important}body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:3}
@@ -12113,4 +12115,5 @@ body.pad #pcTR>#familyWeather{left:auto;right:0;top:calc(100% + 6px)}
 body.pv #pcTiles{grid-area:5/1/auto/-1;margin-top:4px}body.pv #pcWx{grid-area:6/1/auto/-1}
 body.pc3 #familyMainHeader #pcHome{height:36px;min-height:36px;padding:0 12px;border-radius:14px}
 #homeDayPanel h3{display:flex;align-items:center;justify-content:space-between;gap:6px}#homeDayPanel h3 span{white-space:nowrap}body.pc3 #pcDayB{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fdeaf0;color:#5b4852;font-size:13px;box-shadow:none;white-space:nowrap}#pcDayB[hidden]{display:none!important}
+.pdr em .wv{display:block;width:7px;height:12px;margin:1px 13px 1px auto}.pdr em .wv path{fill:none;stroke:#cdb3c6;stroke-width:1.5;stroke-linecap:round}.pdr.end{min-height:62px;box-sizing:border-box}body.pv #pcD .pdr.end{min-height:56px}body.pv #pcD .pdr em .wv{margin-right:11px}
 </style>

@@ -67,7 +67,7 @@
  window.famNightJoin=nightJoin;
  /* 컴퓨터 '오늘 하루': 그날 기록을 아이마다 시간순 한 줄로. 밤잠은 일어난 시각에 */
  window.famDayRows=d=>{const y=dayAdd(d,-1),y2=dayAdd(d,-2),all=nightJoin(read('timeline',[]).filter(x=>x&&[d,y,y2].includes(x.date))),out=[];
-  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
+  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,e:t===x.time&&slM(x.end)!=null&&slM(x.end)!==slM(t)?x.end:'',type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
    slept=x=>{const m=parseFloat(x.amount)||(slM(x.end)-slM(x.time)+1440)%1440,w=wkL(x).length;return '밤잠 '+durTxt(m)+(w?`, ${w}번 깸`:'')};
    of(y).forEach(x=>{if(x.type==='sleep'&&slM(x.end)!=null&&slM(x.time)!=null&&sleepKindOf(x)==='night'&&slM(x.end)<slM(x.time))put(x.end,x,'일어남',slept(x))});
    of(d).forEach(x=>{if(x.type==='sleep'){const nt=sleepKindOf(x)==='night',e=slM(x.end),s=slM(x.time);if(nt&&e!=null&&s!=null&&e>=s)return put(x.end,x,'일어남',slept(x));if(nt)return put(x.time,x,'밤잠 시작','');return put(x.time,x,'낮잠',e!=null&&s!=null?durTxt(parseFloat(x.amount)||(e-s+1440)%1440):'자는 중')}

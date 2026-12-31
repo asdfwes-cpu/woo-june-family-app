@@ -65,7 +65,7 @@ body.pc3 #pcTR:not(.wxo)>#familyWeather{display:none}
 .pdr[data-pgo]:hover>span{text-decoration:underline;text-decoration-color:#f2b3c6;text-underline-offset:4px}
 .pdn{font-size:14px;line-height:1.55;color:#a58b97;padding:6px 2px;word-break:keep-all}
 /* 캘린더: 흰 바탕 */
-body.pc3 #pcA>#home{display:block!important;margin-top:0!important}
+body.pc3 #pcA>#home{display:block!important;margin:0!important}/* 양옆 -6px이면 칸 밖으로 나가 테두리가 잘림 */
 body.pc3 .panel,body.pc3 main section.panel{background:#fff!important;border:1.5px solid #f3e6df!important;box-shadow:none!important;color:#5b4852}
 body.pc3 #monthCalendar .cal-cell{background:none}
 body.pc3 #monthCalendar .cal-cell b,body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
@@ -156,7 +156,7 @@ body.pv #pcW{columns:2;column-gap:30px;column-rule:1.5px solid #f3e6df}body.pv #
 body.pad #familyMainHeader .tg-track{animation-duration:calc(var(--tg-dur,12s)*1.6)!important}
 /* 패드 가로: 제목 여섯 글자가 읽히게 캘린더를 넓게, 가장자리 여백은 좁게 */
 body.pad:not(.pv,.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has)){grid-template-columns:minmax(0,1.72fr) minmax(0,.7fr) minmax(0,1.36fr)!important}
-body.pad #pcA>#home{padding-left:7px!important;padding-right:7px!important}
+body.pad #pcA>#home{padding-left:5px!important;padding-right:5px!important}
 body.pad #monthCalendar .cal-cell[data-page-date]{padding-left:0!important;padding-right:0!important}
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{margin-left:0}body.pc3 #monthCalendar .calendar-multiday-segment.seg-r-round{margin-right:1px}
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{z-index:6!important}body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:3}
@@ -188,3 +188,4 @@ body.pad #pcTR>#familyWeather{left:auto;right:0;top:calc(100% + 6px)}
 body.pv #pcTiles{grid-area:5/1/auto/-1;margin-top:4px}body.pv #pcWx{grid-area:6/1/auto/-1}
 body.pc3 #familyMainHeader #pcHome{height:36px;min-height:36px;padding:0 12px;border-radius:14px}
 #homeDayPanel h3{display:flex;align-items:center;justify-content:space-between;gap:6px}#homeDayPanel h3 span{white-space:nowrap}body.pc3 #pcDayB{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fdeaf0;color:#5b4852;font-size:13px;box-shadow:none;white-space:nowrap}#pcDayB[hidden]{display:none!important}
+.pdr em .wv{display:block;width:7px;height:12px;margin:1px 13px 1px auto}.pdr em .wv path{fill:none;stroke:#cdb3c6;stroke-width:1.5;stroke-linecap:round}.pdr.end{min-height:62px;box-sizing:border-box}body.pv #pcD .pdr.end{min-height:56px}body.pv #pcD .pdr em .wv{margin-right:11px}
