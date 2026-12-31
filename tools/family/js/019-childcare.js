@@ -22,6 +22,12 @@
  const getOrder=()=>{let o=J('homeOrder',[]);o=(Array.isArray(o)?o:[]).filter(k=>DEF.includes(k));if(!J('homePages',null)){o=DEF.slice()}DEF.forEach((k,i)=>{if(!o.includes(k))o.splice(Math.min(i,o.length),0,k)});return o};
  const getPages=()=>{const p=J('homePages',{})||{},r={};DEF.forEach(k=>r[k]=p[k]===1||p[k]===2?p[k]:hb(k).p);return r};
 
+ /* 넓은 화면(컴퓨터·패드)의 자리: h=가로 a왼쪽 b가운데 c오른쪽, v=세로 a왼쪽 크게 b오른쪽 좁게 c아래 */
+ const PCK=['cal','day',...DEF.filter(k=>!['weather','menu','cal'].includes(k))],PCI=k=>k==='day'?{k:'day',n:'오늘 하루',ic:'🕘',el:['homeDayPanel']}:hb(k);
+ const pcMode=()=>document.body.classList.contains('pv')?'v':'h';
+ const getSlots=m=>{const o=((J('homePc',{})||{})[m])||{},r={a:[],b:[],c:[]},seen=new Set();['a','b','c'].forEach(s=>(Array.isArray(o[s])?o[s]:[]).forEach(k=>{if(PCK.includes(k)&&!seen.has(k)){seen.add(k);r[s].push(k)}}));
+  /* 새로 생긴 위젯이나 처음: 캘린더 | 오늘 하루 | 나머지는 지금까지 쓰던 순서 */[...PCK.slice(0,2),...getOrder().filter(k=>PCK.includes(k)&&k!=='cal')].forEach(k=>{if(!seen.has(k)){seen.add(k);r[k==='cal'?'a':k==='day'?'b':'c'].push(k)}});return r};
+
  /* ---------- 페이지 틀 ---------- */
  let cur=1;
  function frame(){
@@ -61,9 +67,11 @@
  /* 위젯을 정해진 페이지·순서로 배치 */
  function apply(){
   const pg=frame();if(!pg)return;const P=getPages(),p1=page(1),p2=page(2),empty=p2.querySelector('.fp-empty'),pcA=document.body.classList.contains('pc3')&&$('pcA');if(pcA)cur=1;
-  getOrder().forEach(k=>{const b=hb(k),dst=pcA?(k==='menu'?$('pcTiles'):k==='weather'?$('pcTR'):k==='cal'?p1:$('pcW')):P[k]===2?p2:p1;
-   if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home')(pcA||dst).appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
+  getOrder().forEach(k=>{const b=hb(k),dst=pcA?(k==='menu'?$('pcTiles'):k==='weather'?$('pcTR'):p1):P[k]===2?p2:p1;
+   if(k==='cal'){[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id==='home'&&!pcA)dst.appendChild(sec)});[...document.querySelectorAll('main section')].forEach(sec=>{if(sec.id!=='home')dst.appendChild(sec)});return}
+   if(pcA&&k!=='menu'&&k!=='weather')return;
    b.el.forEach(id=>{const e=$(id);if(e)dst.appendChild(e)})});
+  if(pcA){const S=getSlots(pcMode()),box={a:pcA,b:$('pcD'),c:$('pcW')};['a','b','c'].forEach(q=>{S[q].forEach(k=>PCI(k).el.forEach(id=>{const e=$(id);if(e&&box[q])box[q].appendChild(e)}));if(box[q])box[q].dataset.first=S[q][0]||''});try{window.famPcDay&&famPcDay(1)}catch(x){}}
   const vis=[...p2.children].some(e=>e!==empty&&e.offsetParent!==null&&getComputedStyle(e).display!=='none'&&!(e.tagName==='SECTION'&&e.classList.contains('hidden')));
   if(empty){empty.hidden=vis;p2.appendChild(empty)}
   paint(false);
@@ -245,7 +253,7 @@
   if(b.k==='menu')return '<div class="hw-tiles"><span class="lv"></span><span class="pk"></span><span class="lv"></span><span class="pk"></span><span class="lv"></span></div>';
   if(b.k==='cal')return '<div class="hw-cal">'+Array.from({length:14},(_,i)=>`<i${i===9?' class="on"':''}></i>`).join('')+'</div>';
   return '<div class="hw-sk"><i></i><i></i></div>'}
- function openPreview(){
+ function openPreview(mode){if(document.body.classList.contains('pc3'))return openPcPreview(mode||pcMode());
   const w=document.createElement('div');w.className='fvc-wrap hw-wrap';
   const ord=getOrder(),P=getPages(),vis=ord.map(hb).filter(on);
   const item=b=>`<div class="hw-item" data-k="${b.k}"><div class="hw-h"><span>${b.ic} ${E(b.n)}</span><button type="button" class="hw-mv" data-mv aria-label="다른 페이지로 옮기기">⇄</button><b class="hw-grip" aria-hidden="true">≡</b></div>${mini(b)}</div>`;
@@ -267,12 +275,30 @@
     const np=Object.assign({},P);lists.forEach(l=>[...l.children].forEach(x=>np[x.dataset.k]=+l.dataset.p));
     put('homePages',np);put('homeOrder',res);apply();w.remove();try{toast('홈 화면 구성을 저장했어요')}catch(x){}}};
  }
+ /* 넓은 화면 자리 바꾸기: 세 칸, 가로·세로 따로 */
+ function openPcPreview(m){const w=document.createElement('div');w.className='fvc-wrap hw-wrap hw-pc';
+  let S=getSlots(m);const cfg=J('homePc',{})||{},vis=k=>k==='day'||on(hb(k)),NM={h:{a:'왼쪽',b:'가운데 (좁게)',c:'오른쪽'},v:{a:'왼쪽 (크게)',b:'오른쪽 (좁게)',c:'아래 (내려서 보기)'}};
+  const item=k=>{const b=PCI(k);return `<div class="hw-item" data-k="${k}"><div class="hw-h"><span>${b.ic} ${E(b.n)}</span><button type="button" class="hw-mv" data-mv aria-label="다음 칸으로 옮기기">⇄</button><b class="hw-grip" aria-hidden="true">≡</b></div></div>`};
+  const draw=()=>{w.innerHTML=`<div class="fvc-card hw-card hw2" role="dialog" aria-label="홈 화면 꾸미기"><div class="fvc-title">홈 화면 꾸미기</div><div class="cp-chips hw-md"><button type="button" class="cp-chip${m==='h'?' on':''}" data-md="h">가로 화면</button><button type="button" class="cp-chip${m==='v'?' on':''}" data-md="v">세로 화면</button></div><p>≡ 를 끌어서 자리를 바꾸고, ⇄ 를 누르면 다음 칸으로 옮겨요.</p><div class="hw-pages hw-${m}">${['a','b','c'].map(q=>`<div class="hw-phone hw-s${q}"><div class="hw-top">${NM[m][q]}</div><div class="hw-list" data-p="${q}">${S[q].filter(vis).map(item).join('')}</div></div>`).join('')}</div><div class="md-hint">가로와 세로를 따로 정할 수 있어요. 설정에서 켜 둔 위젯만 보여요.</div><div class="fvc-act"><button type="button" class="fb-secondary" data-df>처음대로</button><button type="button" class="fb-secondary" data-x>취소</button><button type="button" class="fb-primary" data-ok>저장</button></div></div>`};
+  draw();document.body.append(w);let drag=null;const lists=()=>[...w.querySelectorAll('.hw-list')];
+  /* 화면에 보이는 대로 S에 담기. 꺼 둔 위젯은 있던 칸에 그대로 */
+  const read=()=>{const shown=new Set([...w.querySelectorAll('.hw-item')].map(x=>x.dataset.k)),n={a:[],b:[],c:[]};lists().forEach(l=>{n[l.dataset.p]=[...l.children].map(x=>x.dataset.k)});['a','b','c'].forEach(q=>S[q].forEach((k,i)=>{if(!shown.has(k))n[q].splice(Math.min(i,n[q].length),0,k)}));S=n;cfg[m]=n};
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('[data-mv]'))return;const it=e.target.closest('.hw-item');if(!it)return;drag=it;it.classList.add('drag');try{it.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  w.addEventListener('pointermove',e=>{if(!drag)return;const L=lists().find(l=>{const r=l.closest('.hw-phone').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})||drag.parentElement;
+   const nx=[...L.querySelectorAll('.hw-item:not(.drag)')].find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});
+   if(nx){if(drag.nextElementSibling!==nx)L.insertBefore(drag,nx)}else if(L.lastElementChild!==drag)L.appendChild(drag)});
+  const end=()=>{if(!drag)return;drag.classList.remove('drag');drag=null;read()};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+  w.onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){const it=mv.closest('.hw-item'),L=lists();L[(L.indexOf(it.parentElement)+1)%3].appendChild(it);read();return}
+   const md=e.target.closest('[data-md]');if(md){read();m=md.dataset.md;S=cfg[m]?{a:[...cfg[m].a],b:[...cfg[m].b],c:[...cfg[m].c]}:getSlots(m);draw();return}
+   if(e.target.closest('[data-df]')){delete cfg[m];const o=getOrder().filter(k=>PCK.includes(k)&&k!=='cal');S={a:['cal'],b:['day'],c:o};draw();return}
+   if(e.target===w||e.target.closest('[data-x]')){w.remove();return}
+   if(e.target.closest('[data-ok]')){read();put('homePc',cfg);apply();w.remove();try{toast('홈 화면 구성을 저장했어요')}catch(x){}}}}
  function stSheet(){const w=document.createElement('div');w.className='fvc-wrap';w.innerHTML=`<div class="fvc-card" role="dialog"><div class="fvc-ico">📺</div><div class="fvc-title">SmartThings 연결</div><p>SmartThings 연결은 아직 구현 중이에요.<b>준비되면 TV 시청 종료 시간에 TV가 자동으로 꺼지고, 앱에서 TV 리모컨도 쓸 수 있어요.</b></p><div class="fvc-act"><button type="button" class="fam-act" data-x>확인</button></div></div>`;document.body.append(w);w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
 
  function init(){babyPanel();renderBaby();widgets();babySetBlock();apply();wrapShow();const b=$('hwOpen');if(b)b.onclick=()=>{/* 설정 창을 닫고 미리보기를 열어요(패드에서 가리지 않게) */const m=$('familyProfileModal');if(m){m.style.display='none';m.classList.add('hidden')}openPreview()};const st=$('stConnect');if(st)st.onclick=stSheet}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.addEventListener('load',()=>{wrapShow();apply();renderBaby()});
- window.addEventListener('storage',e=>{if(e.key==='family_homeOrder'||e.key==='family_homePages')apply();if(e.key==='family_timeline')renderBaby();if(e.key==='family_ledger')renderLedgerW();if(e.key==='growthMeasurements')renderGrowthW()});
+ window.addEventListener('storage',e=>{if(['family_homeOrder','family_homePages','family_homePc'].includes(e.key))apply();if(e.key==='family_timeline')renderBaby();if(e.key==='family_ledger')renderLedgerW();if(e.key==='growthMeasurements')renderGrowthW()});
  window.addEventListener('resize',()=>fit());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderBaby()});
  document.addEventListener('click',()=>setTimeout(()=>{renderBaby();renderLedgerW();renderGrowthW();babySetBlock();fit()},400));

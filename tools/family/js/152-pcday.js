@@ -10,8 +10,8 @@
  /* ---- 틀 ---- */
  const build=()=>{if($('pcT'))return;const L=$('ipadLeft');if(!L)return;
   const t=document.createElement('div');t.id='pcT';t.innerHTML='<div id="pcTL"></div><div id="pcTR"><div id="pcTiles"></div><button type="button" id="pcWx" aria-label="날씨 자세히 보기"></button></div>';
-  const d=document.createElement('div');d.id='pcD';d.innerHTML='<h3>오늘 하루</h3><div id="pcDay"></div>';
-  L.before(t,d);const x=document.createElement('button');x.type='button';x.id='pcX';x.textContent='닫기';x.onclick=()=>window.show&&show('calendar');L.prepend(x);
+  const c=document.createElement('div');c.id='pcD';const d=document.createElement('div');d.id='homeDayPanel';d.innerHTML='<h3>오늘 하루</h3><div id="pcDay"></div>';c.append(d);
+  L.before(t,c);const x=document.createElement('button');x.type='button';x.id='pcX';x.textContent='닫기';x.onclick=()=>window.show&&show('calendar');L.prepend(x);
   $('pcWx').onclick=()=>$('pcTR').classList.toggle('wxo');
   document.addEventListener('click',e=>{if(!e.target.closest('#pcTR'))$('pcTR').classList.remove('wxo')});
   d.addEventListener('click',e=>{const b=e.target.closest('[data-pgo]');if(!b)return;const g=b.dataset.pgo;if(g==='calendar'){try{selectedCalendarDate=DK();show('calendar')}catch(x){}return}show(g)});
@@ -41,7 +41,7 @@
  const day=first=>{const b=$('pcDay');if(!b||!on())return;const n=new Date(),nm2=n.getHours()*60+n.getMinutes(),L=items().sort((a,b)=>a.m-b.m),i=L.findIndex(x=>x.m>nm2),nowRow={now:1,t:hm(nm2),c:'p',a:'지금',b:since().join('\n')};L.splice(i<0?L.length:i,0,nowRow);
   const h=`<div class="pd">${L.map(x=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}"${x.go?` data-pgo="${x.go}" role="button" tabindex="0"`:''}><em>${E(x.t)}</em><u class="k${x.c}"></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}</div>`).join('')}</div>${L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
   if(h!==last){last=h;b.innerHTML=h}
-  if(first||!seen){seen=1;requestAnimationFrame(()=>{const D=$('pcD'),c=b.querySelector('.now');if(D&&c&&c.offsetTop+c.offsetHeight>D.clientHeight*.8)D.scrollTop=Math.max(0,c.offsetTop-D.clientHeight*.45)})}};
+  if(first||!seen){seen=1;requestAnimationFrame(()=>{const D=$('pcD'),c=b.querySelector('.now');if(!D||!c||!D.contains(c)||D.clientHeight<50)return;const y=c.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop;if(y+c.offsetHeight>D.clientHeight*.8)D.scrollTop=Math.max(0,y-D.clientHeight*.45)})}};
  window.famPcDay=day;let tm=0;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>day(),250)};
  window.addEventListener('family-data-changed',soon);window.addEventListener('storage',soon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});setInterval(()=>day(),30000);
 })();

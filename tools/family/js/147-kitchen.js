@@ -113,10 +113,11 @@
    const en=document.querySelector('#growthManagementPane .growth-entry-card');if(en)en.classList.add('active');document.querySelectorAll('#growthNav [data-growth-view]').forEach(x=>{x.classList.remove('active');x.textContent=x.dataset.label||x.textContent});b.textContent=(b.dataset.label||'')+' 닫기'},0)};
  /* 넓은 컴퓨터: 세 페이지. 위는 제목·앱 버튼(pcT), 아래는 캘린더(pcA) | 오늘 하루(pcD) | 위젯(pcW). 버튼을 누르면 위젯 자리에 그 화면(ipadLeft) */
  const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
- const pc=()=>{const b=document.body,want=mq3.matches&&on();if(want===b.classList.contains('pc3'))return;
+ const mqT=matchMedia('(min-width:760px) and (min-height:600px)'),mqV=matchMedia('(orientation:portrait)');/* 패드: 컴퓨터와 같은 테마(pad), 세로면 pv */
+ const pc=()=>{const b=document.body,pad=!mq3.matches&&mqT.matches,want=(mq3.matches||pad)&&on(),pv=want&&pad&&mqV.matches,same=want===b.classList.contains('pc3');b.classList.toggle('pad',want&&pad);if(b.classList.contains('pv')!==pv){b.classList.toggle('pv',pv);if(same&&want){try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){}}}if(same)return;
   if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w);}
   b.classList.toggle('pc3',want);try{window.famPcFrame&&famPcFrame(want)}catch(e){console.error(e)}try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
- try{mq3.addEventListener('change',()=>pc())}catch(e){}
+ try{[mq3,mqT,mqV].forEach(m=>m.addEventListener('change',()=>pc()))}catch(e){}
  const apply=()=>{const P=document.getElementById('famPager');if(!P)return;const M=P.parentElement;
   if(mq.matches){if(!R){L=document.createElement('div');L.id='ipadLeft';M.insertBefore(L,P);L.append(P);const ft=M.querySelector(':scope>.foot');if(ft)L.append(ft);
     R=document.createElement('div');R.id='ipadRight';R.innerHTML='<button type="button" class="ipr-x" aria-label="닫기">✕</button>';L.after(R);R.querySelector('.ipr-x').onclick=back;
