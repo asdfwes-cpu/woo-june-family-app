@@ -101,7 +101,7 @@
  const closeAll=()=>{back();Object.keys(PANES).forEach(k=>{const f=PANES[k].onClose;unpane(k);f&&f()});if(R){R.querySelectorAll('.ipr-sheet').forEach(w=>{if(w.classList.contains('family-history-screen'))w.hidden=true;else w.remove()})}
   const f=document.getElementById('calendarEntryForm');if(f&&f.parentElement===R){const c=document.getElementById('cancelCalendarEntry');if(c)c.click()}mark()};
  /* 육아 기록 타임라인 → 오른쪽 */
- let tlBusy=0;const tlSync=()=>{if(tlBusy)return;const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(!T||!B)return;const view=B.textContent.trim()!=='타임라인';
+ let tlBusy=0;const tlSync=()=>{if(tlBusy)return;const T=document.getElementById('timeline'),B=document.getElementById('tlModeBtn');if(!T||!B)return;const view=!window.__famTlStay&&B.textContent.trim()!=='타임라인';
   tlBusy=1;try{if(on()&&view){pane('tl','육아 타임라인',['tlViews','tlDayNav','tlMonthNav','tlAgo','tlList','tlWeekView'].map(id=>document.getElementById(id)),()=>{if(B.textContent.trim()!=='타임라인')B.click()});
     if(T.classList.contains('tl-view')){T.classList.remove('tl-view');T.classList.add('tl-write')}const dv=document.getElementById('tlDayView');if(dv&&dv.hidden)dv.hidden=false;const wv=document.getElementById('tlWeekView'),li=document.getElementById('tlList');if(li&&wv)li.style.display=wv.hidden?'':'none';const ag=document.getElementById('tlAgo');if(ag)ag.hidden=false;B.textContent='타임라인 닫기'}
    else if(PANES.tl){unpane('tl');const li=document.getElementById('tlList');if(li)li.style.display=''}}finally{setTimeout(()=>{tlBusy=0},0)}};

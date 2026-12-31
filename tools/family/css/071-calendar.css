@@ -177,6 +177,15 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="c
 .tile .ico svg { height: 24px; }
 .hico { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; margin-right: 0.3em; flex: 0 0 auto; }
 .hico:last-child { margin-right: 0px; }
+/* 제목: 그림과 글씨의 가운데를 맞추고 사이 간격을 같게 (그림마다 여백이 달라 올리는 만큼이 다름) */
+:is(.panel > b, .panel > h2, .panel > h2 > span, .panel > .row > h2, .panel > .row > b) > .hico { position: relative; top: -1px; margin-right: 0.3em; }
+#homeBabyPanel .hico:first-child { top: -1.5px; }
+#homeGrowthPanel > b > .hico { top: -0.7px; }
+#homeTvPanel .tv-ic { position: relative; top: -1.7px; }
+#homeTasksPanel > b > .hico, #homeMedPanel > b > .hico { top: -1.2px; }
+#homeAnnivPanel > b > .hico { top: 0px; }
+#homeMealsPanel > h2 > span > .hico { top: -0.7px; }
+#homeFridgePanel > b > .hico { top: -0.3px; }
 .hico svg { width: 100%; height: 100%; overflow: visible; }
 .hico .s { fill: none; stroke: rgb(138, 118, 173); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .hico .f1, .hico .f2, .hico .f3 { stroke: rgb(138, 118, 173); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

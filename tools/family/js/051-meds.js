@@ -67,11 +67,11 @@
  window.famNightJoin=nightJoin;
  /* 컴퓨터 '오늘 하루': 그날 기록을 아이마다 시간순 한 줄로. 밤잠은 일어난 시각에 */
  window.famDayRows=d=>{const y=dayAdd(d,-1),y2=dayAdd(d,-2),all=nightJoin(read('timeline',[]).filter(x=>x&&[d,y,y2].includes(x.date))),out=[];
-  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,e:t===x.time&&slM(x.end)!=null&&slM(x.end)!==slM(t)?x.end:'',type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
+  vk('timeline').forEach(k=>{const of=dd=>nightGroup(all.filter(x=>x.child===k.k&&x.date===dd)),put=(t,x,a,b)=>out.push({t,e:t===x.time&&slM(x.end)!=null&&slM(x.end)!==slM(t)?x.end:'',id:x.id,date:x.date,kid:k.k,type:x.type,a:k.n+' '+a,b,memo:String(x.memo||'').trim()}),
    slept=x=>{const m=parseFloat(x.amount)||(slM(x.end)-slM(x.time)+1440)%1440,w=wkL(x).length;return '밤잠 '+durTxt(m)+(w?`, ${w}번 깸`:'')};
    of(y).forEach(x=>{if(x.type==='sleep'&&slM(x.end)!=null&&slM(x.time)!=null&&sleepKindOf(x)==='night'&&slM(x.end)<slM(x.time))put(x.end,x,'일어남',slept(x))});
    of(d).forEach(x=>{if(x.type==='sleep'){const nt=sleepKindOf(x)==='night',e=slM(x.end),s=slM(x.time);if(nt&&e!=null&&s!=null&&e>=s)return put(x.end,x,'일어남',slept(x));if(nt)return put(x.time,x,'밤잠 시작','');return put(x.time,x,'낮잠',e!=null&&s!=null?durTxt(parseFloat(x.amount)||(e-s+1440)%1440):'자는 중')}
-    const o=rowCols(x),q=document.createElement('div');q.innerHTML=o.c.join(' · ');put(x.time,x,(o.k+(o.a?' '+o.a:'')).trim(),q.textContent.trim())})});return out};
+    const o=rowCols(x),q=document.createElement('div');q.innerHTML=o.c.join(' · ');q.querySelectorAll('.tl-ml>span+span').forEach(v=>v.before(', '));put(x.time,x,(o.k+(o.a?' '+o.a:'')).trim(),q.textContent.trim())})});return out};
  const tShort=(v,n)=>(n&&slM(v)>=1080?'밤 ':'')+FamilyTime.fmt(v).replace(/^오[전후] /,'');
  /* 하룻밤은 한 줄로: 깼다가 다시 잔 조각(사이 3시간 안)을 묶은 보기용 기록. _ids=저장된 조각들, _w=깬 구간들(다시 잠든 시각을 모르면 b가 빈칸) */
  function nightGroup(L){const N=L.filter(x=>x.type==='sleep'&&slM(x.time)!=null&&slM(x.end)!=null&&sleepKindOf(x)==='night').map(x=>{const o=slM(x.time)+(x._rd?1440:0);return {x,o,e:o+(slM(x.end)-slM(x.time)+1440)%1440}}).sort((a,b)=>a.o-b.o),G=[];
@@ -275,10 +275,13 @@ const nd=new Set(wr.map(x=>x.date)).size;if(!nd)return '';const mm=v=>{const m=S
  /* 육아 기록 화면이 새로 보일 때·앱을 잠시 껐다 다시 켰을 때: 맨 앞 칩(먹는 중이면 수유, 잠든 중이면 수면)으로 */
  (function(){const el=$('timeline');if(!el)return;let wasHid=el.classList.contains('hidden'),awayAt=0;
   const refresh=()=>{try{famTlFresh();renderTimeline()}catch(e){}};
-  new MutationObserver(()=>{const h=el.classList.contains('hidden');if(wasHid&&!h)refresh();wasHid=h}).observe(el,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{const h=el.classList.contains('hidden');if(wasHid&&!h)refresh();if(!wasHid&&h&&window.famTlUnstay)famTlUnstay();wasHid=h}).observe(el,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){awayAt=Date.now();return}if(awayAt&&Date.now()-awayAt>20000&&!el.classList.contains('hidden')&&!document.querySelector('.fvc-wrap'))refresh();awayAt=0});
   if(!wasHid)refresh()})();
- $('tlModeBtn').onclick=()=>{st.tlMode=st.tlMode==='view'?'write':'view';renderTimeline()};
+ /* '오늘 하루'에서 기록을 누르면: 쓰는 칸 대신 그날 기록 목록을 이 자리에 보여 줌(오른쪽 칸으로 안 보냄) */
+ window.famTlShow=(id,date,kid)=>{window.__famTlStay=1;st.tlKid=kid;st.tlView='day';st.tlMode='view';st.tlEdit=null;st.tlWeek=null;$('tlDate').value=date;$('tlDate').dispatchEvent(new Event('change',{bubbles:true}));renderTimeline()};
+ window.famTlUnstay=()=>{if(!window.__famTlStay)return;window.__famTlStay=0;st.tlMode='write';st.tlEdit=null;$('tlDate').value=today();$('tlDate').dispatchEvent(new Event('change',{bubbles:true}));renderTimeline()};
+ $('tlModeBtn').onclick=()=>{if(window.__famTlStay)return famTlUnstay();st.tlMode=st.tlMode==='view'?'write':'view';renderTimeline()};
  $('tlWPrev').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()-7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
  $('tlWNext').onclick=()=>{const x=new Date(st.tlWeek+'T12:00:00');x.setDate(x.getDate()+7);st.tlWeek=`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;renderWeek()};
  $('tlDate').addEventListener('change',()=>{st.tlWeek=null;renderTimeline()});
