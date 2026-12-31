@@ -255,7 +255,7 @@ html.th-be:has(body:not(.pc3)),html.th-be body:not(.pc3){background:#fffcf6}
 html.th-be body:not(.pc3){--ink:#5b4852;--muted:#a58b97;--lav:#f6d3dd;--pale:#fffcf6;--line:#f3e6df;--white:#fffdfb;--grad-lav:linear-gradient(135deg,#fdeef3,#f7d5df);--grad-sombora:linear-gradient(135deg,#fffdf9,#fdf1f4);--fld-bg:linear-gradient(135deg,#fffdf9,#fdf3f5);--bd-lav:#f1d3dc;--bd-fix:#f1dfe0;color:#5b4852}
 html.th-be body:not(.pc3) #familyMainHeader{background:none;border-radius:0}
 /* 맨 위 색이 이름 칸을 지나 앱 버튼 근처까지 천천히 옅어짐 */
-html.th-be body:not(.pc3){background:linear-gradient(180deg,rgba(255,252,246,0),rgba(255,252,246,.12) 25%,rgba(255,252,246,.5) 60%,#fffcf6) 0 0/100% 640px no-repeat,linear-gradient(100deg,#fff2dc,#fde6ee) 0 0/100% 640px no-repeat #fffcf6}
+html.th-be body:not(.pc3){background:linear-gradient(180deg,rgba(255,252,246,0),rgba(255,252,246,.12) 25%,rgba(255,252,246,.5) 60%,#fffcf6) 0 0/100% 640px no-repeat,linear-gradient(100deg,#fff4e0,#fdf0ee) 0 0/100% 640px no-repeat #fffcf6}
 html.th-be body:not(.pc3) #familyMainTitle,html.th-be body:not(.pc3) main h2,html.th-be body:not(.pc3) main .panel>b,html.th-be body:not(.pc3) .home-group-label{color:#5b4852}
 html.th-be body:not(.pc3) .panel{background:#fff;border-color:#f3e6df}
 html.th-be body:not(.pc3) .meal-card,html.th-be body:not(.pc3) .hb-tile{background:#fffaf4;border-color:#f3e6df}

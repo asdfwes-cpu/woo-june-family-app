@@ -58,7 +58,7 @@
   const prev=body.querySelector('.wx-track'),at=prev?Math.round(prev.scrollLeft/Math.max(1,prev.clientWidth)):0;
   body.className='';
   body.innerHTML=`<div class="wx-track">${slides.map(x=>`<div class="wx-slide">${x.w?card(x.name,x.w,x.here):`<div class="muted wx-wait">${esc(x.name)} 날씨를 불러오는 중…</div>`}</div>`).join('')}</div>${slides.length>1?`<div class="wx-dots">${slides.map((x,i)=>`<i class="${i===at?'on':''}"></i>`).join('')}</div>`:''}`;
-  const tr=body.querySelector('.wx-track');if(at)tr.scrollLeft=at*tr.clientWidth;const fitH=()=>{const c=tr.children[Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth))];if(c&&c.offsetHeight)tr.style.height=c.offsetHeight+'px'};/* 다른 지역의 긴 옷차림 때문에 빈 칸이 생기지 않게 */if(slides.length>1){fitH();try{document.fonts.ready.then(fitH)}catch(e){}}
+  const tr=body.querySelector('.wx-track');if(at)tr.scrollLeft=at*tr.clientWidth;const fitH=()=>{const c=tr.children[Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth))];if(c&&c.offsetHeight)tr.style.height=c.offsetHeight+'px'};/* 다른 지역의 긴 옷차림 때문에 빈 칸이 생기지 않게 */if(slides.length>1){fitH();try{document.fonts.ready.then(fitH)}catch(e){}try{const o=new ResizeObserver(fitH);[...tr.children].forEach(c=>o.observe(c))}catch(e){}}
   tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));body.querySelectorAll('.wx-dots i').forEach((d,j)=>d.classList.toggle('on',i===j));fitH()},{passive:true});
  }
  async function fill(x,force){

@@ -42,7 +42,7 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 #familyWeather .wx-dh > i { font-style: normal; font-size: 17px; line-height: 1; }
 #familyWeather .wx-dt { font-size: 13px; }
 #familyWeather .wx-hr { grid-column: 1 / -1; height: 0; border-top: 1px dashed rgba(165, 159, 176, 0.32); margin: 1px 0; }
-#familyWeather .wx-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#familyWeather .wx-track { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 #familyWeather .wx-track::-webkit-scrollbar { display: none; }
 #familyWeather .wx-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 #familyWeather .wx-wait { padding: 18px 0; text-align: center; }
