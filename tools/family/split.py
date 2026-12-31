@@ -22,6 +22,7 @@ def main():
         if m.group(1):op,body,cl,kind,ext=m.group(1),m.group(2),m.group(3),'js','js'
         else:op,body,cl,kind,ext=m.group(4),m.group(5),m.group(6),'css','css'
         if len(body)<400:continue
+        if kind=='css':body=re.sub(r':where\(html:not\(\.th-lav\)[^{}]*\{[^{}]*\}','',body) # build.py가 붙인 분홍 짝 규칙은 빼고 나눔
         n[0]+=1;fn=f'{kind}/{n[0]:03d}-{name(body,kind)}.{ext}'
         open(os.path.join(ROOT,fn),'w',encoding='utf8',newline='').write(body)
         out.append(s[pos:m.start()]+op+'<!--@inc '+fn+'-->'+cl);pos=m.end()

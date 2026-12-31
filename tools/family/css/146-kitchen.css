@@ -50,6 +50,8 @@
 .fr-head .kt-nav{margin-left:6px}
 .kt-nav button{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #eadff5;color:#8a76ad;display:grid;place-items:center;font-size:21px;line-height:1;box-shadow:0 2px 6px rgba(170,140,210,.15);cursor:pointer}
 .kt-nav button svg{width:18px;height:18px}
+/* 뒤로(‹)와 집 버튼은 둘 다 작은부엌으로 가서 겹침: 집 버튼 하나만 */
+.kt-nav [data-knav="back"]{display:none!important}
 .kt-nav button:active{transform:scale(.94)}
 #kitchen[data-hl] .kt-card{border:0;box-shadow:0 3px 8px rgba(170,140,210,.10)}
 #kitchen[data-hl] .kt-card::after{content:'';position:absolute;inset:-3px;border-radius:9px 7px 30px 26px;border:5px solid var(--mg);opacity:.38;pointer-events:none;transform:rotate(-.5deg)}

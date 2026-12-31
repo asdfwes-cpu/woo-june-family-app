@@ -240,3 +240,13 @@ html.th-lav #pcTiles .tile:is([data-open="calendar"],#kitchenTile,[data-open="gr
 #fsTheme{display:none}body.pc3 #fsTheme{display:block}.fs-th{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}.fs-th button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e9e0ee;border-radius:14px;background:#fff;color:#51475a;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fs-th button.on{border-color:#c9a9de;box-shadow:0 0 0 2px #efe4f7;font-weight:700}.fs-th i{flex:none;display:flex;width:42px;height:26px;border-radius:9px;overflow:hidden;border:1px solid rgba(120,90,130,.14)}.fs-th i b{flex:1}
 html.th-lav #pcWx{background:linear-gradient(90deg,#efe6fb,#fbe6f1,#e4d8f7)}
 #pcWx .wL .wr{flex:none}@media(max-width:1700px){body.pc3:not(.pad) #pcWx .h3{display:none}}
+/* 파스텔 테마: 옛 연보라 변수도 분홍으로 (나머지 규칙은 build.py가 짝을 만들어 붙임) */
+html:not(.th-lav) body.pc3{--lav:#f6d3dd;--pale:#fff8f5;--line:#f3e6df;--white:#fffdfb;--grad-lav:linear-gradient(135deg,#fdeef3,#f7d5df);--grad-sombora:linear-gradient(135deg,#fffdf9,#fdf1f4);--fld-bg:linear-gradient(135deg,#fffdf9,#fdf3f5);--bd-lav:#f1d3dc;--bd-fix:#f1dfe0}
+/* 냉장고 맨 위: 뒤로 · 옮기기 · 추가가 옅은 색에서 진한 색으로 */
+body.pc3 #fridge .fr-back{background:linear-gradient(90deg,var(--cfff7f6,#fff7f6),var(--cfdebf0,#fdebf0))!important;color:var(--c5b4852,#5b4852)!important}
+body.pc3 #fridge .fr-hbtn>.btn:only-of-type{background:linear-gradient(90deg,var(--cf9dbe5,#f9dbe5),var(--cf4c3d3,#f4c3d3))!important}
+body.pc3 .kt-nav button{background:linear-gradient(90deg,var(--cfff7f6,#fff7f6),var(--cfdebf0,#fdebf0))!important;color:var(--c5b4852,#5b4852)!important;border:0!important;box-shadow:none!important}
+body.pc3 #mealsRecBtn{margin-left:auto!important}body.pc3 #meals .mo-row{margin-top:8px}
+body.pc3 #tasksPageTitle>.hico{margin-right:0}body.pc3 #shopping h2>.hico{margin-right:-3px}
+.pdr .dyb{display:flex;align-items:center;gap:4px;width:fit-content;margin:4px 0 0 -3px;padding:2px 9px 2px 6px;border-radius:12px;background:linear-gradient(90deg,var(--cfff7f6,#fff7f6),var(--cf9dbe5,#f9dbe5));font-size:13px;font-weight:400;line-height:20px;color:var(--c5b4852,#5b4852)}.pdr .dyb svg{flex:none;width:18px;height:18px}
+html:not(.th-lav) body.pc3 :is(.fr-ov,.fvc-wrap,.family-date-modal,.db-ov,.dy-mo):not(.ipr-sheet){background-color:rgba(92,78,84,.34)!important}

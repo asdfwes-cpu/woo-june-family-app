@@ -67,6 +67,8 @@ const pPut=async(id,d)=>{const db=await idb();return new Promise(r=>{const t=db.
 const pGet=async id=>{try{const db=await idb();const v=await new Promise(r=>{const q=db.transaction('p').objectStore('p').get(id);q.onsuccess=()=>r(q.result||'');q.onerror=()=>r('')});if(v)return v;if(window.famDiaryPhotoGet){const c=await window.famDiaryPhotoGet(id);if(c){pPut(id,c);return c}}}catch(e){}return ''};
 const shrink=file=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(file)});
 const dyOf=(e,d)=>e&&e.dy&&e.dy[d]||null;
+/* 오늘 하루: 그날 일기가 있으면 날씨·표정 그림(없으면 null) */
+window.famDyPics=(e,d)=>{const x=dyOf(e,d);return x?(x.weather?wx(x.weather):'')+(x.mood?mood(x.mood):''):null};
 const seenK=(e,d)=>d+'|'+(e.id||((e.date||'')+'|'+(e.text||''))),seenM=()=>{try{return JSON.parse(localStorage.getItem('famDySeen')||'{}')}catch(_){return {}}};
 const unread=(e,d)=>{const x=dyOf(e,d);if(!x||!(x.comments||[]).length)return false;const t=seenM()[seenK(e,d)]||0;return x.comments.some(c=>c.author!==me()&&(c.at||0)>t)};
 const markSeen=(e,d)=>{const m=seenM();m[seenK(e,d)]=Date.now();try{localStorage.setItem('famDySeen',JSON.stringify(m))}catch(_){}};

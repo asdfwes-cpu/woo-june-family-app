@@ -30,10 +30,10 @@
  };
  let hold=null,pick='',ROWS=[],mealBack=0;
  /* 누른 기록을 찾아 가운데로 옮기고 잠깐 색으로 표시 */
- let hitN=0;const flash=find=>{const me=++hitN,clr=()=>document.querySelectorAll('.pc-hit').forEach(e=>e.classList.remove('pc-hit'));clr();
+ let hitN=0;const flash=(find,top)=>{const me=++hitN,clr=()=>document.querySelectorAll('.pc-hit').forEach(e=>e.classList.remove('pc-hit'));clr();
   /* 화면이 열리면서 다시 그려지거나 맨 위로 올라가도 표시가 남게 몇 번 다시 맞춤 */
   [60,250,500,850,1300].forEach(t=>setTimeout(()=>{if(me!==hitN)return;const L=[].concat(find()||[]).filter(e=>e&&e.offsetHeight);if(!L.length)return;if(!L[0].classList.contains('pc-hit')){clr();L.forEach(e=>e.classList.add('pc-hit'))}
-   const box=L[0].closest('#ipadLeft,#pcC,#ipadRight');if(!box||hitS===me)return;const r=L[0].getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top+20||r.bottom>b.bottom-20)box.scrollTop+=r.top-b.top-(b.height-r.height)/2},t));
+   const box=L[0].closest('#ipadLeft,#pcC,#ipadRight');if(!box||hitS===me)return;const r=L[0].getBoundingClientRect(),b=box.getBoundingClientRect();if(top)box.scrollTop+=r.top-b.top-14;else if(r.top<b.top+20||r.bottom>b.bottom-20)box.scrollTop+=r.top-b.top-(b.height-r.height)/2},t));
   setTimeout(()=>{if(me===hitN)clr()},7000)};
  /* 사람이 직접 움직이면 자동 스크롤은 그만 */
  let hitS=0;['touchmove','wheel'].forEach(k=>document.addEventListener(k,()=>{hitS=hitN},{passive:true,capture:true}));
@@ -43,7 +43,7 @@
  const Q=v=>window.CSS&&CSS.escape?CSS.escape(String(v)):String(v);
  /* 오늘 하루의 한 줄 → 쓰는 화면이 아니라 그 기록이 보이는 화면 */
  const openRow=(g,f)=>{const T=pick||DK();f=f||{};
-  if(g==='calendar'){selectedCalendarDate=T;show('calendar');setCal('cal');showDateDetailsPage(T);return flash(()=>document.querySelector(`#pcC [data-ci="${Q(f.i)}"]`))}
+  if(g==='calendar'){selectedCalendarDate=T;show('calendar');setCal('cal');showDateDetailsPage(T);return flash(()=>document.querySelector(`#pcC [data-ci="${Q(f.i)}"]`),f.dy)}
   setCal('');back();
   if(g==='timeline'){show('timeline');if(f.id&&window.famTlShow)famTlShow(f.id,f.date,f.kid);return flash(()=>{const b=document.querySelector(`#tlList [data-tl-edit="${Q(f.id)}"]`);return b&&b.closest('.tl-r')})}
   if(g==='meals'){show('meals');mealDay(T);mealBack=T!==DK()?1:0;return flash(()=>[...document.querySelectorAll(`#mealEditor .meal-entry[data-time="${Q(f.k)}"]`)].filter(e=>e.value.trim()).map(e=>e.closest('.meal-row')))}
@@ -73,9 +73,9 @@
    +`<span class="wP"><span class="p1">${nm2?`<span class="wr">${E(nm2)}</span>`:''}<span class="pn">${nm(w.code)}</span></span><b class="p2">${R(w.cur)}도</b><span class="p3 wm"><span class="pn">${nm(w.code)}</span>${mm?`<span><small>최저</small> <i>${R(w.min)}도</i></span><span><small>최고</small> <em>${R(w.max)}도</em></span>`:''}</span><span class="p4">${[hr[1],hr[3]].filter(Boolean).map(one).join('')}</span>${f.fit?`<span class="p5">${SHIRT}<span>${E(f.fit)}</span></span>`:''}<span class="p6">${day('내일',w.tom,'tm')}${day('모레',w.d2,'d2')}</span><span class="p7">${f.dust?`<span>${E(f.dust)}</span>`:''}${day('내일',w.tom,'tm')}${f.rain?`<small>${E(f.rain)}</small>`:''}</span></span>`};
  window.famPcWx=()=>{if(on())wx()};
  /* ---- 오늘 하루 ---- */
- const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col,e,ref)=>out.push({ref,e:mn(e)!=null&&t?hm(mn(e)):'',m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
+ const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col,e,ref,pics)=>out.push({ref,pics,e:mn(e)!=null&&t?hm(mn(e)):'',m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
   if(!H.t_timeline)try{(window.famDayRows?famDayRows(T):[]).forEach(r=>add(mn(r.t)??1439,mn(r.t)!=null?hm(mn(r.t)):'',{milk:'y',food:'l',sleep:'l',poop:'p',pee:'p'}[r.type]||'y',r.a,r.b,r.memo,'timeline',false,'',r.e,{id:r.id,date:r.date,kid:r.kid}))}catch(e){console.error(e)}
-  if(!H.t_calendar)try{calendarEntriesForDate(T).forEach(x=>{if(x.type==='period')return;const s=x.allDay?null:mn(x.startTime||x.time),note=typeof famDayNote==='function'?famDayNote(x,T):'';add(s??-1,s!=null?hm(s):'종일','y',x.text||x.title||'일정',x.location||'',[note,x.memo].filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n'),'calendar',false,x.color||'#829FB8',s!=null&&mn(x.endTime)!==s?x.endTime:'',{i:x._index})})}catch(e){}
+  if(!H.t_calendar)try{calendarEntriesForDate(T).forEach(x=>{if(x.type==='period')return;const s=x.allDay?null:mn(x.startTime||x.time),note=typeof famDayNote==='function'?famDayNote(x,T):'',pics=window.famDyPics?famDyPics(x,T):null;add(s??-1,s!=null?hm(s):'종일','y',x.text||x.title||'일정',x.location||'',pics!=null?'':[note,x.memo].filter((v,i,a)=>v&&a.indexOf(v)===i).join('\n'),'calendar',false,x.color||'#829FB8',s!=null&&mn(x.endTime)!==s?x.endTime:'',{i:x._index,dy:pics!=null},pics)})}catch(e){}
   if(!H.medalarm)try{RD('medPlans',[]).forEach(p=>{if(window.famPlanOn&&famPlanOn(p,T))(p.times||[]).forEach((tm,i)=>{const dn=!!(p.done&&p.done[T+'_'+i]);add(mn(tm)??1438,mn(tm)!=null?hm(mn(tm)):'','p',`${window.famKidName?famKidName(p.kid):''} ${p.name||'투약'}`.trim(),[p.dose,dn?'먹었어요':''].filter(Boolean).join(' · '),p.memo,'meds',dn,'','',{id:p.id,kid:p.kid,i})})})}catch(e){}
   if(!H.t_meals)try{const d=mealsForDate(T)||{},by={};
    /* 육아 기록에 적은 이유식·간식은 식단표에도 저절로 들어가므로, 같은 아이의 같은 메뉴는 육아 기록 줄 하나만 보여 줌 */
@@ -85,7 +85,7 @@
  const since=()=>{const now=Date.now(),L=RD('timeline',[]),seen=new Set(),o=[];(Array.isArray(L)?L:[]).filter(x=>x&&x.type==='milk'&&x.date&&mn(x.time)!=null).map(x=>({x,at:new Date(x.date+'T'+hm(mn(x.time)).padStart(5,'0')+':00').getTime()})).filter(v=>v.at<=now&&now-v.at<864e5).sort((a,b)=>b.at-a.at).forEach(v=>{if(seen.has(v.x.child))return;seen.add(v.x.child);o.push(`${window.famKidName?famKidName(v.x.child)+' ':''}${v.x.sub==='breast'?'모유':'분유'} 먹은 지 ${dur((now-v.at)/60000)}`)});return hid().t_timeline?[]:o};
  let last='',seen=0;
  const day=first=>{const b=$('pcDay');if(!b||!on())return;const n=new Date(),nm2=n.getHours()*60+n.getMinutes(),L=items().sort((a,b)=>a.m-b.m),i=L.findIndex(x=>x.m>nm2),nowRow={now:1,t:hm(nm2),c:'p',a:'지금',b:since().join('\n')};if(!pick)L.splice(i<0?L.length:i,0,nowRow);const pd=pick&&new Date(pick+'T12:00:00');$('pcDayT').textContent=pick?`${pd.getMonth()+1}월 ${pd.getDate()}일 (${'일월화수목금토'[pd.getDay()]})`:'오늘 하루';$('pcDayB').hidden=!pick;
-  ROWS=L;const h=`<div class="pd">${L.map((x,xi)=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}${x.e?' end':''}"${x.go?` data-pgo="${x.go}" data-pi="${xi}" role="button" tabindex="0"`:''}><em>${E(x.t)}${x.e?WV+E(x.e):''}</em><u class="k${x.c}"${x.col?` style="background:${x.col}"`:''}></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}</div>`).join('')}</div>${pick?(L.length?'':'<div class="pdn">이날은 적은 내용이 없어요</div>'):L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
+  ROWS=L;const h=`<div class="pd">${L.map((x,xi)=>`<div class="pdr${x.now?' now':''}${x.done?' done':''}${x.e?' end':''}"${x.go?` data-pgo="${x.go}" data-pi="${xi}" role="button" tabindex="0"`:''}><em>${E(x.t)}${x.e?WV+E(x.e):''}</em><u class="k${x.c}"${x.col?` style="background:${x.col}"`:''}></u><span>${E(x.a)}</span>${x.b?`<small>${E(x.b)}</small>`:''}${x.memo?`<p>${PEN}<span>${E(x.memo)}</span></p>`:''}${x.pics!=null?`<b class="dyb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z" fill="#f9d3e0" stroke="#b9798f" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 4v16M12.5 9h3.5" stroke="#b9798f" stroke-width="1.7" stroke-linecap="round"/></svg>일기${x.pics}</b>`:''}</div>`).join('')}</div>${pick?(L.length?'':'<div class="pdn">이날은 적은 내용이 없어요</div>'):L.length<2?'<div class="pdn">오늘 적은 기록과 일정이 시간 순서로 여기에 보여요</div>':''}`;
   if(h!==last){last=h;b.innerHTML=h}
   if(pick){if(first)$('pcD').scrollTop=0}else if(first||!seen){seen=1;requestAnimationFrame(()=>{const D=$('pcD'),c=b.querySelector('.now');if(!D||!c||!D.contains(c)||D.clientHeight<50)return;const y=c.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop;if(y+c.offsetHeight>D.clientHeight*.8)D.scrollTop=Math.max(0,y-D.clientHeight*.45)})}};
  window.famPcDay=day;let tm=0;const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>day(),250)};
