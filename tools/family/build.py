@@ -3,7 +3,7 @@
 index.html을 조각 말고 직접 고쳐 둔 흔적이 있으면 멈춘다(덮어쓰기 사고 방지)."""
 import re,os,sys,hashlib,colorsys
 ROOT=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(os.path.join(ROOT,'..','..'))
-# ---- 파스텔 테마(패드·컴퓨터): 옛 연보라 배경·테두리를 분홍으로. 규칙 바로 뒤에 짝 규칙을 붙여 우선순위가 그대로 유지된다 ----
+# ---- 베이지 테마(패드·컴퓨터 기본, 폰은 html.th-be): 옛 연보라 배경·테두리를 분홍으로. 규칙 바로 뒤에 짝 규칙을 붙여 우선순위가 그대로 유지된다 ----
 SKIP=re.compile(r'monthCalendar|cal-cell|tkc|det-dot|tile|cv-|dy-|stk|sp-|frp-col|th-lav|body\.p[acv]|::-webkit|db-pin')
 def _split(sel):
     out=[];d=0;cur=''
@@ -64,8 +64,8 @@ def _rule(m):
         if re.match(r'body(?![\w-])',x):
             r=x[4:]
             if not re.search(r'[\s>]',r):continue
-            sels.append(':where(html:not(.th-lav)) body:where(.pc3)'+r)
-        else:sels.append(':where(html:not(.th-lav) body.pc3) '+x)
+            sels.append('body:where(html:not(.th-lav) .pc3,html.th-be *)'+r)
+        else:sels.append(':where(html:not(.th-lav) body.pc3,html.th-be body) '+x)
     return m.group(0)+(','.join(sels)+'{'+';'.join(decl)+'}' if sels else '')
 def pink(css):return re.sub(r'([^{}]+)\{([^{}]*)\}',_rule,css)
 def inc(m):
