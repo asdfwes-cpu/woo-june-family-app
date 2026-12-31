@@ -64,8 +64,10 @@
  const wx=()=>{const b=$('pcWx');if(!b)return;const w=window.famWxNow&&famWxNow();if(!w){b.innerHTML='<span class="wn">날씨를 보려면 설정에서 지역을 넣어 주세요</span>';return}
   const now=Date.now(),hr=(w.hr||[]).filter(x=>new Date(x[0]).getTime()>now).filter((x,i)=>i%2===0).slice(0,4);
   const day=(l,x,c)=>x?`<span class="wi ${c}"><small>${l}</small>${ic(x.code)}${R(x.min)}~${R(x.max)}도</span>`:'',f=(window.famWxFit&&famWxFit(w))||{},nm2=window.famWxName?famWxName():'';
-  /* 윗줄 지역·지금·최저/최고·미세먼지, 가운뎃줄 시간별, 아랫줄 옷차림(패드만) */
-  b.innerHTML=`${nm2?`<span class="wr">${E(nm2)}</span>`:''}<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>${w.min!=null?`<span class="wm"><small>최저</small> <i>${R(w.min)}도</i> <small>최고</small> <em>${R(w.max)}도</em></span>`:''}${f.dust?`<span class="wd">${E(f.dust)}</span>`:''}<span class="wbr"></span>`+hr.map((x,i)=>{const h=+x[0].slice(11,13);return `<span class="wi h${i+1}"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`}).join('')+day('내일',w.tom,'tm')+day('모레',w.d2,'d2')+(f.fit?`<span class="wo"><span class="wof">${SHIRT}${E(f.fit)}</span><small>${E(f.rain||'')}</small></span>`:'')};
+  const one=(x,i)=>{const h=+x[0].slice(11,13);return `<span class="wi h${i+1}"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`},mm=w.min!=null;
+  /* .wL: 컴퓨터 한 줄 / .wP: 패드 — 지역·날씨 | 지금 | 최저·최고 | 시간별과 옷차림 | 내일·모레 (홈에서는 간단히) */
+  b.innerHTML=`<span class="wL">${nm2?`<span class="wr">${E(nm2)}</span>`:''}<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>${mm?`<span class="wm"><small>최저</small> <i>${R(w.min)}도</i> <small>최고</small> <em>${R(w.max)}도</em></span>`:''}${hr.map(one).join('')}${day('내일',w.tom,'tm')}${day('모레',w.d2,'d2')}</span>`
+   +`<span class="wP"><span class="p1">${nm2?`<span class="wr">${E(nm2)}</span>`:''}<span>${nm(w.code)}</span></span><b class="p2">${R(w.cur)}도</b><span class="p3 wm">${mm?`<span><small>최저</small> <i>${R(w.min)}도</i></span><span><small>최고</small> <em>${R(w.max)}도</em></span>`:''}</span><span class="p4">${[hr[1],hr[3]].filter(Boolean).map(one).join('')}</span>${f.fit?`<span class="p5">${SHIRT}<span>${E(f.fit)}</span></span>`:''}<span class="p6">${day('내일',w.tom,'tm')}${day('모레',w.d2,'d2')}</span></span>`};
  window.famPcWx=()=>{if(on())wx()};
  /* ---- 오늘 하루 ---- */
  const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col,e,ref)=>out.push({ref,e:mn(e)!=null&&t?hm(mn(e)):'',m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
