@@ -253,7 +253,7 @@ html:not(.th-lav) body.pc3 :is(.fr-ov,.fvc-wrap,.family-date-modal,.db-ov,.dy-mo
 /* ===== 폰: 베이지 테마 (html.th-be) — 패드의 베이지와 같은 색 ===== */
 html.th-be:has(body:not(.pc3)),html.th-be body:not(.pc3){background:#fffcf6}
 html.th-be body:not(.pc3){--ink:#5b4852;--muted:#a58b97;--lav:#f6d3dd;--pale:#fffcf6;--line:#f3e6df;--white:#fffdfb;--grad-lav:linear-gradient(135deg,#fdeef3,#f7d5df);--grad-sombora:linear-gradient(135deg,#fffdf9,#fdf1f4);--fld-bg:linear-gradient(135deg,#fffdf9,#fdf3f5);--bd-lav:#f1d3dc;--bd-fix:#f1dfe0;color:#5b4852}
-html.th-be body:not(.pc3) #familyMainHeader{background:linear-gradient(135deg,#fff6e6,#fdeef2)}
+html.th-be body:not(.pc3) #familyMainHeader{background:linear-gradient(180deg,rgba(255,252,246,0) 45%,#fffcf6),linear-gradient(100deg,#fff4e2,#fdeaf0);border-radius:0;padding-bottom:10px}
 html.th-be body:not(.pc3) #familyMainTitle,html.th-be body:not(.pc3) main h2,html.th-be body:not(.pc3) main .panel>b,html.th-be body:not(.pc3) .home-group-label{color:#5b4852}
 html.th-be body:not(.pc3) .panel{background:#fff;border-color:#f3e6df}
 html.th-be body:not(.pc3) .meal-card,html.th-be body:not(.pc3) .hb-tile{background:#fffaf4;border-color:#f3e6df}
@@ -264,7 +264,7 @@ html.th-be body:not(.pc3) #familyMainHeader :is(#openFamilyProfile,#familyVoiceI
 /* 앱 버튼: 저마다 다른 옅은 색 */
 html.th-be body:not(.pc3) :is(#homeAppGrid,#homeChildGrid) .tile{background:var(--tc,#f3e2ee)!important;color:#5b4852;box-shadow:none}html.th-be body:not(.pc3) :is(#homeAppGrid,#homeChildGrid) .tile.selected{outline:2.5px solid var(--tc,#f3e2ee);outline-offset:2px}
 html.th-be body:not(.pc3) .tile[data-open="calendar"]{--tc:#ecd9f0}html.th-be body:not(.pc3) .tile[data-open="tasks"]{--tc:#f8cfdc}html.th-be body:not(.pc3) #kitchenTile{--tc:#fbd9c0}html.th-be body:not(.pc3) .tile:is([data-open="pmeds"],[data-open="meds"]){--tc:#fce8a2}html.th-be body:not(.pc3) .tile[data-open="growth"]{--tc:#dcebc2}html.th-be body:not(.pc3) .tile[data-open="ingredients"]{--tc:#fbe3cf}html.th-be body:not(.pc3) .tile[data-open="timeline"]{--tc:#cfe9dd}
-html.th-be body:not(.pc3) .cv-mode{background:linear-gradient(135deg,#fdeef3,#f6ccd9)!important;color:#5b4852;box-shadow:none}html.th-be body:not(.pc3) :is(#tlNowStart,#tlNowEnd){background:linear-gradient(90deg,#fff7f6,#fdebf0)!important;color:#5b4852!important;box-shadow:none!important}html.th-be body:not(.pc3) .calcbtn{background:#fdf1f4!important}html.th-be body:not(.pc3) #monthCalendar .cal-cell[data-page-date]{background:#fffbf7}
+html.th-be body:not(.pc3) .cv-mode{background:linear-gradient(135deg,#fdeef3,#f6ccd9)!important;color:#5b4852;box-shadow:none}html.th-be body:not(.pc3) :is(#tlNowStart,#tlNowEnd){background:linear-gradient(90deg,#fff7f6,#fdebf0)!important;color:#5b4852!important;box-shadow:none!important}html.th-be body:not(.pc3) .calcbtn{background:#fdf1f4!important}
 /* ===== 폰 날씨: 큰 그림을 빼고 낮게 ===== 지역/기온 | 날씨 · 최저 최고 · 미세먼지 | 내일 · 모레 */
 body:not(.pc3) #familyWeather{padding:11px 16px 10px}body:not(.pc3) #familyWeather :is(.wx-icon,.wx-hr){display:none}body:not(.pc3) #familyWeather .wx-top{display:block}body:not(.pc3) #familyWeather .wx-cs{display:contents}
 body:not(.pc3) #familyWeather .wx-main{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:repeat(3,auto);column-gap:14px;row-gap:1px;align-items:center}
@@ -272,3 +272,5 @@ body:not(.pc3) #familyWeather .wx-reg{grid-area:1/1;justify-self:start}body:not(
 body:not(.pc3) #familyWeather .wx-c1{grid-area:1/2;flex-wrap:nowrap;overflow:hidden}body:not(.pc3) #familyWeather .wx-mm{grid-area:2/2;flex-direction:row;justify-content:flex-start;align-self:center;gap:8px;padding:0}body:not(.pc3) #familyWeather .wx-sub{grid-area:3/2;flex-wrap:nowrap}
 body:not(.pc3) #familyWeather .wx-d{flex-direction:row;align-items:center;gap:5px}body:not(.pc3) #familyWeather .wx-dh>i{font-size:14px}body:not(.pc3) #familyWeather .wx-dh .hico{width:15px;height:15px}body:not(.pc3) #familyWeather .wx-region>.wx-d{grid-area:1/3}body:not(.pc3) #familyWeather .wx-line>.wx-d{grid-area:2/3}
 body:not(.pc3) #familyWeather .wx-outfit{margin-top:3px;line-height:1.4}body:not(.pc3) #familyWeather .wx-dots{margin-top:3px}
+/* 폰 캘린더: 날짜마다 있던 배경색 없앰 */
+body:not(.pc3) #monthCalendar .cal-cell{background:none!important}
