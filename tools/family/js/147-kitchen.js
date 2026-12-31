@@ -81,7 +81,7 @@
 /* ===== 패드: 왼쪽은 폰과 똑같이, 왼쪽 화면에서 한 번 더 누른 것은 오른쪽 칸에 (두 칸은 따로 스크롤) ===== */
 (()=>{const mq=matchMedia('(min-width:760px)');let R=null,L=null,cur=null,busy=0,fHome=null;const PANES={};
  const on=()=>!!R&&document.body.classList.contains('ipad2');
- const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x')&&x.id!=='pcW');let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION')};
+ const mark=()=>{if(!R)return;const kids=[...R.children].filter(x=>!x.classList.contains('ipr-x')&&x.id!=='pcW');let top=null;for(let k=kids.length-1;k>=0;k--){const x=kids[k];if(!x.hidden&&!(x.tagName==='SECTION'&&x.classList.contains('hidden'))){top=x;break}}kids.forEach(x=>x.classList.toggle('ipr-top',x===top));R.classList.toggle('has',!!top);R.classList.toggle('sec',!!top&&top.tagName==='SECTION');/* 업데이트 내역은 홈에서 위젯 자리만 씀(세로 패드는 위젯이 아래에 있어 반반) */R.classList.toggle('nw',!!top&&top.classList.contains('news-wrap')&&!document.body.classList.contains('pv')&&!document.body.classList.contains('pcal')&&!document.querySelector('#ipadLeft .fp-page>section:not(.hidden)'))};
  const back=()=>{if(!cur)return;const {s,par,nx}=cur;cur=null;try{if(nx&&nx.parentNode===par)par.insertBefore(s,nx);else par.append(s)}catch(e){}s.classList.add('hidden');s.classList.remove('kt-rec');mark()};
  const putR=id=>{const s=document.getElementById(id);if(!s||!R)return false;if(!(cur&&cur.s===s)){back();cur={s,par:s.parentElement,nx:s.nextSibling};}R.append(s);s.classList.remove('hidden');mark();R.scrollTop=0;return true};
  /* 섹션 안의 한 부분(타임라인·성장 그래프)을 오른쪽 칸으로 */
@@ -114,7 +114,7 @@
  /* 넓은 컴퓨터: 세 페이지. 위는 제목·앱 버튼(pcT), 아래는 캘린더(pcA) | 오늘 하루(pcD) | 위젯(pcW). 버튼을 누르면 위젯 자리에 그 화면(ipadLeft) */
  const mq3=matchMedia('(min-width:1200px) and (hover:hover) and (pointer:fine)');
  const mqT=matchMedia('(min-width:760px) and (min-height:600px)'),mqV=matchMedia('(orientation:portrait)');/* 패드: 컴퓨터와 같은 테마(pad), 세로면 pv */
- const pc=()=>{const b=document.body,pad=!mq3.matches&&mqT.matches,want=(mq3.matches||pad)&&on(),pv=want&&pad&&mqV.matches,same=want===b.classList.contains('pc3');b.classList.toggle('pad',want&&pad);if(b.classList.contains('pv')!==pv){b.classList.toggle('pv',pv);if(same&&want){try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){}}}if(same)return;
+ const pc=()=>{const b=document.body,pad=!mq3.matches&&mqT.matches,want=(mq3.matches||pad)&&on(),pv=want&&pad&&mqV.matches,same=want===b.classList.contains('pc3');b.classList.toggle('pad',want&&pad);if(b.classList.contains('pv')!==pv){b.classList.toggle('pv',pv);try{mark()}catch(e){}if(same&&want){try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){}}}if(same)return;
   if(want&&!document.getElementById('pcA')){const a=document.createElement('div');a.id='pcA';L.before(a);const w=document.createElement('div');w.id='pcW';R.append(w);}
   b.classList.toggle('pc3',want);try{window.famPcFrame&&famPcFrame(want)}catch(e){console.error(e)}try{window.famApplyHomeOrder&&famApplyHomeOrder()}catch(e){console.error(e)}};
  try{[mq3,mqT,mqV].forEach(m=>m.addEventListener('change',()=>pc()))}catch(e){}
