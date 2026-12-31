@@ -45,8 +45,8 @@ body.pc3 #pcTiles .tile .ico{width:50px;height:50px;margin:0;border:0;border-rad
 body.pc3 #pcTiles .tile .ico svg{width:28px;height:28px}
 #pcTiles [data-open="calendar"]{--tc:#ecd9f0}#pcTiles [data-open="tasks"]{--tc:#f8cfdc}#pcTiles #kitchenTile{--tc:#fbd9c0}#pcTiles [data-open="pmeds"],#pcTiles [data-open="meds"]{--tc:#fce8a2}#pcTiles [data-open="growth"]{--tc:#dcebc2}#pcTiles [data-open="ingredients"]{--tc:#fbe3cf}#pcTiles [data-open="timeline"]{--tc:#cfe9dd}
 body.pc3 #pcTiles .tile:hover .ico{filter:brightness(.97)}
-body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected .ico,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] .ico,body.pc3:not(.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles #pcHome .ico{outline:2px solid #dd94ab;outline-offset:2px}
-body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected strong,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] strong,body.pc3:not(.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles #pcHome strong{font-weight:700}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected .ico,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] .ico{outline:2px solid #dd94ab;outline-offset:2px}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected strong,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] strong{font-weight:700}
 /* 날씨 */
 #pcWx{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:35px;padding:2px 20px;border:0;border-radius:18px;background:linear-gradient(90deg,#fff6d8,#fdeaf0,#f7effb);color:#5b4852;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap;overflow:hidden}
 #pcWx b{font-size:20px;font-weight:500}#pcWx .wi{display:flex;align-items:center;gap:4px}#pcWx svg{width:21px;height:21px}#pcWx small{font-size:13px;color:#a58b97}
@@ -161,7 +161,7 @@ body.pad #monthCalendar .cal-cell[data-page-date]{padding-left:0!important;paddi
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{margin-left:0}body.pc3 #monthCalendar .calendar-multiday-segment.seg-r-round{margin-right:1px}
 body.pc3 #monthCalendar .calendar-multiday-segment.seg-l-round{z-index:6!important}body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:3}
 /* 홈 버튼과 캘린더 두 페이지 */
-#pcC{display:none}#pcTiles #pcHome{--tc:#fde3cf}
+#pcC{display:none}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden)))>#pcD{display:none}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden)))>#pcA>:not(#home){display:none!important}
@@ -169,5 +169,22 @@ body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #ipadRight:not
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has))>#pcC{display:block;grid-column:2!important;grid-row:2;height:100%;overflow:hidden auto;box-sizing:border-box;padding:0 2px 20px}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):has(#ipadRight.has) #ipadRight{display:block;grid-column:2!important}
 #pcC>.meal-card{margin:0!important;padding:16px 18px!important;background:#fff!important;border:1.5px solid #f3e6df!important;border-radius:22px!important;zoom:var(--z)}#pcC #detailDate{font-size:19px}#pcC #dateDetailContent{font-size:15px!important}
-body.pad:not(.pv) #pcTiles .tile{flex-basis:46px}body.pad:not(.pv) #pcTiles .tile .ico{width:41px;height:41px}body.pad:not(.pv) #pcTiles .tile .ico svg{width:24px;height:24px}body.pad:not(.pv) #pcTiles .tile strong{font-size:12px;letter-spacing:-.9px}
-#pcTiles #pcHome{align-items:center;text-align:center}#pcTiles #pcHome .ico{margin-left:auto;margin-right:auto}#pcTiles #pcHome strong{display:block;width:100%;text-align:center}
+/* 홈 버튼: 마이크 왼쪽 */
+.fh-home{display:none}body.pc3 #familyMainHeader .family-header-layout{grid-template-columns:minmax(0,1fr) auto auto auto}body.pc3 #familyMainHeader .fh-home{display:block;grid-area:1/2}body.pc3 #familyMainHeader .fh-voice{grid-area:1/3}body.pc3 #familyMainHeader .fh-settings{grid-area:1/4}
+body.pc3 #familyMainHeader .fh-tagline,body.pc3 #familyMainHeader .fh-dt,body.pc3 #familyMainHeader .fh-daycount{grid-column:1/-1}
+body.pc3 #familyMainHeader #pcHome{font-size:15px;min-width:52px;background:#fdeaf0;color:#5b4852;border:0;box-shadow:none}body.pc3:not(.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #familyMainHeader #pcHome{background:#f8cfdc;font-weight:700}
+/* 패드 맨 위: 가운데에 제목·한마디·날짜 시간·디데이 차례로 고정, 그 밑 왼쪽(캘린더 너비)에 앱 버튼, 오른쪽(위젯 너비)에 날씨 */
+body.pad main>#pcT{gap:1px 14px;pointer-events:none}body.pad main>#pcT>*,body.pad #pcT :is(.fh-widget,#pcTiles,#pcWx,#familyWeather){pointer-events:auto}
+body.pad:not(.pv) main>#pcT{grid-template-columns:minmax(0,1.72fr) minmax(0,.7fr) minmax(0,1.36fr)}
+body.pad #familyMainHeader .fh-title{grid-area:1/1/auto/-1;justify-self:center}
+body.pad #familyMainHeader .fh-settings{grid-area:1/3}body.pad #familyMainHeader .fh-voice{grid-area:1/3;margin-right:68px}body.pad #familyMainHeader .fh-home{grid-area:1/3;justify-self:end;margin-right:120px}
+body.pad #familyMainHeader .fh-tagline{grid-area:2/1/auto/-1;justify-self:center;width:min(480px,100%);margin:0}
+body.pad #familyMainHeader .fh-dt{grid-area:3/1/auto/-1;justify-self:center}
+body.pad #familyMainHeader .fh-daycount{grid-area:4/1/auto/-1;justify-self:center;align-self:center;padding:0}
+body.pad #pcTiles{grid-area:5/1;margin:2px 0 0;justify-content:space-between}body.pad #pcTiles .tile{flex:1 1 0}
+body.pad:not(.pv) #pcWx{grid-area:5/3;align-self:end;margin:0 0 3px;padding:2px 14px}
+body.pad:not(.pv) #pcTiles .tile .ico{width:44px;height:44px}body.pad:not(.pv) #pcTiles .tile strong{font-size:12.5px;letter-spacing:-.7px}
+body.pad #pcTR>#familyWeather{left:auto;right:0;top:calc(100% + 6px)}
+body.pv #pcTiles{grid-area:5/1/auto/-1;margin-top:4px}body.pv #pcWx{grid-area:6/1/auto/-1}
+body.pc3 #familyMainHeader #pcHome{height:36px;min-height:36px;padding:0 12px;border-radius:14px}
+#homeDayPanel h3{display:flex;align-items:center;justify-content:space-between;gap:6px}#homeDayPanel h3 span{white-space:nowrap}body.pc3 #pcDayB{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fdeaf0;color:#5b4852;font-size:13px;box-shadow:none;white-space:nowrap}#pcDayB[hidden]{display:none!important}

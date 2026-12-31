@@ -567,7 +567,7 @@ function renderMonthPage(){
    const periodShape=periodDay?(periodPrev?(periodNext?'period-middle':'period-end'):(periodNext?'period-start':'period-single')):'';
    const FF=famFert(),isF=x=>!!FF&&FF.fert.has(x)&&!menstrualRecordForDate(x),fertDay=isF(ds),fP=dow!==0&&isF(dateKey(prevDate)),fN=dow!==6&&isF(dateKey(nextDate)),fertCls=fertDay?'fert-day '+(fP?(fN?'fert-middle':'fert-end'):(fN?'fert-start':'fert-single')):'',ovuCls=FF&&FF.ovu.has(ds)?'ovu-day':'';
    const ws=new Date(ds+'T12:00:00');ws.setDate(ws.getDate()-dow);
-   const lanes=weekLanes(ws),CAP=3;
+   const lanes=weekLanes(ws),CAP=6; /* 칸이 내용만큼 늘어나므로 여섯 개까지는 다 보여 줌 */
    const multi=[],others=[];
    dayEntries.forEach(x=>{if(!String(x.text||'').trim())return; /* 스티커만 있는 기록은 글씨·색 없이 스티커만 */(isMultiIn(x,ds)&&lanes[x._index])?multi.push(x):others.push(x)});
    /* 여러 날 일정에 날짜마다 적은 내용은 막대 아래 그날 칸에 첫 줄만 */others.unshift(...multi.map(x=>[x,famDayNote(x,ds)]).filter(o=>o[1]).map(([x,n])=>({...x,text:n.split('\n')[0],type:'event',allDay:false})));
