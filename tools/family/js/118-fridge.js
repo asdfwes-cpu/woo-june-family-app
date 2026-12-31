@@ -597,11 +597,15 @@
   const row=document.createElement('div');row.className='frp-row';lab.before(row);row.append(lab);
   const b=document.createElement('button');b.type='button';b.className='frp-b';b.innerHTML=IC.fr+'냉장고에서';row.append(b);
   const box=document.createElement('div');box.className='frp-box';box.hidden=true;inp.after(box);
-  b.addEventListener('click',()=>{if(off())return T('설정에서 냉장고가 꺼져 있어요');box.hidden=!box.hidden;if(!box.hidden)box.innerHTML=pickHTML(kind)});
-  box.addEventListener('click',e=>{if(e.target.closest('[data-frpx]')){box.hidden=true;return}const c=e.target.closest('[data-frpick]');if(!c)return;const n=c.dataset.frpick,v=inp.value.trim();
-   if(kind==='snack'){const parts=v?v.split(/\s*,\s*/):[];if(!parts.includes(n))parts.push(n);inp.value=parts.join(', ')}else inp.value=v&&!v.includes(n)?v+', '+n:n;
-   inp.dispatchEvent(new Event('input',{bubbles:true}));c.classList.add('on');setTimeout(()=>{box.hidden=true},180)});
-  document.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target)&&e.target!==b&&!b.contains(e.target))box.hidden=true})}
+  /* 이유식: 버튼은 하나, 마지막으로 커서를 둔 메뉴 칸에 들어감(없어졌으면 첫 칸). 상자는 그 칸 바로 밑에 */
+  let tgt=inp;const more=kind==='food'&&$('tlFoodMore'),cur=()=>(tgt=tgt.isConnected?tgt:inp),mark=()=>{document.querySelectorAll('.frp-t').forEach(e=>e.classList.remove('frp-t'));if(!box.hidden)cur().classList.add('frp-t')};
+  const hide=()=>{box.hidden=true;mark()},place=()=>{const c=cur();(c.closest('.tl-frow')||c).after(box);mark()};
+  if(more)[w,more].forEach(p=>p.addEventListener('focusin',e=>{const t=e.target;if(t!==inp&&!t.matches('[data-fm]'))return;tgt=t;if(!box.hidden)place()}));
+  b.addEventListener('click',()=>{if(off())return T('설정에서 냉장고가 꺼져 있어요');if(!box.hidden&&box.isConnected)return hide();box.hidden=false;box.innerHTML=pickHTML(kind);place()});
+  box.addEventListener('click',e=>{if(e.target.closest('[data-frpx]')){hide();return}const c=e.target.closest('[data-frpick]');if(!c)return;const n=c.dataset.frpick,to=cur(),v=to.value.trim();
+   if(kind==='snack'){const parts=v?v.split(/\s*,\s*/):[];if(!parts.includes(n))parts.push(n);to.value=parts.join(', ')}else to.value=v&&!v.includes(n)?v+', '+n:n;
+   to.dispatchEvent(new Event('input',{bubbles:true}));c.classList.add('on');setTimeout(hide,180)});
+  document.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target)&&e.target!==b&&!b.contains(e.target)&&!(more&&e.target.matches&&(e.target===inp||e.target.matches('#tlFoodMore [data-fm]'))))hide()})}
  const pickBoot=()=>{pickBtn('tlFoodMenuWrap','tlFoodMenu','food');pickBtn('tlSnackWrap','tlSnack','snack')};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pickBoot);else pickBoot();
  /* ---------- 입력칸 자동 완성: 예전에 적은 것 불러오기 (가계부 최근 내역처럼) ---------- */

@@ -250,3 +250,5 @@
 .fr-bkr{display:grid;grid-template-columns:22px 1fr 24px 118px 22px;gap:4px;align-items:center}.fr-bkr svg{width:20px;height:20px}.fr-bkr .field{height:36px;min-height:0;padding:0 9px;font-size:14px;min-width:0}.fr-bkd{font-size:12px!important;padding:0 6px!important}
 .fr-bkm,.fr-bkx{border:0;background:#f4eefb;color:#8a76ad;border-radius:8px;height:26px;width:24px;padding:0;font-size:12px}.fr-bkx{background:#fbeef4;color:#c0507f;width:22px}
 .fr-bkadd{height:30px;font-size:12px;padding:0 12px;margin-bottom:6px}
+
+.frp-t{border-color:#f2b3c6!important;box-shadow:0 0 0 3px #fdeaf0!important}
