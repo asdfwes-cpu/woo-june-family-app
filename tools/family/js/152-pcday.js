@@ -1,4 +1,7 @@
 /* 넓은 컴퓨터(body.pc3)에서만: 위쪽 반반(제목·날짜 | 앱 버튼·날씨), 가운데 '오늘 하루' 시간순 */
+/* 화면 테마(패드·컴퓨터): 파스텔 / 연보라. 기기마다 따로 기억 */
+(()=>{const K='famPadTheme',get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},paint=()=>{const v=get();document.documentElement.classList.toggle('th-lav',v==='lav');document.querySelectorAll('#fsTheme [data-th]').forEach(b=>{const o=b.dataset.th===v;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o?'true':'false')})};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fsTheme [data-th]');if(!b)return;try{localStorage.setItem(K,b.dataset.th)}catch(x){}paint()});paint()})();
 (()=>{
  const $=id=>document.getElementById(id),E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const pad=n=>String(n).padStart(2,'0'),DK=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;

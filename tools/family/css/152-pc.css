@@ -1,10 +1,10 @@
 /* ===== 넓은 컴퓨터 (body.pc3) ===== 위: 제목·날짜 | 앱 버튼·날씨, 아래: 캘린더 1.5 | 오늘 하루 0.7 | 위젯 1.5 */
-html:has(body.pc3),body.pc3{background:#fffcf6}
-body.pc3{--z:1.08;--ink:#5b4852;--muted:#a58b97;color:#5b4852}
+html:has(body.pc3),body.pc3{background:var(--cfffcf6,#fffcf6)}
+body.pc3{--z:1.08;--ink:var(--c5b4852,#5b4852);--muted:var(--ca58b97,#a58b97);color:var(--c5b4852,#5b4852)}
 body.pc3>.wrap{max-width:none!important;padding:10px 20px 0!important}
 body.pc3 main{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.5fr)!important;grid-template-rows:auto minmax(0,1fr);gap:12px 16px!important}
 body.pc3 main>#pcT{display:grid;grid-column:1/-1!important;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-body.pc3 main>#pcA,body.pc3 main>#pcD,body.pc3 #ipadLeft,body.pc3 #ipadRight{grid-row:2;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;scrollbar-width:thin!important;scrollbar-color:#eadfd6 transparent!important}
+body.pc3 main>#pcA,body.pc3 main>#pcD,body.pc3 #ipadLeft,body.pc3 #ipadRight{grid-row:2;min-width:0;height:100%;overflow:hidden auto;box-sizing:border-box;scrollbar-width:thin!important;scrollbar-color:var(--ceadfd6,#eadfd6) transparent!important}
 body.pc3 main>#pcA{display:block;grid-column:1!important;padding:0 2px 20px}
 body.pc3 main>#pcD{display:block;grid-column:2!important;position:relative;padding:0 6px 20px 0}
 body.pc3 #ipadRight,body.pc3 #ipadLeft{grid-column:3!important;padding:0 2px 20px}
@@ -18,7 +18,7 @@ body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has){g
 body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has)>#pcD{display:none}
 body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)):has(#ipadRight.has) #ipadLeft{grid-column:2!important}
 body.pc3 #pcA>*,body.pc3 #ipadLeft>*,body.pc3 #ipadRight>*{zoom:var(--z)}
-body.pc3 #pcX{display:block;width:fit-content;margin:0 0 8px auto;min-height:32px;padding:0 16px;border:0;border-radius:16px;background:#fdeaf0;color:#5b4852;font:inherit;font-size:14px;cursor:pointer}
+body.pc3 #pcX{display:block;width:fit-content;margin:0 0 8px auto;min-height:32px;padding:0 16px;border:0;border-radius:16px;background:var(--cfdeaf0,#fdeaf0);color:var(--c5b4852,#5b4852);font:inherit;font-size:14px;cursor:pointer}
 body.pc3 #famPager .fp-dots,body.pc3 .foot{display:none}body.pc3 #famPager .fp-page>:first-child,body.pc3 #famPager .fp-page>section{margin-top:0!important}
 /* 왼쪽 위 */
 body.pc3 #familyMainHeader{padding:0;margin:0;background:none;border-radius:0;box-shadow:none}
@@ -28,49 +28,49 @@ body.pc3 #familyMainHeader .fh-widget{margin:0;padding:0;border:0;background:non
 body.pc3 #familyMainHeader .fh-title{grid-area:1/1}body.pc3 #familyMainHeader .fh-voice{grid-area:1/2}body.pc3 #familyMainHeader .fh-settings{grid-area:1/3}
 body.pc3 #familyMainHeader .fh-tagline{grid-area:2/1/auto/4;justify-self:stretch;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 body.pc3 #familyMainHeader .fh-dt{grid-area:3/1/auto/4}body.pc3 #familyMainHeader .fh-daycount{grid-area:4/1/auto/4}
-body.pc3 #familyMainHeader #familyMainTitle{font-size:25px;color:#5b4852}
+body.pc3 #familyMainHeader #familyMainTitle{font-size:25px;color:var(--c5b4852,#5b4852)}
 body.pc3 #familyMainHeader #familyTagline{width:100%;max-width:none;font-size:15.5px;line-height:1.5}
 body.pc3 #familyMainHeader #today,body.pc3 #familyMainHeader #currentClock{font-size:27px}
-body.pc3 #familyMainHeader #familyDayCounts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14.5px;line-height:1.5;color:#5b4852}
-body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:60px;background:#f8cfdc;color:#5b4852;border:0;box-shadow:none}
-body.pc3 #familyMainHeader #familyVoiceInputBtn{background:#fdeaf0;border:0;box-shadow:none}
+body.pc3 #familyMainHeader #familyDayCounts{display:flex;flex-wrap:wrap;gap:0 16px;font-size:14.5px;line-height:1.5;color:var(--c5b4852,#5b4852)}
+body.pc3 #familyMainHeader #openFamilyProfile{font-size:15px;min-width:60px;background:var(--cf8cfdc,#f8cfdc);color:var(--c5b4852,#5b4852);border:0;box-shadow:none}
+body.pc3 #familyMainHeader #familyVoiceInputBtn{background:var(--cfdeaf0,#fdeaf0);border:0;box-shadow:none}
 /* 오른쪽 위: 앱 버튼 */
 #pcTR{position:relative;min-width:0}
 #pcTR .home-group-label{display:none!important}
 #pcTiles{display:flex;margin-bottom:9px}
 body.pc3 #pcTiles>.grid{display:contents!important}
-body.pc3 #pcTiles .tile{flex:1 1 0;min-width:0;min-height:0;margin:0;padding:3px 0 0;gap:4px;background:none!important;border:0!important;box-shadow:none!important;transform:none;color:#5b4852}
-body.pc3 #pcTiles .tile strong{font-size:14px;font-weight:400;margin:0;letter-spacing:-.4px;color:#5b4852;-webkit-text-stroke:0}
-body.pc3 #pcTiles .tile .ico{width:50px;height:50px;margin:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;background:var(--tc,#f3e2ee)!important}
+body.pc3 #pcTiles .tile{flex:1 1 0;min-width:0;min-height:0;margin:0;padding:3px 0 0;gap:4px;background:none!important;border:0!important;box-shadow:none!important;transform:none;color:var(--c5b4852,#5b4852)}
+body.pc3 #pcTiles .tile strong{font-size:14px;font-weight:400;margin:0;letter-spacing:-.4px;color:var(--c5b4852,#5b4852);-webkit-text-stroke:0}
+body.pc3 #pcTiles .tile .ico{width:50px;height:50px;margin:0;border:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;background:var(--tc,var(--cf3e2ee,#f3e2ee))!important}
 body.pc3 #pcTiles .tile .ico svg{width:28px;height:28px}
 #pcTiles [data-open="calendar"]{--tc:#ecd9f0}#pcTiles [data-open="tasks"]{--tc:#f8cfdc}#pcTiles #kitchenTile{--tc:#fbd9c0}#pcTiles [data-open="pmeds"],#pcTiles [data-open="meds"]{--tc:#fce8a2}#pcTiles [data-open="growth"]{--tc:#dcebc2}#pcTiles [data-open="ingredients"]{--tc:#fbe3cf}#pcTiles [data-open="timeline"]{--tc:#cfe9dd}
 body.pc3 #pcTiles .tile:hover .ico{filter:brightness(.97)}
-body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected .ico,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] .ico{outline:3px solid var(--tc,#f3e2ee);outline-offset:2px}
+body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected .ico,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] .ico{outline:3px solid var(--tc,var(--cf3e2ee,#f3e2ee));outline-offset:2px}
 body.pc3 main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcTiles .tile.selected strong,body.pc3.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #pcTiles [data-open="calendar"] strong{font-weight:700}
 /* 날씨 */
-#pcWx{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:35px;padding:2px 20px;border:0;border-radius:18px;background:linear-gradient(90deg,#fff6d8,#fdeaf0,#f7effb);color:#5b4852;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap;overflow:hidden}
-#pcWx b{font-size:20px;font-weight:500}#pcWx .wi{display:flex;align-items:center;gap:4px}#pcWx svg{width:21px;height:21px}#pcWx small{font-size:13px;color:#a58b97}
-#pcWx .wr{overflow:hidden;text-overflow:ellipsis;max-width:7em;color:#93727f}#pcWx .wm i{font-style:normal;color:#6f9bc4}#pcWx .wm em{font-style:normal;color:#d9808f}
+#pcWx{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:35px;padding:2px 20px;border:0;border-radius:18px;background:linear-gradient(90deg,var(--cfff6d8,#fff6d8),var(--cfdeaf0,#fdeaf0),var(--cf7effb,#f7effb));color:var(--c5b4852,#5b4852);font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap;overflow:hidden}
+#pcWx b{font-size:20px;font-weight:500}#pcWx .wi{display:flex;align-items:center;gap:4px}#pcWx svg{width:21px;height:21px}#pcWx small{font-size:13px;color:var(--ca58b97,#a58b97)}
+#pcWx .wr{overflow:hidden;text-overflow:ellipsis;max-width:7em;color:var(--c93727f,#93727f)}#pcWx .wm i{font-style:normal;color:#6f9bc4}#pcWx .wm em{font-style:normal;color:#d9808f}
 body.pc3:not(.pad) #pcWx .h4{display:none}@media(max-width:1420px){body.pc3:not(.pad) #pcWx .h2,body.pc3:not(.pad) #pcWx .h3,body.pc3:not(.pad) #pcWx .d2{display:none}}
 #pcTR:has(#familyWeather[data-fam-off]) #pcWx{display:none}
 body.pc3 #pcTR>#familyWeather{position:absolute;z-index:50;right:0;top:calc(100% + 6px);width:420px;margin:0;box-shadow:0 8px 26px rgba(150,110,125,.18)!important}
 body.pc3 #pcTR:not(.wxo)>#familyWeather{display:none}
 /* 오늘 하루 */
-#homeDayPanel>h3{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:6px 0 7px;font-size:18px;color:#5b4852;background:#fffcf6;border-bottom:1.5px solid #e9dcd2}
-.pd{position:relative;padding-left:64px;color:#5b4852}.pd::before{content:'';position:absolute;left:49px;top:14px;bottom:16px;width:3px;border-radius:3px;background:#eee2d8}
+#homeDayPanel>h3{position:sticky;top:0;z-index:3;margin:0 0 8px;padding:6px 0 7px;font-size:18px;color:var(--c5b4852,#5b4852);background:var(--cfffcf6,#fffcf6);border-bottom:1.5px solid var(--ce9dcd2,#e9dcd2)}
+.pd{position:relative;padding-left:64px;color:var(--c5b4852,#5b4852)}.pd::before{content:'';position:absolute;left:49px;top:14px;bottom:16px;width:3px;border-radius:3px;background:var(--ceee2d8,#eee2d8)}
 .pdr{position:relative;padding:4px 0 9px 2px;font-size:16px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer}.pdr.now{cursor:default}
-.pdr em{position:absolute;left:-65px;top:5px;width:43px;font-style:normal;font-size:13.5px;letter-spacing:-.4px;text-align:right;color:#a58b97}
-.pdr u{position:absolute;left:-19px;top:9px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px #fffcf6;background:#f7d978}.pdr u.kl{background:#dcbfe4}.pdr u.kp{background:#f2b3c6}
-.pdr small{display:block;font-size:13.5px;color:#a58b97;white-space:pre-line}.pdr p{display:flex;gap:3px;margin:3px 0 0 -4px;font-size:14px;color:#655d61;white-space:pre-line}.pdr p svg{flex:none;width:14px;height:14px;margin-top:2px}.pdr p span{min-width:0}
-.pdr.now{margin:2px 0 8px;padding:8px 12px;border-radius:14px;background:#fdeaf0;font-weight:700}.pdr.now small{font-weight:400}.pdr.now em{top:8px}.pdr.now u{top:12px;left:-21px}.pdr.done span{opacity:.6}
+.pdr em{position:absolute;left:-65px;top:5px;width:43px;font-style:normal;font-size:13.5px;letter-spacing:-.4px;text-align:right;color:var(--ca58b97,#a58b97)}
+.pdr u{position:absolute;left:-19px;top:9px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 3px var(--cfffcf6,#fffcf6);background:#f7d978}.pdr u.kl{background:#dcbfe4}.pdr u.kp{background:#f2b3c6}
+.pdr small{display:block;font-size:13.5px;color:var(--ca58b97,#a58b97);white-space:pre-line}.pdr p{display:flex;gap:3px;margin:3px 0 0 -4px;font-size:14px;color:var(--c655d61,#655d61);white-space:pre-line}.pdr p svg{flex:none;width:14px;height:14px;margin-top:2px}.pdr p span{min-width:0}
+.pdr.now{margin:2px 0 8px;padding:8px 12px;border-radius:14px;background:var(--cfdeaf0,#fdeaf0);font-weight:700}.pdr.now small{font-weight:400}.pdr.now em{top:8px}.pdr.now u{top:12px;left:-21px}.pdr.done span{opacity:.6}
 .pdr[data-pgo]:hover>span{text-decoration:underline;text-decoration-color:#f2b3c6;text-underline-offset:4px}
-.pdn{font-size:14px;line-height:1.55;color:#a58b97;padding:6px 2px;word-break:keep-all}
+.pdn{font-size:14px;line-height:1.55;color:var(--ca58b97,#a58b97);padding:6px 2px;word-break:keep-all}
 /* 캘린더: 흰 바탕 */
 body.pc3 #pcA>#home{display:block!important;margin:0!important}/* 양옆 -6px이면 칸 밖으로 나가 테두리가 잘림 */
-body.pc3 .panel,body.pc3 main section.panel{background:#fff!important;border:1.5px solid #f3e6df!important;box-shadow:none!important;color:#5b4852}
+body.pc3 .panel,body.pc3 main section.panel{background:#fff!important;border:1.5px solid var(--cf3e6df,#f3e6df)!important;box-shadow:none!important;color:var(--c5b4852,#5b4852)}
 body.pc3 #monthCalendar .cal-cell{background:none}
 body.pc3 #monthCalendar .cal-cell b,body.pc3 #monthCalendar .cal-weekday b{font-size:15px}
-body.pc3 #monthCalendar .cal-cell b[style*="829FB8"],body.pc3 #monthCalendar .cal-weekday:nth-child(7) b{color:#b77a3e!important}
+body.pc3 #monthCalendar .cal-cell b[style*="829FB8"],body.pc3 #monthCalendar .cal-weekday:nth-child(7) b{color:var(--cb77a3e,#b77a3e)!important}
 body.pc3 #monthCalendar .cal-cell:not(.cal-weekday){min-height:max(72px,calc((100dvh - 330px)/6/var(--z)))}
 /* 일정 제목: 여섯 글자와 띄어쓰기 두 칸까지 한 줄 */
 body.pc3 #monthCalendar .cal-entry-label{font-size:11px}
@@ -83,38 +83,38 @@ body.pc3 #monthCalendar .cl6.clm{position:absolute!important;visibility:hidden;w
 /* 위젯: 흰 종이 한 장에 줄로 나눔 */
 body.pc3 #pcW{box-sizing:border-box}
 /* 위젯마다 따로 흰 박스 하나씩 */
-body.pc3 #pcW>*{margin:0 0 10px!important;box-sizing:border-box}body.pc3 #pcW>.panel{background:#fff!important;border:1.5px solid #f3e6df!important;border-radius:20px!important;padding:13px 16px!important}
+body.pc3 #pcW>*{margin:0 0 10px!important;box-sizing:border-box}body.pc3 #pcW>.panel{background:#fff!important;border:1.5px solid var(--cf3e6df,#f3e6df)!important;border-radius:20px!important;padding:13px 16px!important}
 body.pc3 #pcW #homeBabyBody,body.pc3 #pcW .tw-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
 body.pc3 #pcW .hb-kid,body.pc3 #pcW .tw-kid{background:none!important;border:0!important;margin:0!important;padding:0!important}
 /* 새 테마 글씨와 버튼 */
-body.pc3 main .panel>b,body.pc3 main h2,body.pc3 #monthLabel,body.pc3 .cal-navmid *{color:#5b4852!important}
-body.pc3 #monthLabel{background:none!important;-webkit-text-fill-color:#5b4852!important}
-body.pc3 #home .btn,body.pc3 #home .tab,body.pc3 #home .cv-mode{background:#fdeaf0!important;color:#5b4852!important;border-color:transparent!important;box-shadow:none!important}
-body.pc3 #home .cv-mode{background:#ecd9f0!important}body.pc3 #home #prevMonth,body.pc3 #home #nextMonth{background:#f9f1ea!important}body.pc3 #home #calendarAddFromDetail{background:#f8cfdc!important}
-body.pc3 #home .meal-card{background:#fffaf4!important;border-color:transparent!important}
-body.pc3 .hb-name,body.pc3 #pcW .tw-kid .tw-name,body.pc3 .home-clothes-child-chip,body.pc3 .home-clothes-child-chip b{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;color:#5b4852!important;font-weight:700!important}
+body.pc3 main .panel>b,body.pc3 main h2,body.pc3 #monthLabel,body.pc3 .cal-navmid *{color:var(--c5b4852,#5b4852)!important}
+body.pc3 #monthLabel{background:none!important;-webkit-text-fill-color:var(--c5b4852,#5b4852)!important}
+body.pc3 #home .btn,body.pc3 #home .tab,body.pc3 #home .cv-mode{background:var(--cfdeaf0,#fdeaf0)!important;color:var(--c5b4852,#5b4852)!important;border-color:transparent!important;box-shadow:none!important}
+body.pc3 #home .cv-mode{background:var(--cecd9f0,#ecd9f0)!important}body.pc3 #home #prevMonth,body.pc3 #home #nextMonth{background:var(--cf9f1ea,#f9f1ea)!important}body.pc3 #home #calendarAddFromDetail{background:var(--cf8cfdc,#f8cfdc)!important}
+body.pc3 #home .meal-card{background:var(--cfffaf4,#fffaf4)!important;border-color:transparent!important}
+body.pc3 .hb-name,body.pc3 #pcW .tw-kid .tw-name,body.pc3 .home-clothes-child-chip,body.pc3 .home-clothes-child-chip b{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;color:var(--c5b4852,#5b4852)!important;font-weight:700!important}
 /* 눌러서 연 화면 안쪽도 새 테마로 */
-body.pc3 main .btn{background:#fbe0e8!important;color:#5b4852!important;border-color:transparent!important;box-shadow:none!important}
+body.pc3 main .btn{background:var(--cfbe0e8,#fbe0e8)!important;color:var(--c5b4852,#5b4852)!important;border-color:transparent!important;box-shadow:none!important}
 body.pc3 main .tab,body.pc3 main .fam-act{box-shadow:none!important}
-body.pc3 main .cp-chip,body.pc3 main .chip{background:#fff!important;border-color:#eadfd6!important;color:#5b4852!important;box-shadow:none!important}
-body.pc3 main .cp-chip.on,body.pc3 main .cp-chip.active,body.pc3 main .cp-chip.selected,body.pc3 main .cp-chip[aria-pressed="true"]{background:#fce8a2!important;border-color:#f3d980!important}
-body.pc3 main .field,body.pc3 main input.field,body.pc3 main select.field,body.pc3 main textarea{background:#fffdf9!important;border-color:#eadfd6!important;color:#5b4852}
-body.pc3 main .meal-card,body.pc3 main .fg-kid,body.pc3 main .fg-quick,body.pc3 main .hb-tile,body.pc3 #ipadRight #calendarEntryForm{background:#fffaf4!important;border-color:#f3e6df!important}
-body.pc3 #pcW .hb-tile,body.pc3 #pcW .home-family-box{background:#fff!important;border-color:#f3e6df!important}
+body.pc3 main .cp-chip,body.pc3 main .chip{background:#fff!important;border-color:var(--ceadfd6,#eadfd6)!important;color:var(--c5b4852,#5b4852)!important;box-shadow:none!important}
+body.pc3 main .cp-chip.on,body.pc3 main .cp-chip.active,body.pc3 main .cp-chip.selected,body.pc3 main .cp-chip[aria-pressed="true"]{background:var(--cfce8a2,#fce8a2)!important;border-color:var(--cf3d980,#f3d980)!important}
+body.pc3 main .field,body.pc3 main input.field,body.pc3 main select.field,body.pc3 main textarea{background:var(--cfffdf9,#fffdf9)!important;border-color:var(--ceadfd6,#eadfd6)!important;color:var(--c5b4852,#5b4852)}
+body.pc3 main .meal-card,body.pc3 main .fg-kid,body.pc3 main .fg-quick,body.pc3 main .hb-tile,body.pc3 #ipadRight #calendarEntryForm{background:var(--cfffaf4,#fffaf4)!important;border-color:var(--cf3e6df,#f3e6df)!important}
+body.pc3 #pcW .hb-tile,body.pc3 #pcW .home-family-box{background:#fff!important;border-color:var(--cf3e6df,#f3e6df)!important}
 body.pc3 .news-card li,body.pc3 .news-card .nw-hc{font-size:14.5px;line-height:1.65}
 @media(min-width:1750px){body.pc3{--z:1.25}body.pc3 #pcD>*{zoom:1.12}body.pc3 #pcT{zoom:1.1}}
 
 /* 자리를 옮겨도 깨지지 않게: 왼쪽·가운데 칸의 위젯 */
 body.pc3 #pcA>*+*{margin-top:12px!important}
-body.pc3 #pcD>.panel{background:none!important;border:0!important;border-radius:0!important;padding:10px 0!important;margin:0!important}body.pc3 #pcD>*+*{border-top:1.5px solid #f3e6df!important}
+body.pc3 #pcD>.panel{background:none!important;border:0!important;border-radius:0!important;padding:10px 0!important;margin:0!important}body.pc3 #pcD>*+*{border-top:1.5px solid var(--cf3e6df,#f3e6df)!important}
 body.pc3 #pcA>#homeDayPanel,body.pc3 #pcW>#homeDayPanel{padding:10px 4px}body.pc3 #pcA>#homeDayPanel>h3,body.pc3 #pcW>#homeDayPanel>h3{position:static;background:none}
 body.pc3 #pcW>#homeDayPanel .pdr u{box-shadow:0 0 0 3px #fff}
 body.pc3 #pcW:not(:has(>:not([hidden]))){display:none!important}
 /* 나란히 있는 버튼 두 개 이상: 옅은 색에서 진한 색으로 이어지는 그라데이션 */
-body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(1 of .btn,.tab){background:linear-gradient(90deg,#f9dbe5,#f4c3d3)!important}
-body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(2 of .btn,.tab){background:linear-gradient(90deg,#fdebf0,#f9dbe5)!important}
-body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(3 of .btn,.tab){background:linear-gradient(90deg,#fff7f6,#fdebf0)!important}
-body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(n+4 of .btn,.tab){background:#fff7f6!important}
+body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(1 of .btn,.tab){background:linear-gradient(90deg,var(--cf9dbe5,#f9dbe5),var(--cf4c3d3,#f4c3d3))!important}
+body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(2 of .btn,.tab){background:linear-gradient(90deg,var(--cfdebf0,#fdebf0),var(--cf9dbe5,#f9dbe5))!important}
+body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(3 of .btn,.tab){background:linear-gradient(90deg,var(--cfff7f6,#fff7f6),var(--cfdebf0,#fdebf0))!important}
+body.pc3 main :is(:has(>.btn~.btn),.cal-tr):not(.cal-head,.cal-navmid,#_,#__)>:is(.btn,.tab):nth-last-child(n+4 of .btn,.tab){background:var(--cfff7f6,#fff7f6)!important}
 /* ===== 패드 (body.pad) ===== 가운데: 제목, 바로 밑 날짜·시계 / 왼쪽: 디데이·날씨 / 오른쪽: 앱 버튼 / 마지막 줄 전체: 흘러가는 한마디 */
 body.pad{--z:1}
 body.pad>.wrap{padding:8px 18px 0!important}
@@ -169,11 +169,11 @@ body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden)))>#pcA>:not(#hom
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #ipadRight:not(.has){display:none}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):not(:has(#ipadRight.has:not(.nw)))>#pcC{display:block;grid-column:2!important;grid-row:2;height:100%;overflow:hidden auto;box-sizing:border-box;padding:0 2px 20px}
 body.pcal main:not(:has(#ipadLeft .fp-page>section:not(.hidden))):has(#ipadRight.has:not(.nw)) #ipadRight{display:block;grid-column:2!important}
-#pcC>.meal-card{margin:0!important;padding:16px 18px!important;background:#fff!important;border:1.5px solid #f3e6df!important;border-radius:22px!important;zoom:var(--z)}#pcC #detailDate{font-size:19px}#pcC #dateDetailContent{font-size:15px!important}
+#pcC>.meal-card{margin:0!important;padding:16px 18px!important;background:#fff!important;border:1.5px solid var(--cf3e6df,#f3e6df)!important;border-radius:22px!important;zoom:var(--z)}#pcC #detailDate{font-size:19px}#pcC #dateDetailContent{font-size:15px!important}
 /* 홈 버튼: 마이크 왼쪽 */
 .fh-home{display:none}body.pc3 #familyMainHeader .family-header-layout{grid-template-columns:minmax(0,1fr) auto auto auto}body.pc3 #familyMainHeader .fh-home{display:block;grid-area:1/2}body.pc3 #familyMainHeader .fh-voice{grid-area:1/3}body.pc3 #familyMainHeader .fh-settings{grid-area:1/4}
 body.pc3 #familyMainHeader .fh-tagline,body.pc3 #familyMainHeader .fh-dt,body.pc3 #familyMainHeader .fh-daycount{grid-column:1/-1}
-body.pc3 #familyMainHeader #pcHome{font-size:15px;min-width:52px;background:#fdeaf0;color:#5b4852;border:0;box-shadow:none}body.pc3:not(.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #familyMainHeader #pcHome{background:#f8cfdc;font-weight:700}
+body.pc3 #familyMainHeader #pcHome{font-size:15px;min-width:52px;background:var(--cfdeaf0,#fdeaf0);color:var(--c5b4852,#5b4852);border:0;box-shadow:none}body.pc3:not(.pcal) main:not(:has(#ipadLeft .fp-page>section:not(.hidden))) #familyMainHeader #pcHome{background:var(--cf8cfdc,#f8cfdc);font-weight:700}
 /* 패드 맨 위: 가운데에 제목·한마디·날짜 시간·디데이 차례로 고정, 그 밑 왼쪽(캘린더 너비)에 앱 버튼, 오른쪽(위젯 너비)에 날씨 */
 body.pad main>#pcT{gap:1px 14px;pointer-events:none}body.pad main>#pcT>*,body.pad #pcT :is(.fh-widget,#pcTiles,#pcWx,#familyWeather){pointer-events:auto}
 body.pad:not(.pv) main>#pcT{grid-template-columns:minmax(0,1.72fr) minmax(0,.7fr) minmax(0,1.36fr)}
@@ -188,8 +188,8 @@ body.pad:not(.pv) #pcTiles .tile .ico{width:44px;height:44px}body.pad:not(.pv) #
 body.pad #pcTR>#familyWeather{left:auto;right:0;top:calc(100% + 6px)}
 body.pv #pcTiles{grid-area:5/1/auto/-1;margin-top:4px}body.pv #pcWx{grid-area:6/1/auto/-1}
 body.pc3 #familyMainHeader #pcHome{height:36px;min-height:36px;padding:0 12px;border-radius:14px}
-#homeDayPanel h3{display:flex;align-items:center;justify-content:space-between;gap:6px}#homeDayPanel h3 span{white-space:nowrap}body.pc3 #pcDayB{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:14px;background:#fdeaf0;color:#5b4852;font-size:13px;box-shadow:none;white-space:nowrap}#pcDayB[hidden]{display:none!important}
-.pdr em .wv{display:block;width:7px;height:12px;margin:1px 13px 1px auto}.pdr em .wv path{fill:none;stroke:#cdb3c6;stroke-width:1.5;stroke-linecap:round}.pdr.end{min-height:62px;box-sizing:border-box}body.pv #pcD .pdr.end{min-height:56px}body.pv #pcD .pdr em .wv{margin-right:11px}
+#homeDayPanel h3{display:flex;align-items:center;justify-content:space-between;gap:6px}#homeDayPanel h3 span{white-space:nowrap}body.pc3 #pcDayB{min-height:28px;height:28px;padding:0 10px;border:0;border-radius:14px;background:var(--cfdeaf0,#fdeaf0);color:var(--c5b4852,#5b4852);font-size:13px;box-shadow:none;white-space:nowrap}#pcDayB[hidden]{display:none!important}
+.pdr em .wv{display:block;width:7px;height:12px;margin:1px 13px 1px auto}.pdr em .wv path{fill:none;stroke:var(--ccdb3c6,#cdb3c6);stroke-width:1.5;stroke-linecap:round}.pdr.end{min-height:62px;box-sizing:border-box}body.pv #pcD .pdr.end{min-height:56px}body.pv #pcD .pdr em .wv{margin-right:11px}
 /* 패드 날씨: 앱 버튼 줄 높이만큼 */
 body.pad #pcWx{border-radius:20px}body.pad:not(.pv) #pcWx{align-self:stretch;margin:2px 0 0}
 /* 두 페이지일 때: 앱 버튼과 날씨도 아래 두 칸과 같은 반반 너비로 */
@@ -200,7 +200,7 @@ body.pad.pcal:not(.pv) main>#pcT,body.pad:not(.pv) main:has(#ipadLeft .fp-page>s
 @media(prefers-reduced-motion:reduce){.pc-hit::before,.pc-hit>*{animation:none}}
 /* 위젯 제목: 그림과 글씨 가운데 맞추고 간격도 같게 */
 body.pc3 #familyMainHeader :is(#pcHome,#familyVoiceInputBtn,#openFamilyProfile){height:34px;min-height:34px;padding:0 15px;border-radius:17px;border:0;font-size:14.5px;font-weight:400;box-shadow:none}
-body.pc3 #familyMainHeader #pcHome{background:linear-gradient(90deg,#fff7f6,#fdebf0)!important}body.pc3 #familyMainHeader #familyVoiceInputBtn{background:linear-gradient(90deg,#fdebf0,#f9dbe5)!important}body.pc3 #familyMainHeader #openFamilyProfile{background:linear-gradient(90deg,#f9dbe5,#f4c3d3)!important}
+body.pc3 #familyMainHeader #pcHome{background:linear-gradient(90deg,var(--cfff7f6,#fff7f6),var(--cfdebf0,#fdebf0))!important}body.pc3 #familyMainHeader #familyVoiceInputBtn{background:linear-gradient(90deg,var(--cfdebf0,#fdebf0),var(--cf9dbe5,#f9dbe5))!important}body.pc3 #familyMainHeader #openFamilyProfile{background:linear-gradient(90deg,var(--cf9dbe5,#f9dbe5),var(--cf4c3d3,#f4c3d3))!important}
 /* 하루 안의 일정끼리 위아래 간격을 모두 3px로 (색 막대·종일 상자·시간 일정 어느 순서든) */
 body.pc3 #monthCalendar .cal-entry-label:is(.calendar-multiday-segment,.calendar-multiday-spacer){margin-top:3px}
 body.pc3 #monthCalendar :is(.calendar-multiday-segment,.calendar-multiday-spacer,.calendar-all-day-entry)+.calendar-all-day-entry{margin-top:3px}
@@ -208,9 +208,9 @@ body.pc3 #monthCalendar :is(.calendar-multiday-segment,.calendar-multiday-spacer
 /* 년·월·주·일 한 상자 */
 .cv-seg{display:none}body.pc3 #home .cv-mode{display:none}
 body.pc3 #calendarNavigation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px}
-body.pc3 #home .cv-seg{display:flex;justify-self:end;padding:2px;border-radius:15px;background:linear-gradient(90deg,#fff3d6,#fde6ee,#ecdff7)}
-body.pc3 #home .cv-seg button{width:27px;height:26px;min-height:0;min-width:0;padding:0;border:0;border-radius:13px;background:none;color:#8d7582;font:inherit;font-size:13px;line-height:26px;text-align:center;box-shadow:none;cursor:pointer}
-body.pc3 #home .cv-seg button.on{background:rgba(255,255,255,.88);color:#5b4852;font-weight:700}
+body.pc3 #home .cv-seg{display:flex;justify-self:end;padding:2px;border-radius:15px;background:linear-gradient(90deg,var(--cfff3d6,#fff3d6),var(--cfde6ee,#fde6ee),var(--cecdff7,#ecdff7))}
+body.pc3 #home .cv-seg button{width:27px;height:26px;min-height:0;min-width:0;padding:0;border:0;border-radius:13px;background:none;color:var(--c8d7582,#8d7582);font:inherit;font-size:13px;line-height:26px;text-align:center;box-shadow:none;cursor:pointer}
+body.pc3 #home .cv-seg button.on{background:rgba(255,255,255,.88);color:var(--c5b4852,#5b4852);font-weight:700}
 body.pc3:not(.pad) #home .cv-seg button{width:31px}
 body.pcal #pcC>.meal-card{display:block!important}
 body.pc3 #home #calendarNavigation>.cv-seg{justify-self:end!important;margin:0!important;width:auto;min-width:0;flex:none}body.pc3 #home #calendarNavigation .cv-seg>button{flex:none;width:27px!important;min-width:0!important;margin:0!important}body.pc3:not(.pad) #home #calendarNavigation .cv-seg>button{width:31px!important}
@@ -219,7 +219,7 @@ body.pad:not(.pv) #home .cal-navmid{gap:3px}body.pad:not(.pv) #home :is(#prevMon
 body.pad #pcWx{padding:5px 14px;white-space:nowrap;line-height:1.25;text-align:left;font-size:13.5px}
 /* 홈: 지역·날씨 / 큰 기온 | 최저·최고 / 옷차림 | 미세먼지 / 내일 / 비 */
 body.pad #pcWx .wP{display:grid;width:100%;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"a c g" "b e g";gap:0 10px}
-#pcWx .pn{color:#93727f}#pcWx .p1{grid-area:a;display:flex;gap:6px}#pcWx .p1 .wr{color:inherit}body.pad #pcWx .p2{grid-area:b;font-size:28px;line-height:1.15;font-weight:500}#pcWx .p3{grid-area:c;display:flex;gap:10px;padding-left:2px}#pcWx .p3 .pn{display:none}#pcWx .p4,#pcWx .p6{display:none}
+#pcWx .pn{color:var(--c93727f,#93727f)}#pcWx .p1{grid-area:a;display:flex;gap:6px}#pcWx .p1 .wr{color:inherit}body.pad #pcWx .p2{grid-area:b;font-size:28px;line-height:1.15;font-weight:500}#pcWx .p3{grid-area:c;display:flex;gap:10px;padding-left:2px}#pcWx .p3 .pn{display:none}#pcWx .p4,#pcWx .p6{display:none}
 #pcWx .p5,#pcWx .p4{border-radius:12px;background:rgba(255,255,255,.6)}#pcWx .p5{grid-area:e;display:flex;align-items:center;gap:5px;min-width:0;padding:3px 8px;font-size:12px;line-height:1.25;white-space:normal;word-break:keep-all}body.pad #pcWx .p5 svg{flex:none;width:16px;height:16px}#pcWx .p5 span{min-width:0}
 #pcWx .p7{grid-area:g;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
 /* 두 페이지·세로: 지역/기온 | 날씨/최저/최고 | 시간별 상자/옷차림 상자 | 내일/모레 */
@@ -233,3 +233,10 @@ body.pad:is(.pcal,.pv) #pcWx .p4,body.pad main:has(#ipadLeft .fp-page>section:no
 body.pad:is(.pcal,.pv) #pcWx .p6,body.pad main:has(#ipadLeft .fp-page>section:not(.hidden)) #pcWx .p6,body.pad main:has(#ipadRight.has:not(.nw)) #pcWx .p6{grid-area:f;display:flex;flex-direction:column;justify-content:center;align-self:stretch;padding-left:4px}
 body.pad #pcWx .p6 .wi{padding:4px 0}body.pad #pcWx .wi{font-size:13px}body.pad #pcWx .wi svg{width:19px;height:19px}body.pad #pcWx small{font-size:12px}
 body.pv #pcD .pdr.now em{left:-60px}
+/* 테마: 연보라 (설정에서 고름, html.th-lav). 위의 색마다 짝이 되는 연보라 색 */
+html.th-lav{--c5b4852:#514765;--ca58b97:#8d849d;--c93727f:#75688f;--c655d61:#5b5470;--cfffcf6:#f6f1fc;--cf3e6df:#e6dcf4;--ceadfd6:#ddd0ee;--ce9dcd2:#ddd0ee;--ceee2d8:#e0d5f0;--cfffaf4:#faf6fe;--cfffdf9:#fffafd;--cf9f1ea:#f1eafb;--ccdb3c6:#b9a6d8;--c8d7582:#7d7196;--cfdeaf0:#efe6fb;--cfbe0e8:#e9def8;--cf8cfdc:#dfd0f5;--cfdebf0:#f0e8fb;--cf9dbe5:#e4d8f7;--cf4c3d3:#d3c1ef;--cfff7f6:#faf6fe;--cecd9f0:#e0d2f5;--cfce8a2:#dccdf5;--cf3d980:#c8b4ea;--cfff6d8:#efe6fb;--cf7effb:#e6daf7;--cfff3d6:#efe6fb;--cfde6ee:#f7e4f1;--cecdff7:#dfd0f5;--cb77a3e:#829fb8;--cf3e2ee:#f3dbe9}
+html.th-lav #pcTiles .tile:is([data-open="calendar"],#kitchenTile,[data-open="growth"],[data-open="timeline"]){--tc:#e0d2f5}html.th-lav #pcTiles .tile:is([data-open="tasks"],[data-open="pmeds"],[data-open="meds"],[data-open="ingredients"],[data-open="clothes"]){--tc:#f5d5e4}
+/* 설정의 테마 고르기 (패드·컴퓨터에서만 보임) */
+#fsTheme{display:none}body.pc3 #fsTheme{display:block}.fs-th{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}.fs-th button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e9e0ee;border-radius:14px;background:#fff;color:#51475a;font:inherit;font-size:14px;text-align:left;cursor:pointer}.fs-th button.on{border-color:#c9a9de;box-shadow:0 0 0 2px #efe4f7;font-weight:700}.fs-th i{flex:none;display:flex;width:42px;height:26px;border-radius:9px;overflow:hidden;border:1px solid rgba(120,90,130,.14)}.fs-th i b{flex:1}
+html.th-lav #pcWx{background:linear-gradient(90deg,#efe6fb,#fbe6f1,#e4d8f7)}
+#pcWx .wL .wr{flex:none}@media(max-width:1700px){body.pc3:not(.pad) #pcWx .h3{display:none}}
