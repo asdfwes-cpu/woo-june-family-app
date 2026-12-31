@@ -39,10 +39,13 @@
  const SUN='<circle cx="12" cy="12" r="5" fill="#fbdc7c" stroke="#d9a84a" stroke-width="1.5"/><path d="M12 2.5v2.4M12 19v2.5M2.5 12h2.4M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" stroke="#d9a84a" stroke-width="1.6" stroke-linecap="round"/>';
  const ic=(c,h)=>[71,73,75,77,85,86].includes(c)?G(CL(4)+'<path d="M8 18.5h.01M12 20.5h.01M16 18.5h.01" stroke="#b99ac0" stroke-width="2.8" stroke-linecap="round"/>'):c>=51?G(CL(4)+'<path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3" stroke="#9db7dd" stroke-width="1.8" stroke-linecap="round"/>'):[3,45,48].includes(c)?G(CL()):[1,2].includes(c)?G('<circle cx="16" cy="8" r="4" fill="#fbdc7c" stroke="#d9a84a" stroke-width="1.4"/>'+CL()):h!=null&&(h<6||h>=19)?G('<path d="M19 14.5A7.8 7.8 0 0 1 9.5 5 7.8 7.8 0 1 0 19 14.5z" fill="#fbe9ae" stroke="#d9a84a" stroke-width="1.5" stroke-linejoin="round"/>'):G(SUN);
  const nm=c=>c>=95?'천둥번개':[71,73,75,77,85,86].includes(c)?'눈':c>=51?'비':[3,45,48].includes(c)?'흐림':[1,2].includes(c)?'구름 조금':'맑음',R=n=>Math.round(n);
+ const SHIRT=G('<path d="M8.5 4 3.5 7l2 4 2-.8V20h9v-9.8l2 .8 2-4-5-3c-.6 1.6-1.8 2.4-3.5 2.4S9.1 5.6 8.5 4z" fill="#e3d3f3" stroke="#a98bc4" stroke-width="1.5" stroke-linejoin="round"/>');
  const wx=()=>{const b=$('pcWx');if(!b)return;const w=window.famWxNow&&famWxNow();if(!w){b.innerHTML='<span class="wn">날씨를 보려면 설정에서 지역을 넣어 주세요</span>';return}
   const now=Date.now(),hr=(w.hr||[]).filter(x=>new Date(x[0]).getTime()>now).filter((x,i)=>i%2===0).slice(0,4);
   const day=(l,x)=>x?`<span class="wi"><small>${l}</small>${ic(x.code)}${R(x.min)}~${R(x.max)}도</span>`:'';
-  b.innerHTML=`<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>`+hr.map(x=>{const h=+x[0].slice(11,13);return `<span class="wi"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`}).join('')+day('내일',w.tom)+day('모레',w.d2)};
+  b.innerHTML=`<span class="wn"><b>${R(w.cur)}도</b> ${nm(w.code)}</span>`+hr.map(x=>{const h=+x[0].slice(11,13);return `<span class="wi"><small>${h}시</small>${ic(x[2],h)}${R(x[1])}도</span>`}).join('')+day('내일',w.tom)+day('모레',w.d2);
+  /* 패드에서는 앱 버튼 줄만큼 키워서 아랫줄에 옷차림 */
+  const f=window.famWxFit&&famWxFit(w);if(f)b.innerHTML+=`<span class="wo"><span class="wof">${SHIRT}${E(f.fit)}</span><small>${f.more.map(E).join(' <br>')}</small></span>`};
  window.famPcWx=()=>{if(on())wx()};
  /* ---- 오늘 하루 ---- */
  const items=()=>{const T=pick||DK(),H=hid(),out=[],add=(m,t,c,a,b,memo,go,done,col,e)=>out.push({e:mn(e)!=null&&t?hm(mn(e)):'',m,t,c,a,b,memo:String(memo||'').trim(),go,done,col:/^#[0-9a-fA-F]{6}$/.test(col||'')?col:''});
