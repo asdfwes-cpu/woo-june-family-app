@@ -208,3 +208,13 @@ body.pc3 #familyMainHeader #pcHome{background:linear-gradient(90deg,#fff7f6,#fde
 body.pc3 #monthCalendar .cal-entry-label:is(.calendar-multiday-segment,.calendar-multiday-spacer){margin-top:3px}
 body.pc3 #monthCalendar :is(.calendar-multiday-segment,.calendar-multiday-spacer,.calendar-all-day-entry)+.calendar-all-day-entry{margin-top:3px}
 body.pc3 #monthCalendar :is(.calendar-multiday-segment,.calendar-multiday-spacer,.calendar-all-day-entry)+:is(.calendar-timed-entry,.calendar-legacy-entry,.cal-task),body.pc3 #monthCalendar .calendar-timed-entry+.calendar-all-day-entry{margin-top:1.5px}
+/* 년·월·주·일 한 상자 */
+.cv-seg{display:none}body.pc3 #home .cv-mode{display:none}
+body.pc3 #calendarNavigation{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px}
+body.pc3 #home .cv-seg{display:flex;justify-self:end;padding:2px;border-radius:15px;background:linear-gradient(90deg,#fff3d6,#fde6ee,#ecdff7)}
+body.pc3 #home .cv-seg button{width:27px;height:26px;min-height:0;min-width:0;padding:0;border:0;border-radius:13px;background:none;color:#8d7582;font:inherit;font-size:13px;line-height:26px;text-align:center;box-shadow:none;cursor:pointer}
+body.pc3 #home .cv-seg button.on{background:rgba(255,255,255,.88);color:#5b4852;font-weight:700}
+body.pc3:not(.pad) #home .cv-seg button{width:31px}
+body.pcal #pcC>.meal-card{display:block!important}
+body.pc3 #home #calendarNavigation>.cv-seg{justify-self:end!important;margin:0!important;width:auto;min-width:0;flex:none}body.pc3 #home #calendarNavigation .cv-seg>button{flex:none;width:27px!important;min-width:0!important;margin:0!important}body.pc3:not(.pad) #home #calendarNavigation .cv-seg>button{width:31px!important}
+body.pad:not(.pv) #home .cal-navmid{gap:3px}body.pad:not(.pv) #home :is(#prevMonth,#nextMonth){width:32px!important;min-width:0!important;flex:0 0 32px}
