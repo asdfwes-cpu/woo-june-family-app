@@ -42,14 +42,15 @@
  const back=()=>{if(window.famTlUnstay)famTlUnstay();if(mealBack){mealBack=0;try{mealDay(DK())}catch(x){}}};
  const Q=v=>window.CSS&&CSS.escape?CSS.escape(String(v)):String(v);
  /* 오늘 하루의 한 줄 → 쓰는 화면이 아니라 그 기록이 보이는 화면 */
- const openRow=(g,f)=>{const T=pick||DK();f=f||{};
-  if(g==='calendar'){selectedCalendarDate=T;show('calendar');if(on())setCal('cal');else{const m=new Date(T+'T12:00:00');shownPageMonth=new Date(m.getFullYear(),m.getMonth(),1);renderMonthPage()}showDateDetailsPage(T);return flash(()=>document.querySelector(`${on()?'#pcC':'#dateDetailContent'} [data-ci="${Q(f.i)}"]`),f.dy)}
+ const openRow=(g,f)=>{f=f||{};const T=g==='calendar'&&f.date||pick||DK();
+  if(g==='calendar'){selectedCalendarDate=T;show('calendar');if(on())setCal('cal');if(!on()||f.date){const m=new Date(T+'T12:00:00');shownPageMonth=new Date(m.getFullYear(),m.getMonth(),1);renderMonthPage()}showDateDetailsPage(T);return flash(()=>f.date&&f.i==null?(on()?null:$('dateDetailContent')):document.querySelector(`${on()?'#pcC':'#dateDetailContent'} [data-ci="${Q(f.i)}"]`),f.dy)}
   setCal('');back();
   if(g==='timeline'){show('timeline');if(f.id&&window.famTlShow)famTlShow(f.id,f.date,f.kid);return flash(()=>{const b=document.querySelector(`#tlList [data-tl-edit="${Q(f.id)}"]`);return b&&b.closest('.tl-r')})}
   if(g==='meals'){show('meals');mealDay(T);mealBack=T!==DK()?1:0;return flash(()=>[...document.querySelectorAll(`#mealEditor .meal-entry[data-time="${Q(f.k)}"]`)].filter(e=>e.value.trim()).map(e=>e.closest('.meal-row')))}
   if(g==='meds'){const ad=f.kid==='mom'||f.kid==='dad';show(ad?'pmeds':'meds');if(ad){const w=document.querySelector(`#pmWho [data-pmw="${f.kid}"]`);if(w)w.click()}else if(window.__medKidGo)__medKidGo(f.kid);return flash(()=>ad?(b=>b&&b.closest('.pm-day'))(document.querySelector(`#pmeds [data-pm-take="${Q(f.id)}"]`)||document.querySelector(`#pmeds [data-pm-del="${Q(f.id)}"]`)):(b=>b&&b.closest('.md-plan'))(document.querySelector(`#mdPlans [data-plan-del="${Q(f.id)}"]`)))}
   if(g==='tasks'){show('tasks');return flash(()=>(b=>b&&b.closest('.item'))(document.querySelector(`#taskList [data-taskedit="${Q(f.i)}"]`)))}
   show(g)};
+ window.famOpenRow=openRow;
  const fix=()=>{const B=document.body.classList;if(B.contains('pcal')&&$('home')&&!$('pcA').contains($('home')))$('pcA').prepend($('home'));};
  function setCal(v){const B=document.body.classList;if(!on())v='';const panel=$('detailDate')&&$('detailDate').closest('.meal-card'),home=$('home');if(!panel||!home||!$('pcC'))return;
   const was=B.contains('pcal');B.toggle('pcal',v==='cal');

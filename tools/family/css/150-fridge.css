@@ -199,3 +199,5 @@ body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){#familyProfileModal>div{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}}
 
 #tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month{cursor:pointer}
+.cr-tlgo{border:0;background:none;padding:3px 0 0;margin:0;font:inherit;font-size:12.5px;color:#b4708f;cursor:pointer;text-align:left}[data-tlgo]{cursor:pointer}
+#tlList .tl-cg{cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9cd;text-underline-offset:3px;text-decoration-thickness:1px}
