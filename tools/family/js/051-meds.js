@@ -113,6 +113,9 @@
  const medsOf=(k,date)=>read('meds',[]).filter(x=>x.child===k&&x.date===date);
  const tlBase=()=>(st.tlView==='week'&&st.tlWeek)||(st.tlView==='month'&&st.tlMon)||$('tlDate').value||today();
  const tlMonth=()=>famMNav($('tlMonthNav'),tlBase().slice(0,7),ym=>{const nd=famMoveMonth(tlBase(),ym);if(st.tlView==='week'){st.tlWeek=weekStart(nd);renderTimeline()}else if(st.tlView==='month'){st.tlMon=nd;renderTimeline()}else{$('tlDate').value=nd;$('tlDate').dispatchEvent(new Event('change',{bubbles:true}))}});
+ /* 타임라인의 날짜 글씨를 누르면 날짜 선택 창 (1일·1주일은 날짜, 한 달은 달) */
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month');if(!t||!window.FamilyPickers)return;const go=v=>{if(st.tlView==='week'){st.tlWeek=weekStart(v);renderTimeline()}else if(st.tlView==='month'){st.tlMon=v;renderTimeline()}else{$('tlDate').value=v;['input','change'].forEach(n=>$('tlDate').dispatchEvent(new Event(n,{bubbles:true})))}};
+  if(st.tlView==='month')FamilyPickers.month({title:'달 선택',value:tlBase().slice(0,7),goLabel:'이 달로 이동',onPick:(y,mo)=>go(`${y}-${pad(mo+1)}-01`)});else FamilyPickers.pickDate({value:tlBase(),title:'날짜 선택',onPick:go})});
  /* 새로 쓸 때도 깬 시각 적기. 아직 자는 중이면 잠든 시각과 함께 두었다가 일어나서 저장할 때 나눈다 */
  function nwFill(p){const b=$('tlNewWk'),k=st.tlKid+'|'+(p&&p.id||'');if(b.dataset.k===k)return;b.dataset.k=k;{const d=$('tlNewFd');d.innerHTML='';d.nextElementSibling.textContent='밤중수유'}b.innerHTML=(p&&Array.isArray(p.wk)?p.wk:[]).filter(Array.isArray).map(o=>wkRow(o[0],o[1])).join('');b.querySelectorAll('input').forEach(tAt);nwBtn()}
  function nwBtn(){$('tlNewWkB').textContent=$('tlNewWk').children.length?'＋ 또 깼어요':'중간에 깼어요'}

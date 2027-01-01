@@ -3803,6 +3803,9 @@ input.field, select.field, textarea.field, .field, select, textarea, input:not([
  const medsOf=(k,date)=>read('meds',[]).filter(x=>x.child===k&&x.date===date);
  const tlBase=()=>(st.tlView==='week'&&st.tlWeek)||(st.tlView==='month'&&st.tlMon)||$('tlDate').value||today();
  const tlMonth=()=>famMNav($('tlMonthNav'),tlBase().slice(0,7),ym=>{const nd=famMoveMonth(tlBase(),ym);if(st.tlView==='week'){st.tlWeek=weekStart(nd);renderTimeline()}else if(st.tlView==='month'){st.tlMon=nd;renderTimeline()}else{$('tlDate').value=nd;$('tlDate').dispatchEvent(new Event('change',{bubbles:true}))}});
+ /* 타임라인의 날짜 글씨를 누르면 날짜 선택 창 (1일·1주일은 날짜, 한 달은 달) */
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month');if(!t||!window.FamilyPickers)return;const go=v=>{if(st.tlView==='week'){st.tlWeek=weekStart(v);renderTimeline()}else if(st.tlView==='month'){st.tlMon=v;renderTimeline()}else{$('tlDate').value=v;['input','change'].forEach(n=>$('tlDate').dispatchEvent(new Event(n,{bubbles:true})))}};
+  if(st.tlView==='month')FamilyPickers.month({title:'달 선택',value:tlBase().slice(0,7),goLabel:'이 달로 이동',onPick:(y,mo)=>go(`${y}-${pad(mo+1)}-01`)});else FamilyPickers.pickDate({value:tlBase(),title:'날짜 선택',onPick:go})});
  /* 새로 쓸 때도 깬 시각 적기. 아직 자는 중이면 잠든 시각과 함께 두었다가 일어나서 저장할 때 나눈다 */
  function nwFill(p){const b=$('tlNewWk'),k=st.tlKid+'|'+(p&&p.id||'');if(b.dataset.k===k)return;b.dataset.k=k;{const d=$('tlNewFd');d.innerHTML='';d.nextElementSibling.textContent='밤중수유'}b.innerHTML=(p&&Array.isArray(p.wk)?p.wk:[]).filter(Array.isArray).map(o=>wkRow(o[0],o[1])).join('');b.querySelectorAll('input').forEach(tAt);nwBtn()}
  function nwBtn(){$('tlNewWkB').textContent=$('tlNewWk').children.length?'＋ 또 깼어요':'중간에 깼어요'}
@@ -8827,8 +8830,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2027-01-02a',
-  groups:[['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']]],
+ const NEWS={ver:'2027-01-02b',
+  groups:[['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']],['육아 타임라인',['날짜를 누르면 날짜 선택 창이 열려서 원하는 날로 바로 갈 수 있어요. 한 달 보기에서는 달을 골라요']]],
   add:[],
   fix:[]};
 
@@ -11712,7 +11715,7 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
  const move=n=>{const d=D();if(!d)return;const t=new Date((d.value||new Date().toISOString().slice(0,10))+'T12:00:00');t.setDate(t.getDate()+n);const v=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;d.value=v;d.dispatchEvent(new Event('input',{bubbles:true}));d.dispatchEvent(new Event('change',{bubbles:true}));paint()};
  const lab=()=>{const d=D();if(!d||!d.value)return '';const t=new Date(d.value+'T12:00:00');return `${t.getMonth()+1}월 ${t.getDate()}일 (${W[t.getDay()]})`};
  const paint=()=>{document.querySelectorAll('.tl-dn-l').forEach(x=>x.textContent=lab());const p=document.getElementById('tlDatePicker');if(p&&D()&&D().value){const v=D().value.replace(/-/g,'.');if(!p.textContent.includes(v))p.firstChild&&p.firstChild.nodeType===3?p.firstChild.nodeValue=v:null}};
- const btns=big=>`<button type="button" class="tl-dn-b" data-dn="-1" aria-label="전날">‹</button>${big?'<b class="tl-dn-l"></b>':''}<button type="button" class="tl-dn-b" data-dn="1" aria-label="다음날">›</button>`;
+ const btns=big=>`<button type="button" class="tl-dn-b" data-dn="-1" aria-label="전날">‹</button>${big?'<b class="tl-dn-l" role="button" tabindex="0" aria-label="날짜 고르기"></b>':''}<button type="button" class="tl-dn-b" data-dn="1" aria-label="다음날">›</button>`;
  const mk=()=>{const v=document.getElementById('tlViews');if(v&&!document.getElementById('tlDayNav')){v.insertAdjacentHTML('afterend',`<div id="tlDayNav" class="tl-dn">${btns(true)}</div>`)}
   const p=document.getElementById('tlDatePicker')||document.getElementById('tlDate');if(p&&!document.getElementById('tlDayNavL')){const wr=document.createElement('div');wr.className='tl-dn-wrap';p.before(wr);const a=document.createElement('span');a.id='tlDayNavL';a.className='tl-dn sm';a.innerHTML='<button type="button" class="tl-dn-b" data-dn="-1" aria-label="전날">‹</button>';const z=document.createElement('span');z.className='tl-dn sm';z.innerHTML='<button type="button" class="tl-dn-b" data-dn="1" aria-label="다음날">›</button>';wr.append(a,p,z)}paint()};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tl-dn [data-dn]');if(!b)return;e.preventDefault();move(+b.dataset.dn)});
@@ -12035,6 +12038,8 @@ body.ipad2:not(.pc3) #ipadLeft>*,body.ipad2:not(.pc3) #ipadRight>*{zoom:1.12}
 body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}
 }
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){#familyProfileModal>div{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}}
+
+#tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month{cursor:pointer}
 </style>
 <style id="pc-theme">/* ===== 넓은 컴퓨터 (body.pc3) ===== 위: 제목·날짜 | 앱 버튼·날씨, 아래: 캘린더 1.5 | 오늘 하루 0.7 | 위젯 1.5 */
 html:has(body.pc3),body.pc3{background:var(--cfffcf6,#fffcf6)}

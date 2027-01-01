@@ -197,3 +197,5 @@ body.ipad2:not(.pc3) #ipadLeft>*,body.ipad2:not(.pc3) #ipadRight>*{zoom:1.12}
 body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}
 }
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){#familyProfileModal>div{zoom:1.18;max-height:calc((100dvh - 48px)/1.18)!important}}
+
+#tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month{cursor:pointer}
