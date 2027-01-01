@@ -45,11 +45,11 @@
    const html=CT.map(x=>row(`data-hct="${x.i}|${x.d}"`,x.dn,x.text,x.c)).join('')+v.map(i=>row(`data-ht="${i}"`,!!all[i].done,all[i].text,'',all[i],i)).join('');
    th.innerHTML=html||'<div class="muted">남은 할 일이 없어요.</div>';th.querySelectorAll('[data-ht]').forEach(b=>b.onchange=()=>setDone(+b.dataset.ht,b.checked));subWire(th,'hsub');
    th.querySelectorAll('[data-hct]').forEach(b=>b.onchange=()=>{const [i,d]=b.dataset.hct.split('|'),L=RD('calendarEntries',[]),e=L[+i];if(!e)return;e.doneDates=e.doneDates||{};if(b.checked)e.doneDates[d]=Date.now();else delete e.doneDates[d];SV('calendarEntries',L);window.renderHomeTasks();try{renderMonthPage()}catch(_){}})}
-  if(sh){const all=RD('shopping',[]),v=all.map((x,i)=>i).filter(i=>!all[i].done);sh.innerHTML=v.length?v.map(i=>`<label class="item" style="display:flex;align-items:center;gap:7px"><input type="checkbox" data-hs="${i}"><span style="flex:1">${E(all[i].text)}</span></label>`).join(''):'<div class="muted">살 물건이 없어요.</div>';
-   sh.querySelectorAll('[data-hs]').forEach(b=>b.onchange=()=>{const l=RD('shopping',[]),x=l[+b.dataset.hs];if(!x)return;x.done=b.checked;if(b.checked)x.doneAt=TD();SV('shopping',l);try{renderShop()}catch(e){}window.renderHomeTasks()})}};
+  if(sh){const all=RD('shopping',[]),v=all.map((x,i)=>i).filter(i=>{const x=all[i];return x&&(!x.done||(x.doneTs?Date.now()-x.doneTs<864e5:!x.doneAt||x.doneAt===TD()))});/* 산 것은 체크한 채로 하루 동안 그 자리에 남김 */sh.innerHTML=v.length?v.map(i=>`<label class="item${all[i].done?' done':''}" style="display:flex;align-items:center;gap:7px"><input type="checkbox" data-hs="${i}" ${all[i].done?'checked':''}><span style="flex:1;${all[i].done?'color:#a3929c':''}">${E(all[i].text)}</span></label>`).join(''):'<div class="muted">살 물건이 없어요.</div>';
+   sh.querySelectorAll('[data-hs]').forEach(b=>b.onchange=()=>{const l=RD('shopping',[]),x=l[+b.dataset.hs];if(!x)return;x.done=b.checked;if(b.checked){x.doneAt=TD();x.doneTs=Date.now()}else{delete x.doneAt;delete x.doneTs}SV('shopping',l);try{renderShop()}catch(e){}window.renderHomeTasks()})}};
  try{renderHomeTasks=window.renderHomeTasks}catch(e){}
  /* 장보기: 산 지 2일 지나면 목록에서 빼서 지난 기록으로 옮김 (지우지 않음) */
- window.shopPurge=function(a){const t=TD();let ch=false;a.forEach(x=>{if(x.done&&!x.doneAt){x.doneAt=t;ch=true}else if(!x.done&&x.doneAt){delete x.doneAt;ch=true}});
+ window.shopPurge=function(a){const t=TD();let ch=false;a.forEach(x=>{if(x.done&&!x.doneAt){x.doneAt=t;x.doneTs=Date.now();ch=true}else if(!x.done&&(x.doneAt||x.doneTs)){delete x.doneAt;delete x.doneTs;ch=true}});
   const old=a.filter(x=>x.done&&x.doneAt&&DIFF(x.doneAt,t)>=2);if(old.length){const H=RD('shopHistory',[])||[];old.forEach(x=>H.push({text:x.text,date:x.doneAt,added:x.date||''}));SV('shopHistory',H.slice(-800));ch=true}
   const b=a.filter(x=>!old.includes(x));if(ch)SV('shopping',b);return b};
  try{shopPurge=window.shopPurge}catch(e){}
