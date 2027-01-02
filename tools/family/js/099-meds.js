@@ -5,7 +5,7 @@
  const S=(k,v)=>{try{if(typeof save==='function')return save(k,v)}catch(e){}localStorage.setItem('family_'+k,JSON.stringify(v))};
  const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const P=n=>String(n).padStart(2,'0'),DK=d=>`${d.getFullYear()}-${P(d.getMonth()+1)}-${P(d.getDate())}`,TD=()=>DK(new Date());
- const WHO=[['mom','엄마'],['dad','아빠']],WDN=['일','월','화','수','목','금','토'];let who='mom';
+ const WHO=[['mom','엄마'],['dad','아빠']],WDN=['일','월','화','수','목','금','토'];let who='mom',ptab='med';
  const T=m=>{try{window.toast?toast(m):null}catch(e){}};
  const AD=(ymd,n)=>{const d=new Date(ymd+'T12:00');d.setDate(d.getDate()+n);return DK(d)};
  const plans=()=>R('medPlans',[])||[],endOf=p=>p.end!==undefined?(p.end||'9999-12-31'):AD(p.start,(p.days||1)-1);
@@ -47,13 +47,14 @@
   const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=DK(d),ps=all.filter(p=>on(p,ds));wk.push({d,need:ps.reduce((a,p)=>a+p.times.length,0),got:ps.reduce((a,p)=>a+p.times.filter((x,j)=>p.done&&p.done[ds+'_'+j]).length,0)})}
   sec.innerHTML=`<div class="row cp-head"><h2>💊 투약</h2></div>
   <div class="cp-chips" id="pmWho">${WHO.map(([k,n])=>`<button type="button" class="cp-chip${who===k?' on':''}" data-pmw="${k}">${n}</button>`).join('')}</div>
-  <div class="md-tools pm-tools"><button type="button" class="btn" data-pm-scan>${IC.scan}처방전 촬영</button><button type="button" class="btn" data-pm-add>${IC.bell}복약 알람</button><button type="button" class="btn" data-pm-my>${IC.my}내 약 등록·사용</button></div>
+  <div class="md-seg" role="tablist"><button type="button" data-pmtab="med" class="${ptab==='med'?'on':''}">${IC.my}약</button><button type="button" data-pmtab="alarm" class="${ptab==='alarm'?'on':''}">${IC.bell}알람</button></div>
+  <div${ptab==='med'?'':' hidden'}><label class="muted">약 불러오기</label><div class="md-tools pm-tools"><button type="button" class="btn" data-pm-scan>${IC.scan}처방전 촬영</button><button type="button" class="btn" data-pm-my>${IC.my}내 약 등록·사용</button></div>
   <div id="pmScanHost"></div>${formHTML()}
   <div class="st-h">오늘 먹을 약 <small>${new Date().getMonth()+1}.${new Date().getDate()}</small></div>
   <div class="pm-box">${today.length?today.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}</b><small>${E([p.dose,p.route].filter(Boolean).join(' · '))}</small></div><div class="pm-slots">${p.times.map((tm,j)=>{const d=p.done&&p.done[t+'_'+j];return `<button type="button" class="cp-chip${d?' on':''}" data-pm-take="${E(p.id)}" data-i="${j}">${d?'✓ ':''}${tf(tm)}</button>`}).join('')}</div></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">오늘 먹을 약이 없어요. 복약 알람으로 등록해 보세요.</div>'}</div>
-  <div class="st-h">최근 7일</div><div class="pm-wk">${wk.map(w=>`<div class="${w.need&&w.got>=w.need?'full':''}">${WDN[w.d.getDay()]}<b>${w.need?w.got+'/'+w.need:'-'}</b></div>`).join('')}</div>
-  <div class="st-h" style="margin-top:14px">복약 알람</div><div class="md-hint">알람 시간에 알려 주고, 홈 화면 복약 알람에 아이 약과 함께 보여요.</div>
-  <div class="pm-box">${all.length?all.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}${p.dose?' · '+E(p.dose):''}</b><small>${p.times.map(tf).join(', ')} · ${rep(p)} 하루 ${p.times.length}회 · ${per(p)}</small></div><button type="button" class="btn" data-pm-del="${E(p.id)}">삭제</button></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">등록한 복약 알람이 없어요.</div>'}</div>`;
+  <div class="st-h">최근 7일</div><div class="pm-wk">${wk.map(w=>`<div class="${w.need&&w.got>=w.need?'full':''}">${WDN[w.d.getDay()]}<b>${w.need?w.got+'/'+w.need:'-'}</b></div>`).join('')}</div></div>
+  <div${ptab==='alarm'?'':' hidden'}><div class="md-tools"><button type="button" class="btn" data-pm-add>${IC.bell}알람 만들기</button></div><div class="st-h" style="margin-top:14px">복약 알람</div><div class="md-hint">알람 시간에 알려 주고, 홈 화면 복약 알람에 아이 약과 함께 보여요.</div>
+  <div class="pm-box">${all.length?all.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}${p.dose?' · '+E(p.dose):''}</b><small>${p.times.map(tf).join(', ')} · ${rep(p)} 하루 ${p.times.length}회 · ${per(p)}</small></div><button type="button" class="btn" data-pm-del="${E(p.id)}">삭제</button></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">등록한 복약 알람이 없어요.</div>'}</div></div>`;
   {const dEl=document.getElementById('pmDate');if(dEl&&window.FamilyPickers)try{FamilyPickers.date({input:dEl,triggerId:'pmDatePicker',label:'날짜 선택'});dEl.value=F.date}catch(e){}}
   const msg=document.getElementById('mdScanMsg'),host=document.getElementById('pmScanHost');if(msg&&host&&sec.contains(host)&&window.__pmScanMoved){host.append(msg)}}
  window.famPmRender=render;
@@ -61,7 +62,7 @@
  const msgHome=()=>{const m=document.getElementById('mdScanMsg'),f=document.getElementById('mdImpFile');if(m&&f&&m.previousElementSibling!==f)f.after(m);window.__pmScanMoved=false};
  const os=window.show;if(typeof os==='function')window.show=function(tab){if(tab!=='pmeds'){window.__pmWho=null;msgHome()}return os.apply(this,arguments)};
  const onF=e=>{const m={pmName:'name',pmDose:'dose',pmDate:'date',pmTime:'time',pmPer:'per',pmDays:'days'}[e.target.id];if(m)F[m]=e.target.value};sec.addEventListener('input',onF);sec.addEventListener('change',onF);
- sec.addEventListener('click',e=>{const t=e.target;const pd=t.closest('[data-pmd]');if(pd){F.drug=pd.dataset.pmd;return render()}const pr=t.closest('[data-pmr]');if(pr){F.route=pr.dataset.pmr;return render()}
+ sec.addEventListener('click',e=>{const t=e.target;const pt=t.closest('[data-pmtab]');if(pt){ptab=pt.dataset.pmtab;return render()}const pd=t.closest('[data-pmd]');if(pd){F.drug=pd.dataset.pmd;return render()}const pr=t.closest('[data-pmr]');if(pr){F.route=pr.dataset.pmr;return render()}
   if(t.closest('#pmSave'))return pmSave();const rd=t.closest('[data-pm-rdel]');if(rd){if(!confirm('이 복약 기록을 지울까요?'))return;S('meds',meds().filter(x=>x.id!==rd.dataset.pmRdel));return render()}
 const wb=t.closest('[data-pmw]');if(wb){who=wb.dataset.pmw;return render()}
   if(t.closest('[data-pm-add]')){window.__pmWho=who;return window.famPlanSheet&&famPlanSheet({kid:who})}

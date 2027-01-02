@@ -651,13 +651,12 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 </section>
 <section id="meds" class="panel hidden">
 <div class="row cp-head"><h2>💊 투약</h2><div class="md-hbtns"><button class="btn" type="button" id="mdWriteBtn" hidden>기록 쓰기</button><button class="btn" type="button" id="mdModeBtn">타임라인</button><button type="button" class="btn" id="mdGraphBtn">그래프</button></div></div>
-<div id="mdKids" class="cp-chips"></div><div class="md-tools"><button type="button" class="btn" id="mdScanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>처방전 촬영</button><button type="button" class="btn" id="mdTempHead" data-md-temp><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="#fff"/><circle cx="12" cy="17.5" r="2" fill="#f4a7c6" stroke="none"/></svg>체온 입력</button><button type="button" class="btn" id="mdPlanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="#fdf0c8"/><path d="M10 21h4"/></svg>복약 알람</button><button type="button" class="btn" id="mdMyBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="#e7dcf8"/><path d="M12 7v6M9 10h6"/></svg>내 약 등록·사용</button></div>
-<input type="file" id="mdScanFile" accept="image/*" hidden><input type="file" id="mdImpFile" accept="image/*" hidden><div id="mdScanMsg" class="md-hint" hidden></div>
-<div id="mdTempBox" hidden><div class="cp-two"><div><label class="muted">체온 (℃)</label><input id="mdTempVal" class="field" inputmode="decimal" placeholder="예: 37.8"></div><div><label class="muted">시간</label><input id="mdTempTime" class="field"></div></div><div class="cp-two"><div><label class="muted">날짜</label><input id="mdTempDate" class="field"></div><div></div></div><div class="cp-save"><button class="btn" type="button" id="mdTempCancel">취소</button><button class="btn" type="button" id="mdTempSave">저장</button></div></div>
+<div id="mdKids" class="cp-chips"></div>
+<div id="mdTabs" class="md-seg" role="tablist"><button type="button" data-mdtab="temp"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="#fff"/><circle cx="12" cy="17.5" r="2" fill="#f4a7c6" stroke="none"/></svg>체온</button><button type="button" data-mdtab="med"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-38 12 12)"><path d="M12 7H8a5 5 0 0 0 0 10h4z" fill="#e7dcf8"/><path d="M12 7h4a5 5 0 0 1 0 10h-4z" fill="#fbe4ee"/></g></svg>약</button><button type="button" data-mdtab="alarm"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="#fdf0c8"/><path d="M10 21h4"/></svg>알람</button></div>
+<div id="mdPaneT" hidden><div id="mdTempBox"><div class="cp-two"><div><label class="muted">체온 (℃)</label><input id="mdTempVal" class="field" inputmode="decimal" placeholder="예: 37.8"></div><div><label class="muted">시간</label><input id="mdTempTime" class="field"></div></div><div class="cp-two"><div><label class="muted">날짜</label><input id="mdTempDate" class="field"></div><div></div></div><div class="cp-save"><button class="btn" type="button" id="mdTempSave">저장</button></div></div><div id="mdTToday"></div></div>
 <div id="mdGraph"></div>
-<div class="cp-two" id="mdWA"><div><label class="muted">몸무게 (kg)</label><input id="mdWeight" class="field" readonly tabindex="-1" inputmode="none" placeholder="성장 기록 없음"></div><div><label class="muted">나이</label><div id="mdAge" class="cp-static"></div></div></div>
-<div id="mdWeightHint" class="cp-note"></div>
-
+<div id="mdPaneM">
+<div class="md-stp" data-stp="1"><button type="button" class="md-sth" data-mdstp="1" aria-expanded="false"><i>1</i><b>무슨 약</b><span></span><em aria-hidden="true"></em></button><div class="md-stb"><label class="muted">약 불러오기</label><div class="md-tools"><button type="button" class="btn" id="mdScanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>처방전 촬영</button><button type="button" class="btn" id="mdMyBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="#e7dcf8"/><path d="M12 7v6M9 10h6"/></svg>내 약 등록·사용</button></div><input type="file" id="mdScanFile" accept="image/*" hidden><input type="file" id="mdImpFile" accept="image/*" hidden><div id="mdScanMsg" class="md-hint" hidden></div>
 <label class="muted">약 분류</label><div id="mdCats" class="cp-chips"></div>
 <div id="mdSubWrap" hidden><label class="muted">증상약 종류</label><div id="mdSubs" class="cp-chips"></div></div>
 <div id="mdDrugWrap"><label class="muted">약 종류</label><div id="mdDrugs" class="cp-chips"></div></div>
@@ -666,21 +665,23 @@ html.fh-no-voice #familyMainHeader .fh-voice { display: none; }
 <div id="mdCSafe"><div id="mdCustomHint" class="md-hint">안전 기준(mg/kg·간격·횟수)은 선택이에요. 적으면 용량과 간격을 점검해 드려요.</div>
 <div class="cp-two"><div><label class="muted">1회 최소 (mg/kg)</label><input id="mdCMin" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div><label class="muted">1회 최대 (mg/kg)</label><input id="mdCMax" class="field" inputmode="decimal" placeholder="라벨 확인"></div></div>
 <div class="cp-two"><div><label class="muted">최소 간격 (시간)</label><input id="mdCGap" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div></div></div></div>
-</div>
-<div class="cp-two"><div id="mdConcWrap"><label class="muted" id="mdConcLabel">약 성분 함량 (mg/mL)</label><input id="mdConc" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div><label class="muted" id="mdDoseLabel">1회 용량 (mL)</label><input id="mdDose" class="field" inputmode="decimal" placeholder="예: 5"></div></div>
-<div id="mdConcHint" class="md-hint"></div>
-<div class="cp-two"><div><label class="muted">날짜</label><input id="mdDate" type="date" class="field"></div><div><label class="muted">시간</label><input id="mdTime" type="text" class="field"></div></div>
-<div class="cp-two" id="mdPerWrap"><div><label class="muted">1일 투여 횟수</label><input id="mdPer" class="field" inputmode="numeric" maxlength="1" placeholder="예: 3 (선택)"></div><div><label class="muted">총 투여 기간 (일)</label><input id="mdDays" class="field" inputmode="numeric" maxlength="3" placeholder="예: 5 (선택)"></div></div>
+</div><div class="cp-save"><button class="btn" type="button" data-mdnx="2">다음</button></div></div></div>
+<div class="md-stp" data-stp="2"><button type="button" class="md-sth" data-mdstp="2" aria-expanded="false"><i>2</i><b>얼마나</b><span></span><em aria-hidden="true"></em></button><div class="md-stb"><div class="cp-two" id="mdWA"><div><label class="muted">몸무게 (kg)</label><input id="mdWeight" class="field" readonly tabindex="-1" inputmode="none" placeholder="성장 기록 없음"></div><div><label class="muted">나이</label><div id="mdAge" class="cp-static"></div></div></div>
+<div id="mdWeightHint" class="cp-note"></div>
 <div id="mdRouteWrap"><label class="muted">투여 방법</label><div id="mdRoutes" class="cp-chips md-way"></div></div>
 <div id="mdPowWrap" hidden><label class="muted">가루약 종류</label><div id="mdPow" class="cp-chips"></div><div id="mdPreWrap"><label class="muted">자주 쓰는 알약 함량 (mg/정)</label><div id="mdPre" class="cp-chips"></div></div></div>
+<div class="cp-two"><div id="mdConcWrap"><label class="muted" id="mdConcLabel">약 성분 함량 (mg/mL)</label><input id="mdConc" class="field" inputmode="decimal" placeholder="라벨 확인"></div><div><label class="muted" id="mdDoseLabel">1회 용량 (mL)</label><input id="mdDose" class="field" inputmode="decimal" placeholder="예: 5"></div></div>
+<div id="mdConcHint" class="md-hint"></div>
 <div id="mdCalc" class="cp-check" hidden></div>
+<div class="cp-two" id="mdPerWrap"><div><label class="muted">1일 투여 횟수</label><input id="mdPer" class="field" inputmode="numeric" maxlength="1" placeholder="예: 3 (선택)"></div><div><label class="muted">총 투여 기간 (일)</label><input id="mdDays" class="field" inputmode="numeric" maxlength="3" placeholder="예: 5 (선택)"></div></div><div class="cp-save"><button class="btn" type="button" data-mdnx="3">다음</button></div></div></div>
+<div class="md-stp" data-stp="3"><button type="button" class="md-sth" data-mdstp="3" aria-expanded="false"><i>3</i><b>언제</b><span></span><em aria-hidden="true"></em></button><div class="md-stb"><div class="cp-two"><div><label class="muted">날짜</label><input id="mdDate" type="date" class="field"></div><div><label class="muted">시간</label><input id="mdTime" type="text" class="field"></div></div>
+<div id="mdCheck" class="cp-check"></div><div class="cp-save"><button class="btn" type="button" id="mdSave">저장</button></div></div></div>
 <div id="mdNext" class="cp-check"></div>
-<div id="mdCheck" class="cp-check"></div>
-<div class="cp-save"><button class="btn" type="button" id="mdSave">저장</button></div>
+</div>
+<div id="mdPaneA" hidden><div class="md-tools"><button type="button" class="btn" id="mdPlanBtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="#fdf0c8"/><path d="M10 21h4"/></svg>알람 만들기</button></div><div id="mdPlans" class="md-plans"></div></div>
 <div id="mdSummary" class="cp-summary" hidden></div>
 <div id="mdList"></div>
 <div id="mdMonthNav"></div><div id="mdTimeline"></div>
-<div id="mdPlans" class="md-plans"></div>
 <div class="cp-note" id="mdNote"><div class="md-g">용량 기준은 식약처 안내(시럽제 기준)예요.</div><div class="md-g"><b>아세트아미노펜</b> · 생후 4개월부터<span>1회 10~15mg/kg · 4시간 간격 · 하루 5회</span></div><div class="md-g"><b>이부프로펜</b> · 생후 6개월부터<span>1회 5~10mg/kg · 4시간 간격 · 하루 4회</span></div><div class="md-g"><b>덱시부프로펜</b> · 생후 6개월부터<span>1회 5~7mg/kg · 4시간 간격 · 하루 4회</span></div><div class="md-g">실제 복용은 제품 라벨과 의사·약사 안내가 항상 우선이에요.</div></div>
 </section>
 <section id="ledger" class="panel hidden">
@@ -4248,7 +4249,7 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
   const sm=$('mdSummary');sm.hidden=!rows.length;if(rows.length)sm.innerHTML=`<span>이 날 투약 ${rows.length}회</span>`;
   st.mdMode=st.mdMode||'write';$('meds').classList.toggle('md-view',st.mdMode==='view');$('meds').classList.toggle('md-graph',st.mdMode==='graph');$('mdModeBtn').textContent=st.mdMode==='view'?'기록 쓰기':'타임라인';
   {const cold=st.mdCat==='cold';$('meds').classList.toggle('md-cold',cold);if(cold){$('mdDoseLabel').textContent='1회 용량';$('mdDose').placeholder='예: 5mL, 1포, 1정';$('mdDose').inputMode='text'}else $('mdDose').inputMode='decimal'}
-  $('mdTempBox').hidden=!st.mdTempOpen||st.mdMode!=='write';$('mdWriteBtn').hidden=st.mdMode!=='graph';['mdTempHead','mdPlanBtn','mdMyBtn'].forEach(i=>$(i).hidden=st.mdMode!=='write');$('mdGraphBtn').hidden=st.mdMode!=='view';$('mdScanBtn').hidden=st.mdMode==='view';
+  $('mdWriteBtn').hidden=st.mdMode!=='graph';$('mdGraphBtn').hidden=st.mdMode!=='view';mdUI();
   if(st.mdMode==='graph')renderMdGraph();
   st.mdMonth=st.mdMonth||famNowYM();famMNav($('mdMonthNav'),st.mdMonth,ym=>{st.mdMonth=ym;renderMeds()});const by={};mine.filter(x=>(x.date||'').startsWith(st.mdMonth)).forEach(x=>{(by[x.date]=by[x.date]||[]).push(x)});read('timeline',[]).filter(x=>x.child===k&&x.type==='temp'&&num(x.amount)>0&&(x.date||'').startsWith(st.mdMonth)).forEach(x=>{(by[x.date]=by[x.date]||[]).push({...x,_temp:1})});const WK=['일','월','화','수','목','금','토'];
   const ME=st.mdTlEd||{},kOf=x=>(x._temp?'t:':'m:')+x.id;
@@ -4268,12 +4269,12 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
  const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0?a:b};
  const missMsg=m=>{const t=m.length===1?m[0]+josa(m[0],'이','가'):m.slice(0,-1).join(', ')+josa(m[m.length-2],'과','와')+' '+m[m.length-1]+josa(m[m.length-1],'이','가');return t+' 입력되지 않았습니다.'};
  const askMissing=(m,go)=>confirmSheet({title:'입력되지 않은 항목이 있어요',lines:[{k:'미입력',v:missMsg(m),s:'warn'},{k:'확인',v:'그래도 저장하시겠어요?',s:'ok'}],okText:'저장',noText:'취소',onOk:go});
- const tempAlso=c=>{if(!st.mdTempOpen)return;const v=num($('mdTempVal').value);if(!(v>=34&&v<=43))return;const a=read('timeline',[]);a.push({id:Date.now().toString(36)+'t',child:c.kid,date:$('mdTempDate').value||c.date,time:FamilyTime.norm($('mdTempTime'))||c.time,end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);st.mdTempOpen=false;$('mdTempVal').value=''};
+ const tempAlso=c=>{if(!st.mdTempOpen)return;const v=num($('mdTempVal').value);if(!(v>=34&&v<=43))return;const a=read('timeline',[]);a.push({id:Date.now().toString(36)+'t',child:c.kid,date:$('mdTempDate').value||c.date,time:FamilyTime.norm($('mdTempTime'))||c.time,end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);$('mdTempVal').value=''};
  $('mdSave').onclick=()=>{
   const c=mdCtx();
   if(st.mdCat==='cold'){
    const name=$('mdCName').value.trim(),dose=$('mdDose').value.trim(),m=[];if(!name)m.push('약 이름');if(!dose)m.push('1회 용량');
-   const go=()=>{tempAlso(c);const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:'custom:'+(name||'감기약'),drug:'custom',name:name||'감기약',ml:0,unit:'',dose,conc:0,mg:0,weight:0,route:st.mdRoute,cat:'cold',sub:st.mdSub,sym:st.mdSub==='symptom'?st.mdSym:'',per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name,dose,per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:st.mdRoute};$('mdDose').value='';$('mdTime').value=nowT();renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
+   const go=()=>{tempAlso(c);const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:'custom:'+(name||'감기약'),drug:'custom',name:name||'감기약',ml:0,unit:'',dose,conc:0,mg:0,weight:0,route:st.mdRoute,cat:'cold',sub:st.mdSub,sym:st.mdSub==='symptom'?st.mdSym:'',per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name,dose,per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:st.mdRoute};$('mdDose').value='';$('mdTime').value=nowT();st.mdStp=1;renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
    if(m.length)askMissing(m,go);else go();return}
   const ev=renderCheck();
   const missRe=/^(몸무게|약 이름|약 성분 함량|1회 용량\()/,block=ev.errs.filter(e=>!missRe.test(e));
@@ -4282,7 +4283,7 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
   const go=()=>{tempAlso(c);
    const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:c.drug.cls,drug:c.drug.key,name:c.drug.n,ml:c.ml||0,unit:c.unit,conc:c.conc||0,mg:ev.mg||0,weight:c.weight||0,route:c.route,cat:c.cat,sub:c.sub,per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name:c.drug.key==='custom'?$('mdCName').value.trim():c.drug.n,dose:c.ml?c.ml+(c.unit||'mL'):'',per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:c.route};
    if(c.weight>0){const w=read('medWeights',{});w[c.kid]=c.weight;save('medWeights',w)}if(!liqFixed()&&c.conc>0){const cc=read('medConc',{});cc[$('mdConc').dataset.d]=c.conc;save('medConc',cc)}
-   $('mdDose').value='';$('mdTime').value=nowT();renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
+   $('mdDose').value='';$('mdTime').value=nowT();st.mdStp=1;renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
   if(miss.length){askMissing(miss,go);return}
   confirmSheet({title:'5 Right 최종 확인',lines:ev.R.map(r=>({k:r.k,v:r.v,sub:r.sub,s:r.s})).concat(ev.warns.map(w=>({k:'주의',v:w,s:'warn'}))),okText:'확인했어요',noText:'아니오',onOk:go});
  };
@@ -4290,12 +4291,22 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
  $('mdWriteBtn').onclick=()=>{st.mdMode='write';renderMeds()};
  $('mdModeBtn').onclick=()=>{st.mdMode=st.mdMode==='view'?'write':'view';renderMeds()};
  $('mdGraphBtn').onclick=()=>{st.mdMode='graph';renderMeds()};
- const openTemp=()=>{st.mdTempOpen=!st.mdTempOpen;if(st.mdTempOpen){$('mdTempDate').value=today();$('mdTempTime').value=nowT();$('mdTempVal').value=''}renderMeds();if(st.mdTempOpen)$('mdTempBox').scrollIntoView({block:'center'})};
- $('meds').addEventListener('click',e=>{if(e.target.closest('[data-md-temp]'))openTemp()});
- $('mdTempCancel').onclick=()=>{st.mdTempOpen=false;renderMeds()};
+ /* 투약 화면 배치: 체온 | 약 | 알람으로 나누고, 약은 무슨 약 → 얼마나 → 언제 세 단계를 접었다 폈다 */
+ function mdTab(t){if(t)st.mdTab=t;st.mdTempOpen=st.mdTab==='temp';if(st.mdTempOpen){$('mdTempDate').value=today();$('mdTempDate').dispatchEvent(new Event('change',{bubbles:true}));$('mdTempTime').value=nowT();$('mdTempVal').value=''}mdUI()}
+ window.__medTab=t=>{st.mdMode='write';mdTab(t);renderMeds()};
+ function mdStep(n,go){st.mdStp=n;mdUI();if(go&&n){const e=document.querySelector(`#mdPaneM [data-stp="${n}"]`),t=e.getBoundingClientRect().top;if(t<90||t>innerHeight*.6)e.scrollIntoView({block:'start',behavior:'smooth'})}}
+ function mdUI(){const tab=st.mdTab=st.mdTab||'med';if(st.mdStp==null)st.mdStp=1;
+  document.querySelectorAll('#mdTabs [data-mdtab]').forEach(b=>{const o=b.dataset.mdtab===tab;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});
+  $('mdPaneT').hidden=tab!=='temp';$('mdPaneM').hidden=tab!=='med';$('mdPaneA').hidden=tab!=='alarm';$('mdNote').hidden=tab!=='med'&&(st.mdMode||'write')==='write';
+  const cold=st.mdCat==='cold',cat=!cold?'해열진통제':st.mdSub==='abx'?'항생제':st.mdSub==='inj'?'자가주사':({cough:'진해거담제',allergy:'알레르기약'}[st.mdSym]||'증상약'),cn=$('mdCName').value.trim(),nm=cold||st.mdDrug==='custom'?cn:(DRUGS[st.mdDrug]||{}).n||'',ds=$('mdDose').value.trim(),un=cold?'':wayUnit(st.mdRoute),d=$('mdDate').value||today();
+  const S={1:nm?nm+' · '+cat:cat+' · 이름을 적어 주세요',2:ds?`${st.mdRoute} · ${ds}${/^[\d.]+$/.test(ds)?un:''}`:st.mdRoute+' · 용량을 적어 주세요',3:(d===today()?'오늘':d.slice(5).replace('-','.'))+' '+($('mdTime').value?FamilyTime.fmt($('mdTime').value):'')},ok={1:!!nm,2:!!ds,3:false};
+  document.querySelectorAll('#mdPaneM .md-stp').forEach(e=>{const n=+e.dataset.stp,o=n===st.mdStp;e.classList.toggle('open',o);e.classList.toggle('ok',!o&&ok[n]);e.querySelector('.md-sth').setAttribute('aria-expanded',o);e.querySelector('.md-sth i').textContent=!o&&ok[n]?'✓':n;e.querySelector('.md-sth span').textContent=o?'':S[n]});
+  if(tab==='temp'){const L=read('timeline',[]).filter(x=>x.child===st.mdKid&&x.type==='temp'&&x.date===today()&&num(x.amount)>0).sort((a,b)=>(b.time||'').localeCompare(a.time||''));$('mdTToday').innerHTML=`<div class="st-h" style="margin-top:12px">오늘 체온</div>`+(L.length?L.map(x=>`<div class="md-tr"><em>${esc(FamilyTime.fmt(x.time))}</em><u style="background:${tempClr(x.amount)}"></u><b style="color:${tempClr(x.amount,1)}">${esc(x.amount)}℃</b></div>`).join(''):'<div class="cp-empty" style="padding:12px 0">오늘 잰 체온이 아직 없어요.</div>')}}
+ $('meds').addEventListener('click',e=>{const t=e.target.closest('[data-mdtab]');if(t)return mdTab(t.dataset.mdtab);const h=e.target.closest('[data-mdstp]');if(h){const n=+h.dataset.mdstp;return mdStep(st.mdStp===n?0:n)}const x=e.target.closest('[data-mdnx]');if(x)mdStep(+x.dataset.mdnx,1)});
+ ['mdDose','mdCName','mdTime','mdDate'].forEach(i=>['input','change'].forEach(v=>$(i).addEventListener(v,mdUI)));
  $('mdTempSave').onclick=()=>{const v=num($('mdTempVal').value);if(!(v>=34&&v<=43)){toast('체온을 34~43 사이로 입력해 주세요.');return}
   const a=read('timeline',[]);a.push({id:Date.now().toString(36),child:st.mdKid,date:$('mdTempDate').value||today(),time:FamilyTime.norm($('mdTempTime')),end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);
-  st.mdTempOpen=false;renderMeds();toast('체온을 저장했어요.')};
+  $('mdTempVal').value='';$('mdTempTime').value=nowT();renderMeds();toast('체온을 저장했어요.')};
  FamilyPickers.date({input:$('mdTempDate'),triggerId:'mdTempDatePicker',label:'날짜 선택'});timeAttach($('mdTempTime'));
  function renderMdGraph(){
   const host=$('mdGraph'),k=st.mdKid,H=3600000,rg=st.mdGR||1,span=rg*24*H;
@@ -4490,7 +4501,7 @@ window.famScanParse=function(texts){
   if(r.dose){const u=r.dose.unit;o.dose=(r.dose.amt?r.dose.amt+u:'');if(r.rt)o.route=r.rt;else if(/정|캡슐/.test(u))o.route='알약';if(/g|정/.test(u)&&o.route==='가루약')st.mdPow=u==='g'?'dry':'tab';if(/mL|ml|cc/.test(u)){o.route='물약';if(+r.dose.amt)o.ml=+r.dose.amt}}
   /* 앞 약의 용량이 남지 않게 먼저 비움 */$('mdDose').value='';st.mdMode='write';familyMedPrefill(o);const b=$('mdScanMsg').querySelector(`[data-scan-use="${i}"]`);if(b)b.textContent='입력됨'};
  $('mdScanMsg').addEventListener('click',e=>{const pb=e.target.closest('[data-scan-plan]');if(pb){const i=+pb.dataset.scanPlan,r=scanRes[i];if(!r)return;const nm=($('mdScanMsg').querySelector(`[data-scan-name="${i}"]`)||{}).value||r.name;planSheet({name:nm,per:r.dose&&r.dose.per,days:r.dose&&r.dose.days});return}const b=e.target.closest('[data-scan-use]');if(b)useScan(+b.dataset.scanUse)});
- $('mdScanBtn').onclick=()=>famPick($('mdScanFile'));
+ $('mdScanBtn').onclick=()=>{mdTab('med');mdStep(1);famPick($('mdScanFile'))};
  $('mdScanFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   scanMsg('사진을 읽는 중이에요… 처음에는 한글 데이터를 내려받느라 1분쯤 걸릴 수 있어요.');
@@ -4513,13 +4524,13 @@ window.famScanParse=function(texts){
   }catch(err){try{w&&await w.terminate();e2&&await e2.terminate()}catch(_){}scanMsg(err&&err.message==='load'?'글자 인식 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.')}
  };
 
- window.familyMedPrefill=o=>{if(o.route&&WAYS[o.route])st.mdRoute=o.route;if(o.kid)st.mdKid=o.kid;
+ window.familyMedPrefill=o=>{st.mdTab='med';st.mdTempOpen=false;st.mdStp=2;/* 채운 용량을 바로 확인하게 2단계를 펼침 */if(o.route&&WAYS[o.route])st.mdRoute=o.route;if(o.kid)st.mdKid=o.kid;
   if(o.cat&&CATN2[o.cat]){st.mdCat=o.cat;if(o.cat==='cold'&&o.sub)st.mdSub=o.sub;if(o.sym)st.mdSym=o.sym}
   if(o.drug&&DRUGS[o.drug]){st.mdDrug=o.drug;if(o.drug!=='custom'&&!o.cat)st.mdCat='fever'}
   if(o.date)$('mdDate').value=o.date;if(o.time)$('mdTime').value=o.time;show('meds');
   if(typeof renderMeds==='function')renderMeds();
   if(o.name!=null&&$('mdCName'))$('mdCName').value=o.name;
-  if(o.ml)$('mdDose').value=o.ml;else if(o.dose)$('mdDose').value=o.dose;renderCheck()};
+  if(o.ml)$('mdDose').value=st.mdCat==='cold'?o.ml+'mL':o.ml;else if(o.dose)$('mdDose').value=o.dose;renderCheck();mdUI()};
  const CATN2={fever:1,cold:1,etc:1};
  /* ===== 내 약: 등록·조회·심평원 캡처 불러오기 ===== */
  const MYHINT='캡처는 건강보험심사평가원의 ‘내 약 한눈에 보기’나 시중 판매약 상자, 처방전 등 다 가능해요.';
@@ -8780,7 +8791,7 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
  const S=(k,v)=>{try{if(typeof save==='function')return save(k,v)}catch(e){}localStorage.setItem('family_'+k,JSON.stringify(v))};
  const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const P=n=>String(n).padStart(2,'0'),DK=d=>`${d.getFullYear()}-${P(d.getMonth()+1)}-${P(d.getDate())}`,TD=()=>DK(new Date());
- const WHO=[['mom','엄마'],['dad','아빠']],WDN=['일','월','화','수','목','금','토'];let who='mom';
+ const WHO=[['mom','엄마'],['dad','아빠']],WDN=['일','월','화','수','목','금','토'];let who='mom',ptab='med';
  const T=m=>{try{window.toast?toast(m):null}catch(e){}};
  const AD=(ymd,n)=>{const d=new Date(ymd+'T12:00');d.setDate(d.getDate()+n);return DK(d)};
  const plans=()=>R('medPlans',[])||[],endOf=p=>p.end!==undefined?(p.end||'9999-12-31'):AD(p.start,(p.days||1)-1);
@@ -8822,13 +8833,14 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
   const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=DK(d),ps=all.filter(p=>on(p,ds));wk.push({d,need:ps.reduce((a,p)=>a+p.times.length,0),got:ps.reduce((a,p)=>a+p.times.filter((x,j)=>p.done&&p.done[ds+'_'+j]).length,0)})}
   sec.innerHTML=`<div class="row cp-head"><h2>💊 투약</h2></div>
   <div class="cp-chips" id="pmWho">${WHO.map(([k,n])=>`<button type="button" class="cp-chip${who===k?' on':''}" data-pmw="${k}">${n}</button>`).join('')}</div>
-  <div class="md-tools pm-tools"><button type="button" class="btn" data-pm-scan>${IC.scan}처방전 촬영</button><button type="button" class="btn" data-pm-add>${IC.bell}복약 알람</button><button type="button" class="btn" data-pm-my>${IC.my}내 약 등록·사용</button></div>
+  <div class="md-seg" role="tablist"><button type="button" data-pmtab="med" class="${ptab==='med'?'on':''}">${IC.my}약</button><button type="button" data-pmtab="alarm" class="${ptab==='alarm'?'on':''}">${IC.bell}알람</button></div>
+  <div${ptab==='med'?'':' hidden'}><label class="muted">약 불러오기</label><div class="md-tools pm-tools"><button type="button" class="btn" data-pm-scan>${IC.scan}처방전 촬영</button><button type="button" class="btn" data-pm-my>${IC.my}내 약 등록·사용</button></div>
   <div id="pmScanHost"></div>${formHTML()}
   <div class="st-h">오늘 먹을 약 <small>${new Date().getMonth()+1}.${new Date().getDate()}</small></div>
   <div class="pm-box">${today.length?today.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}</b><small>${E([p.dose,p.route].filter(Boolean).join(' · '))}</small></div><div class="pm-slots">${p.times.map((tm,j)=>{const d=p.done&&p.done[t+'_'+j];return `<button type="button" class="cp-chip${d?' on':''}" data-pm-take="${E(p.id)}" data-i="${j}">${d?'✓ ':''}${tf(tm)}</button>`}).join('')}</div></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">오늘 먹을 약이 없어요. 복약 알람으로 등록해 보세요.</div>'}</div>
-  <div class="st-h">최근 7일</div><div class="pm-wk">${wk.map(w=>`<div class="${w.need&&w.got>=w.need?'full':''}">${WDN[w.d.getDay()]}<b>${w.need?w.got+'/'+w.need:'-'}</b></div>`).join('')}</div>
-  <div class="st-h" style="margin-top:14px">복약 알람</div><div class="md-hint">알람 시간에 알려 주고, 홈 화면 복약 알람에 아이 약과 함께 보여요.</div>
-  <div class="pm-box">${all.length?all.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}${p.dose?' · '+E(p.dose):''}</b><small>${p.times.map(tf).join(', ')} · ${rep(p)} 하루 ${p.times.length}회 · ${per(p)}</small></div><button type="button" class="btn" data-pm-del="${E(p.id)}">삭제</button></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">등록한 복약 알람이 없어요.</div>'}</div>`;
+  <div class="st-h">최근 7일</div><div class="pm-wk">${wk.map(w=>`<div class="${w.need&&w.got>=w.need?'full':''}">${WDN[w.d.getDay()]}<b>${w.need?w.got+'/'+w.need:'-'}</b></div>`).join('')}</div></div>
+  <div${ptab==='alarm'?'':' hidden'}><div class="md-tools"><button type="button" class="btn" data-pm-add>${IC.bell}알람 만들기</button></div><div class="st-h" style="margin-top:14px">복약 알람</div><div class="md-hint">알람 시간에 알려 주고, 홈 화면 복약 알람에 아이 약과 함께 보여요.</div>
+  <div class="pm-box">${all.length?all.map(p=>`<div class="pm-day"><div class="pm-n"><b>${E(p.name||'약')}${p.dose?' · '+E(p.dose):''}</b><small>${p.times.map(tf).join(', ')} · ${rep(p)} 하루 ${p.times.length}회 · ${per(p)}</small></div><button type="button" class="btn" data-pm-del="${E(p.id)}">삭제</button></div>`).join(''):'<div class="cp-empty" style="padding:14px 0">등록한 복약 알람이 없어요.</div>'}</div></div>`;
   {const dEl=document.getElementById('pmDate');if(dEl&&window.FamilyPickers)try{FamilyPickers.date({input:dEl,triggerId:'pmDatePicker',label:'날짜 선택'});dEl.value=F.date}catch(e){}}
   const msg=document.getElementById('mdScanMsg'),host=document.getElementById('pmScanHost');if(msg&&host&&sec.contains(host)&&window.__pmScanMoved){host.append(msg)}}
  window.famPmRender=render;
@@ -8836,7 +8848,7 @@ label.fs-toggle:has(> input[data-feature="homeTv"]) { display: none !important; 
  const msgHome=()=>{const m=document.getElementById('mdScanMsg'),f=document.getElementById('mdImpFile');if(m&&f&&m.previousElementSibling!==f)f.after(m);window.__pmScanMoved=false};
  const os=window.show;if(typeof os==='function')window.show=function(tab){if(tab!=='pmeds'){window.__pmWho=null;msgHome()}return os.apply(this,arguments)};
  const onF=e=>{const m={pmName:'name',pmDose:'dose',pmDate:'date',pmTime:'time',pmPer:'per',pmDays:'days'}[e.target.id];if(m)F[m]=e.target.value};sec.addEventListener('input',onF);sec.addEventListener('change',onF);
- sec.addEventListener('click',e=>{const t=e.target;const pd=t.closest('[data-pmd]');if(pd){F.drug=pd.dataset.pmd;return render()}const pr=t.closest('[data-pmr]');if(pr){F.route=pr.dataset.pmr;return render()}
+ sec.addEventListener('click',e=>{const t=e.target;const pt=t.closest('[data-pmtab]');if(pt){ptab=pt.dataset.pmtab;return render()}const pd=t.closest('[data-pmd]');if(pd){F.drug=pd.dataset.pmd;return render()}const pr=t.closest('[data-pmr]');if(pr){F.route=pr.dataset.pmr;return render()}
   if(t.closest('#pmSave'))return pmSave();const rd=t.closest('[data-pm-rdel]');if(rd){if(!confirm('이 복약 기록을 지울까요?'))return;S('meds',meds().filter(x=>x.id!==rd.dataset.pmRdel));return render()}
 const wb=t.closest('[data-pmw]');if(wb){who=wb.dataset.pmw;return render()}
   if(t.closest('[data-pm-add]')){window.__pmWho=who;return window.famPlanSheet&&famPlanSheet({kid:who})}
@@ -8938,8 +8950,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2027-01-02h',
-  groups:[['체온 색',['오늘 하루와 체온 그래프에서 38도 이상은 빨강, 37.5~37.9도 미열은 주황, 정상은 초록으로 보여요']],['캘린더',['날짜 숫자와 막대 글씨를 칸 가운데로 맞추고, 짧은 일정은 막대 끝을 조금 줄였어요']],['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']],['육아 타임라인',['날짜를 누르면 날짜 선택 창이 열려서 원하는 날로 바로 갈 수 있어요. 한 달 보기에서는 달을 골라요','병원 기록에서 저절로 들어간 일정은, 캘린더 날짜 상세에서 누르면 그 육아 기록으로 넘어가요. 타임라인에서도 병원 이름이나 다음 진료를 누르면 그날 캘린더로 가요','병원 다음 예약은 일정 색에 ‘병원’이라고 이름 붙인 색으로 들어가요','밤잠은 전날 기록에 있지만, 오늘 타임라인에도 몇 시에 일어났는지 한 줄로 보여요']],['처방전 촬영',['병원 처방전 표와 약국 복약안내를 읽어요. 약마다 한 번 먹는 양, 하루 몇 번, 며칠분인지 나와요','용량은 확실할 때만 채워요. 확실하지 않으면 비워 두니 봉투를 보고 적어 주세요']]],
+ const NEWS={ver:'2027-01-02i',
+  groups:[['투약 화면',['체온, 약, 알람을 위에서 나눠 골라요','약은 무슨 약, 얼마나, 언제 순서로 접었다 폈다 해요. 처방전 촬영과 내 약은 ‘무슨 약’ 안에 있어요']],['체온 색',['오늘 하루와 체온 그래프에서 38도 이상은 빨강, 37.5~37.9도 미열은 주황, 정상은 초록으로 보여요']],['캘린더',['날짜 숫자와 막대 글씨를 칸 가운데로 맞추고, 짧은 일정은 막대 끝을 조금 줄였어요']],['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']],['육아 타임라인',['날짜를 누르면 날짜 선택 창이 열려서 원하는 날로 바로 갈 수 있어요. 한 달 보기에서는 달을 골라요','병원 기록에서 저절로 들어간 일정은, 캘린더 날짜 상세에서 누르면 그 육아 기록으로 넘어가요. 타임라인에서도 병원 이름이나 다음 진료를 누르면 그날 캘린더로 가요','병원 다음 예약은 일정 색에 ‘병원’이라고 이름 붙인 색으로 들어가요','밤잠은 전날 기록에 있지만, 오늘 타임라인에도 몇 시에 일어났는지 한 줄로 보여요']],['처방전 촬영',['병원 처방전 표와 약국 복약안내를 읽어요. 약마다 한 번 먹는 양, 하루 몇 번, 며칠분인지 나와요','용량은 확실할 때만 채워요. 확실하지 않으면 비워 두니 봉투를 보고 적어 주세요']]],
   add:[],
   fix:[]};
 
@@ -11561,7 +11573,7 @@ body .fam-alert>*,body .fam-sheet-bg>*,body .fr-ov>*,body .cpk-ov>*,body>.db-ov>
   setCal('');back();
   if(g==='timeline'){show('timeline');if(f.id&&window.famTlShow)famTlShow(f.id,f.date,f.kid);return flash(()=>{const b=document.querySelector(`#tlList [data-tl-edit="${Q(f.id)}"]`);return b&&b.closest('.tl-r')})}
   if(g==='meals'){show('meals');mealDay(T);mealBack=T!==DK()?1:0;return flash(()=>[...document.querySelectorAll(`#mealEditor .meal-entry[data-time="${Q(f.k)}"]`)].filter(e=>e.value.trim()).map(e=>e.closest('.meal-row')))}
-  if(g==='meds'){const ad=f.kid==='mom'||f.kid==='dad';show(ad?'pmeds':'meds');if(ad){const w=document.querySelector(`#pmWho [data-pmw="${f.kid}"]`);if(w)w.click()}else if(window.__medKidGo)__medKidGo(f.kid);return flash(()=>ad?(b=>b&&b.closest('.pm-day'))(document.querySelector(`#pmeds [data-pm-take="${Q(f.id)}"]`)||document.querySelector(`#pmeds [data-pm-del="${Q(f.id)}"]`)):(b=>b&&b.closest('.md-plan'))(document.querySelector(`#mdPlans [data-plan-del="${Q(f.id)}"]`)))}
+  if(g==='meds'){const ad=f.kid==='mom'||f.kid==='dad';show(ad?'pmeds':'meds');if(ad){const w=document.querySelector(`#pmWho [data-pmw="${f.kid}"]`);if(w)w.click()}else if(window.__medKidGo){__medTab('alarm');__medKidGo(f.kid)}return flash(()=>ad?(b=>b&&b.closest('.pm-day'))(document.querySelector(`#pmeds [data-pm-take="${Q(f.id)}"]`)||document.querySelector(`#pmeds [data-pm-del="${Q(f.id)}"]`)):(b=>b&&b.closest('.md-plan'))(document.querySelector(`#mdPlans [data-plan-del="${Q(f.id)}"]`)))}
   if(g==='tasks'){show('tasks');return flash(()=>(b=>b&&b.closest('.item'))(document.querySelector(`#taskList [data-taskedit="${Q(f.i)}"]`)))}
   show(g)};
  window.famOpenRow=openRow;
@@ -12152,6 +12164,20 @@ body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:
 .cr-tlgo{border:0;background:none;padding:3px 0 0;margin:0;font:inherit;font-size:12.5px;color:#b4708f;cursor:pointer;text-align:left}[data-tlgo]{cursor:pointer}
 #tlList .tl-cg{cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9cd;text-underline-offset:3px;text-decoration-thickness:1px}
 .rx-ok{font-style:normal;font-size:11.5px;color:#4d8a6c;background:#e3f4ea;border-radius:8px;padding:0 7px;margin-left:4px}
+
+/* 투약: 체온 | 약 | 알람, 접었다 폈다 하는 단계 */
+.md-seg{display:flex;gap:4px;padding:4px;margin:10px 0 12px;border-radius:16px;background:#ece5f8}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-seg{background:#f8e8ec}
+.md-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:36px;padding:0 6px;border:0;border-radius:13px;background:none;box-shadow:none;font:inherit;font-size:14px;color:#857a9f;cursor:pointer}
+.md-seg button.on{background:#fff;color:#4f4568;font-weight:700}.md-seg svg{width:15px;height:15px;flex:none}
+.md-stp{border:1px solid #e6def2;border-radius:18px;background:#fffdfe;margin-bottom:8px}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-stp{border:1px solid #f2e1e6}
+.md-sth{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:9px 13px;border:0;background:none;box-shadow:none;font:inherit;color:#4f4568;text-align:left;cursor:pointer}
+.md-sth i{flex:none;width:23px;height:23px;border-radius:50%;background:#e4d9f6;color:#6a5896;font-style:normal;font-size:12.5px;line-height:23px;text-align:center}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-sth i{background:#f6dce3;color:#866873}
+.md-stp.open .md-sth i{background:#b9a2e6;color:#fff}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-stp.open .md-sth i{background:#e5a6b8}.md-stp.ok .md-sth i{background:#cdeadb;color:#3f7a5e}
+.md-sth b{flex:none;font-size:15px}.md-sth span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#8d84a0}
+.md-sth em{flex:none;width:8px;height:8px;margin:0 3px 3px auto;border:solid #a99bc4;border-width:0 1.8px 1.8px 0!important;transform:rotate(45deg)}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-sth em{border:solid #c49ea9}.md-stp.open .md-sth em{transform:rotate(-135deg);margin-bottom:-4px}
+.md-stb{display:none;padding:0 13px 13px}.md-stp.open .md-stb{display:block}
+.md-tr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #eee7f5}:where(html:not(.th-lav) body.pc3,html.th-be body) .md-tr{border-bottom:1px solid #f6e9ed}.md-tr:last-child{border:0}.md-tr em{font-style:normal;font-size:13px;color:#8d84a0;width:76px}.md-tr u{width:10px;height:10px;border-radius:50%;text-decoration:none}
+.md-stb .cp-save .btn{height:38px;min-height:38px;padding:0 20px}
 </style>
 <style id="pc-theme">/* ===== 넓은 컴퓨터 (body.pc3) ===== 위: 제목·날짜 | 앱 버튼·날씨, 아래: 캘린더 1.5 | 오늘 하루 0.7 | 위젯 1.5 */
 html:has(body.pc3),body.pc3{background:var(--cfffcf6,#fffcf6)}

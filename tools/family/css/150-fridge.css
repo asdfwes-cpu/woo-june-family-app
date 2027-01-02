@@ -202,3 +202,17 @@ body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:
 .cr-tlgo{border:0;background:none;padding:3px 0 0;margin:0;font:inherit;font-size:12.5px;color:#b4708f;cursor:pointer;text-align:left}[data-tlgo]{cursor:pointer}
 #tlList .tl-cg{cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9cd;text-underline-offset:3px;text-decoration-thickness:1px}
 .rx-ok{font-style:normal;font-size:11.5px;color:#4d8a6c;background:#e3f4ea;border-radius:8px;padding:0 7px;margin-left:4px}
+
+/* 투약: 체온 | 약 | 알람, 접었다 폈다 하는 단계 */
+.md-seg{display:flex;gap:4px;padding:4px;margin:10px 0 12px;border-radius:16px;background:#ece5f8}
+.md-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:36px;padding:0 6px;border:0;border-radius:13px;background:none;box-shadow:none;font:inherit;font-size:14px;color:#857a9f;cursor:pointer}
+.md-seg button.on{background:#fff;color:#4f4568;font-weight:700}.md-seg svg{width:15px;height:15px;flex:none}
+.md-stp{border:1px solid #e6def2;border-radius:18px;background:#fffdfe;margin-bottom:8px}
+.md-sth{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:9px 13px;border:0;background:none;box-shadow:none;font:inherit;color:#4f4568;text-align:left;cursor:pointer}
+.md-sth i{flex:none;width:23px;height:23px;border-radius:50%;background:#e4d9f6;color:#6a5896;font-style:normal;font-size:12.5px;line-height:23px;text-align:center}
+.md-stp.open .md-sth i{background:#b9a2e6;color:#fff}.md-stp.ok .md-sth i{background:#cdeadb;color:#3f7a5e}
+.md-sth b{flex:none;font-size:15px}.md-sth span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#8d84a0}
+.md-sth em{flex:none;width:8px;height:8px;margin:0 3px 3px auto;border:solid #a99bc4;border-width:0 1.8px 1.8px 0!important;transform:rotate(45deg)}.md-stp.open .md-sth em{transform:rotate(-135deg);margin-bottom:-4px}
+.md-stb{display:none;padding:0 13px 13px}.md-stp.open .md-stb{display:block}
+.md-tr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #eee7f5}.md-tr:last-child{border:0}.md-tr em{font-style:normal;font-size:13px;color:#8d84a0;width:76px}.md-tr u{width:10px;height:10px;border-radius:50%;text-decoration:none}
+.md-stb .cp-save .btn{height:38px;min-height:38px;padding:0 20px}

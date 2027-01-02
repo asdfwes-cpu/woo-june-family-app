@@ -550,7 +550,7 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
   const sm=$('mdSummary');sm.hidden=!rows.length;if(rows.length)sm.innerHTML=`<span>이 날 투약 ${rows.length}회</span>`;
   st.mdMode=st.mdMode||'write';$('meds').classList.toggle('md-view',st.mdMode==='view');$('meds').classList.toggle('md-graph',st.mdMode==='graph');$('mdModeBtn').textContent=st.mdMode==='view'?'기록 쓰기':'타임라인';
   {const cold=st.mdCat==='cold';$('meds').classList.toggle('md-cold',cold);if(cold){$('mdDoseLabel').textContent='1회 용량';$('mdDose').placeholder='예: 5mL, 1포, 1정';$('mdDose').inputMode='text'}else $('mdDose').inputMode='decimal'}
-  $('mdTempBox').hidden=!st.mdTempOpen||st.mdMode!=='write';$('mdWriteBtn').hidden=st.mdMode!=='graph';['mdTempHead','mdPlanBtn','mdMyBtn'].forEach(i=>$(i).hidden=st.mdMode!=='write');$('mdGraphBtn').hidden=st.mdMode!=='view';$('mdScanBtn').hidden=st.mdMode==='view';
+  $('mdWriteBtn').hidden=st.mdMode!=='graph';$('mdGraphBtn').hidden=st.mdMode!=='view';mdUI();
   if(st.mdMode==='graph')renderMdGraph();
   st.mdMonth=st.mdMonth||famNowYM();famMNav($('mdMonthNav'),st.mdMonth,ym=>{st.mdMonth=ym;renderMeds()});const by={};mine.filter(x=>(x.date||'').startsWith(st.mdMonth)).forEach(x=>{(by[x.date]=by[x.date]||[]).push(x)});read('timeline',[]).filter(x=>x.child===k&&x.type==='temp'&&num(x.amount)>0&&(x.date||'').startsWith(st.mdMonth)).forEach(x=>{(by[x.date]=by[x.date]||[]).push({...x,_temp:1})});const WK=['일','월','화','수','목','금','토'];
   const ME=st.mdTlEd||{},kOf=x=>(x._temp?'t:':'m:')+x.id;
@@ -570,12 +570,12 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
  const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0?a:b};
  const missMsg=m=>{const t=m.length===1?m[0]+josa(m[0],'이','가'):m.slice(0,-1).join(', ')+josa(m[m.length-2],'과','와')+' '+m[m.length-1]+josa(m[m.length-1],'이','가');return t+' 입력되지 않았습니다.'};
  const askMissing=(m,go)=>confirmSheet({title:'입력되지 않은 항목이 있어요',lines:[{k:'미입력',v:missMsg(m),s:'warn'},{k:'확인',v:'그래도 저장하시겠어요?',s:'ok'}],okText:'저장',noText:'취소',onOk:go});
- const tempAlso=c=>{if(!st.mdTempOpen)return;const v=num($('mdTempVal').value);if(!(v>=34&&v<=43))return;const a=read('timeline',[]);a.push({id:Date.now().toString(36)+'t',child:c.kid,date:$('mdTempDate').value||c.date,time:FamilyTime.norm($('mdTempTime'))||c.time,end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);st.mdTempOpen=false;$('mdTempVal').value=''};
+ const tempAlso=c=>{if(!st.mdTempOpen)return;const v=num($('mdTempVal').value);if(!(v>=34&&v<=43))return;const a=read('timeline',[]);a.push({id:Date.now().toString(36)+'t',child:c.kid,date:$('mdTempDate').value||c.date,time:FamilyTime.norm($('mdTempTime'))||c.time,end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);$('mdTempVal').value=''};
  $('mdSave').onclick=()=>{
   const c=mdCtx();
   if(st.mdCat==='cold'){
    const name=$('mdCName').value.trim(),dose=$('mdDose').value.trim(),m=[];if(!name)m.push('약 이름');if(!dose)m.push('1회 용량');
-   const go=()=>{tempAlso(c);const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:'custom:'+(name||'감기약'),drug:'custom',name:name||'감기약',ml:0,unit:'',dose,conc:0,mg:0,weight:0,route:st.mdRoute,cat:'cold',sub:st.mdSub,sym:st.mdSub==='symptom'?st.mdSym:'',per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name,dose,per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:st.mdRoute};$('mdDose').value='';$('mdTime').value=nowT();renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
+   const go=()=>{tempAlso(c);const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:'custom:'+(name||'감기약'),drug:'custom',name:name||'감기약',ml:0,unit:'',dose,conc:0,mg:0,weight:0,route:st.mdRoute,cat:'cold',sub:st.mdSub,sym:st.mdSub==='symptom'?st.mdSym:'',per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name,dose,per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:st.mdRoute};$('mdDose').value='';$('mdTime').value=nowT();st.mdStp=1;renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
    if(m.length)askMissing(m,go);else go();return}
   const ev=renderCheck();
   const missRe=/^(몸무게|약 이름|약 성분 함량|1회 용량\()/,block=ev.errs.filter(e=>!missRe.test(e));
@@ -584,7 +584,7 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
   const go=()=>{tempAlso(c);
    const a=read('meds',[]);a.push({id:Date.now().toString(36),child:c.kid,date:c.date,time:c.time,cls:c.drug.cls,drug:c.drug.key,name:c.drug.n,ml:c.ml||0,unit:c.unit,conc:c.conc||0,mg:ev.mg||0,weight:c.weight||0,route:c.route,cat:c.cat,sub:c.sub,per:+$('mdPer').value||'',days:+$('mdDays').value||'',done:false});save('meds',a);const ap={name:c.drug.key==='custom'?$('mdCName').value.trim():c.drug.n,dose:c.ml?c.ml+(c.unit||'mL'):'',per:+$('mdPer').value||0,days:+$('mdDays').value||0,route:c.route};
    if(c.weight>0){const w=read('medWeights',{});w[c.kid]=c.weight;save('medWeights',w)}if(!liqFixed()&&c.conc>0){const cc=read('medConc',{});cc[$('mdConc').dataset.d]=c.conc;save('medConc',cc)}
-   $('mdDose').value='';$('mdTime').value=nowT();renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
+   $('mdDose').value='';$('mdTime').value=nowT();st.mdStp=1;renderMeds();toast('투약 기록을 저장했어요.');askPlan(ap)};
   if(miss.length){askMissing(miss,go);return}
   confirmSheet({title:'5 Right 최종 확인',lines:ev.R.map(r=>({k:r.k,v:r.v,sub:r.sub,s:r.s})).concat(ev.warns.map(w=>({k:'주의',v:w,s:'warn'}))),okText:'확인했어요',noText:'아니오',onOk:go});
  };
@@ -592,12 +592,22 @@ const WAYS={'물약':{u:'mL',i:'<svg viewBox="0 0 24 24" fill="none" stroke="#8b
  $('mdWriteBtn').onclick=()=>{st.mdMode='write';renderMeds()};
  $('mdModeBtn').onclick=()=>{st.mdMode=st.mdMode==='view'?'write':'view';renderMeds()};
  $('mdGraphBtn').onclick=()=>{st.mdMode='graph';renderMeds()};
- const openTemp=()=>{st.mdTempOpen=!st.mdTempOpen;if(st.mdTempOpen){$('mdTempDate').value=today();$('mdTempTime').value=nowT();$('mdTempVal').value=''}renderMeds();if(st.mdTempOpen)$('mdTempBox').scrollIntoView({block:'center'})};
- $('meds').addEventListener('click',e=>{if(e.target.closest('[data-md-temp]'))openTemp()});
- $('mdTempCancel').onclick=()=>{st.mdTempOpen=false;renderMeds()};
+ /* 투약 화면 배치: 체온 | 약 | 알람으로 나누고, 약은 무슨 약 → 얼마나 → 언제 세 단계를 접었다 폈다 */
+ function mdTab(t){if(t)st.mdTab=t;st.mdTempOpen=st.mdTab==='temp';if(st.mdTempOpen){$('mdTempDate').value=today();$('mdTempDate').dispatchEvent(new Event('change',{bubbles:true}));$('mdTempTime').value=nowT();$('mdTempVal').value=''}mdUI()}
+ window.__medTab=t=>{st.mdMode='write';mdTab(t);renderMeds()};
+ function mdStep(n,go){st.mdStp=n;mdUI();if(go&&n){const e=document.querySelector(`#mdPaneM [data-stp="${n}"]`),t=e.getBoundingClientRect().top;if(t<90||t>innerHeight*.6)e.scrollIntoView({block:'start',behavior:'smooth'})}}
+ function mdUI(){const tab=st.mdTab=st.mdTab||'med';if(st.mdStp==null)st.mdStp=1;
+  document.querySelectorAll('#mdTabs [data-mdtab]').forEach(b=>{const o=b.dataset.mdtab===tab;b.classList.toggle('on',o);b.setAttribute('aria-selected',o)});
+  $('mdPaneT').hidden=tab!=='temp';$('mdPaneM').hidden=tab!=='med';$('mdPaneA').hidden=tab!=='alarm';$('mdNote').hidden=tab!=='med'&&(st.mdMode||'write')==='write';
+  const cold=st.mdCat==='cold',cat=!cold?'해열진통제':st.mdSub==='abx'?'항생제':st.mdSub==='inj'?'자가주사':({cough:'진해거담제',allergy:'알레르기약'}[st.mdSym]||'증상약'),cn=$('mdCName').value.trim(),nm=cold||st.mdDrug==='custom'?cn:(DRUGS[st.mdDrug]||{}).n||'',ds=$('mdDose').value.trim(),un=cold?'':wayUnit(st.mdRoute),d=$('mdDate').value||today();
+  const S={1:nm?nm+' · '+cat:cat+' · 이름을 적어 주세요',2:ds?`${st.mdRoute} · ${ds}${/^[\d.]+$/.test(ds)?un:''}`:st.mdRoute+' · 용량을 적어 주세요',3:(d===today()?'오늘':d.slice(5).replace('-','.'))+' '+($('mdTime').value?FamilyTime.fmt($('mdTime').value):'')},ok={1:!!nm,2:!!ds,3:false};
+  document.querySelectorAll('#mdPaneM .md-stp').forEach(e=>{const n=+e.dataset.stp,o=n===st.mdStp;e.classList.toggle('open',o);e.classList.toggle('ok',!o&&ok[n]);e.querySelector('.md-sth').setAttribute('aria-expanded',o);e.querySelector('.md-sth i').textContent=!o&&ok[n]?'✓':n;e.querySelector('.md-sth span').textContent=o?'':S[n]});
+  if(tab==='temp'){const L=read('timeline',[]).filter(x=>x.child===st.mdKid&&x.type==='temp'&&x.date===today()&&num(x.amount)>0).sort((a,b)=>(b.time||'').localeCompare(a.time||''));$('mdTToday').innerHTML=`<div class="st-h" style="margin-top:12px">오늘 체온</div>`+(L.length?L.map(x=>`<div class="md-tr"><em>${esc(FamilyTime.fmt(x.time))}</em><u style="background:${tempClr(x.amount)}"></u><b style="color:${tempClr(x.amount,1)}">${esc(x.amount)}℃</b></div>`).join(''):'<div class="cp-empty" style="padding:12px 0">오늘 잰 체온이 아직 없어요.</div>')}}
+ $('meds').addEventListener('click',e=>{const t=e.target.closest('[data-mdtab]');if(t)return mdTab(t.dataset.mdtab);const h=e.target.closest('[data-mdstp]');if(h){const n=+h.dataset.mdstp;return mdStep(st.mdStp===n?0:n)}const x=e.target.closest('[data-mdnx]');if(x)mdStep(+x.dataset.mdnx,1)});
+ ['mdDose','mdCName','mdTime','mdDate'].forEach(i=>['input','change'].forEach(v=>$(i).addEventListener(v,mdUI)));
  $('mdTempSave').onclick=()=>{const v=num($('mdTempVal').value);if(!(v>=34&&v<=43)){toast('체온을 34~43 사이로 입력해 주세요.');return}
   const a=read('timeline',[]);a.push({id:Date.now().toString(36),child:st.mdKid,date:$('mdTempDate').value||today(),time:FamilyTime.norm($('mdTempTime')),end:'',type:'temp',sub:'',amount:String(v),memo:''});save('timeline',a);
-  st.mdTempOpen=false;renderMeds();toast('체온을 저장했어요.')};
+  $('mdTempVal').value='';$('mdTempTime').value=nowT();renderMeds();toast('체온을 저장했어요.')};
  FamilyPickers.date({input:$('mdTempDate'),triggerId:'mdTempDatePicker',label:'날짜 선택'});timeAttach($('mdTempTime'));
  function renderMdGraph(){
   const host=$('mdGraph'),k=st.mdKid,H=3600000,rg=st.mdGR||1,span=rg*24*H;
@@ -792,7 +802,7 @@ window.famScanParse=function(texts){
   if(r.dose){const u=r.dose.unit;o.dose=(r.dose.amt?r.dose.amt+u:'');if(r.rt)o.route=r.rt;else if(/정|캡슐/.test(u))o.route='알약';if(/g|정/.test(u)&&o.route==='가루약')st.mdPow=u==='g'?'dry':'tab';if(/mL|ml|cc/.test(u)){o.route='물약';if(+r.dose.amt)o.ml=+r.dose.amt}}
   /* 앞 약의 용량이 남지 않게 먼저 비움 */$('mdDose').value='';st.mdMode='write';familyMedPrefill(o);const b=$('mdScanMsg').querySelector(`[data-scan-use="${i}"]`);if(b)b.textContent='입력됨'};
  $('mdScanMsg').addEventListener('click',e=>{const pb=e.target.closest('[data-scan-plan]');if(pb){const i=+pb.dataset.scanPlan,r=scanRes[i];if(!r)return;const nm=($('mdScanMsg').querySelector(`[data-scan-name="${i}"]`)||{}).value||r.name;planSheet({name:nm,per:r.dose&&r.dose.per,days:r.dose&&r.dose.days});return}const b=e.target.closest('[data-scan-use]');if(b)useScan(+b.dataset.scanUse)});
- $('mdScanBtn').onclick=()=>famPick($('mdScanFile'));
+ $('mdScanBtn').onclick=()=>{mdTab('med');mdStep(1);famPick($('mdScanFile'))};
  $('mdScanFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   scanMsg('사진을 읽는 중이에요… 처음에는 한글 데이터를 내려받느라 1분쯤 걸릴 수 있어요.');
@@ -815,13 +825,13 @@ window.famScanParse=function(texts){
   }catch(err){try{w&&await w.terminate();e2&&await e2.terminate()}catch(_){}scanMsg(err&&err.message==='load'?'글자 인식 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.')}
  };
 
- window.familyMedPrefill=o=>{if(o.route&&WAYS[o.route])st.mdRoute=o.route;if(o.kid)st.mdKid=o.kid;
+ window.familyMedPrefill=o=>{st.mdTab='med';st.mdTempOpen=false;st.mdStp=2;/* 채운 용량을 바로 확인하게 2단계를 펼침 */if(o.route&&WAYS[o.route])st.mdRoute=o.route;if(o.kid)st.mdKid=o.kid;
   if(o.cat&&CATN2[o.cat]){st.mdCat=o.cat;if(o.cat==='cold'&&o.sub)st.mdSub=o.sub;if(o.sym)st.mdSym=o.sym}
   if(o.drug&&DRUGS[o.drug]){st.mdDrug=o.drug;if(o.drug!=='custom'&&!o.cat)st.mdCat='fever'}
   if(o.date)$('mdDate').value=o.date;if(o.time)$('mdTime').value=o.time;show('meds');
   if(typeof renderMeds==='function')renderMeds();
   if(o.name!=null&&$('mdCName'))$('mdCName').value=o.name;
-  if(o.ml)$('mdDose').value=o.ml;else if(o.dose)$('mdDose').value=o.dose;renderCheck()};
+  if(o.ml)$('mdDose').value=st.mdCat==='cold'?o.ml+'mL':o.ml;else if(o.dose)$('mdDose').value=o.dose;renderCheck();mdUI()};
  const CATN2={fever:1,cold:1,etc:1};
  /* ===== 내 약: 등록·조회·심평원 캡처 불러오기 ===== */
  const MYHINT='캡처는 건강보험심사평가원의 ‘내 약 한눈에 보기’나 시중 판매약 상자, 처방전 등 다 가능해요.';
