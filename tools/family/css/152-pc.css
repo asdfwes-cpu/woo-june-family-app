@@ -305,3 +305,9 @@ body.pc3 #monthCalendar .cal-entry-label.calendar-all-day-entry.bs{width:calc(10
 #monthCalendar .calendar-multiday-segment>span{text-align:center!important}
 /* 가운데로 옮긴 글씨가 뒤 칸 막대에 가리지 않게 */
 #monthCalendar .cal-cell:has(.calendar-multiday-segment>span),body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:4}
+/* 폰: 막대 한 줄에 띄어쓰기를 넣고도 네 글자(경택 연준)가 들어가게 안쪽 여백을 줄이고, 낱말 가운데서 끊지 않음 */
+body:not(.pc3) #monthCalendar .calendar-multiday-segment>span.wrap{padding:1px 2px;word-break:keep-all;overflow-wrap:anywhere}
+body:not(.pc3) #monthCalendar .cal-entry-label.calendar-all-day-entry:not(.bs){padding-left:2px!important;padding-right:2px!important}
+body:not(.pc3) #monthCalendar .calendar-all-day-entry>span{text-align:center!important;font-size:clamp(8px,2.15vw,10px)!important;letter-spacing:-.2px}
+/* 숫자가 가운데로 와서 일기 표정은 칸 오른쪽 끝으로 */
+body:not(.pc3) .dy-mk{right:-4px}
