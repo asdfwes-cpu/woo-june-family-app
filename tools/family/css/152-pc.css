@@ -311,3 +311,4 @@ body:not(.pc3) #monthCalendar .cal-entry-label.calendar-all-day-entry:not(.bs){p
 body:not(.pc3) #monthCalendar .calendar-all-day-entry>span{text-align:center!important;font-size:clamp(8px,2.15vw,10px)!important;letter-spacing:-.2px}
 /* 숫자가 가운데로 와서 일기 표정은 칸 오른쪽 끝으로 */
 body:not(.pc3) .dy-mk{right:-4px}
+.pd-tp{font-weight:600}.md-legend .md-tl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0 5px;flex-basis:100%}.md-legend .md-tl i{margin:0 0 0 6px}
