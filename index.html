@@ -2016,7 +2016,12 @@ function famFitBars(){const g=$('monthCalendar');if(!g)return;const H={};
  try{famCalFit()}catch(e){}
  g.querySelectorAll('.calendar-multiday-segment > span').forEach(sp=>{if(sp.classList.contains('cl6')){if(+sp.dataset.n>1){const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,sp.offsetHeight)}return}sp.classList.remove('wrap');if(!sp.clientWidth||sp.scrollWidth<=sp.clientWidth+1)return;
   sp.classList.add('wrap');const seg=sp.parentElement,k=seg.dataset.wk+'|'+seg.dataset.lane+'|'+(seg.dataset.eventStart||'')+'|'+(seg.dataset.eventEnd||'');H[k]=Math.max(H[k]||14,Math.min(sp.scrollHeight,40))});
- for(const k in H){const [wk,l,es,ee]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"][data-event-start="${es}"][data-event-end="${ee}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}}
+ for(const k in H){const [wk,l,es,ee]=k.split('|');g.querySelectorAll(`[data-wk="${wk}"][data-lane="${l}"][data-event-start="${es}"][data-event-end="${ee}"]`).forEach(el=>{el.style.height=el.style.minHeight=H[k]+'px'})}
+ famBarC(g)}
+/* 하루짜리 막대: 한 줄이면 글씨를 가운데로(bc), 글씨가 짧으면 막대 양 끝도 조금 줄여(bs) 옆 날짜와 떨어지게 */
+function famBarC(g){const L=[...g.querySelectorAll('.calendar-single-entry.calendar-all-day-entry')];L.forEach(e=>e.classList.remove('bc','bs'));const cut=document.body.classList.contains('pc3')?12:6;
+ const R=L.map(e=>{const s=e.querySelector('span'),c=e.parentElement;if(!s||!s.textContent.trim()||!c.clientWidth)return 0;const r=document.createRange();r.selectNodeContents(s);const q=[...r.getClientRects()].filter(x=>x.width>1);if(!q.length||new Set(q.map(x=>Math.round(x.top/4))).size>1||r.getBoundingClientRect().height>q[0].height*1.5)return 0;return r.getBoundingClientRect().width/(c.getBoundingClientRect().width/c.offsetWidth)+6<=c.clientWidth-cut?2:1});
+ L.forEach((e,i)=>{if(R[i])e.classList.add('bc');if(R[i]>1)e.classList.add('bs')})}
 window.addEventListener('resize',()=>{clearTimeout(window.__famFitT);window.__famFitT=setTimeout(()=>{famFitBars();try{famStkFit()}catch(e){}},200)});try{document.fonts&&document.fonts.ready.then(()=>{try{famStkFit()}catch(e){}})}catch(e){}
 function calendarReadableText(hex){
  const h=hex.replace('#',''),r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
@@ -8929,8 +8934,8 @@ body.no-kids :is(#hgKid,#homeChildGrid,#homeBabyPanel,#homeGrowthPanel,#homeTvPa
   {d:'12월 10일',t:'성장 그래프 · 캘린더 위젯',g:[['성장·위젯',['성장 그래프: 측정 사이가 긴 기간은 줄여서 (〃 표시)','캘린더 위젯에서 6달 전~12달 뒤까지 넘겨 보기 (새 APK)']]],f:['등원복 위젯에서 준비물이 두 줄인 날만 위로 올라가던 것']},
   {d:'12월 9일',t:'알람 · 성장 그래프',g:[['알람',['TV 타이머가 끝나면 앱이 꺼져 있어도 알림·목소리','복약·새벽배송 알람이 앱이 꺼져 있어도 제시간에','설정 › 권한 설정에 ‘1분 뒤 테스트 · 점검’']],['성장',['성장 그래프 전체를 한 화면에, 확대는 그대로 유지','점을 누르면 몇 백분위쯤인지','누적 기록: 키·몸무게를 한 표로']],['육아 기록',['양 칸 옆에 계산기','‘1달’ 보기 이름을 ‘한 달’로']]],f:['일부 날짜 칸에 기본 달력이 뜨던 것','앱을 열면 놓친 알람이 한꺼번에 울리던 것','위젯 일정 겹침·글씨 잘림·간격']}];
  /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 오래된 줄은 지워요. */
- const NEWS={ver:'2027-01-02f',
-  groups:[['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']],['육아 타임라인',['날짜를 누르면 날짜 선택 창이 열려서 원하는 날로 바로 갈 수 있어요. 한 달 보기에서는 달을 골라요','병원 기록에서 저절로 들어간 일정은, 캘린더 날짜 상세에서 누르면 그 육아 기록으로 넘어가요. 타임라인에서도 병원 이름이나 다음 진료를 누르면 그날 캘린더로 가요','병원 다음 예약은 일정 색에 ‘병원’이라고 이름 붙인 색으로 들어가요','밤잠은 전날 기록에 있지만, 오늘 타임라인에도 몇 시에 일어났는지 한 줄로 보여요']],['처방전 촬영',['병원 처방전 표와 약국 복약안내를 읽어요. 약마다 한 번 먹는 양, 하루 몇 번, 며칠분인지 나와요','용량은 확실할 때만 채워요. 확실하지 않으면 비워 두니 봉투를 보고 적어 주세요']]],
+ const NEWS={ver:'2027-01-02g',
+  groups:[['캘린더',['날짜 숫자와 막대 글씨를 칸 가운데로 맞추고, 짧은 일정은 막대 끝을 조금 줄였어요']],['수면 기록',['‘중간에 깼어요’ 옆에 ‘밤중수유’가 생겼어요. 먹은 시각과 양을 적으면 수유 기록에 바로 들어가고, 잔 시간은 그대로예요']],['육아 타임라인',['날짜를 누르면 날짜 선택 창이 열려서 원하는 날로 바로 갈 수 있어요. 한 달 보기에서는 달을 골라요','병원 기록에서 저절로 들어간 일정은, 캘린더 날짜 상세에서 누르면 그 육아 기록으로 넘어가요. 타임라인에서도 병원 이름이나 다음 진료를 누르면 그날 캘린더로 가요','병원 다음 예약은 일정 색에 ‘병원’이라고 이름 붙인 색으로 들어가요','밤잠은 전날 기록에 있지만, 오늘 타임라인에도 몇 시에 일어났는지 한 줄로 보여요']],['처방전 촬영',['병원 처방전 표와 약국 복약안내를 읽어요. 약마다 한 번 먹는 양, 하루 몇 번, 며칠분인지 나와요','용량은 확실할 때만 채워요. 확실하지 않으면 비워 두니 봉투를 보고 적어 주세요']]],
   add:[],
   fix:[]};
 
@@ -12438,4 +12443,17 @@ html.md-open{overflow:hidden}
 #mdSheet .ms-b{all:unset;box-sizing:border-box;height:30px;padding:0 12px;border-radius:15px;background:linear-gradient(90deg,var(--cfdebf0,#fdebf0),var(--cf9dbe5,#f9dbe5));color:var(--c5b4852,#5b4852);font-size:12.5px;line-height:30px;white-space:nowrap;cursor:pointer}#mdSheet .ms-b[hidden]{display:none}
 #mdSheet .ms-w{display:grid;grid-template-columns:20px repeat(7,1fr) 20px;align-items:center;padding:2px 8px 8px;touch-action:none}#mdSheet .ms-w button{all:unset;display:flex;flex-direction:column;align-items:center;color:var(--ca58b97,#a58b97);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}#mdSheet .ms-w [data-mw]{height:40px;justify-content:center;font-size:19px}#mdSheet .ms-w small{font-size:12px}#mdSheet .ms-w b{display:grid;place-items:center;width:33px;height:33px;margin-top:2px;border-radius:50%;font-size:15px;font-weight:400;color:var(--c5b4852,#5b4852)}#mdSheet .ms-w .td b{font-weight:700}#mdSheet .ms-w .on b{background:var(--cf8cfdc,#f8cfdc);font-weight:700}#mdSheet .ms-w i{width:5px;height:5px;margin-top:2px;border-radius:50%;background:#f2b3c6}#mdSheet .ms-w i.no{visibility:hidden}
 #mdSheet .ms-l{position:relative;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:8px 18px 26px}#mdSheet .pdr u{box-shadow:0 0 0 3px var(--ms)}#mdSheet .pdr.now em{left:-69px}
+
+/* 캘린더: 숫자는 칸 가운데, 막대도 숫자와 같은 가운데 줄에 */
+#monthCalendar .cal-cell b{margin-left:auto!important;margin-right:auto!important}
+#monthCalendar .cal-lunar{padding-left:calc(50% + 8px)!important}
+body.pc3 #monthCalendar .cal-lunar{padding-left:calc(50% + 14px)!important}
+#monthCalendar .cal-entry-label.calendar-all-day-entry{width:calc(100% + 2px)!important;margin-left:-1px!important;margin-right:-1px!important;padding-left:5px!important;padding-right:3px!important}
+#monthCalendar .cal-entry-label.calendar-all-day-entry.bc{padding-left:2px!important;padding-right:2px!important}
+#monthCalendar .cal-entry-label.calendar-all-day-entry.bc>span{text-align:center!important}
+#monthCalendar .cal-entry-label.calendar-all-day-entry.bs{width:calc(100% - 6px)!important;margin-left:3px!important;margin-right:3px!important}
+body.pc3 #monthCalendar .cal-entry-label.calendar-all-day-entry.bs{width:calc(100% - 12px)!important;margin-left:6px!important;margin-right:6px!important}
+#monthCalendar .calendar-multiday-segment>span{text-align:center!important}
+/* 가운데로 옮긴 글씨가 뒤 칸 막대에 가리지 않게 */
+#monthCalendar .cal-cell:has(.calendar-multiday-segment>span),body.pc3 #monthCalendar .cal-cell:has(.seg-l-round.seg-r-flat){z-index:4}
 </style>
