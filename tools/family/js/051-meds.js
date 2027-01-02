@@ -662,7 +662,7 @@ function hits(n){const out=[];
  D.concat(MY).forEach(it=>it.a.forEach(al=>{const L=al.length;if(L<3)return;let best=9,pos=-1,len=L;
   for(let l=Math.max(2,L-1);l<=L+1;l++)for(let i=0;i+l<=n.length;i++){const w=n.slice(i,i+l);if(!/[가-힣]/.test(w))continue;const d=fz(w,al);if(d<best){best=d;pos=i;len=l}}
   const sure=best<=0.13,maybe=best<=0.36&&L>=4;if(sure||maybe)out.push({it,al,pos,sure,score:best})}));return out}
-function doses(n){const o=[],re=/(\d(?:\.\d)?)?(정|포|캡슐|mL|ml|cc)(?:씩|색)(\d)(?:회|호)(\d{1,2})일/g;let m;while((m=re.exec(n)))o.push({pos:m.index,amt:m[1]||'',unit:m[2],per:+m[3],days:+m[4]});
+function doses(n){const o=[],re=/(\d+(?:\.\d+)?)?(정|포|캡슐|mL|ml|cc)(?:씩|색)(\d)(?:회|호)(\d{1,2})일/g;let m;const okA=(v,u)=>{v=String(v||'').replace(/^0(\d{2,})$/,'0.$1');return +v>0&&+v<=(/m|c/i.test(u)?30:4)?v:''};while((m=re.exec(n)))o.push({pos:m.index,amt:okA(m[1],m[2]),unit:m[2],per:+m[3],days:+m[4]});
  if(!o.length){const r2=/(\d)(?:회|호)(\d{1,2})일/g;while((m=r2.exec(n)))o.push({pos:m.index,amt:'',unit:'',per:+m[1],days:+m[2]})}return o}
 const dl=d=>d?`${d.amt?d.amt+d.unit+'씩 ':''}하루 ${d.per}회${d.days?`, ${d.days}일분`:''}`:'';
 window.famScanParse=function(texts){
@@ -676,7 +676,7 @@ window.famScanParse=function(texts){
  {const ms=res.filter(r=>r.my);for(let i=res.length-1;i>=0;i--){const r=res[i];if(r.my)continue;const m=ms.find(m=>m.ci===r.ci&&Math.abs(m.pos-r.pos)<=3);if(m){if(!m.drug)m.drug=r.drug;res.splice(i,1)}}}
  [['abx','cold','abx'],['symptom','cold','symptom'],['fever','etc','']].forEach(([k,c,s])=>{if(cls.has(k)&&!have(k)&&!(k==='symptom'&&res.some(r=>r.sub==='symptom')))res.push({name:'',cat:c,sub:s,drug:'',sure:false,unknown:true,ci:-1,pos:1e9})});
  const cnt={};DS.forEach(d=>{const k=dl(d);cnt[k]=(cnt[k]||0)+1});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const topD=DS.filter(d=>d.amt).sort((a,b)=>cnt[dl(b)]-cnt[dl(a)])[0]||DS.find(d=>dl(d)===top)||null;
- res.forEach(r=>{let d=null,bd=1e9;DS.forEach(x=>{if(x.ci===r.ci&&r.ci>=0){const g=Math.abs(x.pos-r.pos);if(g<bd){bd=g;d=x}}});r.dose=d||topD;r.doseText=dl(r.dose);if((!r.dose||!r.dose.amt)&&topD&&topD.amt)r.dose=topD,r.doseText=dl(topD)});
+ res.forEach(r=>{let d=null,bd=1e9;DS.forEach(x=>{if(x.ci===r.ci&&r.ci>=0){const g=Math.abs(x.pos-r.pos);if(g<bd){bd=g;d=x}}});/* 다른 약의 용량을 빌려 오지 않는다: 이름 바로 뒤에 적힌 것만 양으로 쓰고, 멀면 횟수·일수만 */const q=d||topD,near=d&&d.pos>r.pos&&d.pos-r.pos<90;r.dose=q?near?q:{...q,amt:'',unit:''}:null;r.doseText=dl(r.dose)});
  const all=norm(texts.join('')),form=/시럽|현탁|물약/.test(all)?'물약':/캡슐|정제|[0-9]정/.test(all)?'알약':'';res.forEach(r=>r.form=form);
  const seenU=new Set(),seenD=new Set();return res.sort((a,b)=>a.pos-b.pos).filter(r=>{if(r.drug){if(seenD.has(r.drug))return false;seenD.add(r.drug)}if(!r.unknown)return true;const k=r.cat+r.sub;if(seenU.has(k))return false;seenU.add(k);return true}).sort((a,b)=>a.pos-b.pos);
 };
@@ -688,6 +688,88 @@ window.famScanParse=function(texts){
  const bw=(src,rot,max,x0,y0,x1,y1)=>{const sw=src.width,sh=src.height;const cw=Math.round((x1-x0)*sw),ch=Math.round((y1-y0)*sh);const sx=Math.round(x0*sw),sy=Math.round(y0*sh);const r=Math.min(1,max/Math.max(cw,ch));const w=Math.round(cw*r),h=Math.round(ch*r);const c=document.createElement('canvas');const sw90=rot%180!==0;c.width=sw90?h:w;c.height=sw90?w:h;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.35)';g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(src,sx,sy,cw,ch,-w/2,-h/2,w,h);return c};
  const KW=/약품명|복약|주의사항|조제|정씩|일분|항생제|진통제|해열제|시럽|밀폐|실온|처방|약국|복용|보관|식후|식전|용법|용량|효능|효과|성분|저장방법/g;
  const scoreTxt=t=>{const n=t.replace(/\s+/g,'');return ((n.match(KW)||[]).length*10)+((n.match(/[가-힣]/g)||[]).length/20)};
+ /* ===== 처방전·약봉투 표 읽기 =====
+    약 이름은 한글로, 숫자 칸은 숫자 전용(eng)으로 따로 읽는다. 한글로 읽은 숫자는 2ml→201, 0.333→0.933처럼 틀리기 쉬워 용량으로 쓰지 않는다.
+    용량은 ① 한 번 양×횟수×일수=총량이 맞거나 ② 크기를 바꿔 두 번 읽은 값이 같을 때만 채우고, 아니면 비워 둔다 */
+ const RXN=/([가-힣][가-힣A-Za-z0-9]{1,15}?(?:건조시럽|현탁용분말|현탁액|시럽|과립|세립|장용캡슐|연질캡슐|캡슐|츄정|서방정|정|산|패취|패치|좌제|액))(?![가-힣])/;
+ const rxForm=n=>/건조시럽|현탁용분말/.test(n)?['가루약','g']:/과립|세립|산$/.test(n)?['가루약','포']:/시럽|액$/.test(n)?['물약','mL']:/캡슐/.test(n)?['알약','캡슐']:/정$/.test(n)?['알약','정']:/패/.test(n)?['패치','매']:/좌제/.test(n)?['좌약','개']:['',''];
+ const rxNum=s=>{const v=String(s).replace(/,/g,'.').replace(/^0(\d{2,})$/,'0.$1');return /^\d+(\.\d+)?$/.test(v)?+v:NaN};
+ /* 회색 바탕·그늘을 고르게: 칸마다 가장 밝은 값을 바탕으로 보고 나눈다 */
+ function rxFlat(c){const g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,B=Math.max(12,Math.round(Math.max(w,h)/70)),gw=Math.ceil(w/B)+1,gh=Math.ceil(h/B)+1,m=new Float32Array(gw*gh);
+  const L=new Uint8Array(w*h);for(let i=0,j=0;j<L.length;i+=4,j++)L[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;
+  for(let y=0;y<h;y++){const r=((y/B)|0)*gw;for(let x=0;x<w;x++){const k=r+((x/B)|0),v=L[y*w+x];if(v>m[k])m[k]=v}}
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(!m[y*gw+x])m[y*gw+x]=m[Math.max(0,y-1)*gw+x]||m[y*gw+Math.max(0,x-1)]||255;
+  const s=new Float32Array(gw*gh);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let t=0,n=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const yy=y+a,xx=x+b;if(yy>=0&&xx>=0&&yy<gh&&xx<gw){t+=m[yy*gw+xx];n++}}s[y*gw+x]=t/n}
+  for(let y=0;y<h;y++){const fy=Math.max(0,y/B-.5),y0=fy|0,ty=fy-y0,y1=Math.min(gh-1,y0+1);for(let x=0;x<w;x++){const fx=Math.max(0,x/B-.5),x0=fx|0,tx=fx-x0,x1=Math.min(gw-1,x0+1),b=(s[y0*gw+x0]*(1-tx)+s[y0*gw+x1]*tx)*(1-ty)+(s[y1*gw+x0]*(1-tx)+s[y1*gw+x1]*tx)*ty;
+   const j=y*w+x,v=(L[j]/Math.max(b,1)*255-110)*1.55,i=j*4;d[i]=d[i+1]=d[i+2]=v<0?0:v>255?255:v}}
+  g.putImageData(im,0,0);return c}
+ const rxCut=(src,x,y,w,h,z)=>{x=Math.max(0,x);y=Math.max(0,y);w=Math.min(src.width-x,w);h=Math.min(src.height-y,h);const c=document.createElement('canvas');c.width=Math.max(8,Math.round(w*z));c.height=Math.max(8,Math.round(h*z));const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,h,0,0,c.width,c.height);return c};
+ /* 칸을 나누는 세로줄 지우기 (1로 읽히거나 숫자를 끊어 놓음) */
+ const rxBars=c=>{const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,hit=[];for(let x=0;x<w;x++){let n=0;for(let y=0;y<h;y++){const i=(y*w+x)*4;if(Math.min(d[i],d[Math.max(0,i-4)],d[Math.min(d.length-4,i+4)])<190)n++}if(n>h*.9)hit.push(x)}hit.forEach(x=>{for(let k=-2;k<3;k++)if(x+k>=0&&x+k<w)for(let y=0;y<h;y++){const i=(y*w+x+k)*4;d[i]=d[i+1]=d[i+2]=255}});g.putImageData(im,0,0);return c};
+ const rxLines=d=>{const L=d.lines&&d.lines.length?d.lines:(d.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]));return L.map(l=>({words:(l.words||[]).map(w=>({t:String(w.text||'').replace(/㎖/g,'mL'),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1})).filter(w=>w.t.trim())})).filter(l=>l.words.length)};
+ /* 한 줄에서 약 이름과 숫자 칸의 자리를 찾는다. 낱말 사이가 넓으면 띄어 쓴 것으로 봐서 옆 칸 글자가 이름에 붙지 않게 한다 */
+ const RXNO=/금액|영수|번호|계산|합계|부담|안내|성명|약국|서식|카드|현금|원형|백색|내용|보험|환자|발행|사업/;
+ const rxMid=L=>{const a=L.slice().sort((p,q)=>p-q);return a[a.length>>1]||12};
+ function rxRow(l,need){const W=l.words,H=rxMid(W.filter(w=>/[가-힣\d]/.test(w.t)).map(w=>w.y1-w.y0));let s='';const at=[];W.forEach((w,i)=>{if(i&&w.x0-W[i-1].x1>H*.75){s+=' ';at.push(i)}for(const ch of w.t){s+=ch;at.push(i)}});
+  const P=s.match(/([0-9])\s*[회호희]\s*([0-9]{1,2})\s*일/);let m=null,a=0,from=0;
+  const pre=s.match(/\d{6,10}\s*\S{0,2}?\s*[(\[]?\s*[급비]\s*[)\]]?[^가-힣A-Za-z0-9]{0,6}/);if(pre)from=pre.index+pre[0].length;
+  const re=new RegExp(RXN.source,'g');re.lastIndex=from;let q;while((q=re.exec(s))){if(P&&q.index>P.index)break;if(!RXNO.test(q[1])){m=q;a=q.index;if(!P||/^\s*[\d\[(]/.test(s.slice(q.index+q[1].length)))break}re.lastIndex=q.index+q[1].length}
+  if(!m&&!(P&&!need))return null;
+  const nm=m?m[1]:'',i0=m?at[a]:-1,i1=m?at[a+nm.length-1]:-1,N=m?W.slice(i0,i1+1):[];
+  if(P){/* ‘3mL씩3회3일분’ 꼴: 숫자 글자들의 자리를 글자 높이까지 정확히 */const ci=P.index;let k=at[ci];while(k>0&&W[k].x0-W[k-1].x1<H*.8&&k-1>i1&&/^[\d.,oOlLmｌＬ정포씩색캡슐]+$/.test(W[k-1].t))k--;let e=at[ci+P[0].length-1];const D=W.slice(k,e+1).filter(w=>/[가-힣\d]/.test(w.t)),h=rxMid(D.map(w=>w.y1-w.y0)),c=rxMid(D.map(w=>(w.y0+w.y1)/2));
+   return {nm,y0:c-h/2,y1:c+h/2,x0:W[k].x0,x1:W[e].x1,nx:m?W[i0].x0:0,kind:'t',per:+P[1],days:+P[2],cls:(s.match(/[\[（(]([가-힣&\s,0-9]{3,24})[\])]/)||[])[1]||'',kor:W.slice(k,e+1).map(w=>w.t).join('')}}
+  {const c=m&&s.slice(a+nm.length,a+nm.length+12).match(/^\s*\d{0,4}\s*[\[{(]/)&&s.match(/\[\s*([가-힣&\s,0-9]{3,24})/);if(c){const y0=rxMid(N.map(w=>w.y0)),y1=rxMid(N.map(w=>w.y1));return {nm,y0,y1,x0:W[i0].x0,x1:W[i1].x1,nx:W[i0].x0,kind:'n',per:0,days:0,cls:c[1],kor:''}}}
+  /* 표: 1회 투약량 | 횟수 | 일수 | 총량. 뒤의 용법(한글이 이어지는 곳)은 뺀다 */
+  const rest=W.slice(i1+1),y0=rxMid(N.map(w=>w.y0)),y1=rxMid(N.map(w=>w.y1)),han=w=>/[가-힣]/.test(w.t)&&!/^\d*[포정]$/.test(w.t),stop=rest.findIndex((w,x)=>/[가-힣]{2,}/.test(w.t)||han(w)&&rest[x+1]&&han(rest[x+1])),R=stop<0?rest:rest.slice(0,stop),n=R.filter(w=>/\d/.test(w.t)).length;if(!m||n<2)return null;
+  return {nm,y0,y1,x0:W[i1].x1+2,x1:stop<0?Math.max(...R.map(w=>w.x1))+(y1-y0):rest[stop].x0-2,nx:W[i0].x0,kind:'c',code:!!pre,per:0,days:0,cls:'',kor:R.map(w=>w.t).join(' ')}}
+ /* 숫자 전용으로 읽은 글에서 [한 번 양, 횟수, 일수, 총량] */
+ const rxNs=t=>(String(t).replace(/[oOQD](?=\.\d)/g,'0').replace(/(\d)\s*[.,]\s*(\d)/g,'$1.$2').match(/\d+(?:\.\d+)?/g)||[]).flatMap(v=>/^[1-6]1\d$/.test(v)?[v,[v[0],v[2]]]:[v]);
+ /* 여러 번 읽은 값에서 한 번 양×횟수×일수=총량이 맞는 답을 찾는다. 답이 둘 이상이면 모르는 것으로 */
+ /* K0=한글로 읽은 같은 줄. 횟수·일수·총량이 나란히 있는 자리(3 | 6 | 36)와도 맞아야 인정한다 (세로줄이 1로 읽혀 우연히 맞는 것을 막음) */
+ function rxSum(L,K0){const PD=new Set();K0.forEach(t=>{const N=String(t).match(/\d+(?:\.\d+)?/g)||[];for(let i=0;i+2<N.length;i++)if(/^[1-6]$/.test(N[i])&&/^\d{1,2}$/.test(N[i+1]))PD.add(+N[i]+','+ +N[i+1])});
+  const A=[],T=[],int=(v,m)=>Number.isInteger(v)&&v>=1&&v<=m;
+  L.forEach(t=>{const raw=rxNs(t),V=[raw.filter(x=>!Array.isArray(x)).map(rxNum),raw.filter((x,i)=>!Array.isArray(raw[i+1])).flatMap(x=>Array.isArray(x)?x:[x]).map(rxNum)];V.forEach(N=>{for(let i=0;i<N.length;i++){if(N[i]>0&&N[i]<=60&&int(N[i+1],6)&&int(N[i+2],90))A.push([N[i],N[i+1],N[i+2],N[i+3]||0]);if(int(N[i],6)&&int(N[i+1],90)&&N[i+2]>0)T.push([N[i],N[i+1],N[i+2]])}})});
+  const ok={};A.forEach(a=>T.forEach(t=>{if(a[1]===t[0]&&a[2]===t[1]&&PD.has(a[1]+','+a[2])&&Math.abs(a[0]*a[1]*a[2]-t[2])<=Math.max(.06,t[2]*.012))ok[[a[0],a[1],a[2]]]=(ok[[a[0],a[1],a[2]]]||0)+1}));
+  /* 0.333과 0.3332(‘포’가 2로 읽힘)처럼 거의 같은 답은 짧은 쪽으로 */
+  let K=Object.keys(ok).sort((a,b)=>a.length-b.length);K=K.filter((k,i)=>!K.slice(0,i).some(q=>{const a=k.split(','),b=q.split(',');return a[1]===b[1]&&a[2]===b[2]&&Math.abs(a[0]-b[0])<=a[0]*.01}));
+  if(K.length===1){let [a,p,d]=K[0].split(',').map(Number);const c=String(a),sh=K0.flatMap(t=>String(t).match(/\d+\.\d+/g)||[]).find(k=>c.length>4&&c.startsWith(k)&&c.length-k.length===1);if(sh)a=+sh;if(Math.abs(a-1/3)<.004&&a!==.3333)a=.333;/* 3분의 1 */return {amt:a,per:p,days:d,chk:'sum'}}
+  const c={};A.filter(a=>a[3]&&PD.has(a[1]+','+a[2])).forEach(a=>c[[a[1],a[2]]]=(c[[a[1],a[2]]]||0)+1);const b=Object.keys(c).sort((x,y)=>c[y]-c[x]);if(!K.length&&b.length&&c[b[0]]>1&&(b.length<2||c[b[0]]>c[b[1]])){const [p,d]=b[0].split(',').map(Number);return {amt:'',per:p,days:d,chk:''}}return null}
+ const rxAmt=(t,u)=>{const s=String(t).replace(/[oOQD](?=\.\d)/g,'0').replace(/(\d)\s*[.,]\s*(\d)/g,'$1.$2').replace(/^[^\d]+/,''),m=u==='mL'?s.match(/^(\d+(?:\.\d+)?)\s*m\s*[lLI1|!]/i):s.match(/^(\d+(?:\.\d+)?)/);return m?rxNum(m[1]):NaN};
+ const rxFz=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]/Math.max(m,n)};
+ /* base=똑바로 돌린 큰 그림, kor/eng(canvas, psm) → tesseract 결과 */
+ /* 글줄이 기운 정도(가로 1에 세로 얼마) */
+ const rxTilt=LL=>{const a=LL.map(l=>{const W=l.words.filter(w=>/[가-힣]/.test(w.t));if(W.length<6||W[W.length-1].x1-W[0].x0<500)return null;let n=0,X=0,Y=0,XX=0,XY=0;W.forEach(w=>{const x=(w.x0+w.x1)/2,y=(w.y0+w.y1)/2;n++;X+=x;Y+=y;XX+=x*x;XY+=x*y});return (n*XY-X*Y)/(n*XX-X*X)}).filter(v=>v!=null&&Math.abs(v)<.15).sort((p,q)=>p-q);return a.length>2?a[a.length>>1]:0};
+ async function rxRead(base,kor,eng,say,re){const all=[];const texts=[],found=[],N=5,H=.3,st=(1-H)/(N-1),tw=Math.min(3000,Math.max(2400,base.width));
+  for(let i=0;i<N;i++){say(`글자를 읽는 중… ${i+1}/${N}`);const y=Math.round(i*st*base.height),z=tw/base.width,c=rxFlat(rxCut(base,0,y,base.width,Math.round(H*base.height),z)),d=await kor(c,6);texts.push(d.text||'');c.width=c.height=0;
+   rxLines(d).forEach(l=>{all.push(l);const r=rxRow(l);if(!r)return;['y0','y1'].forEach(k=>r[k]=r[k]/z+y);['x0','x1','nx'].forEach(k=>r[k]/=z);found.push(r)})}
+  if(!re){const t=rxTilt(all);if(Math.abs(t)>.008){say('기울어진 사진을 바로 세우는 중…');const c=document.createElement('canvas');c.width=base.width;c.height=base.height;const g=c.getContext('2d');g.fillStyle='#ddd';g.fillRect(0,0,c.width,c.height);g.translate(c.width/2,c.height/2);g.rotate(-Math.atan(t));g.drawImage(base,-c.width/2,-c.height/2);return rxRead(c,kor,eng,say,1)}}
+  /* 겹쳐 읽은 같은 줄을 하나로 */
+  const G=[];found.forEach(r=>{const h=r.y1-r.y0,g=G.find(g=>g[0].kind===r.kind&&Math.abs((g[0].y0+g[0].y1)/2-(r.y0+r.y1)/2)<h*.7&&Math.abs(g[0].x0-r.x0)<h*5);g?g.push(r):G.push([r])});
+  /* 용량을 놓친 줄은 그 줄 오른쪽까지만 크게 잘라 한 번 더 */
+  for(let i=G.length-1;i>=0;i--){const r=G[i][0];if(r.kind!=='n')continue;const h=r.y1-r.y0;G.splice(i,1);if(G.some(g=>g[0].kind!=='n'&&Math.abs((g[0].y0+g[0].y1)/2-(r.y0+r.y1)/2)<h&&g.some(x=>x.nm===r.nm)))continue;let q=null;
+   for(const [k,v] of [[40,.8],[34,2.6],[48,.5],[60,.7]]){const z=Math.min(6,k/h),t0=Math.max(0,r.y0-h*v),x0=Math.max(0,r.x0-h),c=rxFlat(rxCut(base,x0,t0,h*36,h*(1+2*v),z)),d=await kor(c,6),my=((r.y0+r.y1)/2-t0)*z;c.width=c.height=0;q=rxLines(d).map(l=>rxRow(l)).find(q=>q&&q.kind==='t'&&q.per&&Math.abs((q.y0+q.y1)/2-my)<h*z*1.1);if(q){['y0','y1'].forEach(k=>q[k]=q[k]/z+t0);['x0','x1'].forEach(k=>q[k]=q[k]/z+x0);q.nx=r.nx;q.nm=q.nm||r.nm;q.cls=q.cls||r.cls;break}}
+   G.push([q||r])}
+  const out=[];for(let i=0;i<G.length;i++){say(`용량 숫자를 확인하는 중… ${i+1}/${G.length}`);const g=G[i],r=g[0],cnt={};
+   /* 이름을 못 읽었거나 읽을 때마다 다르면 그 한 줄만 크게 잘라 이름을 다시 읽는다 */
+   if(r.kind==='t'&&(new Set(g.map(x=>x.nm).filter(Boolean)).size!==1||g.length<2)){const h=r.y1-r.y0;for(const [k,v] of [[34,3.4],[40,2.6],[48,.6]]){const z=Math.min(5,k/h),x0=Math.max(0,r.x0-h*30),t0=Math.max(0,r.y0-h*v),c=rxFlat(rxCut(base,x0,t0,r.x1-x0+h,h*(1+2*v),z)),d=await kor(c,6),my=((r.y0+r.y1)/2-t0)*z;c.width=c.height=0;rxLines(d).forEach(l=>{const q=rxRow(l);if(q&&q.kind==='t'&&q.nm&&Math.abs((q.y0+q.y1)/2-my)<h*z*.9)g.push({...r,nm:q.nm,cls:q.cls||r.cls,kor:q.kor})})}}
+   g.forEach(x=>{if(x.nm)cnt[x.nm]=(cnt[x.nm]||0)+1});const nm=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b.length-a.length).map(n=>RXD.find(d=>n.endsWith(d))||n)[0]||'',un=(g.map(x=>x.kor).join(' ').match(/(정|캡슐|포)씩/)||[])[1]||'',[route,u]=nm?rxForm(nm):[un==='포'?'가루약':un?'알약':'',un],h=Math.max(8,r.y1-r.y0),rd=[];
+   for(const k of [34,46,60]){const z=Math.min(6,k/h*1.25),pad=h*.35,c=rxFlat(rxCut(base,r.x0-(r.kind==='t'?h*.25:0),r.y0-pad,r.x1-r.x0+h*.5,h+pad*2,z));rd.push((await eng(c,7)).text||'');if(r.kind==='c'&&!(rxSum(rd,g.map(x=>x.kor))||{}).chk){rxBars(c);rd.push((await eng(c,7)).text||'')}c.width=c.height=0;if(r.kind==='c'&&(rxSum(rd,g.map(x=>x.kor))||{}).chk)break}
+   let o=null;
+   if(r.kind==='c'){o=rxSum(rd,g.map(x=>x.kor));if(!o){if(!r.code)continue;o={amt:'',per:0,days:0}}}
+   else if(r.kind==='n')o={amt:'',per:0,days:0};
+   else{const A=rd.map(t=>rxAmt(t,u)).filter(v=>v>0&&!(Number.isInteger(v)&&g.some(x=>/^\D{0,2}\d+\.\d/.test(x.kor)))&&v<=(u==='mL'?20:u==='정'||u==='캡슐'?4:20)),e=A.find((v,j)=>A.some((w,q)=>q>j&&w===v));
+    /* 한글 쪽에서 단위까지 또렷하게 읽은 값(0.3333정)과 같아도 인정 */const km=g.map(x=>(x.kor.match(/(\d+(?:\.\d+)?)(?:정|캡슐|포|mL|ml)씩/)||[])[1]).filter(Boolean).map(rxNum),ks=String,E=rd.map(t=>String(t).replace(/[oOQD](?=\.\d)/g,'0').replace(/^[^\d]+/,'')),e2=km.find(v=>!km.some(w=>w!==v)&&(km.length>1||E.some(t=>t.startsWith(ks(v))&&t[ks(v).length]!=='.')));o={amt:e2??(u==='mL'?e:null)??'',per:r.per,days:r.days,chk:e2!=null||e!=null&&u==='mL'?'two':''}}
+   out.push({nm,votes:cnt[nm]||0,route,u,y:r.y0,x:r.nx,cls:g.map(x=>x.cls).find(Boolean)||'',...o,rd})}
+  /* 같은 약이 사진에 두 번 있으면(약봉투의 영수증 쪽 표) 하나로. 용량이 서로 다르면 비운다 */
+  const R=[];out.sort((a,b)=>a.y-b.y).forEach(x=>{const o=x.nm?R.find(y=>y.nm&&(rxFz(y.nm,x.nm)<=.25||y.nm.length>5&&y.nm.slice(-4)===x.nm.slice(-4)&&y.per===x.per&&Math.abs(y.y-x.y)<40)&&y.u===x.u):out.find(y=>y.nm&&y.per===x.per&&y.days===x.days&&(Math.abs(y.y-x.y)<12||x.amt!==''&&y.amt===x.amt));if(!x.nm&&o)return;if(!o)return R.push(x);if(x.votes>o.votes)o.nm=x.nm;if(!o.cls)o.cls=x.cls;if(o.amt!==''&&x.amt!==''){if(Math.abs(o.amt-x.amt)>.005){o.amt='';o.chk=''}else if(x.chk==='sum')o.chk='sum'}else if(o.amt===''&&x.amt!==''&&x.chk==='sum')Object.assign(o,{amt:x.amt,per:x.per,days:x.days,chk:'sum'})});
+  return {rows:R,texts}}
+ window.famRxRead=rxRead;
+ const RXC=[['abx',/항생|항균|세파|세프|클래리|아목|클라불|오구|지스로/],['fever',/해열|진통|소염|이부프로펜|아세트아미노펜|타이레놀|부루펜|맥시부|세토펜/],['symptom',/기침|거담|진해|가래|콧물|쿨물|비염|코막힘|알레르기|히스타민|천식|기관지|레보투스|뮤테란|아토크|액티피드|씨투스|코미|코슈|드로피진|암브록솔|움카|시네츠|프리비투스/]];
+ /* 아이들 처방에 자주 나오는 이름. 한 글자쯤 틀리게 읽힌 이름을 바로잡고, 그때는 ‘확인해 주세요’를 붙인다 */
+ const RXD='레보투스시럽,뮤테란과립,아토크건조시럽,액티피드정,씨투스건조시럽,코미시럽,코슈정,드로피진정,신일이부프로펜정,팜젠시메티딘정,세토펜현탁액,맥시부펜시럽,부루펜시럽,코대원포르테시럽,프리비투스현탁액,움카민시럽,시네츄라시럽,암브로콜시럽,유시락스시럽,오구멘틴시럽,아목클란네오시럽,클래리시드건조시럽,지스로맥스건조시럽,람노스과립,포리부틴건조시럽,몬테리진캡슐,싱귤레어세립,슈다페드정,페니라민정'.split(',');
+ const rxFixNm=n=>{if(!n||RXD.includes(n))return [n,false];const sf=n.length>3&&RXD.filter(d=>d.endsWith(n));if(sf&&sf.length===1)return [sf[0],true];const c=RXD.map(d=>[d,rxFz(n,d),Math.abs(d.length-n.length)]).filter(c=>c[2]<2&&c[0].length>=5&&c[1]<=.21&&rxForm(c[0])[1]===rxForm(n)[1]).sort((a,b)=>a[1]-b[1]);return c.length&&(!c[1]||c[1][1]>c[0][1])?[c[0][0],true]:[n,false]};
+ const rxPack=R=>R.map(x=>{const fx=rxFixNm(x.nm);if(fx[1])x={...x,nm:fx[0]};const d=(famScanParse([x.nm])||[]).find(r=>r.name&&r.sure),all=x.nm+' '+x.cls,k=(RXC.find(c=>c[1].test(all))||[''])[0]||(d?(d.sub||d.cat):'');const amt=x.amt===''?'':String(+(+x.amt).toFixed(4));
+  return {name:x.nm,unknown:!x.nm,cat:k==='fever'?'fever':k==='etc'||!k?'etc':'cold',sub:k==='abx'?'abx':k==='symptom'?'symptom':'',drug:k==='fever'&&d&&d.drug||'',rt:x.route==='알약'&&amt&&!Number.isInteger(+amt)?'가루약':x.route,sure:!fx[1]&&(x.votes>1||RXD.includes(x.nm)),chk:x.chk,rx:1,dose:x.per?{amt,unit:x.u,per:x.per,days:x.days}:null,doseText:[amt?`한 번 ${amt}${x.u}`:'',x.per?`하루 ${x.per}회, ${x.days}일분`:''].filter(Boolean).join(' · ')}});
  const CATN={fever:'해열진통제',cold:'감기약',etc:'기타'},SUBN={abx:'항생제',symptom:'증상약'};
  let scanRes=[];
  const tagOf=r=>r.cat==='cold'?SUBN[r.sub]:CATN[r.cat];
@@ -695,7 +777,7 @@ window.famScanParse=function(texts){
   scanRes=res;
   const det=`<details><summary>읽은 글자 보기</summary><div class="md-raw">${esc(raw.trim()||'(읽힌 글자가 없어요)')}</div></details>`;
   if(!res.length){scanMsg('약 이름을 찾지 못했어요. 약 이름이 보이게 가까이, 밝게 찍어 주세요.'+det);return}
-  const cards=res.map((r,i)=>`<div class="md-scan-card"><span class="md-scan-tag">${esc(tagOf(r))}</span><input class="field" data-scan-name="${i}" value="${esc(r.name)}" maxlength="24" placeholder="약 이름 확인"><div class="md-hint">${r.doseText?esc(r.doseText):'용량을 못 읽었어요'}${r.name&&!r.sure?' · 이름이 비슷하게 읽혔어요. 확인해 주세요':''}${r.unknown?' · 분류만 읽혔어요. 이름을 입력해 주세요':''}</div><div class="md-scan-btns"><button type="button" class="fam-act" data-scan-use="${i}">입력하기</button><button type="button" class="fam-act" data-scan-plan="${i}">알람</button></div></div>`).join('');
+  const cards=res.map((r,i)=>`<div class="md-scan-card"><span class="md-scan-tag">${esc(tagOf(r))}</span><input class="field" data-scan-name="${i}" value="${esc(r.name)}" maxlength="24" placeholder="약 이름 확인"><div class="md-hint">${r.doseText?esc(r.doseText):'용량을 못 읽었어요'}${r.chk==='sum'?' <em class="rx-ok">총량과 맞아요</em>':''}${r.doseText&&!(r.dose&&r.dose.amt)?' · 한 번 먹는 양은 봉투를 보고 적어 주세요':''}${r.name&&!r.sure?' · 이름이 비슷하게 읽혔어요. 확인해 주세요':''}${r.unknown?' · 분류만 읽혔어요. 이름을 입력해 주세요':''}</div><div class="md-scan-btns"><button type="button" class="fam-act" data-scan-use="${i}">입력하기</button><button type="button" class="fam-act" data-scan-plan="${i}">알람</button></div></div>`).join('');
   scanMsg(`<b>읽은 약 ${res.length}개</b>${cards}<div class="md-hint">첫 번째 약을 기록 쓰기에 넣었어요. 글자가 틀릴 수 있으니 약봉투·약 상자와 꼭 맞는지 확인해 주세요.</div>`+det);
   useScan(0);
   const pl=res.filter(r=>r.dose&&r.dose.per);
@@ -703,30 +785,30 @@ window.famScanParse=function(texts){
  };
  const useScan=i=>{const r=scanRes[i];if(!r)return;const nm=($('mdScanMsg').querySelector(`[data-scan-name="${i}"]`)||{}).value||r.name;
   const o={cat:r.cat,sub:r.sub,name:nm};if(r.drug)o.drug=r.drug;if(r.form)o.route=r.form;if(r.rt)o.route=r.rt;
-  if(r.dose){const u=r.dose.unit;o.dose=(r.dose.amt?r.dose.amt+u:'');if(/정|캡슐/.test(u))o.route='알약';else if(/mL|ml|cc/.test(u)){o.route='물약';o.ml=+r.dose.amt||0}}
-  st.mdMode='write';familyMedPrefill(o);const b=$('mdScanMsg').querySelector(`[data-scan-use="${i}"]`);if(b)b.textContent='입력됨'};
+  if(r.dose){const u=r.dose.unit;o.dose=(r.dose.amt?r.dose.amt+u:'');if(r.rt)o.route=r.rt;else if(/정|캡슐/.test(u))o.route='알약';if(/g|정/.test(u)&&o.route==='가루약')st.mdPow=u==='g'?'dry':'tab';if(/mL|ml|cc/.test(u)){o.route='물약';if(+r.dose.amt)o.ml=+r.dose.amt}}
+  /* 앞 약의 용량이 남지 않게 먼저 비움 */$('mdDose').value='';st.mdMode='write';familyMedPrefill(o);const b=$('mdScanMsg').querySelector(`[data-scan-use="${i}"]`);if(b)b.textContent='입력됨'};
  $('mdScanMsg').addEventListener('click',e=>{const pb=e.target.closest('[data-scan-plan]');if(pb){const i=+pb.dataset.scanPlan,r=scanRes[i];if(!r)return;const nm=($('mdScanMsg').querySelector(`[data-scan-name="${i}"]`)||{}).value||r.name;planSheet({name:nm,per:r.dose&&r.dose.per,days:r.dose&&r.dose.days});return}const b=e.target.closest('[data-scan-use]');if(b)useScan(+b.dataset.scanUse)});
  $('mdScanBtn').onclick=()=>famPick($('mdScanFile'));
  $('mdScanFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   scanMsg('사진을 읽는 중이에요… 처음에는 한글 데이터를 내려받느라 1분쯤 걸릴 수 있어요.');
-  let w=null;
+  let w=null,e2=null;
   try{
    await loadOcr();const bmp=await loadBmp(f);
    w=await Tesseract.createWorker('kor',1);
    await w.setParameters({tessedit_pageseg_mode:'6'});
    let best=0,bs=-1;
    for(const rot of [0,90,180,270]){scanMsg(`방향 확인 중… ${rot/90+1}/4`);const r=await w.recognize(bw(bmp,rot,700,0,0,1,1));const sc=scoreTxt(r.data.text||'');if(sc>bs){bs=sc;best=rot}}
-   const base=bw(bmp,best,1800,0,0,1,1);
-   const texts=[];
-   await w.setParameters({tessedit_pageseg_mode:'4'});scanMsg('글자를 읽는 중… 1/6');
-   texts.push(((await w.recognize(base)).data.text)||'');
+   const base=bw(bmp,best,Math.min(3600,Math.max(bmp.width,bmp.height)),0,0,1,1);
    await w.setParameters({tessedit_pageseg_mode:'6'});
-   const N=5,H=0.34,step=(1-H)/(N-1);
-   for(let i=0;i<N;i++){scanMsg(`글자를 읽는 중… ${i+2}/6`);const c=bw(base,0,1600,0,i*step,1,i*step+H);texts.push(((await w.recognize(c)).data.text)||'')}
-   await w.terminate();w=null;
-   showScan(famScanParse(texts),texts.join('\n\n'));
-  }catch(err){try{w&&await w.terminate()}catch(_){}scanMsg(err&&err.message==='load'?'글자 인식 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.')}
+   e2=await Tesseract.createWorker('eng',1);
+   const kor=async(c,p)=>(await w.recognize(c,{},{text:true,blocks:true})).data,eng=async(c,p)=>{if(!eng.p){eng.p=1;await e2.setParameters({tessedit_pageseg_mode:'7'})}return (await e2.recognize(c)).data};
+   const rx=await rxRead(base,kor,eng,scanMsg),texts=rx.texts,rows=rxPack(rx.rows);
+   await w.terminate();w=null;await e2.terminate();e2=null;
+   /* 표로 못 읽은 약만 예전 방식으로 보탠다 */
+   const old=famScanParse(texts).filter(o=>!rows.length||o.sure&&o.name&&!o.unknown&&!rows.some(r=>(famScanParse([r.name])||[]).some(q=>q.name===o.name)||r.name.includes(o.name)||o.name.includes(r.name.slice(0,3))));
+   showScan(rows.concat(old),texts.join('\n\n'));
+  }catch(err){try{w&&await w.terminate();e2&&await e2.terminate()}catch(_){}scanMsg(err&&err.message==='load'?'글자 인식 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.')}
  };
 
  window.familyMedPrefill=o=>{if(o.route&&WAYS[o.route])st.mdRoute=o.route;if(o.kid)st.mdKid=o.kid;

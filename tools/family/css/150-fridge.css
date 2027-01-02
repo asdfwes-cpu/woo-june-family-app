@@ -201,3 +201,4 @@ body.ipad2>.fvc-wrap>.fvc-card,body.ipad2>.db-ov>.db-sheet{zoom:1.18;max-height:
 #tlDayNav .tl-dn-l,#tlWLabel,#tlMonthNav .fam-month{cursor:pointer}
 .cr-tlgo{border:0;background:none;padding:3px 0 0;margin:0;font:inherit;font-size:12.5px;color:#b4708f;cursor:pointer;text-align:left}[data-tlgo]{cursor:pointer}
 #tlList .tl-cg{cursor:pointer;text-decoration:underline;text-decoration-color:#e9b9cd;text-underline-offset:3px;text-decoration-thickness:1px}
+.rx-ok{font-style:normal;font-size:11.5px;color:#4d8a6c;background:#e3f4ea;border-radius:8px;padding:0 7px;margin-left:4px}
